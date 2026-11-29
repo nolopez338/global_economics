@@ -7,13 +7,13 @@ const { chromium } = require('playwright');
 (async () => {
   const browser = await chromium.launch({ channel: 'chrome', headless: true });
   try {
-    for (const name of ['class', 'exam']) {
+    for (const name of ['class', 'exam', 'catchup']) {
       const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
       const errors = [];
       page.on('pageerror', error => errors.push(error.message));
       await page.clock.install({ time: new Date('2026-11-10T07:05:00') });
       await page.clock.pauseAt(new Date('2026-11-10T07:05:00'));
-      await page.goto(pathToFileURL(path.resolve(__dirname, `../../pages/${name}_instructions.html`)).href);
+      await page.goto(pathToFileURL(path.resolve(__dirname, `../../pages/instructions/${name}_instructions.html`)).href);
       const tickAt = async time => {
         await page.clock.setFixedTime(new Date(time.includes('T') ? time : `2026-11-10T${time}`));
         await page.clock.runFor(250);
@@ -109,7 +109,7 @@ const { chromium } = require('playwright');
       assert.deepEqual(errors, []);
       await page.close();
     }
-    console.log('Both instruction pages passed: raw-time thresholds, target changes, inactive calendars, reduced motion, 2× scale, and desktop/mobile/fullscreen controls.');
+    console.log('All three instruction pages passed: raw-time thresholds, target changes, inactive calendars, reduced motion, 2× scale, and desktop/mobile/fullscreen controls.');
   } finally {
     await browser.close();
   }

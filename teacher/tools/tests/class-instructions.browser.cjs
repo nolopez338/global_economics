@@ -17,7 +17,7 @@ const { chromium } = require('playwright');
     page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
     await page.clock.install({ time: new Date('2026-11-10T12:55:00') });
     await page.clock.pauseAt(new Date('2026-11-10T12:55:00'));
-    await page.goto(pathToFileURL(path.resolve(__dirname, '../../pages/class_instructions.html')).href);
+    await page.goto(pathToFileURL(path.resolve(__dirname, '../../pages/instructions/class_instructions.html')).href);
     const tickAt = async time => {
       await page.clock.setFixedTime(new Date(`2026-11-10T${time}`));
       await page.clock.runFor(250);
