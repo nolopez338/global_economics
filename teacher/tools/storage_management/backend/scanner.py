@@ -7,7 +7,7 @@ import stat
 import uuid
 from . import git_service as git
 from .audit import classify, index_references
-from .filesystem import APP, RUNTIME, metadata, reparse, within, identity
+from .filesystem import APP, RUNTIME, metadata, reparse, within, identity, placeholder
 
 
 def now():
@@ -32,6 +32,7 @@ def totals(files, git_bytes=0):
 
 
 def scan(root, ctx, cancel, progress, audit=True):
+    root = root.resolve(strict=True)
     start = now()
     root_identity = identity(root.stat())[:2]
     progress.update(message='Capturing guidance and Git status', processed=0)
@@ -81,7 +82,7 @@ def scan(root, ctx, cancel, progress, audit=True):
                 if name.lower() == '.git':
                     boundaries.append(dict(path=rel, reason='Git pointer file (metadata)', size=info.st_size))
                     continue
-                if reparse(info) or not stat.S_ISREG(info.st_mode):
+                if (reparse(info) and not placeholder(info)) or not stat.S_ISREG(info.st_mode):
                     boundaries.append(dict(path=rel, reason='Link/reparse/special file; excluded', size=info.st_size))
                     continue
                 code = statuses.get(rel, '  ' if rel in tracked else '??' if ctx['available'] and not git_error else '--')
@@ -90,7 +91,9 @@ def scan(root, ctx, cancel, progress, audit=True):
                 file = dict(path=rel, absolute_path=str(path), git_status=code,
                             staged=code[0] not in (' ', '?', '!', '-'), unstaged=code[1] not in (' ', '?', '!', '-'),
                             tracked=rel in tracked, hidden=any(x.startswith('.') for x in Path(rel).parts) or bool(getattr(info, 'st_file_attributes', 0)&2),
-                            protected=within(path, APP), **metadata(path, info))
+                            protected=within(path, APP) or reparse(info),
+                            protection_reason='Cloud reparse file: metadata only, no content access or deletion' if reparse(info) else 'Application' if within(path, APP) else None,
+                            **metadata(path, info))
                 files.append(file)
                 if name == 'AGENTS.md' or rel == 'README.md':
                     if info.st_size <= 64*1024 and not file['placeholder']:
@@ -124,7 +127,7 @@ def scan(root, ctx, cancel, progress, audit=True):
         end_fingerprint = git.status(root, ctx, cancel)[3]
     except (OSError, ValueError, TimeoutError):
         end_fingerprint = 'changed-or-unavailable'
-    return dict(schema_version=1, id=uuid.uuid4().hex, repository=str(root), root_identity=root_identity,
+    return dict(schema_version=1, id=uuid.uuid4().hex, repository=str(root), root_identity=root_identity, references_indexed=audit,
                 timestamp=start, completed=now(), git_context=ctx, git_fingerprint=fingerprint,
                 stale=fingerprint != end_fingerprint, summary=totals(files, storage['internal_bytes']),
                 files=files, existing_deletions=deleted, git_storage=storage, guidance=guidance,

@@ -108,3 +108,16 @@ The browser suite requires installed Google Chrome. It starts its own local stat
 `tests/VERIFICATION.md` records executed checks and gaps. Optional engine conversions have **not** been run in the implementation environment because Docker/LibreOffice are absent. Before relying on that engine, build it and convert one recognizable DOCX, PPTX, XLSX, and self-contained HTML sample; open each output and verify pages, text, equations, and tables. These are optional server capabilities, not verified browser capabilities. PDF to editable Office and PDF/A remain disabled even with this server.
 
 To refresh bundled libraries, review and edit exact versions in `tests/vendor_fetch.py`, then run that script with network access and re-run every check. It never runs in the application.
+
+## Tools hub navigation
+
+The repository-hosted interface links to `../index.html` (Tools) and
+`../../schedule-teacher.html`. An isolated server intentionally serves only this
+application. In that mode, use the return-help panel or switch to the original
+Tools tab. A local launch link from Tools integration carries an encoded
+`?return=<full Tools hub URL>` so direct return links work across origins.
+Manual launchers can add this parameter as well. No credentials belong in it.
+Alternatively serve the repository root on port 8000 with
+`python -m http.server 8000 --bind 127.0.0.1` and use the documented return links.
+The PDF and storage helpers both default to port 8765; choose another storage
+port with `launch.py --port 8767` if running both at once.

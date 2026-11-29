@@ -9,7 +9,7 @@ from .filesystem import APP
 from .service import Service
 from . import reports
 
-STATIC = {'/': ('index.html', 'text/html; charset=utf-8'), '/index.html': ('index.html', 'text/html; charset=utf-8'),
+STATIC = {'/assets/navigation.js': ('assets/navigation.js', 'text/javascript; charset=utf-8'), '/': ('index.html', 'text/html; charset=utf-8'), '/index.html': ('index.html', 'text/html; charset=utf-8'),
           '/assets/app.js': ('assets/app.js', 'text/javascript; charset=utf-8'),
           '/assets/style.css': ('assets/style.css', 'text/css; charset=utf-8')}
 
@@ -103,7 +103,7 @@ class Handler(BaseHTTPRequestHandler):
             url = urlsplit(self.path)
             if url.query and any(k.lower() in ('token', 'auth', 'key') for k in parse_qs(url.query)):
                 raise PermissionError('Authentication secrets must never be placed in URLs')
-            if method == 'GET' and url.path in STATIC and not url.query:
+            if method == 'GET' and url.path in STATIC and (not url.query or (url.path in ('/', '/index.html') and set(parse_qs(url.query)) <= {'return'})):
                 name, mime = STATIC[url.path]
                 return self.send((APP/name).read_bytes(), mime=mime)
             if url.path == '/api/bootstrap' and method == 'POST':
@@ -118,8 +118,9 @@ class Handler(BaseHTTPRequestHandler):
                 if self.headers.get('Content-Type', '').split(';')[0] != 'application/json':
                     raise ValueError('JSON Content-Type required')
                 size = int(self.headers.get('Content-Length', '0'))
-                if size < 0 or size > 8*1024*1024:
-                    raise ValueError('Request exceeds 8 MiB limit')
+                limit = 256*1024*1024 if url.path == '/api/import' else 8*1024*1024
+                if size < 0 or size > limit:
+                    raise ValueError(f'Request exceeds {limit//(1024*1024)} MiB limit')
                 payload = json.loads(self.rfile.read(size) or b'{}')
                 if not isinstance(payload, dict):
                     raise ValueError('JSON object required')
@@ -235,6 +236,7 @@ class Handler(BaseHTTPRequestHandler):
             node['files'] += 1
         # Only a bounded page of records and immediate tree nodes reaches the UI.
         lean = [{k: f.get(k) for k in ('path', 'size', 'allocated', 'classification', 'category', 'git_status', 'protected', 'placeholder', 'tracked')} for f in filtered[offset:offset+limit]]
+        nodes = sorted(children.values(), key=lambda n: n['size'], reverse=True)
         return dict(files=lean, total=len(filtered), bytes=sum(f['size'] for f in filtered), offset=offset,
-                    nodes=sorted(children.values(), key=lambda n: n['size'], reverse=True),
+                    nodes=nodes[:100], node_count=len(nodes), omitted_node_bytes=sum(n['size'] for n in nodes[100:]),
                     categories=sorted({f['category'] for f in files}), scan=service.report['id'])

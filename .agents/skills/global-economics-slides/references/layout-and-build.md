@@ -35,3 +35,7 @@ Use paired `.485\textwidth` columns when useful and local `\linewidth` inside th
 5. If a compiler or renderer is unavailable, deliver portable source and identify unperformed checks. Never reuse an older PDF as if it matched the new source.
 
 6. Compile isolated enabled/disabled copies using the starter toggle, preserving its delivered setting. Render both and a grayscale copy to check that table text, full notation, associated values, component roles, diagrams, and labels remain understandable without highlights.
+
+## Process-map layout
+
+Use [process-map patterns](process-maps.md) for shared content, fixed opening/closing geometry, forks/joins, combined subtask groups and their validation. The miniature-content scaling exception applies only inside map viewports; full-size instruction, opening legends and map navigation retain readable typography. Include maps in logical frame/page mapping and visual inspection; never render a PDF as miniature input.

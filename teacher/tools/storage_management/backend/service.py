@@ -4,9 +4,10 @@ import copy
 from pathlib import Path
 import threading
 import uuid
+from contextlib import nullcontext
 from . import git_service as git
 from . import reports
-from .filesystem import APP, within, safe_path, hash_file, identity, reparse, delete_exact
+from .filesystem import APP, within, safe_path, hash_file, identity, reparse, delete_exact, preserve_copy
 from .scanner import scan, now
 
 
@@ -36,7 +37,7 @@ class Service:
             if ctx.get('error', '').startswith('Select the repository root'):
                 raise ValueError(ctx['error'])
             self.session = dict(id=uuid.uuid4().hex, root=root, root_identity=identity(root.stat())[:2],
-                                git=ctx, write=False, selected=now())
+                                git=ctx, git_marker=self._marker(root), write=False, selected=now())
             return self.session_info()
 
     def disconnect(self):
@@ -58,7 +59,19 @@ class Service:
         if not self.session['root'].exists() or identity(self.session['root'].stat())[:2] != self.session['root_identity']:
             self.session['write'] = False
             raise PermissionError('Repository identity changed; reselect repository')
+        if self._marker(self.session['root']) != self.session['git_marker']:
+            self.session['write'] = False
+            raise PermissionError('Git marker identity changed; reselect repository')
         return self.session
+
+    @staticmethod
+    def _marker(root):
+        marker = root/'.git'
+        try:
+            info = marker.lstat()
+            return identity(info) if marker.is_file() else identity(info)[:2]
+        except FileNotFoundError:
+            return None
 
     def session_info(self):
         s = self.session
@@ -110,7 +123,10 @@ class Service:
                 result = self._delete(session, payload, cancel, progress)
             else:
                 raise ValueError('Unknown job')
-            job.update(state='done', result=result)
+            with self.lock:
+                if job['kind'] != 'delete' and (self.session is not session or cancel.is_set()):
+                    raise InterruptedError('Session changed or operation cancelled; results discarded')
+                job.update(state='done', result=result)
         except InterruptedError as exc:
             job.update(state='cancelled', error=str(exc))
         except Exception as exc:
@@ -156,6 +172,7 @@ class Service:
                 file['preview'] = data.decode('utf-8') if b'\0' not in data else 'Binary preview unavailable; open in its native application.'
         except (OSError, ValueError, UnicodeError) as exc:
             file.update(changed_after_scan=True, preview=f'Preview unavailable: {exc}')
+        self.file(relative)['changed_after_scan'] = file.get('changed_after_scan')
         return file
 
     def override(self, path, classification, reason):
@@ -207,7 +224,7 @@ class Service:
         paths = payload.get('paths', [])
         if not isinstance(paths, list) or not paths or len(paths) > 1000 or len(set(paths)) != len(paths):
             raise ValueError('Select 1–1000 distinct exact files')
-        if not self.report or self.report['stale']:
+        if not self.report or self.report['stale'] or not self.report.get('references_indexed'):
             raise ValueError('A fresh, stable scan is required')
         fresh = git.status(session['root'], session['git'], cancel)[3]
         if git.context(session['root']) != session['git']:
@@ -222,6 +239,7 @@ class Service:
             path = self.scoped(session, relative, mutation=True)
             digest = hash_file(path, cancel, f['identity'])
             f['sha256'] = digest
+            f['changed_after_scan'] = False
             preserved = None
             if f['duplicates']:
                 for other in f['duplicates']:
@@ -244,8 +262,12 @@ class Service:
                     timestamp=now(), behavior='PERMANENT deletion of exact files; no recycle bin or quarantine',
                     bytes=sum(f['size'] for f in entries), count=len(entries), files=entries, git_fingerprint=fresh,
                     status_counts={key: sum(1 for f in entries if f['git_status'] == key) for key in sorted({f['git_status'] for f in entries})})
-        reports.save('plans', plan)
-        self.plans[plan['id']] = plan
+        with self.lock:
+            self.require(session['id'])
+            if cancel.is_set() or not session['write']:
+                raise InterruptedError('Planning cancelled or write access revoked')
+            reports.save('plans', plan)
+            self.plans[plan['id']] = plan
         return plan
 
     def _delete(self, session, payload, cancel, progress):
@@ -262,6 +284,8 @@ class Service:
             raise ValueError('Git state changed after approval; create a fresh scan and plan')
         progress['message'] = 'Measuring live storage before deletion'
         before = scan(root, session['git'], cancel, progress, audit=False)
+        if git.status(root, session['git'], cancel)[3] != plan['git_fingerprint']:
+            raise ValueError('Git state changed during before-measurement; rescan and approve again')
         receipt = dict(id=uuid.uuid4().hex, plan=plan['id'], repository=str(root), started=now(), behavior=plan['behavior'],
                        results=[], existing_deletions=before['existing_deletions'], approved_bytes=plan['bytes'])
         protected = {f['path']: f['identity'] for f in before['files'] if f['protected']}
@@ -277,12 +301,17 @@ class Service:
                 if not session['write']:
                     raise PermissionError('Write access revoked; remaining files skipped')
                 path = self.scoped(session, f['path'], mutation=True)
+                # Selected-file Git state can change independently of file bytes.
+                code = git.file_status(root, f['path'], f['tracked'], cancel)
+                if code != f['git_status']:
+                    raise ValueError('Selected file Git status changed since approval')
                 copy_info = f.get('preserved_copy')
+                guard = nullcontext()
                 if copy_info:
                     preserved_path = self.scoped(session, copy_info['path'])
-                    if hash_file(preserved_path, cancel, copy_info['identity']) != copy_info['sha256']:
-                        raise ValueError('Preserved identical copy changed')
-                delete_exact(root, f['path'], f['identity'], f['sha256'])
+                    guard = preserve_copy(preserved_path, copy_info['identity'], copy_info['sha256'])
+                with guard:
+                    delete_exact(root, f['path'], f['identity'], f['sha256'])
                 if path.exists():
                     raise ValueError('Path still exists or was concurrently recreated')
                 row['result'] = 'deleted'
@@ -291,22 +320,33 @@ class Service:
             receipt['results'].append(row)
             progress.update(processed=len(receipt['results']), message='Deleting exact approved files')
         # Always finish verification and receipt even after cancellation.
-        after = scan(root, session['git'], threading.Event(), progress, audit=False)
+        after = None
+        try:
+            after = scan(root, session['git'], threading.Event(), progress, audit=False)
+        except Exception as exc:
+            receipt['post_scan_error'] = str(exc)
         missing = []
         for path in protected:
             try:
                 self.scoped(session, path)
             except (OSError, ValueError):
                 missing.append(path)
-        comparison = reports.compare(before, after)
+        comparison = reports.compare(before, after) if after else dict(added=[], removed=[], resized=[], logical_delta=None,
+                    note='Post-deletion scan failed; no before/after storage delta can be claimed.')
         own = [r['path'] for r in receipt['results'] if r['result'] == 'deleted']
-        receipt.update(completed=now(), before=before['summary'], after=after['summary'], comparison=comparison,
+        receipt.update(completed=now(), before=before['summary'], after=after['summary'] if after else dict(total_bytes=None), comparison=comparison,
                        deleted_by_operation=own, concurrent_or_other_removed=sorted(set(comparison['removed'])-set(own)),
                        protected_missing=missing, protected_checked=len(protected),
                        verified_deleted_bytes=sum(r['prior_size'] for r in receipt['results'] if r['result'] == 'deleted'),
                        measurement_note='Before/after are fresh traversals including runtime artifacts present at each measurement. Operation evidence adds bytes; final receipt/audit persistence occurs after the measurement. Allocation may be unavailable and no physical-space savings are promised.')
-        sealed = reports.save('receipts', receipt)
+        try:
+            sealed = reports.save('receipts', receipt)
+        except OSError as exc:
+            import hashlib
+            # Evidence remains downloadable even if the local disk becomes full.
+            receipt['persistence_error'] = str(exc)
+            sealed = dict(data=receipt, sha256=hashlib.sha256(reports.encoded(receipt)).hexdigest())
         self.receipts[receipt['id']] = sealed
-        self.prior, self.report = before, after
+        self.prior, self.report = before, after or dict(before, stale=True)
         self.plans.clear()
         return sealed

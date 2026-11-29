@@ -1,5 +1,6 @@
 """Conservative traversal, metadata, and exact-file deletion primitives."""
 import hashlib
+from contextlib import contextmanager
 import os
 from pathlib import Path, PurePosixPath
 import stat
@@ -14,7 +15,8 @@ def reparse(info):
 
 def placeholder(info):
     # Offline / recall-on-open / recall-on-data-access: never open these implicitly.
-    return bool(getattr(info, 'st_file_attributes', 0) & (0x1000 | 0x40000 | 0x400000))
+    cloud_tag = getattr(info, 'st_reparse_tag', 0) & 0xFFFF0FFF == 0x9000001A
+    return cloud_tag or bool(getattr(info, 'st_file_attributes', 0) & (0x1000 | 0x40000 | 0x400000))
 
 
 def identity(info):
@@ -81,6 +83,30 @@ def hash_file(path, cancel=None, expected=None):
     if identity(path.lstat()) != identity(before):
         raise ValueError('File replaced while hashing')
     return digest.hexdigest()
+
+
+@contextmanager
+def preserve_copy(path, expected, digest):
+    """Keep a verified copy open; Windows denies writers and deleters until done."""
+    if os.name == 'nt':
+        import ctypes
+        import msvcrt
+        from ctypes import wintypes
+        kernel = ctypes.WinDLL('kernel32', use_last_error=True)
+        kernel.CreateFileW.argtypes = [wintypes.LPCWSTR, wintypes.DWORD, wintypes.DWORD,
+                                      ctypes.c_void_p, wintypes.DWORD, wintypes.DWORD, wintypes.HANDLE]
+        kernel.CreateFileW.restype = wintypes.HANDLE
+        handle = kernel.CreateFileW(str(path), 0x80000000, 1, None, 3, 0x00200000, None)
+        if handle == wintypes.HANDLE(-1).value:
+            raise OSError(ctypes.get_last_error(), 'Cannot lock preserved identical copy')
+        fd = msvcrt.open_osfhandle(handle, os.O_RDONLY | os.O_BINARY)
+    else:
+        fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW)
+    with os.fdopen(fd, 'rb') as stream:
+        _verify_stream(stream, expected, digest)
+        if reparse(path.lstat()) or identity(path.lstat()) != expected:
+            raise ValueError('Preserved copy path changed')
+        yield stream
 
 
 def delete_exact(root, relative, expected, digest):

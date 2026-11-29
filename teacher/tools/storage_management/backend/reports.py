@@ -31,7 +31,8 @@ def export(report, format):
         output = io.StringIO(newline='')
         fields = ['classification', 'path', 'absolute_path', 'size', 'allocated', 'git_status', 'staged', 'unstaged',
                   'category', 'purpose', 'confidence', 'evidence', 'questions', 'references', 'producer', 'regeneration',
-                  'duplicates', 'sha256', 'identity', 'changed_after_scan', 'placeholder', 'protected', 'historical_size', 'note']
+                  'duplicates', 'sha256', 'identity', 'changed_after_scan', 'placeholder', 'protected', 'historical_size', 'note',
+                  'overrides', 'hidden', 'tracked', 'hardlink_key', 'links', 'mtime_ns']
         writer = csv.DictWriter(output, fieldnames=fields, extrasaction='ignore')
         writer.writeheader()
         rows = sorted(report['files'], key=lambda f: (f['classification'], f['path']))

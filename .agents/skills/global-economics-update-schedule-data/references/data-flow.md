@@ -108,7 +108,7 @@ Inspect tests for current scope and archive exclusion before running:
 - `materials-workflow.test.js`: schema/category/URL rules, dated/base card rendering, empty/error states and joins; also exact Term 2 sequences/links and preservation hashes.
 - `seminar.test.js`: distinct identifiers/catalogs, dated/base semantics and existing source-link/anchor checks; exact counts/orders/hashes describe current content.
 - `calendar-numbering.test.js`, `post-cutoff-numbering.test.js`: continuation, term behavior, rendered calendar and coverage rejection; also fixed dates/counts/fingerprints.
-- `teacher/tools/tests/tasks-countdown.test.js` for tasks; `school-day-timer.test.js` for calendar-dependent timers. Direct class reference/roster edits need targeted syntax/global/schema and rendered-consumer checks; there is no equivalent complete authoring validator for them.
+- `teacher/tests/tasks-countdown.test.js` for tasks; `school-day-timer.test.js` for calendar-dependent timers. Direct class reference/roster edits need targeted syntax/global/schema and rendered-consumer checks; there is no equivalent complete authoring validator for them.
 
 Creation baseline: read-only generation check and materials validator pass; authoring suite 45/46 pass. Existing failure `rendered continuing codes use the existing green style without claiming Term 3` reaches a CSS assertion expecting `.cycle-day.term-3` to use `--term-3-code`, while `teacher/assets/css/general_calendar.css` uses `--term-3`. This observed mismatch does not authorize skipping/weakening the check or establish the intended visual appearance. Reassess live state.
 

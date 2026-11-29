@@ -31,6 +31,8 @@ def validate(data, kind):
         raise ValueError('Provide a complete, self-contained HTML document.')
     return ext
 class Handler(http.server.SimpleHTTPRequestHandler):
+    # Windows may register .mjs as text/plain; modules and PDF workers require JS MIME.
+    extensions_map = {**http.server.SimpleHTTPRequestHandler.extensions_map, ".mjs": "text/javascript", ".wasm": "application/wasm"}
     def __init__(self,*a,**kw): super().__init__(*a,directory=str(ROOT),**kw)
     def end_headers(self):
         self.send_header('X-Content-Type-Options','nosniff')

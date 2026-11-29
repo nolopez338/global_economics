@@ -57,7 +57,7 @@ def make_fixture(root):
     (root/'orphan.pyc').write_bytes(b'bytecode with missing source')
     (root/'cache').mkdir(exist_ok=True)
     (root/'cache/retained-input.bin').write_bytes(b'Generated external runtime input')
-    return root
+    return root.resolve(strict=True)
 
 
 if __name__ == '__main__':

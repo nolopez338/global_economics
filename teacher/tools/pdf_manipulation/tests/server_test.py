@@ -37,6 +37,10 @@ class Validation(unittest.TestCase):
                     self.assertEqual(json.load(r)['tools'],[])
                 with urllib.request.urlopen(base+'/index.html') as r:
                     self.assertIn(b'PDF Toolkit',r.read())
+                for asset, mime in [('/vendor/pdfjs-dist/build/pdf.mjs', 'text/javascript'),
+                                    ('/vendor/pdfjs-dist/wasm/qcms_bg.wasm', 'application/wasm')]:
+                    with urllib.request.urlopen(base+asset) as r:
+                        self.assertEqual(r.headers.get_content_type(), mime)
                 request=urllib.request.Request(base+'/api/convert/word',data=b'PKbad',headers={'X-Toolkit-Request':'1','Origin':'https://untrusted.example'})
                 with self.assertRaises(urllib.error.HTTPError) as err:urllib.request.urlopen(request)
                 self.assertEqual(err.exception.code,403)

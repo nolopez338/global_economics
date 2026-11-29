@@ -1,14 +1,2 @@
 @echo off
-setlocal
-
-set "LIST=file_names.txt"
-set "OUTPUT=dummy_pngs"
-
-if not exist "%OUTPUT%" mkdir "%OUTPUT%"
-
-for /f "usebackq delims=" %%F in ("%LIST%") do (
-    type nul > "%OUTPUT%\%%F"
-)
-
-echo Done.
-pause
+call "%~dp0student-picture-manager\developer\crate_dummy_pngs.bat"
