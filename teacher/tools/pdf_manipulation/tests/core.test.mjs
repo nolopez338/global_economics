@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import {ranges,groupsFor,placement,sniff} from '../js/core.js';
+assert.deepEqual(ranges('5, 2-3',5),[[4],[1,2]]);
+for(const s of ['',',','1,','1-','-2','1.5','2-1','0','6','1,1','1-3,3'])assert.throws(()=>ranges(s,5));
+assert.deepEqual(groupsFor('every',5,'',2,false),[[0,1],[2,3],[4]]);
+assert.deepEqual(groupsFor('extract',5,'5, 1-2',0,false),[[4,0,1]]);
+assert.throws(()=>groupsFor('every',5,'',1.5,false));
+const p=placement(400,200,'letter','landscape',10,'fit');assert.equal(p.w,792);assert.equal(p.h,612);assert.equal(p.iw/p.ih,2);assert(p.x>=p.m-1e-8&&p.y>=p.m-1e-8);
+const f=placement(400,200,'letter','portrait',10,'fill');assert.equal(f.iw/f.ih,2);assert(f.x<0);assert(f.ih>=f.h-2*f.m);
+assert.deepEqual(placement(400,200,'image','portrait',0,'fit'),{w:300,h:150,m:0,x:0,y:0,iw:300,ih:150});
+assert.equal(sniff(new TextEncoder().encode('%PDF-1.7')),'pdf');assert.equal(sniff(new Uint8Array([80,75])),'unknown');
+console.log('Core range, grouping, fit/fill geometry, aspect ratio, and signature checks passed.');

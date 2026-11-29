@@ -1,0 +1,1 @@
+setTimeout(() => {if (!window.toolkitReady) {const el=document.getElementById('fatal');el.hidden=false;el.textContent='The toolkit could not load. Serve this folder over HTTP (see Help), use a current Chrome, Edge, Firefox, or Safari, and check that all vendor files are present.';}},8000);
