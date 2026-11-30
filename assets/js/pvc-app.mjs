@@ -32,11 +32,11 @@ function updateLengthUnits(){
   $('[data-type="tube"] small').textContent=`${displayLength(80)}–${displayLength(3000).toLocaleString('en-US')} ${lengthUnit} cut length`;
   $('#status').textContent=unitText(statusSource);
 }
-let rotationIncrement=90, pointerGesture=null, doubleClickEligible=false;
-let model=new Design(), selected=new Set(), selectedJoint=null, tool='select', clipboard=null;
+let rotationIncrement=90, pointerGesture=null;
+let model=new Design(), selected=new Set(), selectedJoint=null, mode='move', activeGizmo=null, jointOverlaysVisible=false, clipboard=null;
 let undo=[],redo=[],transaction=null,exported=JSON.stringify(model.data()), storageOK=true;
 let placementPointer=null, placementPorts=[], placementMesh=null;
-let placement=null, candidate=null, pickedPorts=[], hovered=null, directDrag=null, marquee=null, cancelledGesture=false;
+let placement=null, candidate=null, pickedPorts=[], hovered=null, marquee=null, cancelledGesture=false;
 const meshes=new Map(), scene=new THREE.Scene(), parts=new THREE.Group(), overlays=new THREE.Group(), ghost=new THREE.Group();
 const workspace=$('#workspace'), canvas=document.createElement('canvas');canvas.setAttribute('aria-label','Interactive PVC construction canvas');canvas.tabIndex=0;
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true});
@@ -56,6 +56,12 @@ const orbit=new OrbitControls(camera,canvas);orbit.target.set(0,80,0);orbit.enab
 orbit.mouseButtons={LEFT:THREE.MOUSE.PAN,MIDDLE:THREE.MOUSE.PAN,RIGHT:THREE.MOUSE.ROTATE};orbit.update();
 const pivot=new THREE.Object3D();scene.add(pivot);
 const gizmo=new TransformControls(camera,canvas);gizmo.setSize(.8);gizmo.setSpace('world');scene.add(gizmo.getHelper());
+// The router below owns pointer lifetimes. Keep OrbitControls' wheel handling,
+// but feed its pinned r170 pointer adapter explicitly; never let both controls
+// claim capture. TransformControls exposes public normalized-pointer methods.
+canvas.removeEventListener('pointerdown',orbit._onPointerDown);
+canvas.removeEventListener('pointercancel',orbit._onPointerUp);
+gizmo.disconnect();
 const ray=new THREE.Raycaster(), pointer=new THREE.Vector2();
 const boundsOverlay=new BoundsOverlay({scene,workspace,button:$('#selection-bounds'),announcement:$('#bounds-announcement'),format:lengthText});
 let baseTransform=null, activeIds=new Set(), rotationDrag=null, sliderBase=null, groupEdit=null, groupCancelled=false, groupRangeKey=null, groupRangePointer=null;
@@ -88,9 +94,10 @@ function sync(){
 function marker(position,color,radius,data){const mat=new THREE.MeshBasicMaterial({color,depthTest:false,transparent:true,opacity:.9});const m=new THREE.Mesh(new THREE.SphereGeometry(radius,12,8),mat);m.position.copy(position);m.renderOrder=5;m.userData=data;overlays.add(m);return m;}
 function showOverlays(){
   clearGroup(overlays);
-  if(tool==='joints'||selected.size||pickedPorts.length)for(const p of model.pieces){if(tool!=='joints'&&!selected.has(p.id)&&!pickedPorts.some(e=>e.id===p.id))continue;
+  const all=mode==='interact'&&jointOverlaysVisible, visible=mode!=='interact'||jointOverlaysVisible;
+  if(visible&&(all||selected.size||pickedPorts.length))for(const p of model.pieces){if(!all&&!selected.has(p.id)&&!pickedPorts.some(e=>e.id===p.id))continue;
     localPorts(p).forEach((_,i)=>{if(!model.occupied(p.id,i))marker(port(p,i).position,pickedPorts.some(e=>e.id===p.id&&e.port===i)?0xe4aa32:0x5d9da8,5,{endpoint:{id:p.id,port:i}});});}
-  for(const c of model.connections)if(tool==='joints'||selectedJoint===c.id||selected.has(c.a.id)||selected.has(c.b.id))marker(port(model.get(c.a.id),c.a.port).position,c.id===selectedJoint?0xf4ad32:0x00a7af,8,{joint:c.id});
+  for(const c of model.connections)if(visible&&(all||selectedJoint===c.id||selected.has(c.a.id)||selected.has(c.b.id)))marker(port(model.get(c.a.id),c.a.port).position,c.id===selectedJoint?0xf4ad32:0x00a7af,8,{joint:c.id});
   if(placement?.connection){const c=placement.connection;marker(port(model.get(c.target.id),c.target.port).position,0x00dce0,9,{candidate:true});marker(port({...placement,id:'preview'},c.source).mouth,0x00dce0,6,{candidate:true});}
   if(candidate){for(const e of [candidate.a,candidate.b])marker(port(model.get(e.id),e.port).position,0x00dce0,9,{candidate:true});}
 }
@@ -130,7 +137,7 @@ function finishSnap(){
 
 // Inspector and selection state are independent of rendered geometry.
 function setSelection(ids,joint=null){finishLengthEdits();personFeedback();selected=new Set(ids);selectedJoint=joint;pickedPorts=[];refresh();}
-function attach(){gizmo.detach();if(selected.size&&(tool==='translate'||tool==='move-piece'||tool==='rotate')){pivot.position.copy(center(selected));pivot.quaternion.identity();pivot.updateMatrixWorld(true);gizmo.setMode(tool==='move-piece'?'translate':tool);gizmo.setTranslationSnap($('#grid-snap').checked?25:null);gizmo.setRotationSnap(null);gizmo.attach(pivot);}}
+function attach(){if(!selected.size)activeGizmo=null;gizmo.detach();gizmo.axis=null;gizmo.enabled=mode==='move'&&!!activeGizmo&&!!selected.size&&!placement;if(gizmo.enabled){pivot.position.copy(center(selected));pivot.quaternion.identity();pivot.updateMatrixWorld(true);gizmo.setMode(activeGizmo);gizmo.setTranslationSnap($('#grid-snap').checked?25:null);gizmo.setRotationSnap(null);gizmo.attach(pivot);}workspace.dataset.gizmo=activeGizmo||'none';updateCursor();}
 function fields(container,prefix){for(const axis of ['x','y','z']){const label=document.createElement('label');label.textContent=axis.toUpperCase();const input=document.createElement('input');input.type='number';input.step=prefix==='position'?'1':'5';input.id=`${prefix}-${axis}`;input.setAttribute('aria-label',`${prefix} ${axis.toUpperCase()}`);label.append(input);$(container).append(label);input.addEventListener('change',()=>numericTransform(prefix,axis,input));}}
 fields('#position-fields','position');fields('#rotation-fields','rotation');
 function showSelectedPieces(list,joint){
@@ -145,7 +152,7 @@ function inspector(){
   $('#select-assembly').hidden=!list.some(p=>p.type!=='person');$('#transform-section').hidden=!list.length;
   if(list.length){const p=list[0],e=new THREE.Euler().setFromQuaternion(quat(p.q),'XYZ');['x','y','z'].forEach((a,i)=>{showLengthInput($(`#position-${a}`),p.p[i]);$(`#rotation-${a}`).value=round(THREE.MathUtils.radToDeg(e[a]));});$('#assembly-note').textContent=`${moves.size} pieces will move${moves.size>list.length?` · ${moves.size-list.length} connected companions highlighted in amber`:''}. Fields refer to the first selected piece.`;}
   $('#length-section').hidden=single?.type!=='tube';
-  if(single?.type==='tube'){const plan=model.lengthPlan(single.id);showLengthInput($('#length'),single.length);$('#length-slider').value=single.length/scale();$('#length').disabled=$('#length-slider').disabled=!!plan.locked;$('#length-note').textContent=plan.locked?plan.reason:plan.fixed===null?'Physical cut length. Free tube resizes about its centre.':plan.side.size?'End 1 stays fixed. The assembly on end 2 translates with the new length.':`Connected end ${plan.fixed+1} stays fixed. The free end moves.`;$('#detach-blocking').hidden=!plan.locked;$('#detach-blocking').onclick=()=>{selectedJoint=plan.joint;setTool('joints');inspector();$('#detach').scrollIntoView({block:'nearest'});};}
+  if(single?.type==='tube'){const plan=model.lengthPlan(single.id);showLengthInput($('#length'),single.length);$('#length-slider').value=single.length/scale();$('#length').disabled=$('#length-slider').disabled=!!plan.locked;$('#length-note').textContent=plan.locked?plan.reason:plan.fixed===null?'Physical cut length. Free tube resizes about its centre.':plan.side.size?'End 1 stays fixed. The assembly on end 2 translates with the new length.':`Connected end ${plan.fixed+1} stays fixed. The free end moves.`;$('#detach-blocking').hidden=!plan.locked;$('#detach-blocking').onclick=()=>{setMode('interact');selectedJoint=plan.joint;showOverlays();inspector();$('#detach').scrollIntoView({block:'nearest'});};}
   $('#person-section').hidden=single?.type!=='person';
   if(single?.type==='person')showPersonControls(single);
   $('#group-length-section').hidden=list.length<2||list.some(p=>p.type==='person');
@@ -157,7 +164,7 @@ function inspector(){
     $('#group-length-note').textContent=plan.locked?unitText(plan.reason):`Same signed adjustment to each starting cut; unequal lengths stay unequal. ${plan.anchors.length?`In each connected group, the attached section with the lowest endpoint along the tube axis toward positive ${plan.axisLabel} stays fixed (ties: stable piece ID). Anchor section${plan.anchors.length>1?'s':''}: ${plan.anchors.map(id=>id.slice(0,8)).join(', ')}. Other sections translate rigidly.`:''} Free tubes keep their centres. Escape cancels; release, Enter or blur completes one undoable edit.`;
   }
   for(const group of $$('.value-adjustments'))for(const button of group.querySelectorAll('button'))button.disabled=$('#'+group.dataset.input).disabled;
-  $('#ports-section').hidden=!list.some(p=>p.type!=='person')&&!joint;$('#ports').replaceChildren();
+  $('#ports-section').hidden=!list.some(p=>p.type!=='person')&&!joint&&!pickedPorts.length;$('#ports').replaceChildren();
   for(const p of list) localPorts(p).forEach((def,i)=>{
     const connection=model.connections.find(c=>[c.a,c.b].some(e=>e.id===p.id&&e.port===i));const row=document.createElement('div');row.className='port-row';const button=document.createElement('button');button.textContent=`${list.length>1?CATALOG[p.type].name+' · ':''}End ${i+1} · ${def.type}${connection?' · joined':''}`;button.setAttribute('aria-pressed',pickedPorts.some(e=>e.id===p.id&&e.port===i));button.onclick=()=>{if(connection){selectedJoint=connection.id;inspector();showOverlays();}else pickPort({id:p.id,port:i});};row.append(button);$('#ports').append(row);
   });
@@ -165,7 +172,7 @@ function inspector(){
   $('#connect').hidden=pickedPorts.length!==2&&!(list.length===2&&list.every(p=>p.type!=='tube'&&!CATALOG[p.type].reference));
   $('#connect').textContent=list.length===2&&list.every(p=>p.type!=='tube'&&!CATALOG[p.type].reference)?'Connect with tube':'Connect selected ports';$('#detach').hidden=!joint;
 }
-function pickPort(endpoint){if(model.occupied(endpoint.id,endpoint.port)){status('This port is occupied. Select and detach its joint first.',true);return;}selectedJoint=null;const i=pickedPorts.findIndex(e=>e.id===endpoint.id&&e.port===endpoint.port);if(i>=0)pickedPorts.splice(i,1);else{if(pickedPorts.length===2)pickedPorts=[];pickedPorts.push(endpoint);}inspector();showOverlays();status(pickedPorts.length===2?'Connect selected ports to align the assemblies.':'Port selected. Shift-select another piece, or choose a second port in Joints mode.');}
+function pickPort(endpoint){if(model.occupied(endpoint.id,endpoint.port)){status('This port is occupied. Select and detach its joint first.',true);return;}selectedJoint=null;const i=pickedPorts.findIndex(e=>e.id===endpoint.id&&e.port===endpoint.port);if(i>=0)pickedPorts.splice(i,1);else{if(pickedPorts.length===2)pickedPorts=[];pickedPorts.push(endpoint);}inspector();showOverlays();status(pickedPorts.length===2?'Connect selected ports to align the assemblies.':'Port selected. Shift-select another piece, or choose a second port in Interact mode.');}
 function round(n){return Math.round(n*1000)/1000;}
 function summary(){const {rows,total,count:pieces,references}=model.materials();$('#summary').replaceChildren();if(!rows.length)$('#summary').textContent='Your cut list will appear here.';for(const rowData of rows){const {type,length,count}=rowData;const row=document.createElement('div');row.className='summary-row';const label=document.createElement('span'),value=document.createElement('b');label.textContent=type==='tube'?`Tube · ${lengthText(length)}`:materialName(rowData);value.textContent=`× ${count}`;row.append(label,value);$('#summary').append(row);}$('#total-length').textContent=lengthText(total);$('#summary-count').textContent=`${pieces} pieces`;$('#reference-count').hidden=!references;$('#reference-count').textContent=`Scale references: ${references} · excluded from construction materials and template dimensions.`;$('#download-pdf').disabled=pdfExporting||!model.pieces.length;}
 function refresh(){if(placement)placementPorts=placement.type==='person'?[]:placementTargets(model);updateInstructions();sync();inspector();summary();attach();showOverlays();$('#undo').disabled=!undo.length;$('#redo').disabled=!redo.length;$('#paste').disabled=!clipboard;$('#copy').disabled=!selected.size;$('#delete').disabled=!selected.size&&!selectedJoint;$('#save-state').textContent=storageOK?'Saved on this device':'Save JSON to keep your work';}
@@ -173,12 +180,15 @@ function updateInstructions(){
   const degrees=`${rotationIncrement}°`;
   $$('[data-turn]').forEach(b=>{const axis=b.dataset.turn;b.textContent=b.dataset.rotationLabel?`${b.dataset.rotationLabel} +${degrees} (${axis==='y'?'Q':'E'})`:`${axis.toUpperCase()} +${degrees}`;b.title=`Rotate around world ${axis.toUpperCase()} by ${degrees}`;b.disabled=!placement&&!selected.size;});
   $('#placement-bar').textContent=placement?.type==='person'?`Person · scale reference · working-plane placement · Q/E: rotate ${degrees} · Esc: cancel`:`Aim within ${SNAP_PIXELS} screen px of a free port · move away to place freely · Q/E: rotate ${degrees} · Esc: cancel`;
-  $('#movement-bar').hidden=tool!=='move-piece'||!!placement;
-  workspace.dataset.mode=placement?'placement':tool;
+  workspace.dataset.mode=placement?'placement':mode;
+  $('#viewport-instructions').textContent=mode==='move'?'Pan: left / middle drag · Orbit: right drag · Zoom: scroll · T/R: gizmos':'Empty drag: marquee · Orbit: right drag · Pan: middle drag · Zoom: scroll · J: joint overlays';
+  updateCursor();
 }
-function setTool(next){cancelInteraction();if(placement)cancelPlacement();tool=next;$$('[data-tool]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tool===tool||(tool==='move-piece'&&b.dataset.tool==='translate')));attach();showOverlays();updateInstructions();canvas.style.cursor=tool==='marquee'?'crosshair':tool==='move-piece'?'grab':'default';status(({select:'Click selects · Shift-click toggles · left drag pans · right drag orbits · double-click a piece to move.',translate:'Drag an axis handle to move. Double-click a piece for plane movement. Q/E rotate.', 'move-piece':'Piece movement mode · drag a highlighted piece on the working plane · Q/E rotate · Esc or Select exits.',rotate:'Drag a world-axis ring: magnetic angles catch within 3° and hold through 5°. Keep dragging beyond the catch for free rotation. Q/E use Rotation increment; connected pieces rotate together.',marquee:'Left drag selects pieces whose centres are inside the rectangle. Shift adds to selection.',joints:'Click cyan joint markers to inspect and detach. Free port markers can be paired.'})[tool]);}
+function updateCursor(){canvas.style.cursor=placement?'crosshair':pointerGesture?.moved&&pointerGesture.owner==='camera'?'grabbing':pointerGesture?.owner==='marquee'?'crosshair':gizmo.enabled&&gizmo.axis?'pointer':mode==='move'?'grab':'default';}
+function setMode(next){if(!['move','interact'].includes(next))return;cancelInteraction();if(placement)cancelPlacement();mode=next;activeGizmo=null;jointOverlaysVisible=next==='interact';$$('[data-mode-button]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.modeButton===mode));attach();showOverlays();updateInstructions();status(mode==='move'?'Move · left drag pans · right drag orbits · click selects · Shift-click toggles · T/R toggle translation/rotation handles.':'Interact · click pieces or joint markers · drag empty space to select piece centres · Shift adds · J toggles joint overlays · right drag orbits.');}
+function toggleGizmo(next){if(mode!=='move'||!selected.size)return;activeGizmo=activeGizmo===next?null:next;attach();updateCursor();status(activeGizmo==='translate'?'Translation handles · drag a handle to move the connected selection · T hides · R switches to rotation.':activeGizmo==='rotate'?'Rotation rings · magnetic angles catch within 3° and hold through 5° · R hides · T switches to translation.':'Gizmo hidden · left drag pans · right drag orbits.');}
 function rotateDiscrete(axis){
-  if((transaction||pointerGesture||gizmo.dragging)&&!placement&&!directDrag&&!baseTransform)return;
+  if((transaction||pointerGesture||gizmo.dragging)&&!placement&&!baseTransform)return;
   const rotation=new THREE.Quaternion().setFromAxisAngle(vec(axis==='x'?[1,0,0]:axis==='y'?[0,1,0]:[0,0,1]),THREE.MathUtils.degToRad(rotationIncrement));
   if(placement){
     // Intent is never fed back from automatic alignment. Reproject the requested
@@ -188,11 +198,10 @@ function rotateDiscrete(axis){
     if(placementPointer)updatePlacement(placementPointer,false);else{previewPlacement();showOverlays();}
     return;
   }
-  if(directDrag||baseTransform){
+  if(baseTransform){
     begin();
-    if(directDrag){const base=new Design(directDrag.base);base.transform(directDrag.ids,rotation,directDrag.pivot);directDrag.base=base.data();directDrag.moved=true;model.transform(directDrag.ids,rotation,centerFrom(model,selected));}
-    else {const base=new Design(baseTransform);base.transform(activeIds,rotation,centerFrom(base,selected));baseTransform=base.data();const origin=centerFrom(base,selected);model=base;model.transform(activeIds,pivot.quaternion,origin,pivot.position.clone().sub(origin));}
-    sync();findCandidate(directDrag?.ids||activeIds);return;
+    const base=new Design(baseTransform);base.transform(activeIds,rotation,centerFrom(base,selected));baseTransform=base.data();const origin=centerFrom(base,selected);model=base;model.transform(activeIds,pivot.quaternion,origin,pivot.position.clone().sub(origin));
+    sync();findCandidate(activeIds);return;
   }
   if(selected.size)action(()=>model.transform(expanded(),rotation,center(selected)),`Rotated the connected selection around world ${axis.toUpperCase()} by ${rotationIncrement}°.`);
 }
@@ -210,7 +219,7 @@ gizmo.addEventListener('dragging-changed',e=>{
     // Match TransformControls' in-plane fallback exactly. Its ordinary world
     // X/Y/Z handles already supply continuous, unbounded raw angles.
     const axis=({X:[1,0,0],Y:[0,1,0],Z:[0,0,1]})[gizmo.axis];
-    rotationDrag=tool==='rotate'&&gizmo.axis!=='XYZE'?new MagneticRotation({wrapped:gizmo.axis==='E'||!!axis&&vec(axis).cross(gizmo.eye).lengthSq()===0}):null;
+    rotationDrag=activeGizmo==='rotate'&&gizmo.axis!=='XYZE'?new MagneticRotation({wrapped:gizmo.axis==='E'||!!axis&&vec(axis).cross(gizmo.eye).lengthSq()===0}):null;
   }
   else{
     rotationDrag=null;
@@ -270,76 +279,102 @@ function updatePlacement(event,retainSource=true){
   placement.p=connection?[...connection.p]:[...placement.freeP];placement.q=connection?[...connection.q]:[...placement.intentQ];
   previewPlacement();showOverlays();status(placement.type==='person'?'Person · free scale reference · click or release to place; overlaps allowed.':connection?'Connection preview · click or release to connect exactly as shown · Q/E: change orientation.':'Free placement · aim near a compatible connection to snap · click or release to place.');return true;
 }
-function commitPlacement(){const spec=clone(placement);cancelPlacement();action(()=>{const piece=model.add(spec.type,spec.p,spec.length,spec.q);if(spec.connection)model.connect({id:piece.id,port:spec.connection.source},spec.connection.target,false);selected=new Set([piece.id]);selectedJoint=null;},spec.connection?'Placed and connected.':'Piece placed. Double-click it for movement mode; Q/E rotate the selection.');}
+function commitPlacement(){const spec=clone(placement);cancelPlacement();action(()=>{const piece=model.add(spec.type,spec.p,spec.length,spec.q);if(spec.connection)model.connect({id:piece.id,port:spec.connection.source},spec.connection.target,false);selected=new Set([piece.id]);selectedJoint=null;},spec.connection?'Placed and connected.':'Piece placed. T/R toggle handles in Move; Q/E rotate the selection.');}
 
 function cancelPlacement(){placement=null;placementPointer=null;placementPorts=[];placementMesh=null;ghost.visible=true;delete workspace.dataset.connection;candidate=null;clearGhost();$('#placement-bar').hidden=true;$('#placement-guide').setAttribute('hidden','');orbit.enabled=true;canvas.style.cursor='default';showOverlays();$('#empty').hidden=!!model.pieces.length;attach();updateInstructions();}
 function hitPiece(event){setRay(event);const hit=ray.intersectObjects(parts.children,true)[0];if(!hit)return null;let o=hit.object;while(o&&!o.userData.id)o=o.parent;return o?.userData.id||null;}
 function hitOverlay(event){setRay(event);return ray.intersectObjects(overlays.children,false).find(h=>!h.object.userData.candidate)?.object.userData;}
 
-// Capture assigns one owner before OrbitControls / TransformControls see a gesture.
-// Camera input stays with OrbitControls, but sub-threshold motion never reaches it.
+// One owner for the whole gesture, decided from a fresh pointer-down hit test.
+// Camera press state is established immediately, but motion is withheld until
+// the threshold. The r170 adapter's modifier swap is suppressed so right always
+// orbits and left/middle always pan. No geometry is changed by camera input.
+function cameraPointer(e){return {pointerId:e.pointerId,pointerType:'mouse',button:e.button,clientX:e.clientX,clientY:e.clientY,pageX:e.pageX,pageY:e.pageY,ctrlKey:false,metaKey:false,shiftKey:false};}
+function gizmoPointer(e,button=e.button){setRay(e);return {x:pointer.x,y:pointer.y,button};}
+function releaseGesture(g){
+  if(!g)return;
+  if(g.owner==='camera')orbit._onPointerUp({pointerId:g.id});
+  if(canvas.hasPointerCapture(g.id))canvas.releasePointerCapture(g.id);
+}
 function cancelInteraction(){
-  if(pointerGesture)pointerGesture.cancelled=true;
+  const g=pointerGesture;pointerGesture=null;
   cancelledGesture=true;baseTransform=null;rotationDrag=null;sliderBase=null;groupEdit=null;groupCancelled=true;groupRangeKey=null;groupRangePointer=null;personEdit=null;personCancelled=true;personRangeKey=null;personRangePointer=null;
   if(transaction){restore(transaction);transaction=null;}
   if(gizmo.dragging)gizmo.pointerUp({button:0});
-  directDrag=null;marquee=null;$('#marquee-box').hidden=true;candidate=null;clearGhost();orbit.enabled=!placement;refresh();
+  releaseGesture(g);
+  marquee=null;$('#marquee-box').hidden=true;candidate=null;clearGhost();orbit.enabled=!placement;refresh();
 }
-function clickSelection(e){const id=hitPiece(e);if(id){const next=e.shiftKey?new Set(selected):new Set();if(e.shiftKey&&next.has(id))next.delete(id);else next.add(id);setSelection(next);}else if(!e.shiftKey)setSelection([]);}
-canvas.addEventListener('contextmenu',e=>e.preventDefault());
+function clickSelection(g){const id=g.piece;if(id&&model.get(id)){const next=g.shift?new Set(selected):new Set();if(g.shift&&next.has(id))next.delete(id);else next.add(id);setSelection(next);}else setSelection([]);}
+workspace.addEventListener('contextmenu',e=>e.preventDefault());
 canvas.addEventListener('pointerdown',e=>{
-  if(pointerGesture){e.stopImmediatePropagation();return;}
-  if(e.button!==0)return;
+  e.stopImmediatePropagation();
+  if(pointerGesture||![0,1,2].includes(e.button))return;
+  if(placement&&e.button!==0)return;
   canvas.focus();cancelledGesture=false;
   movementPointer={x:e.clientX,y:e.clientY};
-  const owner=placement?'placement':gizmo.axis&&gizmo.object?'gizmo':tool==='marquee'?'marquee':tool==='joints'?'joint':tool==='move-piece'&&!e.shiftKey&&hitPiece(e)?'piece':e.shiftKey?'click':'camera';
-  pointerGesture={owner,id:e.pointerId,x:e.clientX,y:e.clientY,moved:false,cancelled:false};
-  if(owner==='camera'||owner==='gizmo')return;
-  orbit.enabled=false;
-  e.stopImmediatePropagation();canvas.setPointerCapture(e.pointerId);
-  if(owner==='marquee'){const r=canvas.getBoundingClientRect();marquee={x:e.clientX-r.left,y:e.clientY-r.top,shift:e.shiftKey};}
-  if(owner==='piece'){
-    const id=hitPiece(e);if(!expanded().has(id))setSelection([id]);
-    const plane=workPlane(vec(model.get(id).p)),start=planePoint(e,plane,false);
-    if(start)directDrag={plane,start,base:clone(model.data()),ids:expanded(),pivot:center(selected),moved:false};
-    else status('Working plane is edge-on. Choose a different plane or camera view.',true);
+  let owner='camera',overlay=null,piece=null;
+  if(placement)owner='placement';
+  else if(e.button===0){
+    // Recompute picker matrices and hover at the pressed position. Never use
+    // an axis left over from an earlier pointermove (or the previous gizmo).
+    scene.updateMatrixWorld(true);camera.updateMatrixWorld(true);
+    if(gizmo.enabled){gizmo.pointerHover(gizmoPointer(e));if(gizmo.axis)owner='gizmo';}
+    if(owner!=='gizmo'){
+      overlay=hitOverlay(e);piece=overlay?null:hitPiece(e);
+      if(mode==='interact')owner=overlay||piece?'click':'marquee';
+    }
   }
+  const g=pointerGesture={owner,id:e.pointerId,button:e.button,x:e.clientX,y:e.clientY,moved:false,shift:e.shiftKey,overlay,piece};
+  if(owner==='camera'){
+    orbit.enabled=true;orbit._onPointerDown(cameraPointer(e));
+  }else{
+    orbit.enabled=false;canvas.setPointerCapture(e.pointerId);
+    if(owner==='gizmo')gizmo.pointerDown(gizmoPointer(e));
+    if(owner==='marquee'){const r=canvas.getBoundingClientRect();marquee={x:e.clientX-r.left,y:e.clientY-r.top,shift:e.shiftKey};}
+  }
+  updateCursor();
 },true);
 canvas.addEventListener('pointermove',e=>{
+  e.stopImmediatePropagation();
   movementPointer={x:e.clientX,y:e.clientY};
   const g=pointerGesture;
-  if(g&&g.id===e.pointerId){
+  if(g){
+    if(g.id!==e.pointerId)return;
     g.moved ||= Math.hypot(e.clientX-g.x,e.clientY-g.y)>=DRAG_THRESHOLD;
-    if(g.owner!=='camera'&&g.owner!=='gizmo'||!g.moved)e.stopImmediatePropagation();
-    if(g.cancelled)return;
-    if(g.owner==='camera'||g.owner==='gizmo'||!g.moved)return;
+    updateCursor();
+    if(!g.moved)return;
+    if(g.owner==='camera'){orbit._onPointerMove(cameraPointer(e));if(g.button===2)$('#view-label').textContent=camera.isPerspectiveCamera?'Perspective':'Orthographic';return;}
+    if(g.owner==='gizmo'){gizmo.pointerMove(gizmoPointer(e,-1));return;}
     if(marquee){const r=canvas.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,b=$('#marquee-box');b.hidden=false;Object.assign(b.style,{left:Math.min(x,marquee.x)+'px',top:Math.min(y,marquee.y)+'px',width:Math.abs(x-marquee.x)+'px',height:Math.abs(y-marquee.y)+'px'});return;}
-    if(directDrag){const point=planePoint(e,directDrag.plane,false);if(point){begin();const delta=point.sub(directDrag.start);if($('#grid-snap').checked)delta.toArray().forEach((v,i)=>delta.setComponent(i,Math.round(v/25)*25));directDrag.moved=true;model=new Design(directDrag.base);model.transform(directDrag.ids,undefined,undefined,delta);sync();findCandidate(directDrag.ids);}return;}
+    if(g.owner!=='placement')return;
   }
   if(placement){updatePlacement(e);return;}
-  if(gizmo.dragging)return;const id=hitPiece(e);if(id!==hovered){hovered=id;paint();}
+  if(gizmo.enabled){scene.updateMatrixWorld(true);gizmo.pointerHover(gizmoPointer(e));updateCursor();}
+  const id=hitPiece(e);if(id!==hovered){hovered=id;paint();}
 },true);
 canvas.addEventListener('pointerleave',()=>{hovered=null;paint();});
 canvas.addEventListener('pointerup',e=>{
-  const g=pointerGesture;if(e.button!==0||!g||g.id!==e.pointerId)return;
+  e.stopImmediatePropagation();
+  const g=pointerGesture;if(!g||g.id!==e.pointerId||g.button!==e.button)return;
+  g.moved ||= Math.hypot(e.clientX-g.x,e.clientY-g.y)>=DRAG_THRESHOLD;
   pointerGesture=null;
-  doubleClickEligible=!g.cancelled&&!g.moved&&['camera','click','piece'].includes(g.owner);
-  const owned=g.owner!=='camera'&&g.owner!=='gizmo';if(owned)e.stopImmediatePropagation();
-  if(!g.cancelled){
-    if(g.owner==='placement'&&placement){if(!g.moved&&updatePlacement(e))commitPlacement();}
-    else if(marquee){const r=canvas.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,next=marquee.shift?new Set(selected):new Set();if(g.moved)for(const p of model.pieces){const v=vec(p.p).project(camera),sx=(v.x+1)/2*r.width,sy=(1-v.y)/2*r.height;if(v.z>=-1&&v.z<=1&&sx>=Math.min(x,marquee.x)&&sx<=Math.max(x,marquee.x)&&sy>=Math.min(y,marquee.y)&&sy<=Math.max(y,marquee.y))next.add(p.id);}marquee=null;$('#marquee-box').hidden=true;setSelection(next);}
-    else if(directDrag){try{if(directDrag.moved){finishSnap();commit('Moved the connected selection. Piece movement mode remains active.');}}catch(error){restore(transaction);transaction=null;refresh();status(error.message,true);}directDrag=null;}
-    else if(!g.moved&&g.owner!=='gizmo'){
-      const overlay=g.owner==='joint'?hitOverlay(e):null;
-      if(overlay?.joint){selectedJoint=overlay.joint;selected.clear();refresh();}else if(overlay?.endpoint)pickPort(overlay.endpoint);else clickSelection(e);
-    }
+  // Finish the control before selection can detach or retarget its pivot.
+  if(g.owner==='gizmo')gizmo.pointerUp({button:0});
+  releaseGesture(g);
+  if(g.owner==='placement'&&placement){if(!g.moved&&updatePlacement(e))commitPlacement();}
+  else if(marquee){
+    const r=canvas.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,next=marquee.shift?new Set(selected):new Set();
+    if(g.moved)for(const p of model.pieces){const v=vec(p.p).project(camera),sx=(v.x+1)/2*r.width,sy=(1-v.y)/2*r.height;if(v.z>=-1&&v.z<=1&&sx>=Math.min(x,marquee.x)&&sx<=Math.max(x,marquee.x)&&sy>=Math.min(y,marquee.y)&&sy<=Math.max(y,marquee.y))next.add(p.id);}
+    marquee=null;$('#marquee-box').hidden=true;setSelection(g.moved?next:[]);
+  }else if(e.button===0&&!g.moved&&g.owner!=='gizmo'){
+    if(g.overlay?.joint)setSelection([],g.overlay.joint);
+    else if(g.overlay?.endpoint)pickPort(g.overlay.endpoint);
+    else clickSelection(g);
   }
-  if(owned&&canvas.hasPointerCapture(e.pointerId))canvas.releasePointerCapture(e.pointerId);
-  if(owned)orbit.enabled=!placement;
+  orbit.enabled=!placement;updateCursor();
 },true);
-canvas.addEventListener('dblclick',e=>{if(!doubleClickEligible||e.button!==0||placement||pointerGesture||tool==='marquee'||tool==='joints'||gizmo.dragging)return;const id=hitPiece(e);if(id){setSelection([id]);setTool('move-piece');}});
-canvas.addEventListener('pointercancel',()=>{cancelInteraction();pointerGesture=null;});
-canvas.addEventListener('lostpointercapture',()=>{if(pointerGesture){cancelInteraction();pointerGesture=null;}});
+canvas.addEventListener('pointercancel',e=>{e.stopImmediatePropagation();if(pointerGesture?.id===e.pointerId)cancelInteraction();},true);
+canvas.addEventListener('lostpointercapture',e=>{if(pointerGesture?.id===e.pointerId)cancelInteraction();});
 workspace.addEventListener('dragover',e=>{if(placement){e.preventDefault();e.dataTransfer.dropEffect='copy';updatePlacement(e);}});
 workspace.addEventListener('drop',e=>{e.preventDefault();if(placement&&updatePlacement(e))commitPlacement();});
 
@@ -480,7 +515,7 @@ for(const group of $$('.value-adjustments'))group.addEventListener('click',event
   input.dispatchEvent(new Event('input',{bubbles:true}));
   input.dispatchEvent(new Event('change',{bubbles:true}));
 });
-$$('[data-tool]').forEach(b=>b.onclick=()=>setTool(b.dataset.tool));
+$$('[data-mode-button]').forEach(b=>b.onclick=()=>setMode(b.dataset.modeButton));
 $$('[data-turn]').forEach(b=>b.onclick=()=>rotateDiscrete(b.dataset.turn));
 $('#rotation-increment').onchange=e=>{const custom=e.target.value==='custom';$('#rotation-custom-label').hidden=!custom;if(custom){$('#rotation-custom').focus();}else setRotationIncrement(Number(e.target.value));};
 $('#rotation-custom').onchange=e=>setRotationIncrement(e.target.valueAsNumber);
@@ -512,7 +547,7 @@ function connectSelected(){
 }
 $('#detach').onclick=detach;$('#connect').onclick=connectSelected;
 $('#select-all').onclick=()=>setSelection(model.pieces.map(p=>p.id));$('#clear').onclick=()=>setSelection([]);$('#select-assembly').onclick=()=>setSelection(expanded());
-$('#start').onclick=()=>startPlacement('tube');$('#grid-snap').onchange=attach;$('#port-snap').onchange=()=>{candidate=null;if(placement){if(placementPointer)updatePlacement(placementPointer);else previewPlacement();}else if(directDrag||baseTransform)findCandidate(directDrag?.ids||activeIds);else{clearGhost();showOverlays();}};
+$('#start').onclick=()=>startPlacement('tube');$('#grid-snap').onchange=attach;$('#port-snap').onchange=()=>{candidate=null;if(placement){if(placementPointer)updatePlacement(placementPointer);else previewPlacement();}else if(baseTransform)findCandidate(activeIds);else{clearGhost();showOverlays();}};
 $('#help-toggle').onclick=()=>{$('#help').showModal();$('#help-toggle').setAttribute('aria-expanded','true');};$('#help-close').onclick=()=>$('#help').close();$('#help').addEventListener('close',()=>$('#help-toggle').setAttribute('aria-expanded','false'));
 
 // Persistence is versioned and strictly validated before replacement.
@@ -526,8 +561,8 @@ $('#load-template').onclick=()=>{
   try{incoming=validate(buildTemplate(t?.id).data());}catch(error){status('Could not load template: '+error.message,true);return;}
   if(!mayReplace())return;
   // Roll back pending gestures before taking the single replacement snapshot.
-  cancelInteraction();cancelPlacement();setTool('select');
-  action(()=>{model=incoming;selected.clear();selectedJoint=null;pickedPorts=[];hovered=null;placementPointer=null;pointerGesture=null;doubleClickEligible=false;},`Loaded ${t.name}. ${t.dimensions} Undo restores the previous design.`);
+  cancelInteraction();cancelPlacement();setMode('move');
+  action(()=>{model=incoming;selected.clear();selectedJoint=null;pickedPorts=[];hovered=null;placementPointer=null;pointerGesture=null;},`Loaded ${t.name}. ${t.dimensions} Undo restores the previous design.`);
   frame();
 };
 $('#export').onclick=()=>{try{const data=JSON.stringify(model.data(),null,2),blob=new Blob([data],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='pvc-design.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);exported=JSON.stringify(model.data());status('Design exported as pvc-design.json.');}catch(error){status('Could not export JSON: '+error.message,true);}};
@@ -558,7 +593,10 @@ function frame(){const ids=selected.size?expanded():new Set(model.pieces.map(p=>
   if(camera.isPerspectiveCamera)camera.position.copy(target).addScaledVector(dir,radius/Math.sin(THREE.MathUtils.degToRad(camera.fov/2))*1.25/Math.min(aspect,1));
   else{camera.position.copy(target).addScaledVector(dir,5000);const half=radius*1.3/Math.min(aspect,1);camera.top=half;camera.bottom=-half;camera.left=-half*aspect;camera.right=half*aspect;camera.zoom=1;camera.updateProjectionMatrix();}orbit.update();}
 $('#frame').onclick=frame;
-$('#camera').onchange=e=>{const view=e.target.value,target=orbit.target.clone();camera=view==='perspective'?cameraPerspective:cameraOrtho;orbit.object=camera;gizmo.camera=camera;orbit.enableRotate=view==='perspective';camera.up.set(0,1,0);if(view==='top')camera.up.set(0,0,-1);const d=({perspective:[1,.8,1],top:[0,1,0],front:[0,0,1],side:[1,0,0]})[view];camera.position.copy(target).addScaledVector(vec(d).normalize(),2000);camera.lookAt(target);resize();orbit.update();frame();$('#view-label').textContent=e.target.selectedOptions[0].textContent;};
+$('#camera').onchange=e=>{const view=e.target.value,target=orbit.target.clone();camera=view==='perspective'?cameraPerspective:cameraOrtho;orbit.object=camera;gizmo.camera=camera;orbit.enableRotate=true;camera.up.set(0,1,0);if(view==='top')camera.up.set(0,0,-1);
+  // r170 caches the camera-up frame at construction. Rebase it for presets
+  // so a top view can orbit immediately instead of getting stuck at a pole.
+  orbit._quat.setFromUnitVectors(camera.up,vec([0,1,0]));orbit._quatInverse.copy(orbit._quat).invert();const d=({perspective:[1,.8,1],top:[0,1,0],front:[0,0,1],side:[1,0,0]})[view];camera.position.copy(target).addScaledVector(vec(d).normalize(),2000);camera.lookAt(target);resize();orbit.update();frame();$('#view-label').textContent=e.target.selectedOptions[0].textContent;};
 function orientation(){const inverse=camera.quaternion.clone().invert(),lines=$('#axis-lines');lines.replaceChildren();for(const [axis,label,color] of [[[1,0,0],'X','#c45b55'],[[0,1,0],'Y','#479a69'],[[0,0,1],'Z','#558dc7']]){const v=vec(axis).applyQuaternion(inverse),x=42+v.x*27,y=42-v.y*27;const line=document.createElementNS('http://www.w3.org/2000/svg','line');for(const [k,val] of Object.entries({x1:42,y1:42,x2:x,y2:y,stroke:color,'stroke-width':2}))line.setAttribute(k,val);const text=document.createElementNS(line.namespaceURI,'text');text.setAttribute('x',x-4);text.setAttribute('y',y-5);text.setAttribute('fill',color);text.setAttribute('font-size',11);text.textContent=label;lines.append(line,text);}}
 // Capture static labels once; always convert their original millimetre text.
 const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
@@ -569,15 +607,23 @@ window.addEventListener('keydown',e=>{
   if((e.target.closest?.('input,textarea,select')||e.target.isContentEditable)||$('#help').open)return;const key=e.key.toLowerCase(),mod=e.ctrlKey||e.metaKey;
   if(key==='shift'){if(!e.repeat)shiftAlone=!mod&&!e.altKey&&!pointerGesture&&!transaction&&!placement;return;}
   shiftAlone=false;
-  if((pointerGesture||gizmo.dragging)&&key!=='escape'&&!(!mod&&['q','e'].includes(key))){e.preventDefault();return;}
+  if((pointerGesture||gizmo.dragging)&&key!=='escape'&&!(!mod&&!e.altKey&&['q','e'].includes(key))){e.preventDefault();return;}
   if(mod&&['c','v','z','y','a'].includes(key)){e.preventDefault();if(key==='c')$('#copy').click();if(key==='v')$('#paste').click();if(key==='z')history(e.shiftKey?'redo':'undo');if(key==='y')history('redo');if(key==='a')$('#select-all').click();return;}
-  if(key==='escape'){e.preventDefault();const moving=tool==='move-piece';if(placement){cancelInteraction();cancelPlacement();status('Placement cancelled.');}else if(transaction||pointerGesture||moving){cancelInteraction();if(moving)setTool('select');status('Transform cancelled; piece movement mode exited.');}else{setSelection([]);pickedPorts=[];showOverlays();}return;}
-  if(!mod&&(key==='q'||key==='e')){e.preventDefault();if(!e.repeat)rotateDiscrete(key==='q'?'y':'x');return;}
-  if(placement)return;if(key==='delete'||key==='backspace'){e.preventDefault();$('#delete').click();}if(key==='f')frame();if(key==='g')setTool('translate');if(key==='r')setTool('rotate');if(key==='v')setTool('select');
+  if(key==='escape'){e.preventDefault();if(placement){cancelInteraction();cancelPlacement();status('Placement cancelled.');}else if(transaction||pointerGesture||gizmo.dragging){cancelInteraction();status('Gesture cancelled; uncommitted geometry restored.');}else if(activeGizmo){activeGizmo=null;attach();updateCursor();status('Gizmo hidden.');}else{setSelection([]);pickedPorts=[];showOverlays();}return;}
+  if(mod||e.altKey)return;
+  if(key==='q'||key==='e'){e.preventDefault();if(!e.repeat)rotateDiscrete(key==='q'?'y':'x');return;}
+  if(placement)return;
+  if(['t','r','j'].includes(key)){
+    if(e.repeat||transaction)return;
+    if(key==='j'){if(mode==='interact'){jointOverlaysVisible=!jointOverlaysVisible;showOverlays();status(jointOverlaysVisible?'Joint overlays visible.':'Joint overlays hidden.');}}
+    else toggleGizmo(key==='t'?'translate':'rotate');
+    return;
+  }
+  if(key==='delete'||key==='backspace'){e.preventDefault();$('#delete').click();}if(key==='f')frame();
 });
 // Capture clicks anywhere, so Shift-click and modified shortcuts never detach.
 window.addEventListener('pointerdown',()=>{shiftAlone=false;},true);
-window.addEventListener('blur',()=>{shiftAlone=false;});
+window.addEventListener('blur',()=>{shiftAlone=false;if(pointerGesture||gizmo.dragging)cancelInteraction();});
 window.addEventListener('keyup',e=>{
   if(e.key!=='Shift')return;
   const alone=shiftAlone;shiftAlone=false;
