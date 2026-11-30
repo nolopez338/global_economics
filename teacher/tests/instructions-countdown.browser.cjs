@@ -45,8 +45,15 @@ const { chromium } = require('playwright');
         assert.equal(actual.shaking, shaking, time);
         assert.equal(actual.animation, shaking ? 'countdown-shake' : 'none', time);
         assert.equal(actual.scale, 'matrix(2, 0, 0, 2, 0, 0)', time);
-        assert.equal(actual.color, { green: 'rgb(145, 223, 154)', yellow: 'rgb(255, 224, 130)', red: 'rgb(255, 138, 128)' }[urgency]);
+        assert.equal(actual.color, { green: 'rgb(23, 96, 56)', yellow: 'rgb(128, 86, 0)', red: 'rgb(160, 49, 55)' }[urgency]);
       }
+      // Both selectable palettes preserve urgency semantics with readable colors.
+      await page.locator('#dark-mode-toggle').check();
+      for (const [time, color] of [['07:05:00', 'rgb(145, 223, 154)'], ['07:35:00', 'rgb(255, 224, 130)'], ['07:53:00', 'rgb(255, 138, 128)']]) {
+        await tickAt(time);
+        assert.equal((await state()).color, color);
+      }
+      await page.locator('#dark-mode-toggle').uncheck();
       await tickAt('07:54:30');
       await page.emulateMedia({ reducedMotion: 'reduce' });
       assert.equal((await state()).animation, 'none');

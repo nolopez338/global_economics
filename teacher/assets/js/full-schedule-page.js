@@ -220,15 +220,7 @@
     const section = document.createElement("section");
     section.className = "theme-toggle-section";
     section.setAttribute("aria-label", "Theme controls");
-    section.innerHTML = [
-      '<label class="theme-toggle" for="dark-mode-toggle">',
-      '  <span class="theme-toggle-label">Dark mode</span>',
-      '  <span class="theme-toggle-control">',
-      '    <input type="checkbox" id="dark-mode-toggle" aria-label="Toggle dark mode">',
-      '    <span class="theme-toggle-slider" aria-hidden="true"></span>',
-      "  </span>",
-      "</label>",
-    ].join("");
+    section.append(window.TeacherTheme.createSwitch());
     return section;
   };
 
