@@ -84,7 +84,7 @@ def worked(v,q,k):
         s=table('KKK',r'\textbf{Second minus initial}&\textbf{Calculation}&\textbf{Interpretation}',[
           [ht('CtwoPoint','Mean'),f"${F['b']}-{F['a']}={signed(r['dm'])}$ thousand COP",'Second sample mean is '+('higher.' if r['dm']>0 else 'lower.')],
           [ht('SSD','Sample SD'),f"${F['sb']}-{F['sa']}={signed(r['ds'])}$ thousand COP",'Second sample has greater numerical spread.'],
-          [ht('SP','Proportion'),f"$100({fmt(r['pb'])}-{fmt(r['pa'])})={signed(r['dp'])}$ percentage points",'Second sample has a larger condition share.']])
+          [ht('SP','Proportion'),f"${fmt(r['pb']*100)}\\%-{fmt(r['pa']*100)}\\%={signed(r['dp'])}$ percentage points",'Second sample has a larger condition share.']])
         s+=f"Both sample sizes remain {F['n']}; the selected units and descriptive statistics differ. Population membership, size, place, period, measurement and binary-condition definitions remain fixed. Therefore $\\mu$, $\\sigma$ and $p$ remain fixed, whether known or unknown. Random sampling variation can produce these differences; they do not establish a temporal change in population parameters. Learning the value of $\\mu$ later changes our knowledge, not the population mean itself.\n"
         return s
     if k==2:
@@ -108,7 +108,8 @@ def worked(v,q,k):
         return s.replace('\\n','\n')
     if k==3:
         s='The shared point estimate is $\\bar x='+ht('CtwoPoint',F['a'])+'$ thousand COP, the initial average '+c['measure']+'.\n'
-        for x in r['levels']:
+        for level_index,x in enumerate(r['levels']):
+            if q==2 and level_index==1:s+='\\clearpage\n'
             s+=r'\Needspace{20\baselineskip}'+'\n'+r'\textbf{'+fmt(x['c'])+r'\% confidence}'+'\n'
             s+=table(r'p{.10\linewidth}p{.17\linewidth}p{.32\linewidth}K',r'\textbf{Symbol}&\textbf{Concept}&\textbf{Calculation}&\textbf{Result and meaning in context}',[
               [r'$\CtwoPoint{\bar x}$',ht('CtwoPoint','Point estimate'),'$\\bar x='+F['a']+'$',F['a']+' thousand COP; estimated population mean.'],
@@ -282,6 +283,32 @@ def check_math_and_compare():
             offset=d['s'+label]*factor
             add('feasibility.offset.'+label,'multiply',['s'+label,'feasibility.root'],[d['s'+label],factor],offset)
             add('feasibility.positive.'+label,'compare_lt',['feasibility.offset.'+label,label],[offset,d[label]],offset<d[label])
+    for version,questions in comparisons.items():
+        for question in questions:
+            for key,row in question.items():
+                if key.startswith('given.') or key.startswith('category.') and row['operation']=='given':
+                    reason='Identify the supplied quantity in its corresponding population/sample or category role.'
+                elif key.startswith('proportion.'):
+                    reason='Divide the condition count by its sample size; convert the resulting share to percent when indicated.'
+                elif key.startswith('change.'):
+                    reason='Subtract the initial statistic from the second statistic for the same fixed population; subtract already converted percentages for percentage-point change, as in the original worked key.'
+                elif key.startswith('SE.'):
+                    reason='Use the known population SD and square root of the initial sample size to obtain the standard error.'
+                elif key.startswith('sampling.'):
+                    reason='Check that the within-study sampling fraction is negligible; express it in percent.'
+                elif 'subsequent.' in key:
+                    reason='Check the own-center interval against the same later-known mean, including endpoint equality; verify its procedure width and center where indicated.'
+                elif 'coverage.' in key:
+                    reason='Divide covering count by the subsequent-study total, then convert to percent; exclude the initial and comparison samples.'
+                elif 'error.' in key:
+                    reason='Subtract nominal confidence from observed coverage and take the absolute magnitude in percentage points.'
+                elif 'alpha' in key or 'tail' in key or 'critical' in key:
+                    reason='Use the confidence complement, equal tails and the supplied rounded standard normal cutoff.'
+                elif key.startswith('feasibility.'):
+                    reason='Unscored feasibility witness from the original key: maintain two equal sample groups or the three nested-coverage distance categories.'
+                else:
+                    reason='Maintain the original interval/category dependency: margin, separate endpoint, interval pair, width, or covering count as identified by this step.'
+                row['reasoning']=reason
     repeated=[];errors=[]
     for v in ('3','4'):
         for q,d in enumerate(DATA[v]):

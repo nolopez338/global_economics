@@ -58,11 +58,11 @@ DATA={
   dataset(240000,144,64,72,17,23,36,90,27,67,[98],[65,68,70,74,63])],
  '3':[
   dataset(500000,400,680,709,147,170,120,240,160,690,[99.9],[674,695,705,720,660,686,676,723,661,702]),
-  dataset(640000,256,196,185,103,117,112,208,112,201,[95,99.9],counts=[264,48,8]),
+  dataset(640000,256,196,185,103,117,112,208,112,201,[95,99.9],counts=[300,12,8]),
   dataset(320000,400,74,85,29,38,140,260,35,77,[99],[75,79,83,70,84])],
  '4':[
   dataset(960000,576,940,975,245,272,252,468,264,952,[96],[926,943,962,981,919,947,929,989,922,980]),
-  dataset(720000,576,278,261,178,197,180,504,192,286,[96,97],counts=[324,52,24]),
+  dataset(720000,576,278,261,178,197,180,504,192,286,[96,97],counts=[378,8,14]),
   dataset(256000,256,92,106,36,47,104,232,40,97,[99.9],[82,108,96,111,87])]
 }
 
@@ -105,8 +105,7 @@ def steps(d):
     add('proportion.B.percent','multiply',['proportion.B'],[r['pb'],100],r['pb']*100)
     add('change.mean','subtract',['b','a'],[d['b'],d['a']],r['dm'])
     add('change.SD','subtract',['sb','sa'],[d['sb'],d['sa']],r['ds'])
-    add('change.proportion.subtract','subtract',['proportion.B','proportion.A'],[r['pb'],r['pa']],r['pb']-r['pa'])
-    add('change.proportion.scale','multiply',['change.proportion.subtract'],[r['pb']-r['pa'],100],r['dp'])
+    add('change.proportion.subtract','subtract',['proportion.B.percent','proportion.A.percent'],[r['pb']*100,r['pa']*100],r['dp'])
     add('sampling.fraction.divide','divide',['n','N'],[d['n'],d['N']],d['n']/d['N'])
     add('sampling.fraction.scale','multiply',['sampling.fraction.divide'],[d['n']/d['N'],100],r['frac'])
     add('SE.root','sqrt',['n'],[d['n']],d['n'].sqrt())

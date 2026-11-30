@@ -55,6 +55,7 @@ def narratives(idx,c,m):
 
 GENERAL_C1=re.findall(r'\\item (.*?)\n',BASE_EXAM[BASE_EXAM.index(r'\textbf{C1 ---'):BASE_EXAM.index(r'\textbf{C2 ---')])
 GENERAL_C2=re.findall(r'\\item (.*?)\n',BASE_EXAM[BASE_EXAM.index(r'\textbf{C2 ---'):BASE_EXAM.index(r'\SubsectionBox{Meal')])
+GENERAL_C2=[p.replace('distinct-ticket','distinct-item') for p in GENERAL_C2]
 assert len(GENERAL_C1)==len(GENERAL_C2)==2
 def prompts(q,c,m,r):
  qty=m['quantities'][q-1]

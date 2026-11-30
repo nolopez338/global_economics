@@ -100,7 +100,7 @@ def render():
     for v in ('3','4'):
         for part in ('','_solution'):
             stem=f'{STEM}{part}_{v}';pdf=WORK/'build'/stem/(stem+'.pdf')
-            out=WORK/'renders'/stem;out.mkdir(parents=True,exist_ok=True)
+            out=WORK/'renders-final'/stem;out.mkdir(parents=True,exist_ok=True)
             cp=subprocess.run(['pdftoppm','-r','105','-png',str(pdf),str(out/'page')],capture_output=True,text=True)
             assert cp.returncode==0,cp.stderr
             pages=sorted(out.glob('page-*.png'))
