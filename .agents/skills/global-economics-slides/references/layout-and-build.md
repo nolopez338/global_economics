@@ -38,4 +38,4 @@ Use paired `.485\textwidth` columns when useful and local `\linewidth` inside th
 
 ## Process-map layout
 
-Use [process-map patterns](process-maps.md) for shared content, fixed opening/closing geometry, forks/joins, combined subtask groups and their validation. The miniature-content scaling exception applies only inside map viewports; full-size instruction, opening legends and map navigation retain readable typography. Include maps in logical frame/page mapping and visual inspection; never render a PDF as miniature input.
+When qualifying map work is needed, read and follow [math-summary-diagrams-slides](../../math-summary-diagrams-slides/SKILL.md). Inline its [helper fragment](../../math-summary-diagrams-slides/assets/beamer_process_maps.tex) at the starter's marked preamble insertion point; never leave a skill-path input in the delivered deck. The companion owns construction, miniature-only scaling and map-specific validation. Include its maps and validation handoff in logical-frame mapping and final deck inspection. Existing inline helpers need no migration; compare before changing them.

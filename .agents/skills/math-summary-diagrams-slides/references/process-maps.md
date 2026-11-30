@@ -1,6 +1,6 @@
 # Process-map construction
 
-Use these patterns with the starter's inline TikZ helpers. They are mechanics, not additional lesson content. All examples below are synthetic checks, never an authorization to add exercises to a lesson.
+Use these patterns with the [canonical inline TikZ helpers](../assets/beamer_process_maps.tex). They are mechanics, not additional lesson content. All examples below are synthetic checks, never an authorization to add exercises to a lesson.
 
 ## Plan coverage and timing
 
@@ -32,7 +32,7 @@ For substantial graphs/tables define one renderer with an explicit known/complet
 
 ## One layout, two states
 
-Copy the starter's preamble helpers inline. `\GEProcessNode` accepts ID, coordinate, readable heading, content-viewport width/height and content. It locally fits an 11 cm content fragment to that viewport, preserving aspect ratio. Change the natural fragment width if its own layout requires it; never shrink the whole TikZ picture or navigation labels. Use fixed viewport dimensions for corresponding nodes even if opening placeholders are shorter.
+Copy this companion's `assets/beamer_process_maps.tex` fragment inline into the deck preamble, after its packages, structural colors and semantic renderer. The authoring starter marks the insertion point. Require `tikz`, `adjustbox` and TikZ's `arrows.meta`, `fit`, `backgrounds` libraries; retain inline `GEInk`/`GETeal` or bind them to the caller's established structural colors without inventing mathematical roles. Do not load the skill asset at deck compile time. Existing standalone decks already containing these helpers keep their inline definitions; compare before adapting, avoiding duplicate commands or silent changes to neighboring decks. `\GEProcessNode` accepts ID, coordinate, readable heading, content-viewport width/height and content. It locally fits an 11 cm content fragment to that viewport, preserving aspect ratio. Change the natural fragment width if its own layout requires it; never shrink the whole TikZ picture or navigation labels. Use fixed viewport dimensions for corresponding nodes even if opening placeholders are shorter.
 
 ```tex
 \newcommand{\CalculationMap}{%
@@ -56,6 +56,10 @@ Use local frame groups or explicit state settings on every map; never let a clos
 
 Position by the dependency graph first. Reuse the same node IDs, headings and fragment calls in combined maps (or factor them into reusable subtask node macros); preserve relative branch order and connections. Combined placement can translate/compact the individual groups while keeping clear correspondence. Choose efficient rows/columns to retain all nodes on one frame. Explicitly route inter-group edges through free corridors; background padding and headings also need clearance.
 
+Normally arrange stages left to right, or top to bottom when useful. Number steps consistently while distinguishing teaching order from dependency. Keep consistent miniature sizes where practical, aligned rows/columns, balanced spacing and generous branch separation. Draw actual sequential dependencies; align independent branches, split from shared prerequisites and join only where results combine. Label conditional alternatives and feedback only when source-supported; alternatives must not look jointly required. Combined maps retain both within-subtask and between-subtask dependencies.
+
+Keep backgrounds behind nodes and connectors. For dense maps simplify redundant miniature framing and shorten outer headings before reducing navigation labels. Preserve every required node on one combined frame without clipping or overlapping groups. Tiny text and local scaling are allowed only inside miniature content; step IDs, headings, navigation and connector labels remain readable at presentation distance. This exception does not apply to instructional frames, opening legends or printable practice diagrams.
+
 ```tex
 % Nodes a1,a2 (subtask A) and b1,b2 (subtask B) already placed.
 % B's node content is still individual instructional-frame content.
@@ -69,10 +73,10 @@ Position by the dependency graph first. Reuse the same node IDs, headings and fr
 \draw[ge process arrow] (a2.east) -- (b1.west);
 ```
 
-The starter sets `fill opacity=0.20`, `draw opacity=1`, `text opacity=1` on the group background. Never set `opacity=.20` on a group scope or picture. Contents/arrows remain on the main layer and opaque. Group headings need additional reserved space above the fit boundary. Use teal/ink structural colors without redefining mathematical roles. Miniature semantic highlights continue to use the resolved consolidated mapping and its enabled/disabled behavior.
+The companion asset sets `fill opacity=0.20`, `draw opacity=1`, `text opacity=1` on the group background. Never set `opacity=.20` on a group scope or picture. Contents/arrows remain on the main layer and opaque. Group headings need additional reserved space above the fit boundary. Use teal/ink structural colors without redefining mathematical roles. Miniature semantic highlights continue to use the resolved consolidated mapping and its enabled/disabled behavior.
 
 For downward edges, terminate at a clear heading entry anchor (for example `a2-heading.north`) or route into the box from a free side; never draw a vertical arrow through its external heading. For forks, route each edge from its actual prerequisite to its branch entry. For joins, use distinct target entry points or an explicit merge coordinate with clear arrowheads; avoid arrows through another branch or group heading. A conditional fork needs labels that show alternatives, not a required parallel pair. Iterative feedback requires source support and an unobstructed return corridor.
 
 ## Validate the system and each deck
 
-When modifying helpers, compile isolated temporary cases for (1) a sequence, (2) a parallel fork with a later join, (3) several subtasks including a parallel relationship. Exercise shared full-size content, concealed opening states, completed closing states, immediate pair placement and a combined map retaining all nodes. Compile twice until totals settle, inspect logs, render and inspect each map and representative instructional overlays. Compare geometry between each opening/closing pair. Check substantive miniature fidelity, answer timing, group opacity in code, background layering, padding, fit/clipping, overlaps, connector routing and navigation readability at normal presentation size. Check disabled highlights and grayscale as required by the main skill. These checks supplement, not replace, source/mathematical validation; synthetic fixtures cannot establish fidelity for a real lesson.
+When modifying helpers, compile isolated temporary cases for (1) a sequence, (2) a parallel fork with a later join, (3) several subtasks including a parallel relationship. Exercise shared full-size content, concealed opening states, completed closing states, immediate pair placement and a combined map retaining all nodes. Compile twice until totals settle, inspect logs, render and inspect each map and representative instructional overlays. Compare geometry between each opening/closing pair. Check the entire diagram including entry and exit at node boundaries: boxes, arrows, arrowheads, labels and surrounding content must remain clearly separated. Check substantive miniature fidelity, answer timing, group opacity in code, background layering, padding, fit/clipping, overlaps, connector routing and navigation readability at normal presentation size. Check disabled highlights and grayscale using the caller's semantic mapping and delivered toggle setting. These checks supplement, not replace, source/mathematical validation; synthetic fixtures cannot establish fidelity for a real lesson.

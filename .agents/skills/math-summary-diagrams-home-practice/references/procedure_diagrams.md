@@ -1,4 +1,4 @@
-# Procedure diagrams for home practice
+# Printable mathematical procedure diagrams
 
 ## Structural model and teaching sequence
 
@@ -6,22 +6,22 @@ Identify procedure families before composing their pictures. For each family, re
 
 Declare the stage structure once, independently of values and presentation. In the default layout, stages run left to right as tall rectangular containers. Cases occupy numbered horizontal lanes, stacked vertically inside each stage. Corresponding case content has the same vertical center across stages. One common source may occupy a shared node with several outgoing edges. Use a single lane for a simple procedure; do not manufacture cases or empty stages.
 
-Preserve the activity's four-stage structure, front matter, exact criteria, legends and navigation:
+For Global Economics home practice, preserve the caller's four-stage structure, front matter, exact criteria, legends and navigation. Other callers supply their own document structure; use the equivalent introduction, reusable procedure and worked-solution integration points without imposing these section titles:
 
 1. **Introduction:** concise legend first, then at least two introductory examples. Immediately after a relevant example, introduce its family through a detailed diagram using its actual data. Explain what every quantity, symbol, unit, lane, arrow, intermediate result and output represents. Distinguish a general rule from its numerical application and show the substitutions that make transitions understandable. Introduce every distinct family before using its compact form.
 2. **Notation Reference and Practice Procedure:** keep the four-column notation reference and example links. Match the reusable written steps explicitly to the introductory stage names and order, then show a concise generalized diagram for each family using symbolic notation. Refer back to the detailed introduction rather than repeating it.
-3. **Worked solutions:** include a compact procedure summary after the reasoning and before `\secInicio`, for every general, follow-up and advanced worked task. Supply that problem's actual inputs, substitutions, important intermediate values, results and units. Separate distinct procedures into summaries, or label a clearly divided composite. Compact removes repeated explanations, not the mathematical chain.
+3. **Worked solutions:** include a compact procedure summary after the reasoning and before return navigation (`\secInicio` in home practice), for every general, follow-up and advanced worked task. Supply that problem's actual inputs, substitutions, important intermediate values, results and units. Separate distinct procedures into summaries, or label a clearly divided composite. Compact removes repeated explanations, not the mathematical chain.
 
 Diagrams complement written justification. Never introduce unexplained notation or add completed summaries to independent/assessed tasks whose solutions are withheld.
 
 ## Portable loading and ownership
 
-The single authoritative implementation is [assets/practice_procedure_diagrams.tex](../assets/practice_procedure_diagrams.tex). The scaffold inputs `practice_procedure_diagrams.tex` by filename. When creating an activity, copy that asset **beside the activity source**, once per source directory, and keep it with the activity's support files when sharing or moving it. This is an intentional deployed snapshot, not another authoritative implementation. It needs no skill-directory lookup, machine-specific path, network, shell escape or externalization. The repository preamble remains a declared repository dependency.
+The single authoritative implementation is [assets/practice_procedure_diagrams.tex](../assets/practice_procedure_diagrams.tex). The scaffold inputs `practice_procedure_diagrams.tex` by filename. When creating an activity, copy that asset **beside the activity source**, once per source directory, and keep it with the activity's support files when sharing or moving it. This is an intentional deployed snapshot, not another authoritative implementation. It needs no skill-directory lookup, machine-specific path, network, shell escape or externalization. The repository preamble remains a declared dependency for repository home practice; other callers retain their own declared preamble and renderer.
 
 From the repository root, for example (replace only the destination):
 
 ```powershell
-$skillDirectory = '.agents/skills/global-economics-home-practice'
+$skillDirectory = '.agents/skills/math-summary-diagrams-home-practice'
 $activityDirectory = 'book/grade10/term_2/1-practice_activities'
 $deployedAsset = Join-Path $activityDirectory 'practice_procedure_diagrams.tex'
 if (-not (Test-Path -LiteralPath $deployedAsset)) {
@@ -78,11 +78,11 @@ No mode changes mathematical meaning, node selection or highlight state. Both re
 
 The environment leaves 3 mm of positive clearance after each picture so the repository's upward-offset return-navigation box cannot erase a frame border. Keep diagrams before the return command; do not counteract this clearance with negative spacing.
 
-Connections normally run east to west. `ppd/mapping` makes a dashed directed mapping; `ppd/correspondence` makes a dotted undirected correspondence. Add a short label whenever the meaning of a line would be ambiguous. Other options include `bend left=12`, `out=0,in=180`, and `ppd/from anchor=south,ppd/to anchor=north`. Use these for real logical branching/checks, not decorative crossings. Keep labels short; widen gaps before labelling busy routes. Neutral frames and connections remain visible in grayscale and with highlights disabled. The asset never assigns instructional meaning to a color or tests the highlight switch to remove content.
+Connections normally run from the source node's east boundary to the destination node's west boundary. Inspect the entire route, including entry and exit at content and stage boundaries: boxes, strokes, arrowheads, labels and nearby prose must have clear separation. Enlarge gaps, adjust anchors or route through free corridors when arrows cross stage borders; do not let a border conceal an arrowhead or a label cover a connector. `ppd/mapping` makes a dashed directed mapping; `ppd/correspondence` makes a dotted undirected correspondence. Add a short label whenever the meaning of a line would be ambiguous. Other options include `bend left=12`, `out=0,in=180`, and `ppd/from anchor=south,ppd/to anchor=north`. Use these for real logical branching/checks, not decorative crossings. Keep labels short; widen gaps before labelling busy routes. Neutral frames and connections remain visible in grayscale and with highlights disabled. The asset never assigns instructional meaning to a color or tests the highlight switch to remove content.
 
 ## Runnable detailed/compact example
 
-Save the following beside a copied asset and compile from that directory with the repository's normal preamble search path (see the [authoring guide](template_home_practice.md)). This is an isolated API demonstration, not a complete student activity. A scaffold-based activity must retain both legends, at least two introductory examples, all four required stages and navigation.
+Save the following beside a copied asset and compile from that directory with the repository's normal preamble search path (see the [home-practice build guide](../../global-economics-home-practice/references/template_home_practice.md)). This is an isolated API demonstration, not a complete student activity. A scaffold-based activity must retain both legends, at least two introductory examples, all four required stages and navigation.
 
 ```tex
 \input{preamble_exams.tex}
