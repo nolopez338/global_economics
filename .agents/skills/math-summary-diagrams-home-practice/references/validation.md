@@ -1,11 +1,46 @@
 # Printable diagram validation
 
-Read [the design/API guide's validation cases](procedure_diagrams.md#coordination-and-validation) for the full family/variant matrix. Use [update-latex-complete](../../update-latex-complete/SKILL.md) for build, log, mathematical, navigation and render mechanics; its [PDF review renderer](../../update-latex-complete/scripts/render_pdf_review.py) supports contact sheets and grayscale inspection. The caller retains document-wide final verification.
+The caller retains document-wide final verification. Use [the design/API guide](procedure_diagrams.md) for the visual authority, teaching sequence, deployment and migration. For document build mechanics consult [update-latex-complete](../../update-latex-complete/SKILL.md) only when needed; reuse its [PDF review renderer](../../update-latex-complete/scripts/render_pdf_review.py) for every-page images and grayscale.
 
-For each delivered family, check the detailed example-value → symbolic procedure → actual-value worked-summary chain, all required placements, recognizable stage identities and order, aligned case lanes, shared inputs, justified branches/joins, checks and extensions. Check values/substitutions/intermediates/results/units against the source and written reasoning. Independent or assessed tasks remain unsolved.
+## Mathematical and instructional checks
 
-Inspect every diagram at normal reading size, including complete entry/exit paths at content nodes and stage boundaries. Require separation among boxes, connectors, arrowheads, labels, annotations, return navigation and nearby prose. Check padding, wrapping, long headings, tall/multiline cells, borders, page boundaries and linked-panel continuation identities/units. Increase space or split panels rather than shrinking or crowding.
+For each family, verify the detailed actual-data introduction → symbolic reusable procedure → actual-value worked-summary chain and all caller-required placements. Preserve recognizable step identities, case names, actual dependency order, shared inputs, justified branches/joins, checks and extensions. Match quantities, formulas, substitutions, intermediate results, units and interpretation to the source and written reasoning. No solved independent/assessed work.
 
-When the asset or scaffold integration changes, use fresh isolated fixtures, never lesson documents: copy the canonical library beside a copy of the caller's actual scaffold; resolve only declared preamble dependencies. Exercise detailed/symbolic/compact versions, repeated pictures and repeated input, two shared-input cases, a three-case extension, a genuinely different family, long headings/multiline mathematics, tables or graphs, branch/merge routes and linked panels. Compare existing deployments before updating them; no implicit skill asset search paths are allowed.
+Check graph values, axes, units, endpoints/open versus closed points and scales against formulas. Comparable scales must support fair comparison. Probability transformations act on random-variable values and retain/combine their probabilities, never transform CDF heights. Explain arrow meanings and any meaningful line-style distinction without implying unsupported causality.
 
-Run the installed engine at least twice and until references settle; inspect errors, overfull boxes, missing glyphs and the library's reserved-height warnings. Render all fixture pages with the existing helper, inspect enabled and disabled copies, and render grayscale. Confirm identical mathematics, labels, values, units, notes and connections across highlight states; inspect readability independently of color. Record actual cases, build/log results, images inspected, fixes and remaining limits in the handoff. A clean log alone does not establish separation or mathematical fidelity.
+## Visual acceptance
+
+Render and inspect each diagram at normal reading size, not just a contact-sheet thumbnail or source view. Calibrate hierarchy and proportions against the named Grade 10 page 5 map, not another diagram from that document. Confirm:
+
+- Individually framed compact white cards, thin gray outlines, subtle corners and comfortable padding. Heights follow content; wide transformations and narrower comparison cards have distinct useful roles. No enclosing tall stage rectangles, large header compartments or decorative colored stages.
+- Primarily downward reading order, horizontal alignment for parallel objects, and consistent rows for comparable representations. Shared inputs appear once; recognizable cases persist. Layout follows reasoning rather than a fixed box/column count.
+- Meaningful group separation without large empty interiors. Headings stay close to mathematics. Graphs sit beside/beneath their own formulas with readable labels.
+- Complete connector routes, including entry/exit anchors, arrowheads, bends and labels, remain clear of formulas, graphs, unrelated cards and notes. Corridors stay outside intervening cards of every width. Crossings do not masquerade as junctions.
+- Title, map, graph labels, explanation and navigation fit comfortably. Improve grouping, widths, wrapping, gaps and routes before splitting. Never accept whole-map scaling, tiny type or negative spacing as a repair.
+- Any necessary continuation occurs at a meaningful mathematical boundary, with explicit outgoing/incoming quantities, values, units and case identities. Multiple panels are a last resort.
+
+Successful compilation alone does not establish fidelity to this design.
+
+## Isolated rendering-support fixtures
+
+When changing the asset or scaffold integration, work in a newly created temporary directory. Copy the canonical asset beside fixtures and input it by filename. Use the caller's actual scaffold/preamble in at least one fixture when applicable; resolve only declared dependencies. Keep scaffold content synthetic and independent exercises unsolved. Do not edit or rebuild classroom activities or overwrite deployed support snapshots as part of skill validation.
+
+Exercise these observable behaviors:
+
+| Fixture | Evidence |
+| --- | --- |
+| Representative mathematical map | Shared inputs, two substantial wide transformations, aligned formula/result columns, relevant real graphs and interpretation on one page; quantities agree across formulas and graphs. |
+| Different mathematical topic | Reuse the design with a chain or genuinely different dependency structure; no copied probability template. |
+| Detailed, symbolic and compact | Same recognizable family/logic, mode-appropriate exposition/values; normal-size type throughout. |
+| Repetition and scope | Repeated maps and repeated input; reused IDs across pictures; local style/dimension overrides do not leak. |
+| Comparison and extension | Two cases and three-case extension; branch and legitimate merge; labels preserve case identity. |
+| Long content | Long heading, multiline mathematics and table/graph; content grows naturally, comparison rows align, no silent shrinking. |
+| Controlled routing | Different card widths, direct edges and side-corridor routes; complete paths clear all intervening cards. |
+| Necessary continuation | A deliberately long procedure split at a real boundary with explicit matching outputs/inputs and units. |
+| Compatibility | Existing PracticeProcedure/PPCell/PPShared/PPPanel/PPAnnotation/PPExtension calls compile into content-sized card rows; migration of obsolete dimensions and anchors is understood. |
+
+Compile at least twice, or until references settle. Inspect errors, overfull boxes, missing glyphs and library warnings. Fix any row/card-width warnings; obsolete v1 height warnings are acceptable only in an intentional migration test. Check the local copy is sufficient without an asset search path.
+
+Render all fixture pages with highlights enabled, disabled, and in grayscale. Preserve the actual repository macros/toggle in a representative repository fixture. Compare mathematical content, case labels, values, units, notes and edges across settings; identical geometry is not required because highlight padding can affect wrapping. Inspect each state independently for fit, readability and connector clearance.
+
+For a skill-only update, record before/after hashes or equivalent evidence that classroom sources, PDFs and deployed support files were untouched, including pre-existing local changes. Handoff should name modified skill files, fixtures/builds and images actually inspected, mathematical checks, repairs and remaining limitations. Do not claim automatic routing, page breaking or universal formula wrapping: those remain authoring/visual-review responsibilities.

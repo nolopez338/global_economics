@@ -127,6 +127,19 @@
  ylabel={$\ExpectedValue{g_{#1}}$ (\ExpectedValue{USD})},
  yticklabel={$\ifdim\tick pt=0pt\ExpectedValue{0}\else\Money{\pgfmathprintnumber{\tick}}\fi$},
  xticklabel={$\SuccessProb{\pgfmathprintnumber{\tick}}$},clip=false]
+% Draw only the positive region first; keep clipping and opacity local to the fill.
+\ifGTenHighlights
+\begin{scope}
+\clip (rel axis cs:0,0) rectangle (rel axis cs:1,1);
+\ifdim#3pt>#2pt
+ \path[fill=ExpectedValueColor,fill opacity=0.08,draw=none]
+  (axis cs:#4,0) -- (axis cs:1,0) -- (axis cs:1,#3) -- cycle;
+\else
+ \path[fill=ExpectedValueColor,fill opacity=0.08,draw=none]
+  (axis cs:0,0) -- (axis cs:0,#2) -- (axis cs:#4,0) -- cycle;
+\fi
+\end{scope}
+\fi
 \addplot[black,dashed,domain=0:1,samples=2]{0};
 \addplot[CThreeExpectedInk,thick,domain=0:1,samples=2]{#2+(#3-#2)*x};
 \addplot[black,only marks,mark=*,mark size=1.5pt] coordinates {(0,#2)(1,#3)(#4,0)};

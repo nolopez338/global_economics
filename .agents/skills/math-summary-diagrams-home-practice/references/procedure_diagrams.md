@@ -1,179 +1,174 @@
-# Printable mathematical procedure diagrams
+# Printable mathematical procedure maps
 
-## Structural model and teaching sequence
+## Visual authority and design
 
-Identify procedure families before composing their pictures. For each family, record meaningful stage identities/headings and logical order; common inputs and outputs; parallel cases, alternatives, variables or methods; branches, merges, checks and possible extensions. Use one family when adequate. Different mathematics may need another family, with a brief explanation of the relationship. A family is a reasoning structure, not a fixed formula, grade, step count or visual theme.
+The authority is **page 5**, “Task 1 summary: shared states and induced distributions,” in [the Grade 10 reference](../../../../book/grade10/term_2/1-practice_activities/G10_T2_L1_C3_practice_activity.pdf). If pagination changes, locate that title and introductory example 1. Trace the source's invocation of \CThreeModelIntroOne[\CThreeIntroOneSpacedDiagram]: the wrapper supplies the title, normal reading context, graph explanation and interpretation; the optional argument selects this particular map rather than the wrapper's fallback. The map uses c3card/c3flow/c3arrow and \CThreeDistributionPair for its paired graphs. Inspect that rendered page when calibrating a substantive style change. Other diagrams in that file are not substitutes.
 
-Declare the stage structure once, independently of values and presentation. In the default layout, stages run left to right as tall rectangular containers. Cases occupy numbered horizontal lanes, stacked vertically inside each stage. Corresponding case content has the same vertical center across stages. One common source may occupy a shared node with several outgoing edges. Use a single lane for a simple procedure; do not manufacture cases or empty stages.
+Its reusable hierarchy is shared inputs → definitions/transformations → aligned representations/results → relevant visualizations and interpretation. Event inputs and indicator values appear in parallel, two substantial transformations occupy wide stacked cards, and variable columns align formula types and paired graphs in rows. These are examples of reasoning-driven placement, not a probability template.
 
-For Global Economics home practice, preserve the caller's four-stage structure, front matter, exact criteria, legends and navigation. Other callers supply their own document structure; use the equivalent introduction, reusable procedure and worked-solution integration points without imposing these section titles:
+Use the same design language across topics:
 
-1. **Introduction:** concise legend first, then at least two introductory examples. Immediately after a relevant example, introduce its family through a detailed diagram using its actual data. Explain what every quantity, symbol, unit, lane, arrow, intermediate result and output represents. Distinguish a general rule from its numerical application and show the substitutions that make transitions understandable. Introduce every distinct family before using its compact form.
-2. **Notation Reference and Practice Procedure:** keep the four-column notation reference and example links. Match the reusable written steps explicitly to the introductory stage names and order, then show a concise generalized diagram for each family using symbolic notation. Refer back to the detailed introduction rather than repeating it.
-3. **Worked solutions:** include a compact procedure summary after the reasoning and before return navigation (`\secInicio` in home practice), for every general, follow-up and advanced worked task. Supply that problem's actual inputs, substitutions, important intermediate values, results and units. Separate distinct procedures into summaries, or label a clearly divided composite. Compact removes repeated explanations, not the mathematical chain.
+- Progress mainly downward; place parallel inputs, alternatives, variables or representations horizontally. A single chain, parallel branches, a merge or comparison are all valid. Preserve recognizable step identities and actual dependencies without imposing a sequence or number of boxes/columns.
+- Frame individual mathematical objects in white cards, with thin light-gray outlines (starting point gray!65, .35pt), subtly rounded corners (about 2pt), and comfortable padding (about 4pt). Heights follow content; widths follow role. Use width=fit for naturally narrow inputs or short results, and slot widths for comparable formula cards. Substantial transformations can span a row; comparable formulas use aligned narrower cards.
+- Keep headings near their mathematics or inside its card. Unboxed variable headings and graphs can strengthen the hierarchy. Do not default to tall stage containers, separate large header bands, empty interiors or successive panels. Pages 3–6 of [the Grade 11 reference](../../../../book/grade11/term_2/1-practice_activities/G11_T2_L1_C3_practice.pdf) illustrate the presentation being replaced; their mathematics remains valid.
+- Connect specific cards or objects, not enclosing stages. Start with neutral gray!75, .35pt, small arrowheads and subtly rounded orthogonal bends. Share inputs once and branch; keep case names identifiable; join only when information actually combines.
+- Align comparable content by both case/variable and representation type. Match dimensions and scales when they aid comparison. Integrate useful mathematical graphs beside or beneath associated formulas; show readable axes, units, endpoints and relevant values. Graphs, CDFs, PMFs and three-column arrangements are not universal requirements.
+- Keep structural cards/connectors neutral. Preserve established semantic macros and legend mappings in prose, formulas and graph components; introduce no colored stage backgrounds, decorative palette or mathematical color meanings. All content and relationships must survive disabled highlights and grayscale.
 
-Diagrams complement written justification. Never introduce unexplained notation or add completed summaries to independent/assessed tasks whose solutions are withheld.
+## Mathematical model and teaching sequence
 
-## Portable loading and ownership
+Analyze each family independently of placement and example numbers: meaningful step identities/headings; quantities/units; common inputs/outputs; parallel cases; dependencies; branches/joins; checks and extensions. Declare identities once with PPDeclareFamily and reuse connection macros where useful. Family declarations contain no coordinates, dimensions or value-specific formulas. Row/card placement belongs to each rendering. A different procedure may need a different family; explain the relationship rather than inventing steps to fit.
 
-The single authoritative implementation is [assets/practice_procedure_diagrams.tex](../assets/practice_procedure_diagrams.tex). The scaffold inputs `practice_procedure_diagrams.tex` by filename. When creating an activity, copy that asset **beside the activity source**, once per source directory, and keep it with the activity's support files when sharing or moving it. This is an intentional deployed snapshot, not another authoritative implementation. It needs no skill-directory lookup, machine-specific path, network, shell escape or externalization. The repository preamble remains a declared dependency for repository home practice; other callers retain their own declared preamble and renderer.
+For Global Economics home practice preserve the caller's four-stage document structure, exact criteria, legends and navigation. Other callers retain their equivalent integration points and section names:
 
-From the repository root, for example (replace only the destination):
+1. **Introduction:** concise legend, then at least two introductory examples. Immediately after a relevant example, introduce each distinct family through a detailed actual-data map. Explain quantities, symbols, units, arrows, substitutions, intermediate reasoning and outputs before relying on compact summaries. Distinguish rules from numerical applications.
+2. **Notation Reference and Practice Procedure:** retain the four-column notation reference and example links. Connect reusable written steps to the introduction's named steps, then provide a concise symbolic map for each family with a return link to its detailed explanation.
+3. **Worked solutions:** after every general, follow-up and advanced worked reasoning, before return navigation (e.g. \secInicio), include that task's actual inputs, substitutions, important intermediate values, results and units. Separate distinct procedures or label a clearly divided composite. Compactness removes repeated exposition, never the mathematical chain.
 
-```powershell
+Diagrams complement written reasoning. Never add solutions or completed summaries to independent or assessed exercises whose solutions are withheld.
+
+An arrow can mean dependence, transformation, calculation or correspondence; state its actual meaning and avoid unsupported causal implications. Explain meaningful solid/dashed distinctions locally; the reference's state distinction is not a universal line vocabulary. For probability, transform random-variable **values** and retain their probabilities (combining masses when images coincide); sort transformed supports when deriving a CDF. Never imply that transforming CDF heights induces the distribution.
+
+## Portable deployment and ownership
+
+[The canonical asset](../assets/practice_procedure_diagrams.tex), version 2.0, is a single self-contained copy-and-input file. Copy it beside a new source once per source directory; share that deployed snapshot with the document. No absolute skill paths, skill-directory lookup, special TEXINPUTS for the asset, network, shell escape or externalization are needed.
+
+~~~powershell
 $skillDirectory = '.agents/skills/math-summary-diagrams-home-practice'
 $activityDirectory = 'book/grade10/term_2/1-practice_activities'
 $deployedAsset = Join-Path $activityDirectory 'practice_procedure_diagrams.tex'
 if (-not (Test-Path -LiteralPath $deployedAsset)) {
     Copy-Item -LiteralPath "$skillDirectory/assets/practice_procedure_diagrams.tex" -Destination $deployedAsset
 }
-# Copy/adapt the scaffold separately, preserving existing activity sources.
-```
+~~~
 
-For an existing deployment, compare it against the canonical asset and inspect all local consumers before updating. Preserve local changes: merge deliberately, or retain the customized snapshot and explain the difference. Do not overwrite on every generation, silently update neighboring activities, or edit a deployed copy as though it were the master. The header records the asset version; update it for future API changes. If using a different support subdirectory, change the activity's explicit input accordingly and test from its source directory. Do not depend on `TEXINPUTS` pointing to the skill's assets.
+For an existing deployment, inspect all consumers and compare local customizations before a deliberate merge or migration. Do not overwrite snapshots automatically or silently alter neighboring activities. A skill-maintenance task does not authorize changing classroom sources, PDFs or deployed support files.
 
-Load after the shared preamble and highlight renderer, before `\begin{document}`:
+Input after the preamble and highlight renderer, before \begin{document}:
 
-```tex
+~~~tex
 \input{preamble_exams.tex}
 \input{highlights/highlights.tex}
-% \GTenHighlightsfalse % preserve an existing toggle's state
+% \GTenHighlightsfalse % preserve the caller's actual setting
 \input{practice_procedure_diagrams.tex}
-```
+~~~
 
-The asset explicitly loads TikZ, `amsmath`, `xparse`, and TikZ's `arrows.meta`/`positioning` libraries. Its input guard permits a repeated input without redeclaration. Its `PP` commands, `/ppd` configuration keys and `ppd/...` TikZ styles are namespaced. Diagram options, styles, lengths and stage locations are locally scoped; only family declarations, the load guard and a unique diagram counter persist. Automatic diagram prefixes allow stage/case identifiers to repeat safely across pictures. Use simple letter-led ASCII identifiers containing letters, digits or hyphens; stage IDs must be unique within a family, and cell IDs unique within a picture. Do not put problem text, mathematics, spaces or punctuation into IDs.
+Declared asset dependencies: TikZ, xcolor, amsmath, xparse and varwidth; TikZ arrows.meta, positioning and calc (loaded by the asset). Repository documents retain their own preamble/highlight dependencies. Other callers can use article with the asset alone. Graph content and any pgfplots dependency are caller-owned; the asset does not manufacture graphs or mathematical highlight macros.
 
-## Small API
+An input guard supports repeated input. PP commands, /ppd keys, ppd/... styles and internal PP@ names are namespaced. Styles, family headings, dimensions and node registrations are locally scoped; only family declarations, the guard and a unique diagram counter persist. Node IDs may repeat across maps, but must be unique within a map. Use letter-led ASCII IDs with letters, digits or hyphens. Family IDs must be unique; stage IDs must be unique within a family. Avoid mathematics or prose in IDs.
 
-| Invocation | Purpose |
+## Map API (default for new authoring)
+
+| Command | Responsibility |
 | --- | --- |
-| `\PPDeclareFamily{id}{declarations}` | Declare a reusable stage sequence in the preamble; an existing ID is an error, avoiding silent replacement. |
-| `\PPStage{id}{heading}` | A named stage rectangle in a family declaration. |
-| `\PPExtension{id}{heading}{short label}` | Another stage at this exact point in the declaration, with a meaningful extension label beneath its heading. Same neutral visual convention. |
-| `\begin{PracticeProcedure}[options]{family}{lane count} ... \end{PracticeProcedure}` | Render that family and provide its content/connections. Positive integer lane count. Non-floating and unbreakable; split large pictures into linked panels. |
-| `\PPCell{stage}{lane}{content}` | Wrapped, centered content in a numbered lane (`1` is the top lane). |
-| `\PPShared{stage}{content}` | One shared node centered across the stage's lanes. Use instead of repeating a common source, or for a merged output. |
-| `\PPConnect[TikZ options]{source}{destination}{label}` | Directed connection; endpoint is `stage-1`, `stage-2`, etc., or `stage-shared`. Declare nodes before connecting. Empty label `{}` draws an unlabelled arrow. Repeat connections to branch/merge. |
-| `\PPAnnotation[TikZ options]{stage}{short explanation}` | Wrapping annotation below that stage's rectangle. One per stage; leave room in the page budget. |
-| `\PPPanel{stage}{lane}{content}` | Same placement as `PPCell`, explicitly marking an optional small mathematical table or graph panel. The activity supplies its content/dependencies. |
+| \PPDeclareFamily{id}{declarations} | Preamble declaration of reusable step identities; duplicate family IDs error. |
+| \PPStage{id}{heading} | A logical identity inside the family, with no physical container or position. |
+| \PPExtension{id}{heading}{short label} | A new operation at its logical place, retaining base IDs/headings. |
+| \begin{PracticeMap}[options]{family} ... \end{PracticeMap} | One locally scoped, nonfloating, unbreakable map. |
+| \PPRow[row options]{items} | Arrange cards/labels/graphs across a row; align their top edges, then advance below the tallest content. Use the same row width, column count and gap for corresponding comparison rows. No nested rows. |
+| \PPCard[card options]{node-id}{content} | Individually framed content in a row slot. |
+| \PPStageCard[card options]{stage-id}{node-id}{content} | Card with the family's heading immediately above its content inside the same frame. |
+| \PPLabel[card options]{node-id}{content} | Unboxed content/heading in the same aligned slots. |
+| \PPGraph[card options]{node-id}{content} | Unboxed caller-supplied mathematical graph in the same slots; local \linewidth is available. |
+| \PPWide[row options]{node-id}{content} | A single-card row for shared inputs, a wide transformation or combined result. |
+| \PPNote{node-id}{content} | Unboxed note row below the preceding content. |
+| \PPConnect[TikZ options]{source-id}{destination-id}{label} | Edge between card boundaries, default south → north; empty label {} is allowed. Connections are rendered after all nodes. Repeat edges for branches/joins. |
+| \PPRoute[TikZ options]{source-id}{destination-id}{route}{label} | Explicit TikZ corridor path between anchors. The route ends in a path operator, e.g. -- ++(-3mm,0) \|-. |
+| \PPNode{id} | Expands to the unique node name in raw TikZ paths, e.g. (\PPNode{input}.west). |
 
-Content is ordinary text-mode LaTeX: inline mathematics, units, prose, `\\`, `\par`, `\(\begin{aligned}...\end{aligned}\)`, `gathered`, `tabular`, or a local graph sized to the cell's `\linewidth`. Prose wraps. TeX does **not** automatically break long math expressions: insert meaningful line breaks, distribute a calculation across stages, or split the panel. Avoid display environments with large surrounding skips inside a cell. Use the established semantic macros in the current text/math mode, including distinct component roles in a composite expression; keep relations, operators, alignment tokens and line breaks outside highlight wrappers.
+Content is text-mode LaTeX: prose, inline math, \\, \par, aligned/gathered, tabular or local graphs. Prose wraps; long mathematics needs meaningful manual line breaks. Keep relations, operators, alignment tokens and line breaks outside semantic highlight wrappers. No mode shrinks type or changes mathematical meaning/highlight state.
 
-### Layout options
+Map options are applied afresh each time; place overrides after mode:
 
-Defaults are applied afresh for each picture; place overrides after `mode` so they win.
-
-| Option | Default / meaning |
+| Map option | Default / purpose |
 | --- | --- |
-| `mode=detailed` | More room for introductory reasoning: 32 mm lane height, 14 mm heading height. |
-| `mode=compact` | Default: 24 mm lane height, 14 mm heading height. Same structure and normal document font; the author supplies shorter content. |
-| `stage width=auto` | Equal widths using the enclosing `\linewidth`, number of stages and column gaps, including an allowance for frame strokes. Or supply a dimension such as `48mm`. |
-| `column gap=8mm` | Space between adjacent stage rectangles, including arrow/label room. |
-| `padding=2mm` | Inner horizontal margin; clearance budget for headings and cells. |
-| `lane height=...` | Center-to-center vertical spacing, shared across all stages. Choose for the tallest lane content. |
-| `heading height=...` | Same heading band across every stage; increase for long or extension headings. |
-| `annotation gap=3mm` | Clearance below frames before annotations. |
+| mode=compact | Default 5mm row gap. Author supplies actual-value summary content. |
+| mode=detailed | 7mm row gap for introductory reasoning. |
+| mode=symbolic | 6mm row gap; author supplies reusable symbolic content. |
+| width=\linewidth | Total available map width. |
+| corridor=5mm | Reserved space at each side, inside map width, for routing. |
+| column gap=5mm | Slot separation; widen for busy routes/labels. |
+| padding=4pt | Internal padding; normal document-size type in every mode. |
 
-No mode changes mathematical meaning, node selection or highlight state. Both retain the same normal-size font. The asset warns if boxed content is taller than its reserved height; it does not auto-shrink or auto-paginate. Also inspect standard overfull-box warnings and actual renders. A common width, heading band and lane grid deliberately keep content aligned; use panels when uniform width leaves a mathematically dense stage unreadable. Not every family needs the same physical dimensions.
+Row options: width (default map width minus both corridors), gap (space **after** this row, default mode's row gap), column gap (default map's). Single-card rows are naturally wide. Card options: width (default slot width; an explicit dimension may be narrower and remains centered; width=fit wraps to the slot limit and fits short content naturally), style={TikZ node options} for local node appearance/minimum height; keep structural styling neutral. Content paragraphs are centered; use a local paragraph declaration inside content for another alignment. Comparable cards may use matching minimum heights when comparison benefits; do not reserve tall empty stages. A card wider than its slot warns. Standard overfull-box warnings flag unbroken mathematics; content height is natural and cannot overflow a fixed height band.
 
-The environment leaves 3 mm of positive clearance after each picture so the repository's upward-offset return-navigation box cannot erase a frame border. Keep diagrams before the return command; do not counteract this clearance with negative spacing.
+The library supplies spacing and anchors, not automatic obstacle avoidance or pagination. Direct south-to-north edges fit adjacent aligned rows. Use ppd/from anchor=west and ppd/to anchor=east for lateral entry, or ppd/from anchor=south west etc. for specific attachments. Reserve side corridors and inter-row channels before routing:
 
-Connections normally run from the source node's east boundary to the destination node's west boundary. Inspect the entire route, including entry and exit at content and stage boundaries: boxes, strokes, arrowheads, labels and nearby prose must have clear separation. Enlarge gaps, adjust anchors or route through free corridors when arrows cross stage borders; do not let a border conceal an arrowhead or a label cover a connector. `ppd/mapping` makes a dashed directed mapping; `ppd/correspondence` makes a dotted undirected correspondence. Add a short label whenever the meaning of a line would be ambiguous. Other options include `bend left=12`, `out=0,in=180`, and `ppd/from anchor=south,ppd/to anchor=north`. Use these for real logical branching/checks, not decorative crossings. Keep labels short; widen gaps before labelling busy routes. Neutral frames and connections remain visible in grayscale and with highlights disabled. The asset never assigns instructional meaning to a color or tests the highlight switch to remove content.
+~~~tex
+\PPRoute[ppd/from anchor=west,ppd/to anchor=west]{shared}{second}
+  {-- ++(-3mm,0) |-}{}
+~~~
 
-## Runnable detailed/compact example
+This path is safe only if its vertical leg lies outside all intervening cards. For unequal card widths use an explicit corridor coordinate, not a relative offset that can enter a wider card. Example in a map with corridor=7mm: {-- (2mm,0 |- \PPNode{shared}.west) |-}. PPNode can also reference projections/waypoints; authors can use raw TikZ for a genuinely necessary junction. Draw a join only at a mathematical combination. Avoid crossing formulas, graphs, unrelated cards, arrowheads or labels. Minimize crossings; a necessary crossover needs a clear nonjunction convention (e.g. a small white halo), inspected in grayscale. ppd/mapping (dashed) and ppd/correspondence (dotted, undirected) are available for compatibility, with no universal mathematical interpretation. Labels use midway/right on the final path operation; an orthogonal operation may place its label at a bend. Leave the built-in label empty and place a separate TikZ label via PPNode anchors when a more precise position is needed.
 
-Save the following beside a copied asset and compile from that directory with the repository's normal preamble search path (see the [home-practice build guide](../../global-economics-home-practice/references/template_home_practice.md)). This is an isolated API demonstration, not a complete student activity. A scaffold-based activity must retain both legends, at least two introductory examples, all four required stages and navigation.
+## Runnable nonprobability example
 
-```tex
-\input{preamble_exams.tex}
-\input{highlights/highlights.tex}
-% \GTenHighlightsfalse
+Save this beside the copied asset and compile from that directory. It uses only declared asset dependencies. The same family supports a detailed introduction, a symbolic rule and an actual-value compact summary; only exposition/values change.
+
+~~~tex
+\documentclass[11pt]{article}
+\usepackage[margin=18mm]{geometry}
 \input{practice_procedure_diagrams.tex}
-\PPDeclareFamily{travel}{%
-  \PPStage{given}{Known quantities}%
-  \PPStage{speed}{Rate and substitution}%
+\PPDeclareFamily{travel}{
+  \PPStage{given}{Known quantities}
+  \PPStage{speed}{Rate and substitution}
   \PPStage{check}{Result and check}}
-\newcommand{\TravelEdges}{%
-  \PPConnect{given-1}{speed-1}{}%
-  \PPConnect{speed-1}{check-1}{}}
+% Dependencies are separate from physical placement:
+\newcommand{\TravelEdges}{
+  \PPConnect{given}{speed}{}
+  \PPConnect{speed}{check}{}}
 \begin{document}
 A journey covers 120 km in 2 hours at constant speed.
-\begin{PracticeProcedure}[mode=detailed]{travel}{1}
-  \PPCell{given}{1}{Distance $d=120\,\mathrm{km}$\\Time $t=2\,\mathrm{h}$}
-  \PPCell{speed}{1}{General rule: $v=d/t$\\Apply: $v=120/2$}
-  \PPCell{check}{1}{$v=60\,\mathrm{km/h}$\\$60\times2=120\,\mathrm{km}$}
+\begin{PracticeMap}[mode=detailed]{travel}
+  \PPRow{\PPStageCard[width=fit]{given}{given}{Distance $d=120\,\mathrm{km}$\\
+    Time $t=2\,\mathrm{h}$}}
+  \PPRow{\PPStageCard[width=fit]{speed}{speed}{Rule: $v=d/t$\\Apply: $v=120/2$}}
+  \PPRow{\PPStageCard[width=fit]{check}{check}{$v=60\,\mathrm{km/h}$\\
+    $60\times2=120\,\mathrm{km}$}}
   \TravelEdges
-\end{PracticeProcedure}
-Each rectangle groups a reasoning stage; the single lane follows this journey.
-Arrows carry the known quantities into the rate calculation and then the
-result into the distance check. Here $v$ is distance per hour, not total distance.
-\begin{PracticeProcedure}[mode=compact]{travel}{1}
-  \PPCell{given}{1}{$d=120\,\mathrm{km}$\\$t=2\,\mathrm{h}$}
-  \PPCell{speed}{1}{$v=d/t=120/2$}
-  \PPCell{check}{1}{$v=60\,\mathrm{km/h}$\\$vt=120\,\mathrm{km}$}
+\end{PracticeMap}
+The first arrow supplies distance and time to the rate calculation;
+the second supplies speed to the distance check.
+\begin{PracticeMap}[mode=symbolic]{travel}
+  \PPRow{\PPStageCard[width=fit]{given}{given}{$d$ in km; $t>0$ in hours}}
+  \PPRow{\PPStageCard[width=fit]{speed}{speed}{$v=d/t$}}
+  \PPRow{\PPStageCard[width=fit]{check}{check}{$v$ in km/h; $vt=d$}}
   \TravelEdges
-\end{PracticeProcedure}
+\end{PracticeMap}
+For a second journey, $d=150\,\mathrm{km}$ and $t=3\,\mathrm{h}$.
+Using $v=d/t$ gives $150/3=50\,\mathrm{km/h}$; multiplying by 3 hours
+returns $150\,\mathrm{km}$. The summary records that worked reasoning.
+\begin{PracticeMap}[mode=compact]{travel}
+  \PPRow{\PPStageCard[width=fit]{given}{given}{$d=150\,\mathrm{km}$; $t=3\,\mathrm{h}$}}
+  \PPRow{\PPStageCard[width=fit]{speed}{speed}{$v=d/t=150/3=50\,\mathrm{km/h}$}}
+  \PPRow{\PPStageCard[width=fit]{check}{check}{$vt=50(3)=150\,\mathrm{km}$}}
+  \TravelEdges
+\end{PracticeMap}
 \end{document}
-```
+~~~
 
-### Parallel cases, shared inputs and a merge
+For parallel tariff calculations, show shared F=8 credits and q=12 units once in PPWide. Follow with two PPStageCards in one row, labelled A/B, calculating C_A=8+1.5(12)=26 and C_B=8+2(12)=32 credits. A second two-card row holds corresponding checks; branch from the shared card and connect each case to its check. A comparison, if required, is a wide result card beneath both checks: A costs 6 credits less. Keep the two cases separate until that actual comparison. Three alternatives simply use three aligned slots, provided the mathematics remains readable; no universal three-column layout is implied. A new operation such as subtracting a membership credit uses PPExtension in the family and a labelled card at its logical location.
 
-Use actual case names in the nodes; lane numbers are implementation positions. For example, two tariffs share a fixed fee and usage but have different unit rates. Declare once, then reuse the same stage list for detailed, generalized and worked versions:
+For a map resembling the positive reference, start with two input cards and two aligned definition cards, then two wide transformation rows. Branch the definitions into those transformations via separate side corridors. Put variable headings in an unboxed row, corresponding formula types in successive aligned card rows, then relevant graphs in aligned unboxed slots and a short interpretation. Derive its columns, representations and graph content from the actual topic; do not copy reference coordinates, branch counts, numbers or probability formulas.
 
-```tex
-% Preamble:
-\newcommand{\TariffStages}{%
-  \PPStage{given}{Shared inputs}%
-  \PPStage{model}{Model and calculation}%
-  \PPStage{cost}{Cost and check}}
-\PPDeclareFamily{tariffs}{\TariffStages}
-\PPDeclareFamily{tariffs-credit}{\TariffStages
-  \PPExtension{credit}{Payable amount}{Membership credit}}
-% In document:
-\begin{PracticeProcedure}[mode=compact,lane height=30mm,
-  heading height=20mm]{tariffs}{2}
-  \PPShared{given}{$F=8$ credits\\$q=12$ units}
-  \PPCell{model}{1}{A: $r_A=1.5$ credits/unit\\$C_A=8+1.5(12)=26$}
-  \PPCell{model}{2}{B: $r_B=2$ credits/unit\\$C_B=8+2(12)=32$}
-  \PPCell{cost}{1}{A: 26 credits\\$26-8=18=1.5(12)$}
-  \PPCell{cost}{2}{B: 32 credits\\$32-8=24=2(12)$}
-  \PPConnect{given-shared}{model-1}{}
-  \PPConnect{given-shared}{model-2}{}
-  \PPConnect{model-1}{cost-1}{}
-  \PPConnect{model-2}{cost-2}{}
-\end{PracticeProcedure}
-```
+## Compatibility and migration from version 1
 
-For a comparison task, put a `\PPShared` output in a subsequent comparison stage and connect both `cost-1` and `cost-2` into it. Include its explicit conclusion (for these data, A costs 6 credits less than B); do not merge distinct outputs merely for visual symmetry. Shared content replaces lane cells in that stage; do not overlap the two.
+The public PPDeclareFamily, PPStage, PPExtension, PracticeProcedure, PPCell, PPShared, PPConnect, PPAnnotation and PPPanel signatures remain available, including old node IDs such as given-shared and model-1. Existing scaffold examples therefore remain valid. PracticeProcedure now adapts its family into **vertical rows**, with numbered cases **across columns**, shared nodes spanning a row, headings inside cards and content-driven heights. PPPanel renders unboxed graph/table content with its step heading. Its argument formerly called lane count is now the number of parallel case columns.
 
-## Advanced variants and linked panels
+The adapter requires every case in each nonshared stage. Do not mix PPShared and case cells in a stage. For irregular dependencies, several representations within a step, or graphs in additional rows, migrate to PracticeMap and explicit rows/cards; preserve step IDs/headings and the dependency inventory. PPAnnotation becomes an unboxed row after its step; its optional node styles remain local.
 
-Retain the base family's stage identities, order, lane order and conventions wherever the reasoning is equivalent:
+Old stage width is accepted but no longer determines layout; use map width, row width and card width. Old lane height and heading height are accepted with deprecation warnings and no fixed-band behavior; replace them with natural content, widths and row gaps. annotation gap sets space after the annotation row. PPConnect defaults change from east→west to south→north: remove obsolete lateral anchors/bend options or explicitly set the intended anchors and reroute. Custom raw coordinates, stage-heading node names and stage-container styles were not portable API and need migration. The renderer intentionally does not preserve version 1's physical stage rectangles.
 
-- Additional alternatives add numbered lanes with visible names. In the tariff example, C with rate 2.5 gives $8+2.5(12)=38$ credits in lane 3.
-- Extra calculation within a stage becomes an explicitly labelled substep there, e.g. “Usage charge: 18; add fee: 18+8=26”. Keep the same stage ID.
-- A new operation becomes `\PPExtension` at the appropriate position. In `tariffs-credit` above, a common 6-credit membership credit gives payable amounts 20, 26 and 32 credits; label that operation and show the subtraction. If the new operation belongs between base stages, declare the extended list with those same base IDs/headings and insert the extension there. Do not append an out-of-order step for coding convenience.
-- Branch and rejoin only when the mathematics warrants it. Keep common inputs and unchanged reasoning shared. Use a short meaningful extension label rather than unrelated colors or frame styles.
+Never drop version 2 into an existing source directory without reviewing its consumers and pagination. Existing deployed snapshots stay in use until their document-specific migration is requested.
 
-If a variant genuinely changes the method, declare and introduce another family. Briefly explain how it relates; never conceal the difference or invent steps to force it into the base family.
+## Page composition and continuation
 
-When a complete diagram is too wide/tall, split at a meaningful stage boundary. Factor its stage declaration into named fragments and compose the complete family and panel families from them. Keep original stage IDs/headings, case order and continuation symbols. For example, the first panel can contain `given` and `model`, and the second `cost` and `credit`; identify the boundary values $C_A,C_B,C_C$ and their units in both the outgoing note and incoming explanation. Explicitly title “Panel 1 of 2 — continues with Cost and check” and “Panel 2 of 2 — continues from $C_i$” so no missing arrow is mistaken for a disconnected method. A second panel's first cell may carry the same boundary value deliberately; that is a continuation, not repeated independent inputs. Never silently omit a stage when splitting.
+Prefer a coherent one-page map at normal reading size. Budget title, diagram, graph labels, notes and navigation together. First improve grouping, card/row widths, line wrapping, spacing and routes. Avoid whole-diagram scaling, tiny fonts, negative spacing and cramped formulas. Each environment is an unbreakable box, so place an intentional page break before it when appropriate.
 
-Keep frames comfortably within the page. Each picture is one box and cannot split across a page; choose a page break before it or split panels if its height approaches usable page height. Do not use tiny fonts, whole-picture `resizebox`/`scalebox`, negative spacing or crowded arrows to repair overflow. Short annotations belong outside frames; substantive reasoning belongs in the written explanation or stage cells.
-
-Optional tables/graphs use `\PPPanel` in the same grid. For example:
-
-```tex
-\PPPanel{cost}{1}{\begin{tabular}{@{}lr@{}}
-  Units & Cost (credits)\\
-  0 & 8\\12 & 26
-\end{tabular}}
-```
-
-Define graph dependencies in the activity and size axes and labels to local `\linewidth`; do not scale the whole diagram or give graph decorations new semantic colors. A graph needing substantial space belongs beside the written solution or in its own linked panel.
+Split only when needed for legibility at a meaningful mathematical boundary. Label “Part 1 of 2 — continues with …” and “Part 2 of 2 — continues from …”; expose the exact boundary quantities, values and units in both outgoing and incoming cards. Preserve step identities, case order, dependencies and comparison scales. Explicit continuation prevents a missing inter-page arrow from implying a disconnected method. Do not make panel splitting routine.
 
 ## Coordination and validation
 
-[math-legend-highlight](../../math-legend-highlight/SKILL.md) establishes the shared semantic roles and complementary legends; [math-practice-highlights](../../math-practice-highlights/SKILL.md) applies them to all diagram content and verifies the existing toggle. This asset supplies neutral structure only. Preserve complete symbols and each component's role inside mixed expressions. Highlighted and unhighlighted diagrams must contain exactly the same mathematics, case labels, equations, values, units, notes and connections. Labels, line conventions and extension wording carry meaning independently of color.
+Caller ownership remains unchanged. [math-legend-highlight](../../math-legend-highlight/SKILL.md) owns role mapping and legend tables; [math-practice-highlights](../../math-practice-highlights/SKILL.md) owns highlight application/toggles and semantic validation. Consult them only for unresolved work in their scope. This asset supplies neutral structure only.
 
-Use [update-latex-complete](../../update-latex-complete/SKILL.md) for builds, log review, mathematical checks, every-page rendering, navigation and enabled/disabled/grayscale inspection. Reuse its render helper. When changing this asset or its scaffold integration, compile isolated representative documents with the actual repository preamble and a copied deployment beside a scaffold-based activity. Exercise detailed/compact versions of the same family, two cases sharing inputs, three-case extensions with an added step, a genuinely different family, long headings and multiline mathematics, repeated pictures, tables or graphs when supported, branching/merging, and linked panels. Check stage centers and borders, padding, arrows/labels, formula wrapping, page boundaries and continuation relationships at normal reading size. Fix demonstrated issues and rebuild affected variants. Check that no absolute skill input or undeclared asset search path is required. Never use existing classroom activities as test fixtures for a skill update.
+Follow [validation.md](validation.md) for mathematics, rendering, compatibility and enabled/disabled/grayscale checks. Asset changes require isolated representative fixtures; never edit classroom documents for testing.
