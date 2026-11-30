@@ -60,12 +60,13 @@
     const clockFullscreen = document.fullscreenElement === classView;
     const pageFullscreen = document.fullscreenElement === document.documentElement;
     describeButton(fullscreenToggle, `Presentation 1: ${clockFullscreen ? "exit fullscreen clock" : "fullscreen the clock"}`, clockFullscreen);
-    describeButton(minimalToggle, `Presentation 2: ${presentation === "minimal" ? "exit minimal clock" : "show the minimal clock (windowed)"}`, presentation === "minimal");
+    describeButton(minimalToggle, `Presentation 2: ${presentation === "minimal" ? "exit minimal clock" : "show the minimal clock at bottom-right"}`, presentation === "minimal");
     describeButton(pageFullscreenToggle, `Presentation 3: ${pageFullscreen ? "exit whole-page fullscreen" : "fullscreen the whole page"}`, pageFullscreen);
     resizeButtons.forEach((button, index) => {
       const active = classView.classList.contains("window-fit") && presentation === ["clock", "minimal", "page"][index];
       const name = ["the clock", "the minimal clock", "the whole page"][index];
-      describeButton(button, `Resize ${index + 1}: show ${name} and fit this browser window`, active);
+      const label = index === 1 ? "fit the minimal clock and move this window to bottom-right" : `show ${name} and fit this browser window`;
+      describeButton(button, `Resize ${index + 1}: ${label}`, active);
     });
   }
 
@@ -210,6 +211,23 @@
   const nextPaint = () => new Promise((resolve) => window.requestAnimationFrame(resolve));
   const delay = (ms) => new Promise((resolve) => window.setTimeout(resolve, ms));
 
+  async function moveMinimalWindow(dimensions) {
+    const left = Number.isFinite(screen.availLeft) ? screen.availLeft : 0;
+    const top = Number.isFinite(screen.availTop) ? screen.availTop : 0;
+    // Browsers may clamp or ignore resizeTo: use observed outer dimensions.
+    const x = left + Math.max(0, (screen.availWidth || dimensions.width) - dimensions.width - 8);
+    const y = top + Math.max(0, (screen.availHeight || dimensions.height) - dimensions.height - 8);
+    try {
+      if (!window.moveTo) return false;
+      window.moveTo(x, y);
+    } catch (error) {
+      console.info("Window moving was unavailable.", error);
+      return false;
+    }
+    await delay(150);
+    return Math.abs(window.screenX - x) <= 8 && Math.abs(window.screenY - y) <= 8;
+  }
+
   async function fitWindow(mode, index) {
     await leaveFullscreen();
     // Fullscreen exit can restore window chrome asynchronously.
@@ -225,24 +243,32 @@
     const chromeHeight = Math.max(0, before.height - before.innerHeight);
     const maxWidth = Math.max(1, (screen.availWidth || before.width) - chromeWidth);
     const maxHeight = Math.max(1, (screen.availHeight || before.height) - chromeHeight);
-    const preferredWidth = { clock: 360, minimal: 248, page: 640 }[mode];
-    let clockSize = mode === "minimal" ? 192 : 288;
-    classView.style.setProperty("--fit-width", `${Math.min(preferredWidth, maxWidth)}px`);
-    classView.style.setProperty("--fit-clock-size", `${clockSize}px`);
-    classView.classList.add("measuring-fit");
     let bounds;
     let contentWidth;
-    try {
-      bounds = classView.getBoundingClientRect();
-      // One bounded correction for short screens, with a readable clock floor.
-      if (bounds.height > maxHeight) {
-        clockSize = Math.max(160, clockSize - (bounds.height - maxHeight));
-        classView.style.setProperty("--fit-clock-size", `${clockSize}px`);
+    if (mode === "minimal") {
+      // Include the viewport margins; feedback and the overlaid return control
+      // never add rows or blank space to this fixed-size clock.
+      const compact = classView.getBoundingClientRect();
+      bounds = { height: compact.height + 16 };
+      contentWidth = compact.width + 16;
+    } else {
+      const preferredWidth = mode === "clock" ? 360 : 640;
+      let clockSize = 288;
+      classView.style.setProperty("--fit-width", `${Math.min(preferredWidth, maxWidth)}px`);
+      classView.style.setProperty("--fit-clock-size", `${clockSize}px`);
+      classView.classList.add("measuring-fit");
+      try {
         bounds = classView.getBoundingClientRect();
+        // One bounded correction for short screens, with a readable clock floor.
+        if (bounds.height > maxHeight) {
+          clockSize = Math.max(160, clockSize - (bounds.height - maxHeight));
+          classView.style.setProperty("--fit-clock-size", `${clockSize}px`);
+          bounds = classView.getBoundingClientRect();
+        }
+        contentWidth = Math.max(bounds.width, classView.scrollWidth);
+      } finally {
+        classView.classList.remove("measuring-fit");
       }
-      contentWidth = Math.max(bounds.width, classView.scrollWidth);
-    } finally {
-      classView.classList.remove("measuring-fit");
     }
     const targetWidth = Math.ceil(Math.min(maxWidth, contentWidth) + chromeWidth);
     const targetHeight = Math.ceil(Math.min(maxHeight, bounds.height) + chromeHeight);
@@ -264,6 +290,13 @@
     const changed = Math.abs(after.width - before.width) > 2 || Math.abs(after.height - before.height) > 2;
     const viewportChanged = Math.abs(after.innerWidth - before.innerWidth) > 2 || Math.abs(after.innerHeight - before.innerHeight) > 2;
     const fits = classView.scrollWidth <= after.innerWidth + 1 && classView.getBoundingClientRect().height <= after.innerHeight + 1;
+    if (mode === "minimal") {
+      const moved = await moveMinimalWindow(after);
+      announce(nearTarget && fits && moved
+        ? "Window fitted and moved to bottom-right."
+        : "Browser limited window resizing or moving. The compact clock stays at bottom-right of this viewport.");
+      return;
+    }
     if ((changed && viewportChanged && fits) || (nearTarget && fits)) {
       announce(changed ? `Window fitted to presentation ${index + 1}.` : `Window already fits presentation ${index + 1}.`);
     } else {
