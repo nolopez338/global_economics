@@ -8,6 +8,47 @@
 \input{highlights/specific_highlights.tex}
 \CoordinatedTermTwoPalette
 
+\input{practice_procedure_diagrams.tex}
+% Local longtable output repair: retain stretch without infinite shrink.
+% It affects layout glue only, including the existing multipage legends.
+\makeatletter
+\patchcmd{\LT@output}{\vss}{\vfil}{}%
+  {\PackageError{c3-practice}{Cannot repair longtable footer glue}{}}
+\patchcmd{\LT@output}{\vss}{\vfil}{}%
+  {\PackageError{c3-practice}{Cannot repair longtable continuation glue}{}}
+\makeatother
+% Stage identities are independent of example values; panels reuse fragments.
+\newcommand{\CthreeCalculationStages}{%
+  \PPStage{controls}{Inputs and controls}%
+  \PPStage{uncertainty}{SE and cutoff}%
+  \PPStage{margin}{Margin}}
+\newcommand{\CthreeGeometryStage}{\PPStage{geometry}{Endpoints and width}}
+\newcommand{\CthreeCheckStage}{\PPStage{check}{Checks and context}}
+\newcommand{\CthreeComparisonStage}{%
+  \PPExtension{compare}{Compare designs}{Both inputs change}}
+\PPDeclareFamily{c3-interval}{\CthreeCalculationStages\CthreeGeometryStage\CthreeCheckStage}
+\PPDeclareFamily{c3-calculation}{\CthreeCalculationStages}
+\PPDeclareFamily{c3-results}{\CthreeGeometryStage\CthreeCheckStage}
+\PPDeclareFamily{c3-competing}{\CthreeCalculationStages\CthreeGeometryStage\CthreeComparisonStage\CthreeCheckStage}
+\PPDeclareFamily{c3-comparison-results}{\CthreeGeometryStage\CthreeComparisonStage\CthreeCheckStage}
+\newcommand{\CthreeGraphStart}{%
+  \PPStage{calculations}{Calculations}%
+  \PPStage{coordinates}{Supporting coordinates}}
+\newcommand{\CthreeGraphFinish}{%
+  \PPStage{plots}{Numerical axes and plots}%
+  \CthreeCheckStage}
+\PPDeclareFamily{c3-graph}{\CthreeGraphStart\CthreeGraphFinish}
+\PPDeclareFamily{c3-graph-start}{\CthreeGraphStart}
+\PPDeclareFamily{c3-graph-finish}{\CthreeGraphFinish}
+\newcommand{\CthreeBudgetStart}{%
+  \PPStage{cap}{Budget cap}%
+  \PPStage{uncertainty}{SE and cutoff}%
+  \PPStage{threshold}{Feasibility inequality}}
+\newcommand{\CthreeChoiceStage}{\PPStage{choice}{Highest listed choice}}
+\PPDeclareFamily{c3-budget}{\CthreeBudgetStart\CthreeChoiceStage\CthreeGeometryStage\CthreeCheckStage}
+\PPDeclareFamily{c3-budget-start}{\CthreeBudgetStart}
+\PPDeclareFamily{c3-budget-finish}{\CthreeChoiceStage\CthreeGeometryStage\CthreeCheckStage}
+
 
 
 % Align quantities and qualifiers on common lines, preserving column alignment.
@@ -136,8 +177,77 @@ For weekly household transport spending, suppose the known population SD is \Ctw
 With $\CtwoSize{n}=\CtwoSize{100}$, $\CtwoSE{\mathrm{SE}}=\CtwoSD{20}/\sqrt{\CtwoSize{100}}=\CtwoSE{2}$ and $\CtwoMoE{\mathrm{MoE}}=\CtwoCritical{1.960}(\CtwoSE{2})=\CtwoMoE{3.920}$ thousand COP.
 With $\CtwoSize{n}=\CtwoSize{400}$, these become \CtwoSE{1} and \CtwoMoE{1.960} thousand COP. Four times as many households halves both measures of uncertainty, with unchanged confidence.
 
+% BEGIN C3 DIAGRAMS: intro-size
+
+\phantomsection\label{diag:c3-size-detail}
+\textbf{How to read the interval family.} Rectangles group reasoning stages; each horizontal lane follows one sample size. A shared input box feeds both lanes. Arrows mean ``use this output in the next calculation''; they do not mean that sample size causes confidence to change. Here $\CtwoSize{n}$ counts households; $\CtwoPoint{\bar{x}}$ and $\CtwoSD{\sigma}$ are spending amounts, while $\CtwoConfidence{C}$ and $\CtwoCritical{z^*}$ are unitless. SE measures uncertainty in the mean; multiplying it by the selected cutoff gives the one-sided monetary margin. Subtract and add that margin to the centre to obtain $\CtwoEndpoint{L}$ and $\CtwoEndpoint{U}$; double it to obtain full width $\CtwoWidth{W}$. The linked second panel carries exactly the first panel's margins, in the same vertical order. Its arrows join the two interval results into a controlled comparison.
+\par\noindent\begin{minipage}{\linewidth}
+\par\medskip\noindent\textbf{Panel 1 of 2: Inputs and controls to Margin}\par
+\begin{PracticeProcedure}[mode=detailed,lane height=38mm,heading height=16mm]{c3-calculation}{2}
+\PPShared{controls}{$\CtwoSD{\sigma}=\CtwoSD{20}$\\$\CtwoPoint{\bar{x}}=\CtwoPoint{60}$\\Fixed confidence\\$\CtwoConfidence{95\%}$\\Cutoff $\CtwoCritical{1.960}$}
+\PPCell{uncertainty}{1}{100 households\\$\CtwoSize{n}=\CtwoSize{100}$; $\CtwoConfidence{95\%}$\\$\CtwoSE{\mathrm{SE}}=\CtwoSD{20}/\sqrt{\CtwoSize{100}}$\\$=\CtwoSE{2.000}$; $\CtwoCritical{z^*}=\CtwoCritical{1.960}$}
+\PPCell{margin}{1}{100 households\\$\CtwoMoE{\mathrm{MoE}}$\\$=\CtwoCritical{1.960}(\CtwoSE{2.000})$\\$=\CtwoMoE{3.920}$}
+\PPCell{uncertainty}{2}{400 households\\$\CtwoSize{n}=\CtwoSize{400}$; $\CtwoConfidence{95\%}$\\$\CtwoSE{\mathrm{SE}}=\CtwoSD{20}/\sqrt{\CtwoSize{400}}$\\$=\CtwoSE{1.000}$; $\CtwoCritical{z^*}=\CtwoCritical{1.960}$}
+\PPCell{margin}{2}{400 households\\$\CtwoMoE{\mathrm{MoE}}$\\$=\CtwoCritical{1.960}(\CtwoSE{1.000})$\\$=\CtwoMoE{1.960}$}
+\PPConnect[shorten <=.5mm,shorten >=.5mm,-{Stealth[length=1.2mm,width=1.1mm]}]{controls-shared}{uncertainty-1}{}
+\PPConnect[shorten <=.5mm,shorten >=.5mm,-{Stealth[length=1.2mm,width=1.1mm]}]{uncertainty-1}{margin-1}{}
+\PPConnect[shorten <=.5mm,shorten >=.5mm,-{Stealth[length=1.2mm,width=1.1mm]}]{controls-shared}{uncertainty-2}{}
+\PPConnect[shorten <=.5mm,shorten >=.5mm,-{Stealth[length=1.2mm,width=1.1mm]}]{uncertainty-2}{margin-2}{}
+\end{PracticeProcedure}
+\end{minipage}\par
+
+Continue with these margins in the same case order; all monetary quantities in these panels use thousand COP.
+\par\noindent\begin{minipage}{\linewidth}
+\par\medskip\noindent\textbf{Panel 2 of 2: from Margin to Endpoints and width, then Checks and context}\par
+\begin{PracticeProcedure}[mode=detailed,lane height=42mm,heading height=16mm]{c3-results}{2}
+\PPCell{geometry}{1}{100 households\\$\CtwoMoE{3.920}$\\$\CtwoEndpoint{L}=\CtwoPoint{60}-\CtwoMoE{3.920}$\\$=\CtwoEndpoint{56.080}$\\$\CtwoEndpoint{U}=\CtwoEndpoint{63.920}$\\$\CtwoWidth{W}=2(\CtwoMoE{3.920})$\\$=\CtwoWidth{7.840}$}
+\PPCell{geometry}{2}{400 households\\$\CtwoMoE{1.960}$\\$\CtwoEndpoint{L}=\CtwoPoint{60}-\CtwoMoE{1.960}$\\$=\CtwoEndpoint{58.040}$\\$\CtwoEndpoint{U}=\CtwoEndpoint{61.960}$\\$\CtwoWidth{W}=2(\CtwoMoE{1.960})$\\$=\CtwoWidth{3.920}$}
+\PPShared{check}{$\CtwoSize{n}:100\to400$\\SE and margin halve; width halves.\\The centre and nominal confidence stay fixed.}
+\PPConnect[shorten <=.5mm,shorten >=.5mm,-{Stealth[length=1.2mm,width=1.1mm]}]{geometry-1}{check-shared}{}
+\PPConnect[shorten <=.5mm,shorten >=.5mm,-{Stealth[length=1.2mm,width=1.1mm]}]{geometry-2}{check-shared}{}
+\end{PracticeProcedure}
+\end{minipage}\par
+
+\clearpage
+\par\vspace{6mm}
+% END C3 DIAGRAMS: intro-size
+
 \subsection{Example 2: confidence and transport spending}\label{subsec:c3-quick-check}
 Use the same known $\CtwoSD{\sigma}=\CtwoSD{20}$ and fixed $\CtwoSize{n}=\CtwoSize{100}$, so $\CtwoSE{\mathrm{SE}}=\CtwoSE{2}$ thousand COP. Raising confidence from \CtwoConfidence{90\%} to \CtwoConfidence{99\%} raises $\CtwoCritical{z^*}$ from \CtwoCritical{1.645} to \CtwoCritical{2.576} and the margin from \CtwoMoE{3.290} to \CtwoMoE{5.152} thousand COP. Keeping the centre at \CtwoPoint{60} gives endpoints \CtwoEndpoint{56.710, 63.290} and \CtwoEndpoint{54.848, 65.152}; full widths are \CtwoWidth{6.580} and \CtwoWidth{10.304} thousand COP.
+
+% BEGIN C3 DIAGRAMS: intro-confidence
+
+\phantomsection\label{diag:c3-confidence-detail}
+\textbf{Reuse the same stages with a different control.} Now sample size and SE stay fixed: both lanes use $20/\sqrt{100}=2$ thousand COP. Confidence selects the unitless cutoff in the SE and cutoff stage. The multiplication, endpoint and width stages keep their earlier meanings. In the second panel the upper endpoint is obtained by adding the margin to 60, just as the lower endpoint subtracts it. The arrows merge the two results for a comparison with a common centre and SE.
+\par\noindent\begin{minipage}{\linewidth}
+\par\medskip\noindent\textbf{Panel 1 of 2: Inputs and controls to Margin}\par
+\begin{PracticeProcedure}[mode=detailed,lane height=38mm,heading height=16mm]{c3-calculation}{2}
+\PPShared{controls}{$\CtwoSD{\sigma}=\CtwoSD{20}$\\$\CtwoPoint{\bar{x}}=\CtwoPoint{60}$\\Fixed sample size\\$\CtwoSize{n}=\CtwoSize{100}$\\Fixed $\CtwoSE{\mathrm{SE}}=\CtwoSE{2}$}
+\PPCell{uncertainty}{1}{90 percent\\$\CtwoSize{n}=\CtwoSize{100}$; $\CtwoConfidence{90\%}$\\$\CtwoSE{\mathrm{SE}}=\CtwoSD{20}/\sqrt{\CtwoSize{100}}$\\$=\CtwoSE{2.000}$; $\CtwoCritical{z^*}=\CtwoCritical{1.645}$}
+\PPCell{margin}{1}{90 percent\\$\CtwoMoE{\mathrm{MoE}}$\\$=\CtwoCritical{1.645}(\CtwoSE{2.000})$\\$=\CtwoMoE{3.290}$}
+\PPCell{uncertainty}{2}{99 percent\\$\CtwoSize{n}=\CtwoSize{100}$; $\CtwoConfidence{99\%}$\\$\CtwoSE{\mathrm{SE}}=\CtwoSD{20}/\sqrt{\CtwoSize{100}}$\\$=\CtwoSE{2.000}$; $\CtwoCritical{z^*}=\CtwoCritical{2.576}$}
+\PPCell{margin}{2}{99 percent\\$\CtwoMoE{\mathrm{MoE}}$\\$=\CtwoCritical{2.576}(\CtwoSE{2.000})$\\$=\CtwoMoE{5.152}$}
+\PPConnect[shorten <=.5mm,shorten >=.5mm,-{Stealth[length=1.2mm,width=1.1mm]}]{controls-shared}{uncertainty-1}{}
+\PPConnect[shorten <=.5mm,shorten >=.5mm,-{Stealth[length=1.2mm,width=1.1mm]}]{uncertainty-1}{margin-1}{}
+\PPConnect[shorten <=.5mm,shorten >=.5mm,-{Stealth[length=1.2mm,width=1.1mm]}]{controls-shared}{uncertainty-2}{}
+\PPConnect[shorten <=.5mm,shorten >=.5mm,-{Stealth[length=1.2mm,width=1.1mm]}]{uncertainty-2}{margin-2}{}
+\end{PracticeProcedure}
+\end{minipage}\par
+
+Continue with these margins in the same case order; all monetary quantities in these panels use thousand COP.
+\par\noindent\begin{minipage}{\linewidth}
+\par\medskip\noindent\textbf{Panel 2 of 2: from Margin to Endpoints and width, then Checks and context}\par
+\begin{PracticeProcedure}[mode=detailed,lane height=42mm,heading height=16mm]{c3-results}{2}
+\PPCell{geometry}{1}{90 percent\\$\CtwoMoE{3.290}$\\$\CtwoEndpoint{L}=\CtwoPoint{60}-\CtwoMoE{3.290}$\\$=\CtwoEndpoint{56.710}$\\$\CtwoEndpoint{U}=\CtwoEndpoint{63.290}$\\$\CtwoWidth{W}=2(\CtwoMoE{3.290})$\\$=\CtwoWidth{6.580}$}
+\PPCell{geometry}{2}{99 percent\\$\CtwoMoE{5.152}$\\$\CtwoEndpoint{L}=\CtwoPoint{60}-\CtwoMoE{5.152}$\\$=\CtwoEndpoint{54.848}$\\$\CtwoEndpoint{U}=\CtwoEndpoint{65.152}$\\$\CtwoWidth{W}=2(\CtwoMoE{5.152})$\\$=\CtwoWidth{10.304}$}
+\PPShared{check}{Higher confidence selects a larger cutoff.\\The endpoints move outward; width rises and precision falls.}
+\PPConnect[shorten <=.5mm,shorten >=.5mm,-{Stealth[length=1.2mm,width=1.1mm]}]{geometry-1}{check-shared}{}
+\PPConnect[shorten <=.5mm,shorten >=.5mm,-{Stealth[length=1.2mm,width=1.1mm]}]{geometry-2}{check-shared}{}
+\end{PracticeProcedure}
+\end{minipage}\par
+
+\par\vspace{6mm}
+% END C3 DIAGRAMS: intro-confidence
 
 \subsection*{Relationships and critical values}
 \begin{gather*}
@@ -159,6 +269,95 @@ $\Phi(z)$ is the fraction of the standard normal distribution to the left of $z$
 \end{tabular}\end{center}
 \textbf{Rounding policy.} Use the supplied three-decimal critical values consistently for numerical decisions, retain unrounded square roots and intermediate results, and report calculated SE, margins, endpoints and widths to three decimals in the stated monetary unit (exact values may omit trailing zeros). Sample sizes are integers. Use decimal $C$ in formulas (95\% means 0.95), but percentage labels on confidence axes.
 \secInicio[subsec:c3-quick-check][sec:c3-introduction]
+% BEGIN C3 DIAGRAMS: intro-graph-design-budget
+
+\clearpage
+\subsubsection*{From interval calculations to graphs}\label{diag:c3-graph-detail}
+The graphing family uses the transport calculations above. A supporting coordinate is an ordered pair $(\text{horizontal},\text{vertical})$, not a new observation. Arrows carry calculated rows into coordinates, then into numerical plots, and finally into checks and an economic interpretation. SE and margins remain in thousand COP; confidence coordinates are percentages. ``A vs B'' places A vertically. The checks use the same fixed quantities as the interval comparison.
+\par\noindent\begin{minipage}{\linewidth}
+\par\medskip\noindent\textbf{Graphing panel 1 of 2: Calculations to Supporting coordinates}\par
+\begin{PracticeProcedure}[mode=detailed,lane height=40mm,heading height=16mm]{c3-graph-start}{1}
+\PPCell{calculations}{1}{Example 1: $\CtwoSize{n}=100,400$\\SE $=2,1$; MoE $=3.920,1.960$.\\Example 2: $\CtwoConfidence{C}=90\%,99\%$\\$\CtwoCritical{z^*}=1.645,2.576$; SE $=2$.}
+\PPCell{coordinates}{1}{Example 1: $(\CtwoSize{n},\CtwoSE{\mathrm{SE}})$\\$(100,2),(400,1)$; also\\$(\CtwoSize{n},\CtwoMoE{\mathrm{MoE}})$, $(\CtwoSE{\mathrm{SE}},\CtwoMoE{\mathrm{MoE}})$.\\Example 2: $(\CtwoMoE{\mathrm{MoE}},100\CtwoConfidence{C})$\\$(3.290,90),(5.152,99)$; also\\$(\CtwoMoE{\mathrm{MoE}},\CtwoCritical{z^*})$, $(\CtwoCritical{z^*},100\CtwoConfidence{C})$.}
+\PPConnect[shorten <=.5mm,shorten >=.5mm,-{Stealth[length=1.2mm,width=1.1mm]}]{calculations-1}{coordinates-1}{}
+\end{PracticeProcedure}
+\end{minipage}\par
+
+Carry these ordered pairs, with their variable names and units, into the next panel.
+\par\noindent\begin{minipage}{\linewidth}
+\par\medskip\noindent\textbf{Graphing panel 2 of 2: from Supporting coordinates to Numerical axes and plots, then Checks and context}\par
+\begin{PracticeProcedure}[mode=detailed,lane height=40mm,heading height=16mm]{c3-graph-finish}{1}
+\PPCell{plots}{1}{Use numerical axes and actual spacing.\\For size: horizontal $\CtwoSize{n}$ or SE; vertical SE or MoE as specified.\\For confidence: vertical $100\CtwoConfidence{C}$ or $\CtwoCritical{z^*}$ as specified.\\Table rows give markers; models give curves.}
+\PPCell{check}{1}{Fixed $\CtwoConfidence{C}$: MoE vs SE has slope $1.960$.\\Fixed SE: $\CtwoCritical{z^*}$ vs MoE has slope $1/2$.\\Confidence curves use $100[2\Phi(\CtwoCritical{z^*})-1]$.\\More size improves precision; more confidence at fixed SE reduces it.}
+\PPConnect[shorten <=.5mm,shorten >=.5mm,-{Stealth[length=1.2mm,width=1.1mm]}]{plots-1}{check-1}{}
+\end{PracticeProcedure}
+\end{minipage}\par
+
+
+The plotted confidence markers use the nominal supplied levels. Theoretical coverage from a rounded cutoff is $C_{\rm normal}=2\Phi(\CtwoCritical{z^*})-1$: for $1.645$ it is about $90.00302\%$, and for $2.576$ about $99.00049\%$. These slightly different areas determine the smooth normal curve, not replacement labels for the listed choices. The shaded normal panels later use the same distinction.
+\clearpage
+\subsubsection*{Extension: both design inputs change}\label{diag:c3-design-detail}
+The electricity data used later have $\CtwoSD{\sigma}=100$ and centre 120 thousand COP. A uses $\CtwoSize{n}=100$, $95\%$ and $\CtwoCritical{z^*}=1.960$; B uses $\CtwoSize{n}=400$, $99\%$ and $\CtwoCritical{z^*}=2.576$. Reuse the interval stages, then insert \textbf{Compare designs} before Checks and context. Here neither single-variable comparison is sufficient. The margin ratio multiplies the cutoff ratio by the SE ratio $\sqrt{100/400}=0.5$. A ratio below 1 means B is narrower; this is an explicit extension, not a claim that higher confidence alone narrows intervals. The common inputs feed aligned A and B lanes, which merge at the ratio calculation.
+\par\noindent\begin{minipage}{\linewidth}
+\par\medskip\noindent\textbf{Panel 1 of 2: Inputs and controls to Margin}\par
+\begin{PracticeProcedure}[mode=detailed,lane height=38mm,heading height=16mm]{c3-calculation}{2}
+\PPShared{controls}{$\CtwoSD{\sigma}=\CtwoSD{100}$\\$\CtwoPoint{\bar{x}}=\CtwoPoint{120}$\\Same population\\Same centre\\Both $\CtwoSize{n}$ and $\CtwoConfidence{C}$ vary}
+\PPCell{uncertainty}{1}{Design A\\$\CtwoSize{n}=\CtwoSize{100}$; $\CtwoConfidence{95\%}$\\$\CtwoSE{\mathrm{SE}}=\CtwoSD{100}/\sqrt{\CtwoSize{100}}$\\$=\CtwoSE{10.000}$; $\CtwoCritical{z^*}=\CtwoCritical{1.960}$}
+\PPCell{margin}{1}{Design A\\$\CtwoMoE{\mathrm{MoE}}$\\$=\CtwoCritical{1.960}(\CtwoSE{10.000})$\\$=\CtwoMoE{19.600}$}
+\PPCell{uncertainty}{2}{Design B\\$\CtwoSize{n}=\CtwoSize{400}$; $\CtwoConfidence{99\%}$\\$\CtwoSE{\mathrm{SE}}=\CtwoSD{100}/\sqrt{\CtwoSize{400}}$\\$=\CtwoSE{5.000}$; $\CtwoCritical{z^*}=\CtwoCritical{2.576}$}
+\PPCell{margin}{2}{Design B\\$\CtwoMoE{\mathrm{MoE}}$\\$=\CtwoCritical{2.576}(\CtwoSE{5.000})$\\$=\CtwoMoE{12.880}$}
+\PPConnect[shorten <=.5mm,shorten >=.5mm,-{Stealth[length=1.2mm,width=1.1mm]}]{controls-shared}{uncertainty-1}{}
+\PPConnect[shorten <=.5mm,shorten >=.5mm,-{Stealth[length=1.2mm,width=1.1mm]}]{uncertainty-1}{margin-1}{}
+\PPConnect[shorten <=.5mm,shorten >=.5mm,-{Stealth[length=1.2mm,width=1.1mm]}]{controls-shared}{uncertainty-2}{}
+\PPConnect[shorten <=.5mm,shorten >=.5mm,-{Stealth[length=1.2mm,width=1.1mm]}]{uncertainty-2}{margin-2}{}
+\end{PracticeProcedure}
+\end{minipage}\par
+
+Continue with these margins in the same case order; all monetary quantities in these panels use thousand COP.
+\par\noindent\begin{minipage}{\linewidth}
+\par\medskip\noindent\textbf{Panel 2 of 2: from Margin to Endpoints and width, then Checks and context}\par
+\begin{PracticeProcedure}[mode=detailed,lane height=42mm,heading height=22mm]{c3-comparison-results}{2}
+\PPCell{geometry}{1}{Design A\\$\CtwoMoE{19.600}$\\$\CtwoEndpoint{L}=\CtwoPoint{120}-\CtwoMoE{19.600}$\\$=\CtwoEndpoint{100.400}$\\$\CtwoEndpoint{U}=\CtwoEndpoint{139.600}$\\$\CtwoWidth{W}=2(\CtwoMoE{19.600})$\\$=\CtwoWidth{39.200}$}
+\PPCell{geometry}{2}{Design B\\$\CtwoMoE{12.880}$\\$\CtwoEndpoint{L}=\CtwoPoint{120}-\CtwoMoE{12.880}$\\$=\CtwoEndpoint{107.120}$\\$\CtwoEndpoint{U}=\CtwoEndpoint{132.880}$\\$\CtwoWidth{W}=2(\CtwoMoE{12.880})$\\$=\CtwoWidth{25.760}$}
+\PPShared{compare}{$\CtwoMoE{\mathrm{MoE}_B}/\CtwoMoE{\mathrm{MoE}_A}$\\$=(2.576/1.960)$\\$\times\sqrt{100/400}$\\$=1.314286\ldots$\\$\times0.5$\\$=0.657143\ldots<1$}
+\PPShared{check}{B has 65.7\% of A\textquotesingle s margin.\\The SE reduction dominates the larger cutoff.\\B is narrower with higher nominal confidence.}
+\PPConnect[shorten <=.5mm,shorten >=.5mm,-{Stealth[length=1.2mm,width=1.1mm]}]{geometry-1}{compare-shared}{}
+\PPConnect[shorten <=.5mm,shorten >=.5mm,-{Stealth[length=1.2mm,width=1.1mm]}]{geometry-2}{compare-shared}{}
+\PPConnect[shorten <=.5mm,shorten >=.5mm,-{Stealth[length=1.2mm,width=1.1mm]}]{compare-shared}{check-shared}{}
+\end{PracticeProcedure}
+\end{minipage}\par
+
+
+\clearpage
+\subsubsection*{Distinct family: confidence under a budget}\label{diag:c3-budget-detail}
+The market-survey data used later introduce an inverse decision: choose confidence subject to cost and precision. First divide the 6,000,000 COP sampling budget by 15,000 COP per household to cap the integer sample size at 400. For fixed confidence, using that cap minimizes SE and therefore margin. The target 4.500 and SD 40 are in thousand COP; the cost division uses COP throughout. Divide the target by the minimum SE to bound the unitless cutoff, then select the largest feasible \emph{listed} confidence. Arrows pass the cap, minimum SE, and cutoff bound into the decision; they do not create additional confidence choices. The second panel continues from that bound to the chosen interval and the next-level failure check.
+\par\noindent\begin{minipage}{\linewidth}
+\par\medskip\noindent\textbf{Budget panel 1 of 2: Budget cap to Feasibility inequality}\par
+\begin{PracticeProcedure}[mode=detailed,lane height=46mm,heading height=16mm]{c3-budget-start}{1}
+\PPCell{cap}{1}{Budget $=6{,}000{,}000$ COP\\Cost $=15{,}000$ COP per household\\$\CtwoSize{n}\le6{,}000{,}000/15{,}000$\\$\CtwoSize{n_{\max}}=400$ households}
+\PPCell{uncertainty}{1}{$\CtwoSD{\sigma}=40$ thousand COP\\At $\CtwoSize{n_{\max}}=400$:\\$\CtwoSE{\mathrm{SE}}=40/\sqrt{400}=2$\\Smallest affordable SE;\\select $\CtwoCritical{z^*}$ by confidence.}
+\PPCell{threshold}{1}{Target MoE $\le4.500$\\thousand COP\\$\CtwoCritical{z^*}(2)\le4.500$\\$\Longleftrightarrow \CtwoCritical{z^*}\le2.250$\\Apply to the listed cutoffs.}
+\PPConnect[shorten <=.5mm,shorten >=.5mm,-{Stealth[length=1.2mm,width=1.1mm]}]{cap-1}{uncertainty-1}{}
+\PPConnect[shorten <=.5mm,shorten >=.5mm,-{Stealth[length=1.2mm,width=1.1mm]}]{uncertainty-1}{threshold-1}{}
+\end{PracticeProcedure}
+\end{minipage}\par
+
+Continue with the cutoff threshold $2.250$ and the same supplied confidence list.
+\par\noindent\begin{minipage}{\linewidth}
+\par\medskip\noindent\textbf{Budget panel 2 of 2: from Feasibility inequality to Highest listed choice, Endpoints and width, then Checks and context}\par
+\begin{PracticeProcedure}[mode=detailed,lane height=46mm,heading height=16mm]{c3-budget-finish}{1}
+\PPCell{choice}{1}{$97\%$: $\CtwoCritical{z^*}=2.170$\\MoE $=2.170(2)=4.340$\\$98\%$: $\CtwoCritical{z^*}=2.326$\\MoE $=2.326(2)=4.652$\\$4.340\le4.500<4.652$}
+\PPCell{geometry}{1}{At selected $97\%$:\\$\CtwoPoint{\bar{x}}=75$; MoE $=4.340$\\$\CtwoEndpoint{L}=75-4.340=70.660$\\$\CtwoEndpoint{U}=75+4.340=79.340$\\$\CtwoWidth{W}=2(4.340)=8.680$\\All amounts: thousand COP.}
+\PPCell{check}{1}{Highest listed feasible: $97\%$.\\$98\%$ fails even at $\CtwoSize{n}=400$.\\Smaller affordable $\CtwoSize{n}$ raises SE and margin; larger cutoffs also fail.}
+\PPConnect[shorten <=.5mm,shorten >=.5mm,-{Stealth[length=1.2mm,width=1.1mm]}]{choice-1}{geometry-1}{}
+\PPConnect[shorten <=.5mm,shorten >=.5mm,-{Stealth[length=1.2mm,width=1.1mm]}]{geometry-1}{check-1}{}
+\end{PracticeProcedure}
+\end{minipage}\par
+
+\par\vspace{6mm}
+\secInicio[subsec:c3-quick-check][sec:c3-introduction]
+\par\vspace{6mm}
+% END C3 DIAGRAMS: intro-graph-design-budget
 \clearpage
 \section{Notation Reference and Practice Procedure}\label{sec:notation-and-procedure}
 \subsection{Notation reference}\label{tab:notation-reference}
@@ -172,19 +371,19 @@ $\CtwoSD{\sigma}$ & \CtwoSD{Population SD} & \HighlightContextField{g11-t2-c3-co
 $\CtwoMean{\mu}$ & \CtwoMean{Population mean} & \HighlightEffectiveField{g11-t2-c3-coordinated-11-meanpop}{definition} It is the parameter estimated by $\CtwoPoint{\bar{x}}$. & \textbullet\ \hyperref[subsec:c3-transport-example]{Examples 1} and \hyperref[subsec:c3-quick-check]{2}: mean weekly household transport spending; no numerical value is supplied.\\
 $\CtwoPoint{\bar{x}}$ & \CtwoPoint{Point estimate} & Sample mean estimating the fixed population mean $\CtwoMean{\mu}$; same monetary units. & \textbullet\ \hyperref[subsec:c3-transport-example]{Example 1} and \hyperref[subsec:c3-quick-check]{Example 2}: held at \CtwoPoint{60} thousand COP to isolate width changes; actual sample means can vary between samples.\\
 $\CtwoSE{\mathrm{SE}}$ & \CtwoSE{Standard error} & SD of sample means across repeated samples: $\CtwoSE{\mathrm{SE}}=\CtwoSD{\sigma}/\sqrt{\CtwoSize{n}}$ under the stated model. Same units as the mean. & \textbullet\ \hyperref[subsec:c3-transport-example]{Example 1}: \CtwoSE{2} becomes \CtwoSE{1} thousand COP as size quadruples.\par \textbullet\ \hyperref[subsec:c3-quick-check]{Example 2}: fixed at \CtwoSE{2} thousand COP.\\
-$\CtwoSE{\mathrm{SE}}(\CtwoSize{n})$ & \CtwoSE{Standard error as a function} & \HighlightEffectiveField{g11-t2-c3-notation-se-function}{definition} & \textbullet\ \hyperref[subsec:c3-transport-example]{Example 1}: the function compares \CtwoSize{100} and \CtwoSize{400} households with the same individual variability.\\
+$\CtwoSE{\mathrm{SE}}$\newline$(\CtwoSize{n})$ & \CtwoSE{Standard error}\newline\CtwoSE{as a function} & \HighlightEffectiveField{g11-t2-c3-notation-se-function}{definition} & \textbullet\ \hyperref[subsec:c3-transport-example]{Example 1}: the function compares \CtwoSize{100} and \CtwoSize{400} households with the same individual variability.\\
 $\CtwoConfidence{C}$ & \CtwoConfidence{Confidence level} & \HighlightEffectiveField{g11-t2-c3-coordinated-11-confidence}{brief} Here $0<\CtwoConfidence{C}<1$; it is not a probability assigned to the fixed mean after observing an interval. & \textbullet\ \hyperref[subsec:c3-transport-example]{Example 1}: fixed \CtwoConfidence{95\%}.\par \textbullet\ \hyperref[subsec:c3-quick-check]{Example 2}: \CtwoConfidence{90\%} becomes \CtwoConfidence{99\%}, or \CtwoConfidence{0.90} to \CtwoConfidence{0.99} in formulas.\\
 $\CtwoCritical{z^*}$ & \CtwoCritical{Critical value} & \HighlightEffectiveField{g11-t2-c3-coordinated-11-critical}{brief} Here the reference model is standard normal and its central area is $\CtwoConfidence{C}$. & \textbullet\ \hyperref[subsec:c3-transport-example]{Example 1}: fixed \CtwoCritical{1.960}.\par \textbullet\ \hyperref[subsec:c3-quick-check]{Example 2}: \CtwoCritical{1.645} becomes \CtwoCritical{2.576}; these are multipliers, not confidence probabilities.\\
-$\CtwoCritical{z^*}(\CtwoConfidence{C})$ & \CtwoCritical{Critical-value function} & \HighlightEffectiveField{g11-t2-c3-notation-critical-function}{definition} & \textbullet\ \hyperref[subsec:c3-quick-check]{Example 2}: raising confidence selects a larger cutoff from the supplied three-decimal table.\\
+$\CtwoCritical{z^*}(\CtwoConfidence{C})$ & \CtwoCritical{Critical-value}\newline\CtwoCritical{function} & \HighlightEffectiveField{g11-t2-c3-notation-critical-function}{definition} & \textbullet\ \hyperref[subsec:c3-quick-check]{Example 2}: raising confidence selects a larger cutoff from the supplied three-decimal table.\\
 $\CtwoMoE{\mathrm{MoE}}$ & \CtwoMoE{Margin of error} & $\CtwoMoE{\mathrm{MoE}}=\CtwoCritical{z^*}\times\CtwoSE{\mathrm{SE}}$; distance from centre to either bound, in the mean's units. & \textbullet\ \hyperref[subsec:c3-transport-example]{Example 1}: \CtwoMoE{3.920} becomes \CtwoMoE{1.960} thousand COP.\par \textbullet\ \hyperref[subsec:c3-quick-check]{Example 2}: \CtwoMoE{3.290} becomes \CtwoMoE{5.152} thousand COP.\\
-$\CtwoMoE{\mathrm{MoE}}(\CtwoSize{n},\CtwoConfidence{C})$ & \CtwoMoE{Margin function} & \HighlightEffectiveField{g11-t2-c3-notation-margin-function}{definition} & \textbullet\ \hyperref[subsec:c3-transport-example]{Example 1}: vary size with confidence fixed.\par \textbullet\ \hyperref[subsec:c3-quick-check]{Example 2}: vary confidence with size and SE fixed.\\
+$\CtwoMoE{\mathrm{MoE}}$\newline$(\CtwoSize{n},\CtwoConfidence{C})$ & \CtwoMoE{Margin function} & \HighlightEffectiveField{g11-t2-c3-notation-margin-function}{definition} & \textbullet\ \hyperref[subsec:c3-transport-example]{Example 1}: vary size with confidence fixed.\par \textbullet\ \hyperref[subsec:c3-quick-check]{Example 2}: vary confidence with size and SE fixed.\\
 $\CtwoEndpoint{L}$ & \CtwoEndpoint{Lower endpoint} & \HighlightEffectiveField{g11-t2-c3-notation-lower}{definition} & \textbullet\ \hyperref[subsec:c3-quick-check]{Example 2}: \CtwoEndpoint{56.710} at \CtwoConfidence{90\%}, then \CtwoEndpoint{54.848} at \CtwoConfidence{99\%}, in thousand COP.\\
 $\CtwoEndpoint{U}$ & \CtwoEndpoint{Upper endpoint} & \HighlightEffectiveField{g11-t2-c3-notation-upper}{definition} & \textbullet\ \hyperref[subsec:c3-quick-check]{Example 2}: \CtwoEndpoint{63.290} at \CtwoConfidence{90\%}, then \CtwoEndpoint{65.152} at \CtwoConfidence{99\%}, in thousand COP.\\
 $\CtwoWidth{W}$ & \CtwoWidth{Full width} & \HighlightEffectiveField{g11-t2-c3-coordinated-11-width}{brief} $\CtwoWidth{W}=\CtwoEndpoint{U}-\CtwoEndpoint{L}=2\CtwoMoE{\mathrm{MoE}}$; twice the margin. & \textbullet\ \hyperref[subsec:c3-quick-check]{Example 2}: \CtwoWidth{6.580} becomes \CtwoWidth{10.304} thousand COP as confidence increases, with centre and SE fixed.\\
 $Z$ & Standard normal variable & \HighlightEffectiveField{g11-t2-c3-notation-normal-variable}{definition} & \textbullet\ \hyperref[subsec:c3-quick-check]{Example 2}: reference distribution for the unitless cutoffs, not individual transport spending in thousand COP.\\
-$\HLCumulativeProbability{\Phi(z)}$ & \HLCumulativeProbability{Normal cumulative area} & \HighlightEffectiveField{g11-t2-c3-notation-normal-cdf}{definition} & \textbullet\ \hyperref[subsec:c3-quick-check]{Example 2}: connects the normal cutoff with its left-tail area; confidence is the central area between the two cutoffs.\\
-$\HLCriticalValue{\Phi^{-1}}(\HLCumulativeProbability{p})$ & \HLCriticalValue{Inverse normal function} & \HighlightEffectiveField{g11-t2-c3-notation-normal-inverse}{definition} & \textbullet\ \hyperref[subsec:c3-quick-check]{Example 2}: evaluates the cutoff at left area $(1+\CtwoConfidence{C})/2$; the supplied table avoids evaluating the inverse.\\
-$\HLCumulativeProbability{p}$ & \HLCumulativeProbability{Left-tail input} & \HighlightEffectiveField{g11-t2-c3-notation-normal-input}{definition} & \textbullet\ \hyperref[subsec:c3-quick-check]{Example 2}: left-tail input determined by the chosen confidence; distinct from the central area $\CtwoConfidence{C}$.\\
+$\HLCumulativeProbability{\Phi(z)}$ & \HLCumulativeProbability{Normal}\newline\HLCumulativeProbability{cumulative area} & \HighlightEffectiveField{g11-t2-c3-notation-normal-cdf}{definition} & \textbullet\ \hyperref[subsec:c3-quick-check]{Example 2}: connects the normal cutoff with its left-tail area; confidence is the central area between the two cutoffs.\\
+$\HLCriticalValue{\Phi^{-1}}$\newline$(\HLCumulativeProbability{p})$ & \HLCriticalValue{Inverse normal}\newline\HLCriticalValue{function} & \HighlightEffectiveField{g11-t2-c3-notation-normal-inverse}{definition} & \textbullet\ \hyperref[subsec:c3-quick-check]{Example 2}: evaluates the cutoff at left area $(1+\CtwoConfidence{C})/2$; the supplied table avoids evaluating the inverse.\\
+$\HLCumulativeProbability{p}$ & \HLCumulativeProbability{Left-tail}\newline\HLCumulativeProbability{input} & \HighlightEffectiveField{g11-t2-c3-notation-normal-input}{definition} & \textbullet\ \hyperref[subsec:c3-quick-check]{Example 2}: left-tail input determined by the chosen confidence; distinct from the central area $\CtwoConfidence{C}$.\\
 $(1-\CtwoConfidence{C})/2$ & \HLTailArea{Each excluded tail} & \HighlightEffectiveField{g11-t2-c3-notation-each-tail}{definition} & \textbullet\ \hyperref[subsec:c3-quick-check]{Example 2}: raising confidence reduces each excluded tail while increasing the cutoff and the monetary margin.\\
 \bottomrule\end{longtable}\endgroup
 \secInicio[][sec:c3-introduction]
@@ -205,6 +404,92 @@ These steps guide every investigation; they are not extra tasks in a problem.
 These smooth confidence curves use the normal-distribution relationship, not straight joins of rounded table entries. Points can lie very slightly off the curve because the supplied $z^*$ values are rounded. On a percentage vertical axis the plotted value is $100C$.
 \end{enumerate}
 \textbf{Reading coverage.} A 95\% procedure captures the fixed population mean in about 95\% of repeated samples under its assumptions. This is nominal long-run coverage, not a probability assigned to the fixed mean after an interval has been observed. Smaller width means greater precision; coverage and precision are different properties.
+% BEGIN C3 DIAGRAMS: symbolic-procedures
+
+\clearpage
+\subsubsection*{Symbolic interval and graphing maps}\label{diag:c3-symbolic}
+These maps follow the written steps in their original order. Step 1 is \textbf{Inputs and controls}; Step 2 is \textbf{SE and cutoff} then \textbf{Margin}. The interval's \textbf{Endpoints and width} stage supplies the geometry in the notation reference; \textbf{Checks and context} implements Step 6. See the detailed \hyperref[diag:c3-size-detail]{sample-size} and \hyperref[diag:c3-confidence-detail]{confidence} lanes. The same stages cover either control: vary $\CtwoSize{n}$ at fixed $\CtwoConfidence{C}$, or vary $\CtwoConfidence{C}$ at fixed $\CtwoSize{n}$ and SE. When both vary, add \hyperref[diag:c3-design-detail]{Compare designs} before the final check.
+\par\noindent\begin{minipage}{\linewidth}
+\par\medskip\noindent\textbf{Interval panel 1 of 2: Inputs and controls to Margin}\par
+\begin{PracticeProcedure}[mode=compact,lane height=38mm,heading height=16mm]{c3-calculation}{1}
+\PPCell{controls}{1}{Known $\CtwoSD{\sigma}$, centre $\CtwoPoint{\bar{x}}$\\Record $\CtwoSize{n}$, $\CtwoConfidence{C}$, units and assumptions.\\State the fixed quantities.}
+\PPCell{uncertainty}{1}{$\CtwoSE{\mathrm{SE}}=\CtwoSD{\sigma}/\sqrt{\CtwoSize{n}}$\\Select supplied $\CtwoCritical{z^*}(\CtwoConfidence{C})$\\Exact model rule:\\$\CtwoCritical{z^*}=\Phi^{-1}((1+\CtwoConfidence{C})/2)$}
+\PPCell{margin}{1}{$\CtwoMoE{\mathrm{MoE}}=\CtwoCritical{z^*}\CtwoSE{\mathrm{SE}}$\\Retain unrounded SE;\\report monetary results to three decimals.}
+\PPConnect[shorten <=.5mm,shorten >=.5mm,-{Stealth[length=1.2mm,width=1.1mm]}]{controls-1}{uncertainty-1}{}
+\PPConnect[shorten <=.5mm,shorten >=.5mm,-{Stealth[length=1.2mm,width=1.1mm]}]{uncertainty-1}{margin-1}{}
+\end{PracticeProcedure}
+\end{minipage}\par
+
+Carry the resulting monetary margin and the same centre into panel 2.
+\par\noindent\begin{minipage}{\linewidth}
+\par\medskip\noindent\textbf{Interval panel 2 of 2: from Margin to Endpoints and width, then Checks and context}\par
+\begin{PracticeProcedure}[mode=compact,lane height=34mm,heading height=16mm]{c3-results}{1}
+\PPCell{geometry}{1}{$\CtwoEndpoint{L}=\CtwoPoint{\bar{x}}-\CtwoMoE{\mathrm{MoE}}$\\$\CtwoEndpoint{U}=\CtwoPoint{\bar{x}}+\CtwoMoE{\mathrm{MoE}}$\\$\CtwoWidth{W}=\CtwoEndpoint{U}-\CtwoEndpoint{L}=2\CtwoMoE{\mathrm{MoE}}$}
+\PPCell{check}{1}{$\CtwoPoint{\bar{x}}$ is the midpoint; $\CtwoWidth{W}=2\CtwoMoE{\mathrm{MoE}}$.\\Compare precision using width.\\State nominal repeated-sampling coverage under the model.}
+\PPConnect[shorten <=.5mm,shorten >=.5mm,-{Stealth[length=1.2mm,width=1.1mm]}]{geometry-1}{check-1}{}
+\end{PracticeProcedure}
+\end{minipage}\par
+
+
+\clearpage
+The \hyperref[diag:c3-graph-detail]{detailed graphing map} becomes the following symbolic chain. \textbf{Calculations} is Step 2 and the unrounded calculation in Step 3; \textbf{Supporting coordinates} is the table in Step 3; \textbf{Numerical axes and plots} joins Steps 4--5; \textbf{Checks and context} is Step 6. Thus every coordinate remains traceable to a calculation.
+\par\noindent\begin{minipage}{\linewidth}
+\par\medskip\noindent\textbf{Graphing panel 1 of 2: Calculations to Supporting coordinates}\par
+\begin{PracticeProcedure}[mode=compact,lane height=34mm,heading height=16mm]{c3-graph-start}{1}
+\PPCell{calculations}{1}{$\CtwoSE{\mathrm{SE}}=\CtwoSD{\sigma}/\sqrt{\CtwoSize{n}}$\\$\CtwoCritical{z^*}=\CtwoCritical{z^*}(\CtwoConfidence{C})$; $\CtwoMoE{\mathrm{MoE}}=\CtwoCritical{z^*}\CtwoSE{\mathrm{SE}}$\\Use each required $\CtwoSize{n}$ or listed $\CtwoConfidence{C}$.}
+\PPCell{coordinates}{1}{Vary $\CtwoSize{n}$: $(\CtwoSize{n},\CtwoSE{\mathrm{SE}})$, $(\CtwoSize{n},\CtwoMoE{\mathrm{MoE}})$,\\$(\CtwoSE{\mathrm{SE}},\CtwoMoE{\mathrm{MoE}})$.\\Vary $\CtwoConfidence{C}$: $(\CtwoMoE{\mathrm{MoE}},100\CtwoConfidence{C})$,\\$(\CtwoMoE{\mathrm{MoE}},\CtwoCritical{z^*})$, $(\CtwoCritical{z^*},100\CtwoConfidence{C})$.}
+\PPConnect[shorten <=.5mm,shorten >=.5mm,-{Stealth[length=1.2mm,width=1.1mm]}]{calculations-1}{coordinates-1}{}
+\end{PracticeProcedure}
+\end{minipage}\par
+
+Carry these ordered pairs, with their variable names and units, into the next panel.
+\par\noindent\begin{minipage}{\linewidth}
+\par\medskip\noindent\textbf{Graphing panel 2 of 2: from Supporting coordinates to Numerical axes and plots, then Checks and context}\par
+\begin{PracticeProcedure}[mode=compact,lane height=34mm,heading height=16mm]{c3-graph-finish}{1}
+\PPCell{plots}{1}{Use horizontal then vertical coordinates.\\Numerical spacing; monetary units, counts or \% on axes.\\Table rows: markers; model: curves.\\Integer $\CtwoSize{n}$ limits feasible designs.}
+\PPCell{check}{1}{Fixed $\CtwoConfidence{C}$: slope $\CtwoCritical{z^*}$ for MoE vs SE.\\Fixed SE: slope $1/\CtwoSE{\mathrm{SE}}$ for $\CtwoCritical{z^*}$ vs MoE.\\Curve: $100[2\Phi(\CtwoCritical{z^*})-1]$.\\Nominal markers can differ slightly from rounded-cutoff coverage.}
+\PPConnect[shorten <=.5mm,shorten >=.5mm,-{Stealth[length=1.2mm,width=1.1mm]}]{plots-1}{check-1}{}
+\end{PracticeProcedure}
+\end{minipage}\par
+
+
+\clearpage
+\subsubsection*{Symbolic extensions for design decisions}
+For \hyperref[diag:c3-design-detail]{competing designs}, first reuse Inputs and controls, SE and cutoff, Margin, and Endpoints and width. With the same $\CtwoSD{\sigma}$, insert the following comparison before the usual check. This extends Step 6 without treating either $\CtwoSize{n}$ or $\CtwoConfidence{C}$ as fixed.
+\begin{PracticeProcedure}[mode=compact,lane height=36mm,heading height=22mm]{c3-comparison-results}{1}
+\PPCell{geometry}{1}{For each design $i=A,B$:\\$\CtwoEndpoint{L_i}=\CtwoPoint{\bar{x}}-\CtwoMoE{\mathrm{MoE}_i}$\\$\CtwoEndpoint{U_i}=\CtwoPoint{\bar{x}}+\CtwoMoE{\mathrm{MoE}_i}$\\$\CtwoWidth{W_i}=2\CtwoMoE{\mathrm{MoE}_i}$}
+\PPCell{compare}{1}{$\CtwoMoE{\mathrm{MoE}_B}/\CtwoMoE{\mathrm{MoE}_A}$\\$=[\CtwoCritical{z_B^*}/\CtwoCritical{z_A^*}]$\\$\times\sqrt{\CtwoSize{n_A}/\CtwoSize{n_B}}$\\Cutoff and SE effects multiply.}
+\PPCell{check}{1}{Ratio $<1$: B is narrower.\\Ratio $>1$: A is narrower.\\Ratio $=1$: equal widths.\\Compare nominal coverage separately.}
+\PPConnect[shorten <=.5mm,shorten >=.5mm,-{Stealth[length=1.2mm,width=1.1mm]}]{geometry-1}{compare-1}{}
+\PPConnect[shorten <=.5mm,shorten >=.5mm,-{Stealth[length=1.2mm,width=1.1mm]}]{compare-1}{check-1}{}
+\end{PracticeProcedure}
+
+For the \hyperref[diag:c3-budget-detail]{distinct budget family}, Step 1 becomes \textbf{Budget cap}; Step 2 reuses \textbf{SE and cutoff}. Next solve the \textbf{Feasibility inequality} and identify the \textbf{Highest listed choice}, before the familiar \textbf{Endpoints and width} and \textbf{Checks and context}. Here $B$ is the sampling budget, $b$ the cost per observation, and $m$ the margin target. Graph the listed $(\CtwoMoE{\mathrm{MoE}},100\CtwoConfidence{C})$ pairs at the cap using the same graphing stages; the target is a vertical line.
+\par\noindent\begin{minipage}{\linewidth}
+\par\medskip\noindent\textbf{Budget panel 1 of 2: Budget cap to Feasibility inequality}\par
+\begin{PracticeProcedure}[mode=compact,lane height=39mm,heading height=16mm]{c3-budget-start}{1}
+\PPCell{cap}{1}{Budget $B$; unit cost $b>0$\\Same currency; no fixed costs\\$\CtwoSize{n_{\max}}=\lfloor B/b\rfloor$\\Use integer $\CtwoSize{n}\le \CtwoSize{n_{\max}}$.}
+\PPCell{uncertainty}{1}{At $\CtwoSize{n_{\max}}$:\\$\CtwoSE{\mathrm{SE}_{\min}}=\CtwoSD{\sigma}/\sqrt{\CtwoSize{n_{\max}}}$\\For each listed $\CtwoConfidence{C}$,\\choose supplied $\CtwoCritical{z^*}(\CtwoConfidence{C})$.}
+\PPCell{threshold}{1}{Target margin $m$\\$\CtwoCritical{z^*}(\CtwoConfidence{C})\CtwoSE{\mathrm{SE}_{\min}}\le m$\\$\Longleftrightarrow \CtwoCritical{z^*}(\CtwoConfidence{C})\le$\\$m/\CtwoSE{\mathrm{SE}_{\min}}$}
+\PPConnect[shorten <=.5mm,shorten >=.5mm,-{Stealth[length=1.2mm,width=1.1mm]}]{cap-1}{uncertainty-1}{}
+\PPConnect[shorten <=.5mm,shorten >=.5mm,-{Stealth[length=1.2mm,width=1.1mm]}]{uncertainty-1}{threshold-1}{}
+\end{PracticeProcedure}
+\end{minipage}\par
+
+Continue with the cutoff threshold $m/\CtwoSE{\mathrm{SE}_{\min}}$ and the same supplied confidence list.
+\par\noindent\begin{minipage}{\linewidth}
+\par\medskip\noindent\textbf{Budget panel 2 of 2: from Feasibility inequality to Highest listed choice, Endpoints and width, then Checks and context}\par
+\begin{PracticeProcedure}[mode=compact,lane height=39mm,heading height=16mm]{c3-budget-finish}{1}
+\PPCell{choice}{1}{Select the largest listed $\CtwoConfidence{C}$ satisfying the threshold.\\Verify its margin and test the next higher listed level.}
+\PPCell{geometry}{1}{$\CtwoMoE{\mathrm{MoE}}=\CtwoCritical{z^*}\CtwoSE{\mathrm{SE}_{\min}}$\\$\CtwoEndpoint{L}=\CtwoPoint{\bar{x}}-\CtwoMoE{\mathrm{MoE}}$\\$\CtwoEndpoint{U}=\CtwoPoint{\bar{x}}+\CtwoMoE{\mathrm{MoE}}$\\$\CtwoWidth{W}=2\CtwoMoE{\mathrm{MoE}}$}
+\PPCell{check}{1}{If the next level fails at $\CtwoSize{n_{\max}}$, it fails at every affordable $\CtwoSize{n}$.\\Use nominal listed $\CtwoConfidence{C}$ for the decision; report monetary precision.}
+\PPConnect[shorten <=.5mm,shorten >=.5mm,-{Stealth[length=1.2mm,width=1.1mm]}]{choice-1}{geometry-1}{}
+\PPConnect[shorten <=.5mm,shorten >=.5mm,-{Stealth[length=1.2mm,width=1.1mm]}]{geometry-1}{check-1}{}
+\end{PracticeProcedure}
+\end{minipage}\par
+
+\par\vspace{6mm}
+% END C3 DIAGRAMS: symbolic-procedures
 \secInicio[][sec:notation-and-procedure]
 \clearpage
 \section{General Worked Problems}\label{sec:general-worked}
@@ -378,9 +663,62 @@ Calculations use unrounded \CtwoSE{SE}; displayed coordinates are rounded.
 \par\medskip
 
 The first two graphs fall and flatten; the third has slope $\CtwoCritical{1.960}$. Both axes in the third graph use thousand COP, so its slope is unitless. The origin belongs to the linear relationship; it is approached as $n$ grows, not reached by a finite sample.
+\end{landscape}
+\clearpage
+% BEGIN C3 DIAGRAMS: sol:c3-1-a
+\phantomsection\label{diag:c3-1-a}
+\par\medskip\noindent\textbf{Procedure summary: Task 1-a}\par
+\par\noindent\begin{minipage}{\linewidth}
+\par\medskip\noindent\textbf{Panel 1 of 2: Inputs and controls to Margin}\par
+\begin{PracticeProcedure}[mode=compact,lane height=33mm,heading height=16mm]{c3-calculation}{2}
+\PPShared{controls}{$\CtwoSD{\sigma}=\CtwoSD{30}$\\$\CtwoPoint{\bar{x}}=\CtwoPoint{84}$\\$\CtwoConfidence{95\%}$\\Fixed $\CtwoCritical{z^*}=\CtwoCritical{1.960}$}
+\PPCell{uncertainty}{1}{Baseline\\$\CtwoSize{n}=\CtwoSize{100}$; $\CtwoConfidence{95\%}$\\$\CtwoSE{\mathrm{SE}}=\CtwoSD{30}/\sqrt{\CtwoSize{100}}$\\$=\CtwoSE{3.000}$; $\CtwoCritical{z^*}=\CtwoCritical{1.960}$}
+\PPCell{margin}{1}{Baseline\\$\CtwoMoE{\mathrm{MoE}}$\\$=\CtwoCritical{1.960}(\CtwoSE{3.000})$\\$=\CtwoMoE{5.880}$}
+\PPCell{uncertainty}{2}{Fourfold sample\\$\CtwoSize{n}=\CtwoSize{400}$; $\CtwoConfidence{95\%}$\\$\CtwoSE{\mathrm{SE}}=\CtwoSD{30}/\sqrt{\CtwoSize{400}}$\\$=\CtwoSE{1.500}$; $\CtwoCritical{z^*}=\CtwoCritical{1.960}$}
+\PPCell{margin}{2}{Fourfold sample\\$\CtwoMoE{\mathrm{MoE}}$\\$=\CtwoCritical{1.960}(\CtwoSE{1.500})$\\$=\CtwoMoE{2.940}$}
+\PPConnect[shorten <=.5mm,shorten >=.5mm,-{Stealth[length=1.2mm,width=1.1mm]}]{controls-shared}{uncertainty-1}{}
+\PPConnect[shorten <=.5mm,shorten >=.5mm,-{Stealth[length=1.2mm,width=1.1mm]}]{uncertainty-1}{margin-1}{}
+\PPConnect[shorten <=.5mm,shorten >=.5mm,-{Stealth[length=1.2mm,width=1.1mm]}]{controls-shared}{uncertainty-2}{}
+\PPConnect[shorten <=.5mm,shorten >=.5mm,-{Stealth[length=1.2mm,width=1.1mm]}]{uncertainty-2}{margin-2}{}
+\end{PracticeProcedure}
+\end{minipage}\par
+
+Continue with these margins in the same case order; all monetary quantities in these panels use thousand COP.
+\par\noindent\begin{minipage}{\linewidth}
+\par\medskip\noindent\textbf{Panel 2 of 2: from Margin to Endpoints and width, then Checks and context}\par
+\begin{PracticeProcedure}[mode=compact,lane height=42mm,heading height=16mm]{c3-results}{2}
+\PPCell{geometry}{1}{Baseline\\$\CtwoMoE{5.880}$\\$\CtwoEndpoint{L}=\CtwoPoint{84}-\CtwoMoE{5.880}$\\$=\CtwoEndpoint{78.120}$\\$\CtwoEndpoint{U}=\CtwoEndpoint{89.880}$\\$\CtwoWidth{W}=2(\CtwoMoE{5.880})$\\$=\CtwoWidth{11.760}$}
+\PPCell{geometry}{2}{Fourfold sample\\$\CtwoMoE{2.940}$\\$\CtwoEndpoint{L}=\CtwoPoint{84}-\CtwoMoE{2.940}$\\$=\CtwoEndpoint{81.060}$\\$\CtwoEndpoint{U}=\CtwoEndpoint{86.940}$\\$\CtwoWidth{W}=2(\CtwoMoE{2.940})$\\$=\CtwoWidth{5.880}$}
+\PPShared{check}{Quadrupling $\CtwoSize{n}$ halves SE, margin and width.\\The centre and nominal coverage stay fixed; precision improves.}
+\PPConnect[shorten <=.5mm,shorten >=.5mm,-{Stealth[length=1.2mm,width=1.1mm]}]{geometry-1}{check-shared}{}
+\PPConnect[shorten <=.5mm,shorten >=.5mm,-{Stealth[length=1.2mm,width=1.1mm]}]{geometry-2}{check-shared}{}
+\end{PracticeProcedure}
+\end{minipage}\par
+
+\par\noindent\begin{minipage}{\linewidth}
+\par\medskip\noindent\textbf{Graphing panel 1 of 2: Calculations to Supporting coordinates}\par
+\begin{PracticeProcedure}[mode=compact,lane height=34mm,heading height=16mm]{c3-graph-start}{1}
+\PPCell{calculations}{1}{$\CtwoSize{n}=25,50,100,200,$\\$400,900,1600$; $\CtwoSD{\sigma}=30$.\\$\CtwoSE{\mathrm{SE}}=30/\sqrt{\CtwoSize{n}}$;\\$\CtwoMoE{\mathrm{MoE}}=1.960\CtwoSE{\mathrm{SE}}$.}
+\PPCell{coordinates}{1}{Use all seven rows for\\$(\CtwoSize{n},\CtwoSE{\mathrm{SE}})$, $(\CtwoSize{n},\CtwoMoE{\mathrm{MoE}})$,\\$(\CtwoSE{\mathrm{SE}},\CtwoMoE{\mathrm{MoE}})$.\\At $\CtwoSize{n}=400$: SE $=1.500$,\\MoE $=2.940$ thousand COP.}
+\PPConnect[shorten <=.5mm,shorten >=.5mm,-{Stealth[length=1.2mm,width=1.1mm]}]{calculations-1}{coordinates-1}{}
+\end{PracticeProcedure}
+\end{minipage}\par
+
+Carry these ordered pairs, with their variable names and units, into the next panel.
+\par\noindent\begin{minipage}{\linewidth}
+\par\medskip\noindent\textbf{Graphing panel 2 of 2: from Supporting coordinates to Numerical axes and plots, then Checks and context}\par
+\begin{PracticeProcedure}[mode=compact,lane height=34mm,heading height=16mm]{c3-graph-finish}{1}
+\PPCell{plots}{1}{Horizontal $\CtwoSize{n}$: 25--1600, integer counts.\\Other coordinates: thousand COP.\\Plot all seven markers on each graph;\\use the formulas for smooth guides.}
+\PPCell{check}{1}{SE and MoE fall and flatten with $\CtwoSize{n}$.\\MoE vs SE: line of slope $1.960$.\\Its origin is a limiting value, not a finite sample.\\Larger samples improve monetary precision.}
+\PPConnect[shorten <=.5mm,shorten >=.5mm,-{Stealth[length=1.2mm,width=1.1mm]}]{plots-1}{check-1}{}
+\end{PracticeProcedure}
+\end{minipage}\par
+
+\par\vspace{6mm}
+% END C3 DIAGRAMS: sol:c3-1-a
 \secInicio[prob:c3-1][sec:general-worked]
 
-\end{landscape}
+
 \clearpage
 \subsubsection*{Worked solution: Task 2 --- Confidence graphs}\label{sol:c3-1-b}
 Now $\CtwoSize{n}=\CtwoSize{100}$ and $\CtwoSD{\sigma}=\CtwoSD{30}$ thousand COP are fixed, giving $\CtwoSE{\mathrm{SE}}=\CtwoSE{3}$ thousand COP. For each confidence setting,
@@ -572,6 +910,58 @@ The straight line passes through the origin with slope $1/\CtwoSE{3}$ per thousa
 For weekly grocery spending, at fixed \CtwoConfidence{95\%} confidence, $\CtwoSize{n}=\CtwoSize{100},\CtwoSize{400},\CtwoSize{1600}$ gives SE values \CtwoSE{3.000}, \CtwoSE{1.500}, \CtwoSE{0.750} and margins \CtwoMoE{5.880}, \CtwoMoE{2.940}, \CtwoMoE{1.470} thousand COP. Quadrupling $n$ halves both, with diminishing returns per extra observation. MoE vs SE is a line of slope \CtwoCritical{1.960}. At the fixed centre \CtwoPoint{84}, the $n=100$ interval $[\CtwoEndpoint{78.120},\CtwoEndpoint{89.880}]$ has width \CtwoWidth{11.760} thousand COP; at $n=400$, endpoints move inward to $[\CtwoEndpoint{81.060},\CtwoEndpoint{86.940}]$ and width halves to \CtwoWidth{5.880}. Precision improves with unchanged nominal coverage.
 
 At fixed $\CtwoSize{n}=\CtwoSize{100}$, SE instead stays \CtwoSE{3.000} thousand COP. Raising confidence from \CtwoConfidence{90\%} to \CtwoConfidence{99\%} increases $z^*$ from \CtwoCritical{1.645} to \CtwoCritical{2.576} and MoE from \CtwoMoE{4.935} to \CtwoMoE{7.728} thousand COP. Width rises from \CtwoWidth{9.870} to \CtwoWidth{15.456}; endpoints move outward, the centre stays fixed and precision falls. Critical value vs MoE is linear with slope $1/\mathrm{SE}$; both confidence graphs are nonlinear, approaching 100\% increasingly slowly. The gain from 90\% to 99\% is the procedure's nominal long-run coverage of the fixed economic mean under the sampling and model assumptions.
+\clearpage
+% BEGIN C3 DIAGRAMS: sol:c3-1-b
+\phantomsection\label{diag:c3-1-b}
+\par\medskip\noindent\textbf{Procedure summary: Task 1-b}\par
+\par\noindent\begin{minipage}{\linewidth}
+\par\medskip\noindent\textbf{Panel 1 of 2: Inputs and controls to Margin}\par
+\begin{PracticeProcedure}[mode=compact,lane height=33mm,heading height=16mm]{c3-calculation}{2}
+\PPShared{controls}{$\CtwoSD{\sigma}=\CtwoSD{30}$\\$\CtwoPoint{\bar{x}}=\CtwoPoint{84}$\\$\CtwoSize{n}=\CtwoSize{100}$\\Fixed $\CtwoSE{\mathrm{SE}}=\CtwoSE{3}$}
+\PPCell{uncertainty}{1}{90 percent\\$\CtwoSize{n}=\CtwoSize{100}$; $\CtwoConfidence{90\%}$\\$\CtwoSE{\mathrm{SE}}=\CtwoSD{30}/\sqrt{\CtwoSize{100}}$\\$=\CtwoSE{3.000}$; $\CtwoCritical{z^*}=\CtwoCritical{1.645}$}
+\PPCell{margin}{1}{90 percent\\$\CtwoMoE{\mathrm{MoE}}$\\$=\CtwoCritical{1.645}(\CtwoSE{3.000})$\\$=\CtwoMoE{4.935}$}
+\PPCell{uncertainty}{2}{99 percent\\$\CtwoSize{n}=\CtwoSize{100}$; $\CtwoConfidence{99\%}$\\$\CtwoSE{\mathrm{SE}}=\CtwoSD{30}/\sqrt{\CtwoSize{100}}$\\$=\CtwoSE{3.000}$; $\CtwoCritical{z^*}=\CtwoCritical{2.576}$}
+\PPCell{margin}{2}{99 percent\\$\CtwoMoE{\mathrm{MoE}}$\\$=\CtwoCritical{2.576}(\CtwoSE{3.000})$\\$=\CtwoMoE{7.728}$}
+\PPConnect[shorten <=.5mm,shorten >=.5mm,-{Stealth[length=1.2mm,width=1.1mm]}]{controls-shared}{uncertainty-1}{}
+\PPConnect[shorten <=.5mm,shorten >=.5mm,-{Stealth[length=1.2mm,width=1.1mm]}]{uncertainty-1}{margin-1}{}
+\PPConnect[shorten <=.5mm,shorten >=.5mm,-{Stealth[length=1.2mm,width=1.1mm]}]{controls-shared}{uncertainty-2}{}
+\PPConnect[shorten <=.5mm,shorten >=.5mm,-{Stealth[length=1.2mm,width=1.1mm]}]{uncertainty-2}{margin-2}{}
+\end{PracticeProcedure}
+\end{minipage}\par
+
+Continue with these margins in the same case order; all monetary quantities in these panels use thousand COP.
+\par\noindent\begin{minipage}{\linewidth}
+\par\medskip\noindent\textbf{Panel 2 of 2: from Margin to Endpoints and width, then Checks and context}\par
+\begin{PracticeProcedure}[mode=compact,lane height=42mm,heading height=16mm]{c3-results}{2}
+\PPCell{geometry}{1}{90 percent\\$\CtwoMoE{4.935}$\\$\CtwoEndpoint{L}=\CtwoPoint{84}-\CtwoMoE{4.935}$\\$=\CtwoEndpoint{79.065}$\\$\CtwoEndpoint{U}=\CtwoEndpoint{88.935}$\\$\CtwoWidth{W}=2(\CtwoMoE{4.935})$\\$=\CtwoWidth{9.870}$}
+\PPCell{geometry}{2}{99 percent\\$\CtwoMoE{7.728}$\\$\CtwoEndpoint{L}=\CtwoPoint{84}-\CtwoMoE{7.728}$\\$=\CtwoEndpoint{76.272}$\\$\CtwoEndpoint{U}=\CtwoEndpoint{91.728}$\\$\CtwoWidth{W}=2(\CtwoMoE{7.728})$\\$=\CtwoWidth{15.456}$}
+\PPShared{check}{Confidence rises; cutoff, margin and width rise.\\SE and centre stay fixed; precision falls while nominal coverage rises.}
+\PPConnect[shorten <=.5mm,shorten >=.5mm,-{Stealth[length=1.2mm,width=1.1mm]}]{geometry-1}{check-shared}{}
+\PPConnect[shorten <=.5mm,shorten >=.5mm,-{Stealth[length=1.2mm,width=1.1mm]}]{geometry-2}{check-shared}{}
+\end{PracticeProcedure}
+\end{minipage}\par
+
+\par\noindent\begin{minipage}{\linewidth}
+\par\medskip\noindent\textbf{Graphing panel 1 of 2: Calculations to Supporting coordinates}\par
+\begin{PracticeProcedure}[mode=compact,lane height=34mm,heading height=16mm]{c3-graph-start}{1}
+\PPCell{calculations}{1}{$\CtwoSE{\mathrm{SE}}=30/\sqrt{100}=3$ thousand COP.\\For each of the ten supplied levels,\\select $\CtwoCritical{z^*}$; MoE $=3\CtwoCritical{z^*}$.\\MoE range: $3.846$--$9.873$.}
+\PPCell{coordinates}{1}{All ten rows supply $(\CtwoMoE{\mathrm{MoE}},100\CtwoConfidence{C})$,\\$(\CtwoMoE{\mathrm{MoE}},\CtwoCritical{z^*})$, $(\CtwoCritical{z^*},100\CtwoConfidence{C})$.\\At $99\%$: $(7.728,99)$,\\$(7.728,2.576)$, $(2.576,99)$.}
+\PPConnect[shorten <=.5mm,shorten >=.5mm,-{Stealth[length=1.2mm,width=1.1mm]}]{calculations-1}{coordinates-1}{}
+\end{PracticeProcedure}
+\end{minipage}\par
+
+Carry these ordered pairs, with their variable names and units, into the next panel.
+\par\noindent\begin{minipage}{\linewidth}
+\par\medskip\noindent\textbf{Graphing panel 2 of 2: from Supporting coordinates to Numerical axes and plots, then Checks and context}\par
+\begin{PracticeProcedure}[mode=compact,lane height=34mm,heading height=16mm]{c3-graph-finish}{1}
+\PPCell{plots}{1}{Confidence vertical: 80--100\%,\\including distinct 99\% and 99.9\%.\\MoE axes: thousand COP; $\CtwoCritical{z^*}$: unitless.\\Ten table markers; model curves.}
+\PPCell{check}{1}{$\CtwoCritical{z^*}$ vs MoE: slope $1/3$ per thousand COP.\\Confidence curves are nonlinear.\\Nominal $99\%$ uses $2.576$;\\rounded-cutoff coverage $\approx99.00049\%$.}
+\PPConnect[shorten <=.5mm,shorten >=.5mm,-{Stealth[length=1.2mm,width=1.1mm]}]{plots-1}{check-1}{}
+\end{PracticeProcedure}
+\end{minipage}\par
+
+\par\vspace{6mm}
+% END C3 DIAGRAMS: sol:c3-1-b
 \secInicio[prob:c3-1][sec:general-worked]
 \clearpage
 \subsection{Two estimates of average freight cost (C3)}\label{prob:c3-2}
@@ -741,9 +1131,62 @@ Calculations use unrounded \CtwoSE{SE}; displayed coordinates are rounded.
 \par\medskip
 
 The first two graphs fall and flatten; the third has slope $\CtwoCritical{1.960}$. Both axes in the third graph use USD, so its slope is unitless. The origin belongs to the linear relationship; it is approached as $n$ grows, not reached by a finite sample.
+\end{landscape}
+\clearpage
+% BEGIN C3 DIAGRAMS: sol:c3-2-a
+\phantomsection\label{diag:c3-2-a}
+\par\medskip\noindent\textbf{Procedure summary: Task 2-a}\par
+\par\noindent\begin{minipage}{\linewidth}
+\par\medskip\noindent\textbf{Panel 1 of 2: Inputs and controls to Margin}\par
+\begin{PracticeProcedure}[mode=compact,lane height=33mm,heading height=16mm]{c3-calculation}{2}
+\PPShared{controls}{$\CtwoSD{\sigma}=\CtwoSD{80}$\\$\CtwoPoint{\bar{x}}=\CtwoPoint{250}$\\$\CtwoConfidence{95\%}$\\Fixed $\CtwoCritical{z^*}=\CtwoCritical{1.960}$}
+\PPCell{uncertainty}{1}{Baseline\\$\CtwoSize{n}=\CtwoSize{100}$; $\CtwoConfidence{95\%}$\\$\CtwoSE{\mathrm{SE}}=\CtwoSD{80}/\sqrt{\CtwoSize{100}}$\\$=\CtwoSE{8.000}$; $\CtwoCritical{z^*}=\CtwoCritical{1.960}$}
+\PPCell{margin}{1}{Baseline\\$\CtwoMoE{\mathrm{MoE}}$\\$=\CtwoCritical{1.960}(\CtwoSE{8.000})$\\$=\CtwoMoE{15.680}$}
+\PPCell{uncertainty}{2}{Fourfold sample\\$\CtwoSize{n}=\CtwoSize{400}$; $\CtwoConfidence{95\%}$\\$\CtwoSE{\mathrm{SE}}=\CtwoSD{80}/\sqrt{\CtwoSize{400}}$\\$=\CtwoSE{4.000}$; $\CtwoCritical{z^*}=\CtwoCritical{1.960}$}
+\PPCell{margin}{2}{Fourfold sample\\$\CtwoMoE{\mathrm{MoE}}$\\$=\CtwoCritical{1.960}(\CtwoSE{4.000})$\\$=\CtwoMoE{7.840}$}
+\PPConnect[shorten <=.5mm,shorten >=.5mm,-{Stealth[length=1.2mm,width=1.1mm]}]{controls-shared}{uncertainty-1}{}
+\PPConnect[shorten <=.5mm,shorten >=.5mm,-{Stealth[length=1.2mm,width=1.1mm]}]{uncertainty-1}{margin-1}{}
+\PPConnect[shorten <=.5mm,shorten >=.5mm,-{Stealth[length=1.2mm,width=1.1mm]}]{controls-shared}{uncertainty-2}{}
+\PPConnect[shorten <=.5mm,shorten >=.5mm,-{Stealth[length=1.2mm,width=1.1mm]}]{uncertainty-2}{margin-2}{}
+\end{PracticeProcedure}
+\end{minipage}\par
+
+Continue with these margins in the same case order; all monetary quantities in these panels use USD.
+\par\noindent\begin{minipage}{\linewidth}
+\par\medskip\noindent\textbf{Panel 2 of 2: from Margin to Endpoints and width, then Checks and context}\par
+\begin{PracticeProcedure}[mode=compact,lane height=42mm,heading height=16mm]{c3-results}{2}
+\PPCell{geometry}{1}{Baseline\\$\CtwoMoE{15.680}$\\$\CtwoEndpoint{L}=\CtwoPoint{250}-\CtwoMoE{15.680}$\\$=\CtwoEndpoint{234.320}$\\$\CtwoEndpoint{U}=\CtwoEndpoint{265.680}$\\$\CtwoWidth{W}=2(\CtwoMoE{15.680})$\\$=\CtwoWidth{31.360}$}
+\PPCell{geometry}{2}{Fourfold sample\\$\CtwoMoE{7.840}$\\$\CtwoEndpoint{L}=\CtwoPoint{250}-\CtwoMoE{7.840}$\\$=\CtwoEndpoint{242.160}$\\$\CtwoEndpoint{U}=\CtwoEndpoint{257.840}$\\$\CtwoWidth{W}=2(\CtwoMoE{7.840})$\\$=\CtwoWidth{15.680}$}
+\PPShared{check}{Quadrupling $\CtwoSize{n}$ halves SE, margin and width.\\The centre and nominal coverage stay fixed; precision improves.}
+\PPConnect[shorten <=.5mm,shorten >=.5mm,-{Stealth[length=1.2mm,width=1.1mm]}]{geometry-1}{check-shared}{}
+\PPConnect[shorten <=.5mm,shorten >=.5mm,-{Stealth[length=1.2mm,width=1.1mm]}]{geometry-2}{check-shared}{}
+\end{PracticeProcedure}
+\end{minipage}\par
+
+\par\noindent\begin{minipage}{\linewidth}
+\par\medskip\noindent\textbf{Graphing panel 1 of 2: Calculations to Supporting coordinates}\par
+\begin{PracticeProcedure}[mode=compact,lane height=34mm,heading height=16mm]{c3-graph-start}{1}
+\PPCell{calculations}{1}{$\CtwoSize{n}=25,50,100,200,$\\$400,900,1600$; $\CtwoSD{\sigma}=80$.\\$\CtwoSE{\mathrm{SE}}=80/\sqrt{\CtwoSize{n}}$;\\$\CtwoMoE{\mathrm{MoE}}=1.960\CtwoSE{\mathrm{SE}}$.}
+\PPCell{coordinates}{1}{Use all seven rows for\\$(\CtwoSize{n},\CtwoSE{\mathrm{SE}})$, $(\CtwoSize{n},\CtwoMoE{\mathrm{MoE}})$,\\$(\CtwoSE{\mathrm{SE}},\CtwoMoE{\mathrm{MoE}})$.\\At $\CtwoSize{n}=400$: SE $=4.000$,\\MoE $=7.840$ USD.}
+\PPConnect[shorten <=.5mm,shorten >=.5mm,-{Stealth[length=1.2mm,width=1.1mm]}]{calculations-1}{coordinates-1}{}
+\end{PracticeProcedure}
+\end{minipage}\par
+
+Carry these ordered pairs, with their variable names and units, into the next panel.
+\par\noindent\begin{minipage}{\linewidth}
+\par\medskip\noindent\textbf{Graphing panel 2 of 2: from Supporting coordinates to Numerical axes and plots, then Checks and context}\par
+\begin{PracticeProcedure}[mode=compact,lane height=34mm,heading height=16mm]{c3-graph-finish}{1}
+\PPCell{plots}{1}{Horizontal $\CtwoSize{n}$: 25--1600, integer counts.\\Other coordinates: USD.\\Plot all seven markers on each graph;\\use the formulas for smooth guides.}
+\PPCell{check}{1}{SE and MoE fall and flatten with $\CtwoSize{n}$.\\MoE vs SE: line of slope $1.960$.\\Its origin is a limiting value, not a finite sample.\\Larger samples improve monetary precision.}
+\PPConnect[shorten <=.5mm,shorten >=.5mm,-{Stealth[length=1.2mm,width=1.1mm]}]{plots-1}{check-1}{}
+\end{PracticeProcedure}
+\end{minipage}\par
+
+\par\vspace{6mm}
+% END C3 DIAGRAMS: sol:c3-2-a
 \secInicio[prob:c3-2][sec:general-worked]
 
-\end{landscape}
+
 \clearpage
 \subsubsection*{Worked solution: Task 2 --- Confidence graphs}\label{sol:c3-2-b}
 Now $\CtwoSize{n}=\CtwoSize{100}$ and $\CtwoSD{\sigma}=\CtwoSD{80}$ USD are fixed, giving $\CtwoSE{\mathrm{SE}}=\CtwoSE{8}$ USD. For each confidence setting,
@@ -935,6 +1378,58 @@ The straight line passes through the origin with slope $1/\CtwoSE{8}$ per USD; c
 For freight cost per container, at fixed \CtwoConfidence{95\%} confidence, $\CtwoSize{n}=\CtwoSize{100},\CtwoSize{400},\CtwoSize{1600}$ gives SE values \CtwoSE{8.000}, \CtwoSE{4.000}, \CtwoSE{2.000} and margins \CtwoMoE{15.680}, \CtwoMoE{7.840}, \CtwoMoE{3.920} USD. Quadrupling $n$ halves both, with diminishing returns per extra observation. MoE vs SE is a line of slope \CtwoCritical{1.960}. At the fixed centre \CtwoPoint{250}, the $n=100$ interval $[\CtwoEndpoint{234.320},\CtwoEndpoint{265.680}]$ has width \CtwoWidth{31.360} USD; at $n=400$, endpoints move inward to $[\CtwoEndpoint{242.160},\CtwoEndpoint{257.840}]$ and width halves to \CtwoWidth{15.680}. Precision improves with unchanged nominal coverage.
 
 At fixed $\CtwoSize{n}=\CtwoSize{100}$, SE instead stays \CtwoSE{8.000} USD. Raising confidence from \CtwoConfidence{90\%} to \CtwoConfidence{99\%} increases $z^*$ from \CtwoCritical{1.645} to \CtwoCritical{2.576} and MoE from \CtwoMoE{13.160} to \CtwoMoE{20.608} USD. Width rises from \CtwoWidth{26.320} to \CtwoWidth{41.216}; endpoints move outward, the centre stays fixed and precision falls. Critical value vs MoE is linear with slope $1/\mathrm{SE}$; both confidence graphs are nonlinear, approaching 100\% increasingly slowly. The gain from 90\% to 99\% is the procedure's nominal long-run coverage of the fixed economic mean under the sampling and model assumptions.
+\clearpage
+% BEGIN C3 DIAGRAMS: sol:c3-2-b
+\phantomsection\label{diag:c3-2-b}
+\par\medskip\noindent\textbf{Procedure summary: Task 2-b}\par
+\par\noindent\begin{minipage}{\linewidth}
+\par\medskip\noindent\textbf{Panel 1 of 2: Inputs and controls to Margin}\par
+\begin{PracticeProcedure}[mode=compact,lane height=33mm,heading height=16mm]{c3-calculation}{2}
+\PPShared{controls}{$\CtwoSD{\sigma}=\CtwoSD{80}$\\$\CtwoPoint{\bar{x}}=\CtwoPoint{250}$\\$\CtwoSize{n}=\CtwoSize{100}$\\Fixed $\CtwoSE{\mathrm{SE}}=\CtwoSE{8}$}
+\PPCell{uncertainty}{1}{90 percent\\$\CtwoSize{n}=\CtwoSize{100}$; $\CtwoConfidence{90\%}$\\$\CtwoSE{\mathrm{SE}}=\CtwoSD{80}/\sqrt{\CtwoSize{100}}$\\$=\CtwoSE{8.000}$; $\CtwoCritical{z^*}=\CtwoCritical{1.645}$}
+\PPCell{margin}{1}{90 percent\\$\CtwoMoE{\mathrm{MoE}}$\\$=\CtwoCritical{1.645}(\CtwoSE{8.000})$\\$=\CtwoMoE{13.160}$}
+\PPCell{uncertainty}{2}{99 percent\\$\CtwoSize{n}=\CtwoSize{100}$; $\CtwoConfidence{99\%}$\\$\CtwoSE{\mathrm{SE}}=\CtwoSD{80}/\sqrt{\CtwoSize{100}}$\\$=\CtwoSE{8.000}$; $\CtwoCritical{z^*}=\CtwoCritical{2.576}$}
+\PPCell{margin}{2}{99 percent\\$\CtwoMoE{\mathrm{MoE}}$\\$=\CtwoCritical{2.576}(\CtwoSE{8.000})$\\$=\CtwoMoE{20.608}$}
+\PPConnect[shorten <=.5mm,shorten >=.5mm,-{Stealth[length=1.2mm,width=1.1mm]}]{controls-shared}{uncertainty-1}{}
+\PPConnect[shorten <=.5mm,shorten >=.5mm,-{Stealth[length=1.2mm,width=1.1mm]}]{uncertainty-1}{margin-1}{}
+\PPConnect[shorten <=.5mm,shorten >=.5mm,-{Stealth[length=1.2mm,width=1.1mm]}]{controls-shared}{uncertainty-2}{}
+\PPConnect[shorten <=.5mm,shorten >=.5mm,-{Stealth[length=1.2mm,width=1.1mm]}]{uncertainty-2}{margin-2}{}
+\end{PracticeProcedure}
+\end{minipage}\par
+
+Continue with these margins in the same case order; all monetary quantities in these panels use USD.
+\par\noindent\begin{minipage}{\linewidth}
+\par\medskip\noindent\textbf{Panel 2 of 2: from Margin to Endpoints and width, then Checks and context}\par
+\begin{PracticeProcedure}[mode=compact,lane height=42mm,heading height=16mm]{c3-results}{2}
+\PPCell{geometry}{1}{90 percent\\$\CtwoMoE{13.160}$\\$\CtwoEndpoint{L}=\CtwoPoint{250}-\CtwoMoE{13.160}$\\$=\CtwoEndpoint{236.840}$\\$\CtwoEndpoint{U}=\CtwoEndpoint{263.160}$\\$\CtwoWidth{W}=2(\CtwoMoE{13.160})$\\$=\CtwoWidth{26.320}$}
+\PPCell{geometry}{2}{99 percent\\$\CtwoMoE{20.608}$\\$\CtwoEndpoint{L}=\CtwoPoint{250}-\CtwoMoE{20.608}$\\$=\CtwoEndpoint{229.392}$\\$\CtwoEndpoint{U}=\CtwoEndpoint{270.608}$\\$\CtwoWidth{W}=2(\CtwoMoE{20.608})$\\$=\CtwoWidth{41.216}$}
+\PPShared{check}{Confidence rises; cutoff, margin and width rise.\\SE and centre stay fixed; precision falls while nominal coverage rises.}
+\PPConnect[shorten <=.5mm,shorten >=.5mm,-{Stealth[length=1.2mm,width=1.1mm]}]{geometry-1}{check-shared}{}
+\PPConnect[shorten <=.5mm,shorten >=.5mm,-{Stealth[length=1.2mm,width=1.1mm]}]{geometry-2}{check-shared}{}
+\end{PracticeProcedure}
+\end{minipage}\par
+
+\par\noindent\begin{minipage}{\linewidth}
+\par\medskip\noindent\textbf{Graphing panel 1 of 2: Calculations to Supporting coordinates}\par
+\begin{PracticeProcedure}[mode=compact,lane height=34mm,heading height=16mm]{c3-graph-start}{1}
+\PPCell{calculations}{1}{$\CtwoSE{\mathrm{SE}}=80/\sqrt{100}=8$ USD.\\For each of the ten supplied levels,\\select $\CtwoCritical{z^*}$; MoE $=8\CtwoCritical{z^*}$.\\MoE range: $10.256$--$26.328$.}
+\PPCell{coordinates}{1}{All ten rows supply $(\CtwoMoE{\mathrm{MoE}},100\CtwoConfidence{C})$,\\$(\CtwoMoE{\mathrm{MoE}},\CtwoCritical{z^*})$, $(\CtwoCritical{z^*},100\CtwoConfidence{C})$.\\At $99\%$: $(20.608,99)$,\\$(20.608,2.576)$, $(2.576,99)$.}
+\PPConnect[shorten <=.5mm,shorten >=.5mm,-{Stealth[length=1.2mm,width=1.1mm]}]{calculations-1}{coordinates-1}{}
+\end{PracticeProcedure}
+\end{minipage}\par
+
+Carry these ordered pairs, with their variable names and units, into the next panel.
+\par\noindent\begin{minipage}{\linewidth}
+\par\medskip\noindent\textbf{Graphing panel 2 of 2: from Supporting coordinates to Numerical axes and plots, then Checks and context}\par
+\begin{PracticeProcedure}[mode=compact,lane height=34mm,heading height=16mm]{c3-graph-finish}{1}
+\PPCell{plots}{1}{Confidence vertical: 80--100\%,\\including distinct 99\% and 99.9\%.\\MoE axes: USD; $\CtwoCritical{z^*}$: unitless.\\Ten table markers; model curves.}
+\PPCell{check}{1}{$\CtwoCritical{z^*}$ vs MoE: slope $1/8$ per USD.\\Confidence curves are nonlinear.\\Nominal $99\%$ uses $2.576$;\\rounded-cutoff coverage $\approx99.00049\%$.}
+\PPConnect[shorten <=.5mm,shorten >=.5mm,-{Stealth[length=1.2mm,width=1.1mm]}]{plots-1}{check-1}{}
+\end{PracticeProcedure}
+\end{minipage}\par
+
+\par\vspace{6mm}
+% END C3 DIAGRAMS: sol:c3-2-b
 \secInicio[prob:c3-2][sec:general-worked]
 \clearpage
 
@@ -1008,9 +1503,64 @@ Markers A and B are the proposed designs; line styles identify \CtwoConfidence{c
 At each fixed $n$ the 99\% curve lies above the 95\% curve. B lies farther right, where its 99\% margin is below A's horizontal reference line. Solid and dashed curves are model relationships; the two large markers are the proposed designs.
 \subsubsection*{Results in context}
 B's larger sample halves SE from \CtwoSE{10} to \CtwoSE{5} thousand COP, while its higher confidence raises the multiplier from \CtwoCritical{1.960} to \CtwoCritical{2.576}. The reduction in SE dominates: B's margin is about 65.7\% of A's. At the common \CtwoPoint{120} centre, B's endpoints move inward to \CtwoEndpoint{107.120, 132.880}; width falls from \CtwoWidth{39.200} to \CtwoWidth{25.760} thousand COP. The association gains precision and raises nominal long-run coverage from \CtwoConfidence{95\%} to \CtwoConfidence{99\%} under the sampling and model assumptions. Higher confidence widens intervals when SE is fixed; it need not do so when sample size also increases.
+\end{landscape}
+\clearpage
+% BEGIN C3 DIAGRAMS: sol:c3-3
+\phantomsection\label{diag:c3-3}
+\par\medskip\noindent\textbf{Procedure summary: Task 3}\par
+\par\noindent\begin{minipage}{\linewidth}
+\par\medskip\noindent\textbf{Panel 1 of 2: Inputs and controls to Margin}\par
+\begin{PracticeProcedure}[mode=compact,lane height=33mm,heading height=16mm]{c3-calculation}{2}
+\PPShared{controls}{$\CtwoSD{\sigma}=\CtwoSD{100}$\\$\CtwoPoint{\bar{x}}=\CtwoPoint{120}$\\Same population\\Same centre\\Both $\CtwoSize{n}$ and $\CtwoConfidence{C}$ vary}
+\PPCell{uncertainty}{1}{Design A\\$\CtwoSize{n}=\CtwoSize{100}$; $\CtwoConfidence{95\%}$\\$\CtwoSE{\mathrm{SE}}=\CtwoSD{100}/\sqrt{\CtwoSize{100}}$\\$=\CtwoSE{10.000}$; $\CtwoCritical{z^*}=\CtwoCritical{1.960}$}
+\PPCell{margin}{1}{Design A\\$\CtwoMoE{\mathrm{MoE}}$\\$=\CtwoCritical{1.960}(\CtwoSE{10.000})$\\$=\CtwoMoE{19.600}$}
+\PPCell{uncertainty}{2}{Design B\\$\CtwoSize{n}=\CtwoSize{400}$; $\CtwoConfidence{99\%}$\\$\CtwoSE{\mathrm{SE}}=\CtwoSD{100}/\sqrt{\CtwoSize{400}}$\\$=\CtwoSE{5.000}$; $\CtwoCritical{z^*}=\CtwoCritical{2.576}$}
+\PPCell{margin}{2}{Design B\\$\CtwoMoE{\mathrm{MoE}}$\\$=\CtwoCritical{2.576}(\CtwoSE{5.000})$\\$=\CtwoMoE{12.880}$}
+\PPConnect[shorten <=.5mm,shorten >=.5mm,-{Stealth[length=1.2mm,width=1.1mm]}]{controls-shared}{uncertainty-1}{}
+\PPConnect[shorten <=.5mm,shorten >=.5mm,-{Stealth[length=1.2mm,width=1.1mm]}]{uncertainty-1}{margin-1}{}
+\PPConnect[shorten <=.5mm,shorten >=.5mm,-{Stealth[length=1.2mm,width=1.1mm]}]{controls-shared}{uncertainty-2}{}
+\PPConnect[shorten <=.5mm,shorten >=.5mm,-{Stealth[length=1.2mm,width=1.1mm]}]{uncertainty-2}{margin-2}{}
+\end{PracticeProcedure}
+\end{minipage}\par
+
+Continue with these margins in the same case order; all monetary quantities in these panels use thousand COP.
+\par\noindent\begin{minipage}{\linewidth}
+\par\medskip\noindent\textbf{Panel 2 of 2: from Margin to Endpoints and width, then Checks and context}\par
+\begin{PracticeProcedure}[mode=compact,lane height=42mm,heading height=22mm]{c3-comparison-results}{2}
+\PPCell{geometry}{1}{Design A\\$\CtwoMoE{19.600}$\\$\CtwoEndpoint{L}=\CtwoPoint{120}-\CtwoMoE{19.600}$\\$=\CtwoEndpoint{100.400}$\\$\CtwoEndpoint{U}=\CtwoEndpoint{139.600}$\\$\CtwoWidth{W}=2(\CtwoMoE{19.600})$\\$=\CtwoWidth{39.200}$}
+\PPCell{geometry}{2}{Design B\\$\CtwoMoE{12.880}$\\$\CtwoEndpoint{L}=\CtwoPoint{120}-\CtwoMoE{12.880}$\\$=\CtwoEndpoint{107.120}$\\$\CtwoEndpoint{U}=\CtwoEndpoint{132.880}$\\$\CtwoWidth{W}=2(\CtwoMoE{12.880})$\\$=\CtwoWidth{25.760}$}
+\PPShared{compare}{$\CtwoMoE{\mathrm{MoE}_B}/\CtwoMoE{\mathrm{MoE}_A}$\\$=(2.576/1.960)$\\$\times\sqrt{100/400}$\\$=1.314286\ldots$\\$\times0.5$\\$=0.657143\ldots<1$}
+\PPShared{check}{B is narrower: width falls from $39.200$ to $25.760$.\\Nominal coverage rises from $95\%$ to $99\%$.}
+\PPConnect[shorten <=.5mm,shorten >=.5mm,-{Stealth[length=1.2mm,width=1.1mm]}]{geometry-1}{compare-shared}{}
+\PPConnect[shorten <=.5mm,shorten >=.5mm,-{Stealth[length=1.2mm,width=1.1mm]}]{geometry-2}{compare-shared}{}
+\PPConnect[shorten <=.5mm,shorten >=.5mm,-{Stealth[length=1.2mm,width=1.1mm]}]{compare-shared}{check-shared}{}
+\end{PracticeProcedure}
+\end{minipage}\par
+
+\par\noindent\begin{minipage}{\linewidth}
+\par\medskip\noindent\textbf{Graphing panel 1 of 2: Calculations to Supporting coordinates}\par
+\begin{PracticeProcedure}[mode=compact,lane height=34mm,heading height=16mm]{c3-graph-start}{1}
+\PPCell{calculations}{1}{$\CtwoMoE{\mathrm{MoE}_{95}}=196/\sqrt{\CtwoSize{n}}$\\$\CtwoMoE{\mathrm{MoE}_{99}}=257.6/\sqrt{\CtwoSize{n}}$\\Thousand COP per shop per month.}
+\PPCell{coordinates}{1}{A: $(100,19.600)$ at $95\%$.\\B: $(400,12.880)$ at $99\%$.\\Horizontal $\CtwoSize{n}$ counts shops;\\vertical MoE uses thousand COP.}
+\PPConnect[shorten <=.5mm,shorten >=.5mm,-{Stealth[length=1.2mm,width=1.1mm]}]{calculations-1}{coordinates-1}{}
+\end{PracticeProcedure}
+\end{minipage}\par
+
+Carry these ordered pairs, with their variable names and units, into the next panel.
+\par\noindent\begin{minipage}{\linewidth}
+\par\medskip\noindent\textbf{Graphing panel 2 of 2: from Supporting coordinates to Numerical axes and plots, then Checks and context}\par
+\begin{PracticeProcedure}[mode=compact,lane height=34mm,heading height=16mm]{c3-graph-finish}{1}
+\PPCell{plots}{1}{Common axes: $0\le \CtwoSize{n}\le450$,\\$0\le\CtwoMoE{\mathrm{MoE}}\le32$.\\Plot the two curves and designs;\\reference line at A\textquotesingle s $19.600$.}
+\PPCell{check}{1}{At each fixed $\CtwoSize{n}$, the $99\%$ curve is higher.\\B\textquotesingle s larger $\CtwoSize{n}$ moves it rightward below A\textquotesingle s margin.\\SE halves; margin ratio $\approx0.657$.}
+\PPConnect[shorten <=.5mm,shorten >=.5mm,-{Stealth[length=1.2mm,width=1.1mm]}]{plots-1}{check-1}{}
+\end{PracticeProcedure}
+\end{minipage}\par
+
+\par\vspace{6mm}
+% END C3 DIAGRAMS: sol:c3-3
 \secInicio[prob:c3-3][sec:advanced]
 
-\end{landscape}
+
 \clearpage
 \subsection{B. Choose a feasible survey design (C3)}\label{prob:c3-5}
 A city estimates mean weekly household spending at local markets. Known population SD is $\sigma=40$ thousand COP. A survey costs 15,000 COP per household, with a sampling-only budget of 6,000,000 COP and no fixed costs. The target is MoE $\le4.500$ thousand COP. Use independent random sampling from a much larger population and the normal model. For displaying intervals, hold the comparison mean at 75 thousand COP.
@@ -1098,5 +1648,53 @@ Circles are the ten listed choices at $n=400$. The curve is the continuous norma
 \end{landscape}
 \subsubsection*{Results in context}
 The highest listed feasible confidence is \CtwoConfidence{97\%}. Spending the full budget on \CtwoSize{400} households gives margin \CtwoMoE{4.340} thousand COP and width \CtwoWidth{8.680}, with endpoints \CtwoEndpoint{70.660, 79.340} around the fixed centre \CtwoPoint{75}. The next listed level, \CtwoConfidence{98\%}, gives a margin above the target even when the full budget is used. Here the confidence gain is limited by the available reduction in SE; nominal coverage and monetary precision must both satisfy the city's design constraints under the stated assumptions.
+\clearpage
+% BEGIN C3 DIAGRAMS: sol:c3-5
+\phantomsection\label{diag:c3-5}
+\par\medskip\noindent\textbf{Procedure summary: Task 5}\par
+\par\noindent\begin{minipage}{\linewidth}
+\par\medskip\noindent\textbf{Budget panel 1 of 2: Budget cap to Feasibility inequality}\par
+\begin{PracticeProcedure}[mode=compact,lane height=39mm,heading height=16mm]{c3-budget-start}{1}
+\PPCell{cap}{1}{Budget $=6{,}000{,}000$ COP\\Cost $=15{,}000$ COP per household\\$\CtwoSize{n}\le6{,}000{,}000/15{,}000$\\$\CtwoSize{n_{\max}}=400$ households}
+\PPCell{uncertainty}{1}{$\CtwoSD{\sigma}=40$ thousand COP\\At $\CtwoSize{n_{\max}}=400$:\\$\CtwoSE{\mathrm{SE}}=40/\sqrt{400}=2$\\Smallest affordable SE;\\select $\CtwoCritical{z^*}$ by confidence.}
+\PPCell{threshold}{1}{Target MoE $\le4.500$\\thousand COP\\$\CtwoCritical{z^*}(2)\le4.500$\\$\Longleftrightarrow \CtwoCritical{z^*}\le2.250$\\Apply to the listed cutoffs.}
+\PPConnect[shorten <=.5mm,shorten >=.5mm,-{Stealth[length=1.2mm,width=1.1mm]}]{cap-1}{uncertainty-1}{}
+\PPConnect[shorten <=.5mm,shorten >=.5mm,-{Stealth[length=1.2mm,width=1.1mm]}]{uncertainty-1}{threshold-1}{}
+\end{PracticeProcedure}
+\end{minipage}\par
+
+Continue with the cutoff threshold $2.250$ and the same supplied confidence list.
+\par\noindent\begin{minipage}{\linewidth}
+\par\medskip\noindent\textbf{Budget panel 2 of 2: from Feasibility inequality to Highest listed choice, Endpoints and width, then Checks and context}\par
+\begin{PracticeProcedure}[mode=compact,lane height=39mm,heading height=16mm]{c3-budget-finish}{1}
+\PPCell{choice}{1}{$97\%$: $\CtwoCritical{z^*}=2.170$\\MoE $=2.170(2)=4.340$\\$98\%$: $\CtwoCritical{z^*}=2.326$\\MoE $=2.326(2)=4.652$\\$4.340\le4.500<4.652$}
+\PPCell{geometry}{1}{At selected $97\%$:\\$\CtwoPoint{\bar{x}}=75$; MoE $=4.340$\\$\CtwoEndpoint{L}=75-4.340=70.660$\\$\CtwoEndpoint{U}=75+4.340=79.340$\\$\CtwoWidth{W}=2(4.340)=8.680$\\All amounts: thousand COP.}
+\PPCell{check}{1}{Highest listed feasible: $97\%$.\\$98\%$ fails even at $\CtwoSize{n}=400$.\\Smaller affordable $\CtwoSize{n}$ raises SE and margin; larger cutoffs also fail.}
+\PPConnect[shorten <=.5mm,shorten >=.5mm,-{Stealth[length=1.2mm,width=1.1mm]}]{choice-1}{geometry-1}{}
+\PPConnect[shorten <=.5mm,shorten >=.5mm,-{Stealth[length=1.2mm,width=1.1mm]}]{geometry-1}{check-1}{}
+\end{PracticeProcedure}
+\end{minipage}\par
+
+\par\noindent\begin{minipage}{\linewidth}
+\par\medskip\noindent\textbf{Graphing panel 1 of 2: Calculations to Supporting coordinates}\par
+\begin{PracticeProcedure}[mode=compact,lane height=34mm,heading height=16mm]{c3-graph-start}{1}
+\PPCell{calculations}{1}{$\CtwoSize{n_{\max}}=400$; SE $=2$.\\Ten listed cutoffs give margins\\$2.564$ to $6.582$ thousand COP.\\$97\%:4.340$; $98\%:4.652$.}
+\PPCell{coordinates}{1}{Use all ten $(\CtwoMoE{\mathrm{MoE}},100\CtwoConfidence{C})$ pairs.\\Key choices: $(4.340,97)$ and $(4.652,98)$.\\Target: MoE $=4.500$.}
+\PPConnect[shorten <=.5mm,shorten >=.5mm,-{Stealth[length=1.2mm,width=1.1mm]}]{calculations-1}{coordinates-1}{}
+\end{PracticeProcedure}
+\end{minipage}\par
+
+Carry these ordered pairs, with their variable names and units, into the next panel.
+\par\noindent\begin{minipage}{\linewidth}
+\par\medskip\noindent\textbf{Graphing panel 2 of 2: from Supporting coordinates to Numerical axes and plots, then Checks and context}\par
+\begin{PracticeProcedure}[mode=compact,lane height=34mm,heading height=16mm]{c3-graph-finish}{1}
+\PPCell{plots}{1}{Horizontal MoE: thousand COP.\\Vertical nominal confidence: \%.\\Ten listed markers; vertical target line $x=4.500$; continuous normal curve.}
+\PPCell{check}{1}{$97\%$ is left of the target; $98\%$ is right.\\The curve adds no listed choices.\\At $2.170$, theoretical coverage\\$\approx96.99932\%$; nominal label $97\%$.}
+\PPConnect[shorten <=.5mm,shorten >=.5mm,-{Stealth[length=1.2mm,width=1.1mm]}]{plots-1}{check-1}{}
+\end{PracticeProcedure}
+\end{minipage}\par
+
+\par\vspace{6mm}
+% END C3 DIAGRAMS: sol:c3-5
 \secInicio[prob:c3-5][sec:advanced]
 \end{document}

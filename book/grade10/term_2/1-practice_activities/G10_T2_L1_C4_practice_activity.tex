@@ -84,6 +84,33 @@ $\ExpectedValue{\mathbb E}[\Money{Y_i}]$ & \ExpectedValue{Expectation} & Long-ru
 $\SuccessProb{p_i^*}$ & \SuccessProb{Break-even probability} & Trial probability making one expectation zero.\\[4pt]
 }}
 
+
+% BEGIN C4 PROCEDURE DIAGRAMS
+\input{practice_procedure_diagrams.tex}
+% Value-independent family declarations; the expectation family uses linked panels.
+\PPDeclareFamily{c4-model}{%
+  \PPStage{conditions}{Binomial conditions}%
+  \PPStage{count}{Indicators and count}}
+\PPDeclareFamily{c4-map}{%
+  \PPStage{mass}{Count masses}%
+  \PPStage{money}{Monetary transformations}}
+\PPDeclareFamily{c4-distribution}{%
+  \PPStage{support}{Ordered support and PMF}%
+  \PPStage{cdf}{Real-threshold CDF}}
+\PPDeclareFamily{c4-event}{%
+  \PPStage{request}{Requested event}%
+  \PPStage{integer}{Integer count event}%
+  \PPStage{probability}{Probability and meaning}}
+\newcommand{\CfourExpectationStart}{%
+  \PPStage{initial}{Initial expectations}%
+  \PPStage{formula}{Expectation formula}}
+\newcommand{\CfourExpectationEnd}{%
+  \PPStage{zero}{Own zero and strict signs}%
+  \PPStage{graph}{Individual graph checks}}
+\PPDeclareFamily{c4-expectation}{\CfourExpectationStart\CfourExpectationEnd}
+\PPDeclareFamily{c4-expectation-start}{\CfourExpectationStart}
+\PPDeclareFamily{c4-expectation-end}{\CfourExpectationEnd}
+% END C4 PROCEDURE DIAGRAMS
 \begin{document}
 \maketitle
 \setcounter{tocdepth}{1}
@@ -268,6 +295,88 @@ P(Y_2<0)=\sum_{j=0}^{0}q_j
 \]
 The loss counts are $\{0\}$. A zero payoff is excluded by the strict inequality.
 }
+
+% BEGIN C4 PROCEDURE DIAGRAMS
+\clearpage
+\Needspace{122mm}
+\phantomsection\label{diag:c4-art-model}\textbf{Detailed model/probability summary}\par
+Read rectangles from left to right: an arrow carries the preceding result into the next operation.
+The one-lane model checks the trial assumptions before adding indicators. In the monetary panels,
+lane $i$ is alternative $i$ throughout; branching arrows reuse one shared $X$ and one set of masses,
+not independent draws. $B_j$ is 1 for the named trial success and 0 otherwise; $X$ counts those successes.
+$n$ is the fixed number of trials, $p$ a unitless trial probability, and $q_k=P(X=k)$ a unitless mass.
+Here $a_i$ is baseline USD, $b_i$ is USD per success, $f_i$ is the transformation, and $Y_i$ is total net USD for the stated period.
+The count $k$ indexes a possible outcome; $t$ is any real threshold (counts for $F_X$, USD for $F_{Y_i}$).
+PMF means mass at one value; CDF means the sum at or below $t$, including equality.
+An empty sum is 0 and a sum of all masses is 1. Floors round down and ceilings round up.
+The initial masses use $p_0$; distribution formulas below retain variable $p$.
+These monetary rules are increasing: each extra high-demand slot increases net receipts.
+\begin{PracticeProcedure}[mode=detailed,lane height=39mm,heading height=17mm,column gap=9mm]{c4-model}{1}
+\PPCell{conditions}{1}{Fixed $\TrialCount{n}=\TrialCount{4}$; all observed.\\Binary success/failure.\\Assumed independent; common $\SuccessProb{p_0}=\SuccessProb{\frac{2}{5}}$.}
+\PPCell{count}{1}{$\Indicator{B_j}=1$ on $E_j$, 0 otherwise.\\$\Count{X}=\sum_{j=1}^{4}\Indicator{B_j}$\\$X\sim\operatorname{Bin}(4,p)$\\Counts high-demand slots.}
+\PPConnect{conditions-1}{count-1}{}
+\end{PracticeProcedure}
+\par\medskip
+\Needspace{129mm}
+\phantomsection\textbf{Count masses to monetary transformations}\par
+\begin{PracticeProcedure}[mode=detailed,lane height=48mm,heading height=17mm,column gap=9mm]{c4-map}{2}
+\PPShared{mass}{$\HLProbability{q_k}=\binom{4}k$\\$\SuccessProb{(\frac{2}{5})}^k\FailureProb{(\frac{3}{5})}^{4-k}$ at $p_0$.\\For $k=0,\ldots,4$, numerators:\\$81,216,216$\\$96,16$\\common denominator $625$.\\$\sum q_k=625/625=1$.}
+\PPCell{money}{1}{\textbf{$Y_1$: small print batch}\\$\Money{Y_1}=\Money{-20}+\Money{20}\Count{X}$\\For $k=0,\ldots,4$ (USD):\\$\Money{-20},\Money{0},\Money{20}$\\$\Money{40},\Money{60}$\\Each value $f_1(k)$ inherits $q_k$.}
+\PPConnect{mass-shared}{money-1}{}
+\PPCell{money}{2}{\textbf{$Y_2$: large print batch}\\$\Money{Y_2}=\Money{-40}+\Money{40}\Count{X}$\\For $k=0,\ldots,4$ (USD):\\$\Money{-40},\Money{0},\Money{40}$\\$\Money{80},\Money{120}$\\Each value $f_2(k)$ inherits $q_k$.}
+\PPConnect{mass-shared}{money-2}{}
+\end{PracticeProcedure}
+\clearpage
+\Needspace{76mm}
+\phantomsection\textbf{Count distribution}\par
+\begin{PracticeProcedure}[mode=detailed,lane height=43mm,heading height=17mm,column gap=9mm]{c4-distribution}{1}
+\PPCell{support}{1}{$0<p<1$: $S_X=\{0,\ldots,4\}$.\\$m_X(k)=q_k$ on these integers;\\zero elsewhere, including nonintegers.\\$p=0$: $X=0$; $p=1$: $X=4$ surely.}
+\PPCell{cdf}{1}{$F_X(t)=\sum_{\substack{0\leq j\leq 4\\j\leq\lfloor t\rfloor}}q_j$\\Integer $j$ only; real $t$.\\$t<0$: 0; $t\geq 4$: 1.\\Endpoint masses: $q_0=1$ at $p=0$;\\$q_4=1$ at $p=1$.}
+\PPConnect{support-1}{cdf-1}{}
+\end{PracticeProcedure}
+\par\medskip
+\Needspace{168mm}
+\phantomsection\textbf{Monetary distributions: retain each lane}\par
+Each left cell lists the positive-mass support in ascending USD order for $0<p<1$.
+Its arrow carries the value--count association into a real-threshold CDF.
+For increasing rules, smaller money means smaller counts; for decreasing rules it means larger counts.
+The indexed sums restrict $j$ to $0,\ldots,n$, so they also cover thresholds below or above the support.
+At $p=0$ or $p=1$, keep only the stated sure payoff: all other masses are zero.
+\begin{PracticeProcedure}[mode=detailed,lane height=55mm,heading height=17mm,column gap=9mm]{c4-distribution}{2}
+\PPCell{support}{1}{\textbf{$Y_1$: small print batch}\\Ascending USD values:\\$\Money{-20},\Money{0},\Money{20}$\\$\Money{40},\Money{60}$\\$m_{Y_1}(f_1(k))=q_k$; 0 elsewhere.\\$p=0$: $-20$; $p=1$: $60$ USD.}
+\PPCell{cdf}{1}{\textbf{$Y_1$: increasing}\\$f_1(X)\leq t$ means\\$X\leq\left\lfloor\frac{t-(-20)}{20}\right\rfloor$.\\$F_{Y_1}(t)=\sum_{\substack{0\leq j\leq 4\\j\leq\left\lfloor\frac{t-(-20)}{20}\right\rfloor}}q_j$\\$F_{Y_1}(0)=q_0+q_1$.}
+\PPConnect{support-1}{cdf-1}{}
+\PPCell{support}{2}{\textbf{$Y_2$: large print batch}\\Ascending USD values:\\$\Money{-40},\Money{0},\Money{40}$\\$\Money{80},\Money{120}$\\$m_{Y_2}(f_2(k))=q_k$; 0 elsewhere.\\$p=0$: $-40$; $p=1$: $120$ USD.}
+\PPCell{cdf}{2}{\textbf{$Y_2$: increasing}\\$f_2(X)\leq t$ means\\$X\leq\left\lfloor\frac{t-(-40)}{40}\right\rfloor$.\\$F_{Y_2}(t)=\sum_{\substack{0\leq j\leq 4\\j\leq\left\lfloor\frac{t-(-40)}{40}\right\rfloor}}q_j$\\$F_{Y_2}(0)=q_0+q_1$.}
+\PPConnect{support-2}{cdf-2}{}
+\end{PracticeProcedure}
+\clearpage
+\Needspace{193mm}
+\phantomsection\textbf{Requested event and strict losses}\par
+The first lane is the requested count event; each following lane is one monetary loss.
+The first arrow translates the request into attainable integer counts; the second adds precisely those masses.
+The probability is unitless: it is a chance during the stated period, not a USD amount.
+For $b_i>0$, $Y_i<0$ gives $X<-a_i/b_i$; for $b_i<0$ it gives $X>-a_i/b_i$.
+Use the integer restriction before summing and exclude any count giving exactly zero USD.
+\begin{PracticeProcedure}[mode=detailed,lane height=45mm,heading height=17mm,column gap=9mm]{c4-event}{3}
+\PPCell{request}{1}{Count request\\$X=2$\\High-demand slots.}
+\PPCell{integer}{1}{$X\in\{2\}$\\$P(X=2)$\\$=q_2$}
+\PPCell{probability}{1}{$q_2$\\$=\HLProbability{\frac{216}{625}}$\\$\approx\HLProbability{0.3456}$\\Chance of the requested count.}
+\PPConnect{request-1}{integer-1}{}
+\PPConnect{integer-1}{probability-1}{}
+\PPCell{request}{2}{\textbf{$Y_1$: small print batch}\\Strict net loss:\\$\Money{-20}+\Money{20}\Count{X}<0$.}
+\PPCell{integer}{2}{$X<1$\\$\iff X\leq 0$\\$X\in\{0\}$\\Intersect with $0,\ldots,n$.}
+\PPCell{probability}{2}{$P(Y_1<0)=\sum_{j=0}^{0}q_j$\\$=\HLProbability{\frac{81}{625}}$\\$\approx\HLProbability{0.1296}$\\Chance of net loss.}
+\PPConnect{request-2}{integer-2}{}
+\PPConnect{integer-2}{probability-2}{}
+\PPCell{request}{3}{\textbf{$Y_2$: large print batch}\\Strict net loss:\\$\Money{-40}+\Money{40}\Count{X}<0$.}
+\PPCell{integer}{3}{$X<1$\\$\iff X\leq 0$\\$X\in\{0\}$\\Intersect with $0,\ldots,n$.}
+\PPCell{probability}{3}{$P(Y_2<0)=\sum_{j=0}^{0}q_j$\\$=\HLProbability{\frac{81}{625}}$\\$\approx\HLProbability{0.1296}$\\Chance of net loss.}
+\PPConnect{request-3}{integer-3}{}
+\PPConnect{integer-3}{probability-3}{}
+\end{PracticeProcedure}
+These are probabilities for one weekend; zero payoffs are excluded from loss. Mathematical success and financial benefit are different. All alternatives remain dependent functions of the same count.
+% END C4 PROCEDURE DIAGRAMS
 \secInicio[ex:intro-one][sec:t2-c4-introduction]
 \clearpage
 \subsubsection*{Task 2 --- Worked solution}\label{sol:c4-art-decision}
@@ -366,6 +475,46 @@ Each period realizes one of the listed count-based payoffs, not necessarily the 
 Expected profit is an average in USD; probability of loss is a unitless chance of $Y_i<0$.
 Both strictly negative and strictly positive outcomes retain positive probability at each interior break-even value.
 All alternatives share $X$; separate graphs do not imply independent monetary outcomes.
+
+% BEGIN C4 PROCEDURE DIAGRAMS
+\clearpage
+\Needspace{203mm}
+\phantomsection\label{diag:c4-art-decision}\textbf{Detailed expectation/break-even summary}\par
+The expectation family has four stages, split into two linked panels to retain readable mathematics.
+Keep lane $i$ for $Y_i$ in both panels. $\mathbb E$ means a probability-weighted long-run average;
+$\mathbb E[X]=np$ has success-count units, while $\mathbb E[Y_i]$ has USD units for the period.
+First substitute $p_0$ to find the initial average, then retain variable $p\in[0,1]$ with $n,a_i,b_i$ fixed.
+The identity $\sum q_k=1$ preserves the baseline and $\sum kq_k=np$ gives the variable term:
+\[
+\sum (a_i+b_i k)q_k=a_i\sum q_k+b_i\sum kq_k=a_i+b_i np.
+\]
+The arrow carries each initial calculation into its general formula, not into a realized payoff.
+Panel 2 continues from that formula: $p_i^*$ is this alternative's own probability making its expectation zero.
+Strict sign intervals exclude the root. Graph coordinates are $(p,\mathbb E[Y_i])$; the horizontal coordinate is unitless and the vertical coordinate is USD.
+The last arrow carries the zero/sign analysis into endpoint, slope and root checks of the existing individual graph.
+\textbf{Panel 1 of 2: continues with Own zero and strict signs.} Shared initial count mean: $\ExpectedValue{\mathbb E[X]}=4(\frac{2}{5})=\frac{8}{5}$ successes per weekend. 
+\begin{PracticeProcedure}[mode=detailed,lane height=55mm,heading height=17mm,column gap=9mm]{c4-expectation-start}{2}
+\PPCell{initial}{1}{\textbf{$Y_1$: small print batch}\\$\mathbb E[Y_1]=\sum_{k=0}^{4}f_1(k)q_k$\\$=-20+20(\frac{8}{5})$\\$=\ExpectedValue{12}$ USD\\Expected net gain.}
+\PPCell{formula}{1}{\textbf{$Y_1$: small print batch}\\$\ExpectedValue{\mathbb E}[\Money{Y_1}]$\\$=-20+(20)(4)p$\\$=\Money{-20}+\Money{80}\SuccessProb{p}$ USD\\Increasing; slope $80$ USD per unit $p$.}
+\PPConnect{initial-1}{formula-1}{}
+\PPCell{initial}{2}{\textbf{$Y_2$: large print batch}\\$\mathbb E[Y_2]=\sum_{k=0}^{4}f_2(k)q_k$\\$=-40+40(\frac{8}{5})$\\$=\ExpectedValue{24}$ USD\\Expected net gain.}
+\PPCell{formula}{2}{\textbf{$Y_2$: large print batch}\\$\ExpectedValue{\mathbb E}[\Money{Y_2}]$\\$=-40+(40)(4)p$\\$=\Money{-40}+\Money{160}\SuccessProb{p}$ USD\\Increasing; slope $160$ USD per unit $p$.}
+\PPConnect{initial-2}{formula-2}{}
+\end{PracticeProcedure}
+\clearpage
+\Needspace{150mm}
+\phantomsection\textbf{Panel 2 of 2: continues from the expectation formulas (USD)}\par
+Use the same formula and lane from Panel 1; check each line against its own zero line. 
+\begin{PracticeProcedure}[mode=detailed,lane height=56mm,heading height=17mm,column gap=9mm]{c4-expectation-end}{2}
+\PPCell{zero}{1}{\textbf{$Y_1$: small print batch}\\$\mathbb E[Y_1]=0$\\$\iff p_1^*=\frac{-(-20)}{80}$\\$=\SuccessProb{\frac{1}{4}}$\\Gain: $p\in (\frac{1}{4},1]$.\\Loss: $p\in [0,\frac{1}{4})$.\\Zero only at $p=\frac{1}{4}$.}
+\PPCell{graph}{1}{\textbf{$Y_1$: own line}\\Endpoints: $(0,-20)$, $(1,60)$.\\Root substitution:\\$-20+80(\frac{1}{4})=0$.\\Rises through $(\frac{1}{4},0)$.\\Vertical units: USD per weekend.}
+\PPConnect{zero-1}{graph-1}{}
+\PPCell{zero}{2}{\textbf{$Y_2$: large print batch}\\$\mathbb E[Y_2]=0$\\$\iff p_2^*=\frac{-(-40)}{160}$\\$=\SuccessProb{\frac{1}{4}}$\\Gain: $p\in (\frac{1}{4},1]$.\\Loss: $p\in [0,\frac{1}{4})$.\\Zero only at $p=\frac{1}{4}$.}
+\PPCell{graph}{2}{\textbf{$Y_2$: own line}\\Endpoints: $(0,-40)$, $(1,120)$.\\Root substitution:\\$-40+160(\frac{1}{4})=0$.\\Rises through $(\frac{1}{4},0)$.\\Vertical units: USD per weekend.}
+\PPConnect{zero-2}{graph-2}{}
+\end{PracticeProcedure}
+At $p_0=\frac{2}{5}$, these averages describe one weekend over repeated comparable periods. A realized payoff must be one of the mapped USD values, and may differ from its expectation. Loss probabilities from the model summary are unitless; neither a positive expectation nor zero expectation removes the possibility of a realized loss.
+% END C4 PROCEDURE DIAGRAMS
 \secInicio[ex:intro-one][sec:t2-c4-introduction]
 \clearpage
 \subsection{Introductory example 2: freelance livestream work}\label{ex:intro-two}
@@ -500,6 +649,88 @@ P(Y_2<0)=1-\sum_{j=0}^{2}q_j
 \]
 The loss counts are $\{3\}$. The cutoff is an integer; do not round the strict threshold to the nearest integer.
 }
+
+% BEGIN C4 PROCEDURE DIAGRAMS
+\clearpage
+\Needspace{127mm}
+\phantomsection\label{diag:c4-internet-model}\textbf{Detailed model/probability summary}\par
+Read rectangles from left to right: an arrow carries the preceding result into the next operation.
+The one-lane model checks the trial assumptions before adding indicators. In the monetary panels,
+lane $i$ is alternative $i$ throughout; branching arrows reuse one shared $X$ and one set of masses,
+not independent draws. $B_j$ is 1 for the named trial success and 0 otherwise; $X$ counts those successes.
+$n$ is the fixed number of trials, $p$ a unitless trial probability, and $q_k=P(X=k)$ a unitless mass.
+Here $a_i$ is baseline USD, $b_i$ is USD per success, $f_i$ is the transformation, and $Y_i$ is total net USD for the stated period.
+The count $k$ indexes a possible outcome; $t$ is any real threshold (counts for $F_X$, USD for $F_{Y_i}$).
+PMF means mass at one value; CDF means the sum at or below $t$, including equality.
+An empty sum is 0 and a sum of all masses is 1. Floors round down and ceilings round up.
+The initial masses use $p_0$; distribution formulas below retain variable $p$.
+These monetary rules are decreasing: mathematical success is a disruption, which reduces net receipts. Dividing an inequality by a negative change reverses its direction.
+\begin{PracticeProcedure}[mode=detailed,lane height=39mm,heading height=17mm,column gap=9mm]{c4-model}{1}
+\PPCell{conditions}{1}{Fixed $\TrialCount{n}=\TrialCount{3}$; all observed.\\Binary success/failure.\\Assumed independent; common $\SuccessProb{p_0}=\SuccessProb{\frac{1}{10}}$.}
+\PPCell{count}{1}{$\Indicator{B_j}=1$ on $E_j$, 0 otherwise.\\$\Count{X}=\sum_{j=1}^{3}\Indicator{B_j}$\\$X\sim\operatorname{Bin}(3,p)$\\Counts disrupted sessions.}
+\PPConnect{conditions-1}{count-1}{}
+\end{PracticeProcedure}
+\par\medskip
+\Needspace{129mm}
+\phantomsection\textbf{Count masses to monetary transformations}\par
+\begin{PracticeProcedure}[mode=detailed,lane height=48mm,heading height=17mm,column gap=9mm]{c4-map}{2}
+\PPShared{mass}{$\HLProbability{q_k}=\binom{3}k$\\$\SuccessProb{(\frac{1}{10})}^k\FailureProb{(\frac{9}{10})}^{3-k}$ at $p_0$.\\For $k=0,\ldots,3$, numerators:\\$729,243,27$\\$1$\\common denominator $1000$.\\$\sum q_k=1000/1000=1$.}
+\PPCell{money}{1}{\textbf{$Y_1$: home internet alone}\\$\Money{Y_1}=\Money{100}-\Money{40}\Count{X}$\\For $k=0,\ldots,3$ (USD):\\$\Money{100},\Money{60},\Money{20}$\\$\Money{-20}$\\Each value $f_1(k)$ inherits $q_k$.}
+\PPConnect{mass-shared}{money-1}{}
+\PPCell{money}{2}{\textbf{$Y_2$: mobile-data backup}\\$\Money{Y_2}=\Money{60}-\Money{25}\Count{X}$\\For $k=0,\ldots,3$ (USD):\\$\Money{60},\Money{35},\Money{10}$\\$\Money{-15}$\\Each value $f_2(k)$ inherits $q_k$.}
+\PPConnect{mass-shared}{money-2}{}
+\end{PracticeProcedure}
+\clearpage
+\Needspace{76mm}
+\phantomsection\textbf{Count distribution}\par
+\begin{PracticeProcedure}[mode=detailed,lane height=43mm,heading height=17mm,column gap=9mm]{c4-distribution}{1}
+\PPCell{support}{1}{$0<p<1$: $S_X=\{0,\ldots,3\}$.\\$m_X(k)=q_k$ on these integers;\\zero elsewhere, including nonintegers.\\$p=0$: $X=0$; $p=1$: $X=3$ surely.}
+\PPCell{cdf}{1}{$F_X(t)=\sum_{\substack{0\leq j\leq 3\\j\leq\lfloor t\rfloor}}q_j$\\Integer $j$ only; real $t$.\\$t<0$: 0; $t\geq 3$: 1.\\Endpoint masses: $q_0=1$ at $p=0$;\\$q_3=1$ at $p=1$.}
+\PPConnect{support-1}{cdf-1}{}
+\end{PracticeProcedure}
+\par\medskip
+\Needspace{168mm}
+\phantomsection\textbf{Monetary distributions: retain each lane}\par
+Each left cell lists the positive-mass support in ascending USD order for $0<p<1$.
+Its arrow carries the value--count association into a real-threshold CDF.
+For increasing rules, smaller money means smaller counts; for decreasing rules it means larger counts.
+The indexed sums restrict $j$ to $0,\ldots,n$, so they also cover thresholds below or above the support.
+At $p=0$ or $p=1$, keep only the stated sure payoff: all other masses are zero.
+\begin{PracticeProcedure}[mode=detailed,lane height=55mm,heading height=17mm,column gap=9mm]{c4-distribution}{2}
+\PPCell{support}{1}{\textbf{$Y_1$: home internet alone}\\Ascending USD values:\\$\Money{-20},\Money{20},\Money{60}$\\$\Money{100}$\\$m_{Y_1}(f_1(k))=q_k$; 0 elsewhere.\\$p=0$: $100$; $p=1$: $-20$ USD.}
+\PPCell{cdf}{1}{\textbf{$Y_1$: decreasing}\\$f_1(X)\leq t$ means\\$X\geq\left\lceil\frac{100-t}{40}\right\rceil$.\\$F_{Y_1}(t)=\sum_{\substack{0\leq j\leq 3\\j\geq\left\lceil\frac{100-t}{40}\right\rceil}}q_j$\\$F_{Y_1}(20)=q_3+q_2$.}
+\PPConnect{support-1}{cdf-1}{}
+\PPCell{support}{2}{\textbf{$Y_2$: mobile-data backup}\\Ascending USD values:\\$\Money{-15},\Money{10},\Money{35}$\\$\Money{60}$\\$m_{Y_2}(f_2(k))=q_k$; 0 elsewhere.\\$p=0$: $60$; $p=1$: $-15$ USD.}
+\PPCell{cdf}{2}{\textbf{$Y_2$: decreasing}\\$f_2(X)\leq t$ means\\$X\geq\left\lceil\frac{60-t}{25}\right\rceil$.\\$F_{Y_2}(t)=\sum_{\substack{0\leq j\leq 3\\j\geq\left\lceil\frac{60-t}{25}\right\rceil}}q_j$\\$F_{Y_2}(10)=q_3+q_2$.}
+\PPConnect{support-2}{cdf-2}{}
+\end{PracticeProcedure}
+\clearpage
+\Needspace{193mm}
+\phantomsection\textbf{Requested event and strict losses}\par
+The first lane is the requested count event; each following lane is one monetary loss.
+The first arrow translates the request into attainable integer counts; the second adds precisely those masses.
+The probability is unitless: it is a chance during the stated period, not a USD amount.
+For $b_i>0$, $Y_i<0$ gives $X<-a_i/b_i$; for $b_i<0$ it gives $X>-a_i/b_i$.
+Use the integer restriction before summing and exclude any count giving exactly zero USD.
+\begin{PracticeProcedure}[mode=detailed,lane height=45mm,heading height=17mm,column gap=9mm]{c4-event}{3}
+\PPCell{request}{1}{Count request\\$X\geq1$\\Disrupted sessions.}
+\PPCell{integer}{1}{$X\in\{1,2,3\}$\\$P(X\geq1)$\\$=1-F_X(0)$}
+\PPCell{probability}{1}{$q_1+q_2+q_3$\\$=\HLProbability{\frac{271}{1000}}$\\$\approx\HLProbability{0.2710}$\\Chance of the requested count.}
+\PPConnect{request-1}{integer-1}{}
+\PPConnect{integer-1}{probability-1}{}
+\PPCell{request}{2}{\textbf{$Y_1$: home internet alone}\\Strict net loss:\\$\Money{100}-\Money{40}\Count{X}<0$.}
+\PPCell{integer}{2}{$X>\frac{5}{2}$\\$\iff X\geq 3$\\$X\in\{3\}$\\Reverse the inequality.}
+\PPCell{probability}{2}{$P(Y_1<0)=\sum_{j=3}^{3}q_j$\\$=\HLProbability{\frac{1}{1000}}$\\$\approx\HLProbability{0.0010}$\\Chance of net loss.}
+\PPConnect{request-2}{integer-2}{}
+\PPConnect{integer-2}{probability-2}{}
+\PPCell{request}{3}{\textbf{$Y_2$: mobile-data backup}\\Strict net loss:\\$\Money{60}-\Money{25}\Count{X}<0$.}
+\PPCell{integer}{3}{$X>\frac{12}{5}$\\$\iff X\geq 3$\\$X\in\{3\}$\\Reverse the inequality.}
+\PPCell{probability}{3}{$P(Y_2<0)=\sum_{j=3}^{3}q_j$\\$=\HLProbability{\frac{1}{1000}}$\\$\approx\HLProbability{0.0010}$\\Chance of net loss.}
+\PPConnect{request-3}{integer-3}{}
+\PPConnect{integer-3}{probability-3}{}
+\end{PracticeProcedure}
+These are probabilities for one day; zero payoffs are excluded from loss. Mathematical success and financial benefit are different. All alternatives remain dependent functions of the same count.
+% END C4 PROCEDURE DIAGRAMS
 \secInicio[ex:intro-two][sec:t2-c4-introduction]
 \clearpage
 \subsubsection*{Task 2 --- Worked solution}\label{sol:c4-internet-decision}
@@ -598,6 +829,46 @@ Each period realizes one of the listed count-based payoffs, not necessarily the 
 Expected profit is an average in USD; probability of loss is a unitless chance of $Y_i<0$.
 Both strictly negative and strictly positive outcomes retain positive probability at each interior break-even value.
 All alternatives share $X$; separate graphs do not imply independent monetary outcomes.
+
+% BEGIN C4 PROCEDURE DIAGRAMS
+\clearpage
+\Needspace{203mm}
+\phantomsection\label{diag:c4-internet-decision}\textbf{Detailed expectation/break-even summary}\par
+The expectation family has four stages, split into two linked panels to retain readable mathematics.
+Keep lane $i$ for $Y_i$ in both panels. $\mathbb E$ means a probability-weighted long-run average;
+$\mathbb E[X]=np$ has success-count units, while $\mathbb E[Y_i]$ has USD units for the period.
+First substitute $p_0$ to find the initial average, then retain variable $p\in[0,1]$ with $n,a_i,b_i$ fixed.
+The identity $\sum q_k=1$ preserves the baseline and $\sum kq_k=np$ gives the variable term:
+\[
+\sum (a_i+b_i k)q_k=a_i\sum q_k+b_i\sum kq_k=a_i+b_i np.
+\]
+The arrow carries each initial calculation into its general formula, not into a realized payoff.
+Panel 2 continues from that formula: $p_i^*$ is this alternative's own probability making its expectation zero.
+Strict sign intervals exclude the root. Graph coordinates are $(p,\mathbb E[Y_i])$; the horizontal coordinate is unitless and the vertical coordinate is USD.
+The last arrow carries the zero/sign analysis into endpoint, slope and root checks of the existing individual graph.
+\textbf{Panel 1 of 2: continues with Own zero and strict signs.} Shared initial count mean: $\ExpectedValue{\mathbb E[X]}=3(\frac{1}{10})=\frac{3}{10}$ successes per day. 
+\begin{PracticeProcedure}[mode=detailed,lane height=55mm,heading height=17mm,column gap=9mm]{c4-expectation-start}{2}
+\PPCell{initial}{1}{\textbf{$Y_1$: home internet alone}\\$\mathbb E[Y_1]=\sum_{k=0}^{3}f_1(k)q_k$\\$=100-40(\frac{3}{10})$\\$=\ExpectedValue{88}$ USD\\Expected net gain.}
+\PPCell{formula}{1}{\textbf{$Y_1$: home internet alone}\\$\ExpectedValue{\mathbb E}[\Money{Y_1}]$\\$=100-(40)(3)p$\\$=\Money{100}-\Money{120}\SuccessProb{p}$ USD\\Decreasing; slope $-120$ USD per unit $p$.}
+\PPConnect{initial-1}{formula-1}{}
+\PPCell{initial}{2}{\textbf{$Y_2$: mobile-data backup}\\$\mathbb E[Y_2]=\sum_{k=0}^{3}f_2(k)q_k$\\$=60-25(\frac{3}{10})$\\$=\ExpectedValue{\frac{105}{2}}$ USD\\Expected net gain.}
+\PPCell{formula}{2}{\textbf{$Y_2$: mobile-data backup}\\$\ExpectedValue{\mathbb E}[\Money{Y_2}]$\\$=60-(25)(3)p$\\$=\Money{60}-\Money{75}\SuccessProb{p}$ USD\\Decreasing; slope $-75$ USD per unit $p$.}
+\PPConnect{initial-2}{formula-2}{}
+\end{PracticeProcedure}
+\clearpage
+\Needspace{150mm}
+\phantomsection\textbf{Panel 2 of 2: continues from the expectation formulas (USD)}\par
+Use the same formula and lane from Panel 1; check each line against its own zero line. 
+\begin{PracticeProcedure}[mode=detailed,lane height=56mm,heading height=17mm,column gap=9mm]{c4-expectation-end}{2}
+\PPCell{zero}{1}{\textbf{$Y_1$: home internet alone}\\$\mathbb E[Y_1]=0$\\$\iff p_1^*=\frac{-(100)}{-120}$\\$=\SuccessProb{\frac{5}{6}}$\\Gain: $p\in [0,\frac{5}{6})$.\\Loss: $p\in (\frac{5}{6},1]$.\\Zero only at $p=\frac{5}{6}$.}
+\PPCell{graph}{1}{\textbf{$Y_1$: own line}\\Endpoints: $(0,100)$, $(1,-20)$.\\Root substitution:\\$100-120(\frac{5}{6})=0$.\\Falls through $(\frac{5}{6},0)$.\\Vertical units: USD per day.}
+\PPConnect{zero-1}{graph-1}{}
+\PPCell{zero}{2}{\textbf{$Y_2$: mobile-data backup}\\$\mathbb E[Y_2]=0$\\$\iff p_2^*=\frac{-(60)}{-75}$\\$=\SuccessProb{\frac{4}{5}}$\\Gain: $p\in [0,\frac{4}{5})$.\\Loss: $p\in (\frac{4}{5},1]$.\\Zero only at $p=\frac{4}{5}$.}
+\PPCell{graph}{2}{\textbf{$Y_2$: own line}\\Endpoints: $(0,60)$, $(1,-15)$.\\Root substitution:\\$60-75(\frac{4}{5})=0$.\\Falls through $(\frac{4}{5},0)$.\\Vertical units: USD per day.}
+\PPConnect{zero-2}{graph-2}{}
+\end{PracticeProcedure}
+At $p_0=\frac{1}{10}$, these averages describe one day over repeated comparable periods. A realized payoff must be one of the mapped USD values, and may differ from its expectation. Loss probabilities from the model summary are unitless; neither a positive expectation nor zero expectation removes the possibility of a realized loss.
+% END C4 PROCEDURE DIAGRAMS
 \secInicio[ex:intro-two][sec:t2-c4-introduction]
 
 \clearpage
@@ -646,22 +917,145 @@ $\SuccessProb{p_i^*}$ & \SuccessProb{Individual break-even probability} & $p_i^*
 \textbullet\ \hyperref[ex:intro-two]{Example 2}: roots $\SuccessProb{5/6}$ and $\SuccessProb{4/5}$.\\[4pt]
 }\endgroup
 \clearpage\subsection{Reusable practice procedure}
+
+% BEGIN C4 PROCEDURE DIAGRAMS
+\phantomsection\label{diag:c4-symbolic}
+The five families below use the same stage names as the detailed summaries in
+\hyperref[diag:c4-art-model]{Example 1 (increasing money)} and
+\hyperref[diag:c4-internet-model]{Example 2 (decreasing money)} and their
+\hyperref[diag:c4-art-decision]{expectation} / \hyperref[diag:c4-internet-decision]{zero and graph panels}.
+Arrows carry results into the next operation; parallel lanes reuse the shared count.
+An additional alternative adds a lane, including $i=3$ in the advanced problems.
+All indexed sums below use integer indices; empty sums are 0, complete sums are 1.
+% END C4 PROCEDURE DIAGRAMS
 \textbf{Task 1 --- Establish the binomial model and monetary transformations.}
 \begin{enumerate}
 \item Define the period, one trial, success $E_j$ and failure $E_j^c$. Check fixed $n$, binary outcomes, independence and constant $p$; define $B_j$ and $X=\sum B_j$.
+% BEGIN C4 PROCEDURE DIAGRAMS
+\par\medskip
+\Needspace{69mm}
+\phantomsection\textbf{Binomial conditions to Indicators and count}\par
+\begin{PracticeProcedure}[mode=compact,lane height=36mm,heading height=17mm,column gap=9mm]{c4-model}{1}
+\PPCell{conditions}{1}{Fixed $\TrialCount{n}>1$, all trials observed.\\Binary $E_j,E_j^c$; independence;\\common $\SuccessProb{p}\in[0,1]$.}
+\PPCell{count}{1}{$\Indicator{B_j}=1$ on $E_j$, 0 otherwise.\\$B_j\sim\operatorname{Bernoulli}(p)$\\$\Count{X}=\sum_{j=1}^{n}\Indicator{B_j}$\\$X\sim\operatorname{Bin}(n,p)$.}
+\PPConnect{conditions-1}{count-1}{}
+\end{PracticeProcedure}
+% END C4 PROCEDURE DIAGRAMS
+
 \item Derive $Y_i=a_i+b_iX$ from fixed costs or baseline receipts and money per success. Use positive-mass supports. Give the full count PMF, zero elsewhere, and its real-threshold CDF.
+% BEGIN C4 PROCEDURE DIAGRAMS
+\par\medskip
+\Needspace{101mm}
+\phantomsection\textbf{Count masses to Monetary transformations}\par
+\begin{PracticeProcedure}[mode=compact,lane height=34mm,heading height=17mm,column gap=9mm]{c4-map}{2}
+\PPShared{mass}{$\HLProbability{q_k}=\binom nk\SuccessProb{p}^{k}\FailureProb{(1-p)}^{n-k}$\\$k=0,\ldots,n$; $\sum q_k=1$.\\Other count masses: 0.\\Use $p=p_0$ for initial values.}
+\PPCell{money}{1}{Alternative 1: $a_1$ USD, $b_1$ USD/success.\\$\Money{Y_1}=\Money{a_1}+\Money{b_1}\Count{X}$\\$m_{Y_1}(f_1(k))=q_k$.}
+\PPCell{money}{2}{Alternative 2: $a_2$ USD, $b_2$ USD/success.\\$\Money{Y_2}=\Money{a_2}+\Money{b_2}\Count{X}$\\$m_{Y_2}(f_2(k))=q_k$.}
+\PPConnect{mass-shared}{money-1}{}
+\PPConnect{mass-shared}{money-2}{}
+\end{PracticeProcedure}
+\par\medskip
+\Needspace{73mm}
+\phantomsection\textbf{Ordered support and PMF to Real-threshold CDF: count}\par
+\begin{PracticeProcedure}[mode=compact,lane height=40mm,heading height=17mm,column gap=9mm]{c4-distribution}{1}
+\PPCell{support}{1}{$S_X=\{0,\ldots,n\}$ if $0<p<1$.\\$m_X(k)=q_k$; 0 elsewhere.\\$p=0$: $S_X=\{0\}$; $q_0=1$.\\$p=1$: $S_X=\{n\}$; $q_n=1$.}
+\PPCell{cdf}{1}{$\HLCumulativeProbability{F_X}(t)=\sum_{\substack{0\leq j\leq n\\j\leq\lfloor t\rfloor}}q_j$\\For every real $t$.\\Includes each threshold; 0 below 0,\\1 at or above $n$.}
+\PPConnect{support-1}{cdf-1}{}
+\end{PracticeProcedure}
+% END C4 PROCEDURE DIAGRAMS
+
 \item Derive each monetary distribution by mapping every count to its payoff. Sort values numerically for CDFs; a decreasing rule reverses count order. At $p=0$, only $f_i(0)$ remains; at $p=1$, only $f_i(n)$ remains.
+% BEGIN C4 PROCEDURE DIAGRAMS
+\par\medskip
+\Needspace{117mm}
+\phantomsection\textbf{Ordered support and PMF to Real-threshold CDF: monetary lanes}\par
+\begin{PracticeProcedure}[mode=compact,lane height=42mm,heading height=17mm,column gap=9mm]{c4-distribution}{2}
+\PPCell{support}{1}{Increasing rule $b_i>0$.\\Ascending: $f_i(0),\ldots,f_i(n)$.\\$m_{Y_i}(f_i(k))=q_k$.\\Zero at all other real values.}
+\PPCell{support}{2}{Decreasing rule $b_i<0$.\\Ascending: $f_i(n),\ldots,f_i(0)$.\\$m_{Y_i}(f_i(k))=q_k$.\\Zero at all other real values.}
+\PPCell{cdf}{1}{$Y_i\leq t\iff X\leq\lfloor(t-a_i)/b_i\rfloor$\\$F_{Y_i}(t)=\sum_{\substack{0\leq j\leq n\\j\leq\lfloor(t-a_i)/b_i\rfloor}}q_j$\\Real $t$; inclusive threshold.}
+\PPCell{cdf}{2}{$Y_i\leq t\iff X\geq\lceil(a_i-t)/|b_i|\rceil$\\$F_{Y_i}(t)=\sum_{\substack{0\leq j\leq n\\j\geq\lceil(a_i-t)/|b_i|\rceil}}q_j$\\Reverse count order; include equality.}
+\PPConnect{support-1}{cdf-1}{}
+\PPConnect{support-2}{cdf-2}{}
+\end{PracticeProcedure}
+For each alternative, at $p=0$ the support is $\{a_i\}$ and at $p=1$ it is $\{a_i+b_in\}$; the CDF is the single jump at that sure payoff. These are sign cases for a lane, not two new monetary alternatives.
+% END C4 PROCEDURE DIAGRAMS
+
 \item Substitute $p_0$ for initial masses. Exact $k$ uses $q_k$; at most integer $b$ uses $F_X(b)$; at least integer $a$ uses $1-F_X(a-1)$; an inclusive interval uses $F_X(b)-F_X(a-1)$. Translate $Y_i<0$ before adding masses.
+% BEGIN C4 PROCEDURE DIAGRAMS
+\par\medskip
+\Needspace{101mm}
+\phantomsection\textbf{Requested event to Integer count event to Probability and meaning}\par
+\begin{PracticeProcedure}[mode=compact,lane height=34mm,heading height=17mm,column gap=9mm]{c4-event}{2}
+\PPCell{request}{1}{Exact $X=k$;\\at most $X\leq u$.}
+\PPCell{integer}{1}{Use $\{k\}$ or $\{0,\ldots,u\}$.\\$l,u,k$ are integer bounds.}
+\PPCell{probability}{1}{$q_k$ or $F_X(u)$.\\Evaluate at $p_0$; unitless.}
+\PPConnect{request-1}{integer-1}{}
+\PPConnect{integer-1}{probability-1}{}
+\PPCell{request}{2}{At least $X\geq l$;\\inclusive $l\leq X\leq u$.}
+\PPCell{integer}{2}{Use $l,\ldots,n$ or $l,\ldots,u$.\\$l,u,k$ are integer bounds.}
+\PPCell{probability}{2}{$1-F_X(l-1)$;\\$F_X(u)-F_X(l-1)$.\\Evaluate at $p_0$; unitless.}
+\PPConnect{request-2}{integer-2}{}
+\PPConnect{integer-2}{probability-2}{}
+\end{PracticeProcedure}
+% END C4 PROCEDURE DIAGRAMS
+
 \end{enumerate}
 For $b_i>0$, loss means $X<-a_i/b_i$, hence $X\leq\lceil-a_i/b_i\rceil-1$.
 For $b_i<0$, loss means $X>-a_i/b_i$, hence $X\geq\lfloor-a_i/b_i\rfloor+1$.
 Intersect these events with $0\leq X\leq n$. Strict inequalities exclude zero payoffs.
+% BEGIN C4 PROCEDURE DIAGRAMS
+\par\medskip
+\Needspace{113mm}
+\phantomsection\textbf{Strict-loss event lanes: the same event-family stages}\par
+\begin{PracticeProcedure}[mode=compact,lane height=40mm,heading height=17mm,column gap=9mm]{c4-event}{2}
+\PPCell{request}{1}{$\Money{Y_i}<0$, $b_i>0$.\\Strict net loss; zero excluded.}
+\PPCell{integer}{1}{$X<-a_i/b_i$\\$X\leq\lceil-a_i/b_i\rceil-1$\\Intersect with $0,\ldots,n$.}
+\PPCell{probability}{1}{$\sum_{k:\,a_i+b_ik<0}q_k$\\Evaluate using $p_0$.\\Chance of net loss; no USD units.}
+\PPConnect{request-1}{integer-1}{}
+\PPConnect{integer-1}{probability-1}{}
+\PPCell{request}{2}{$\Money{Y_i}<0$, $b_i<0$.\\Strict net loss; zero excluded.}
+\PPCell{integer}{2}{$X>-a_i/b_i$\\$X\geq\lfloor-a_i/b_i\rfloor+1$\\Intersect with $0,\ldots,n$.}
+\PPCell{probability}{2}{$\sum_{k:\,a_i+b_ik<0}q_k$\\Evaluate using $p_0$.\\Chance of net loss; no USD units.}
+\PPConnect{request-2}{integer-2}{}
+\PPConnect{integer-2}{probability-2}{}
+\end{PracticeProcedure}
+% END C4 PROCEDURE DIAGRAMS
+
 
 \textbf{Task 2 --- Individual expected values.}
 \begin{enumerate}
 \item Calculate every initial $\sum f_i(k)q_k=a_i+b_inp_0$ before varying $p$; interpret the sign and units.
 \item Keep $n,a_i,b_i$ fixed. Derive $\mathbb E[X]=np$ from the indicators or distribution, then $\mathbb E[Y_i]=a_i+b_inp$. Solve its zero equation and both strict sign inequalities on $[0,1]$.
+% BEGIN C4 PROCEDURE DIAGRAMS
+\par\medskip
+\Needspace{101mm}
+\phantomsection\textbf{Expectation family, Panel 1 of 2: Initial expectations to Expectation formula}\par
+\begin{PracticeProcedure}[mode=compact,lane height=34mm,heading height=17mm,column gap=9mm]{c4-expectation-start}{2}
+\PPShared{initial}{$\mathbb E[X]=np_0$ initially.\\For each lane $i$:\\$\sum f_i(k)q_k=a_i+b_i np_0$\\USD per period; interpret its sign.}
+\PPCell{formula}{1}{$\mathbb E[B_j]=p$; $\mathbb E[X]=np$.\\$\sum q_k=1$; $\sum kq_k=np$.\\$\mathbb E[Y_1]=a_1+b_1np$.}
+\PPCell{formula}{2}{Same fixed $n,a_i,b_i$; vary $p$.\\$\sum(a_2+b_2k)q_k$\\$=a_2+b_2np=\mathbb E[Y_2]$.}
+\PPConnect{initial-shared}{formula-1}{}
+\PPConnect{initial-shared}{formula-2}{}
+\end{PracticeProcedure}
+Panel 1 continues with each alternative\textquotesingle s expectation formula (USD) into Panel 2 after the graph step.
+% END C4 PROCEDURE DIAGRAMS
+
 \item For each alternative draw its own line joining $(0,f_i(0))$ to $(1,f_i(n))$, with the zero line and exact root. Substitute the root and both endpoints to check.
+% BEGIN C4 PROCEDURE DIAGRAMS
+\par\medskip
+\Needspace{166mm}
+\phantomsection\textbf{Expectation family, Panel 2 of 2: Own zero and strict signs to Individual graph checks}\par
+\begin{PracticeProcedure}[mode=compact,lane height=44mm,heading height=17mm,column gap=9mm]{c4-expectation-end}{2}
+\PPCell{zero}{1}{$\mathbb E[Y_i]=0\iff p_i^*=-a_i/(b_i n)$.\\$b_i>0$: gain $(p_i^*,1]$,\\loss $[0,p_i^*)$.\\Root: zero expectation.}
+\PPCell{zero}{2}{Same own root $p_i^*=-a_i/(b_i n)$.\\$b_i<0$: gain $[0,p_i^*)$,\\loss $(p_i^*,1]$.\\Negative division reverses signs.}
+\PPCell{graph}{1}{Own line: $(0,a_i)$ to $(1,a_i+b_i n)$.\\Check $a_i+b_i n p_i^*=0$.\\Slope $b_i n>0$: rising.\\Check zero line and exact root.}
+\PPCell{graph}{2}{Own line: $(0,a_i)$ to $(1,a_i+b_i n)$.\\Check $a_i+b_i n p_i^*=0$.\\Slope $b_i n<0$: falling.\\Coordinates $(p,\mathbb E[Y_i])$.}
+\PPConnect{zero-1}{graph-1}{}
+\PPConnect{zero-2}{graph-2}{}
+\end{PracticeProcedure}
+These sign intervals use the interior roots guaranteed by the opposite-sign endpoints in these problems; always restrict $p$ to $[0,1]$. The rows show increasing/decreasing cases for any alternative lane. Check each alternative individually; vertical graph units are USD per period.
+% END C4 PROCEDURE DIAGRAMS
+
 \end{enumerate}
 For an increasing expectation, gain occurs on $(p_i^*,1]$ and loss on $[0,p_i^*)$.
 For a decreasing expectation these intervals reverse. Division by a negative slope reverses inequalities.
@@ -805,6 +1199,68 @@ P(Y_2<0)=\sum_{j=0}^{0}q_j
 \]
 The loss counts are $\{0\}$. The cutoff is an integer; do not round the strict threshold to the nearest integer.
 }
+
+% BEGIN C4 PROCEDURE DIAGRAMS
+\clearpage
+\Needspace{76mm}
+\phantomsection\label{diag:c4-inventory-model}\textbf{Compact model/probability summary}\par
+Follow the explained stages in \hyperref[diag:c4-art-model]{Example 1} and \hyperref[diag:c4-internet-model]{Example 2}; the same $X$ supplies every alternative. 
+\begin{PracticeProcedure}[mode=compact,lane height=33mm,heading height=17mm,column gap=9mm]{c4-model}{1}
+\PPCell{conditions}{1}{Fixed $\TrialCount{n}=\TrialCount{4}$; all observed.\\Binary success/failure.\\Assumed independent; common $\SuccessProb{p_0}=\SuccessProb{\frac{2}{5}}$.}
+\PPCell{count}{1}{$\Indicator{B_j}=1$ on $E_j$, 0 otherwise.\\$\Count{X}=\sum_{j=1}^{4}\Indicator{B_j}$\\$X\sim\operatorname{Bin}(4,p)$\\Counts high-demand slots.}
+\PPConnect{conditions-1}{count-1}{}
+\end{PracticeProcedure}
+\par\medskip
+\Needspace{117mm}
+\phantomsection\textbf{Count masses to monetary transformations}\par
+\begin{PracticeProcedure}[mode=compact,lane height=42mm,heading height=17mm,column gap=9mm]{c4-map}{2}
+\PPShared{mass}{$\HLProbability{q_k}=\binom{4}k$\\$\SuccessProb{(\frac{2}{5})}^k\FailureProb{(\frac{3}{5})}^{4-k}$ at $p_0$.\\For $k=0,\ldots,4$, numerators:\\$81,216,216$\\$96,16$\\common denominator $625$.\\$\sum q_k=625/625=1$.}
+\PPCell{money}{1}{\textbf{$Y_1$: basic sticker pack}\\$\Money{Y_1}=\Money{-40}+\Money{30}\Count{X}$\\For $k=0,\ldots,4$ (USD):\\$\Money{-40},\Money{-10},\Money{20}$\\$\Money{50},\Money{80}$\\Each value $f_1(k)$ inherits $q_k$.}
+\PPConnect{mass-shared}{money-1}{}
+\PPCell{money}{2}{\textbf{$Y_2$: premium sticker pack}\\$\Money{Y_2}=\Money{-20}+\Money{50}\Count{X}$\\For $k=0,\ldots,4$ (USD):\\$\Money{-20},\Money{30},\Money{80}$\\$\Money{130},\Money{180}$\\Each value $f_2(k)$ inherits $q_k$.}
+\PPConnect{mass-shared}{money-2}{}
+\end{PracticeProcedure}
+\clearpage
+\Needspace{76mm}
+\phantomsection\textbf{Count distribution}\par
+\begin{PracticeProcedure}[mode=compact,lane height=43mm,heading height=17mm,column gap=9mm]{c4-distribution}{1}
+\PPCell{support}{1}{$0<p<1$: $S_X=\{0,\ldots,4\}$.\\$m_X(k)=q_k$ on these integers;\\zero elsewhere, including nonintegers.\\$p=0$: $X=0$; $p=1$: $X=4$ surely.}
+\PPCell{cdf}{1}{$F_X(t)=\sum_{\substack{0\leq j\leq 4\\j\leq\lfloor t\rfloor}}q_j$\\Integer $j$ only; real $t$.\\$t<0$: 0; $t\geq 4$: 1.\\Endpoint masses: $q_0=1$ at $p=0$;\\$q_4=1$ at $p=1$.}
+\PPConnect{support-1}{cdf-1}{}
+\end{PracticeProcedure}
+\par\medskip
+\Needspace{133mm}
+\phantomsection\textbf{Monetary distributions: retain each lane}\par
+\begin{PracticeProcedure}[mode=compact,lane height=50mm,heading height=17mm,column gap=9mm]{c4-distribution}{2}
+\PPCell{support}{1}{\textbf{$Y_1$: basic sticker pack}\\Ascending USD values:\\$\Money{-40},\Money{-10},\Money{20}$\\$\Money{50},\Money{80}$\\$m_{Y_1}(f_1(k))=q_k$; 0 elsewhere.\\$p=0$: $-40$; $p=1$: $80$ USD.}
+\PPCell{cdf}{1}{\textbf{$Y_1$: increasing}\\$f_1(X)\leq t$ means\\$X\leq\left\lfloor\frac{t-(-40)}{30}\right\rfloor$.\\$F_{Y_1}(t)=\sum_{\substack{0\leq j\leq 4\\j\leq\left\lfloor\frac{t-(-40)}{30}\right\rfloor}}q_j$\\$F_{Y_1}(-10)=q_0+q_1$.}
+\PPConnect{support-1}{cdf-1}{}
+\PPCell{support}{2}{\textbf{$Y_2$: premium sticker pack}\\Ascending USD values:\\$\Money{-20},\Money{30},\Money{80}$\\$\Money{130},\Money{180}$\\$m_{Y_2}(f_2(k))=q_k$; 0 elsewhere.\\$p=0$: $-20$; $p=1$: $180$ USD.}
+\PPCell{cdf}{2}{\textbf{$Y_2$: increasing}\\$f_2(X)\leq t$ means\\$X\leq\left\lfloor\frac{t-(-20)}{50}\right\rfloor$.\\$F_{Y_2}(t)=\sum_{\substack{0\leq j\leq 4\\j\leq\left\lfloor\frac{t-(-20)}{50}\right\rfloor}}q_j$\\$F_{Y_2}(30)=q_0+q_1$.}
+\PPConnect{support-2}{cdf-2}{}
+\end{PracticeProcedure}
+\clearpage
+\Needspace{153mm}
+\phantomsection\textbf{Requested event and strict losses}\par
+\begin{PracticeProcedure}[mode=compact,lane height=40mm,heading height=17mm,column gap=9mm]{c4-event}{3}
+\PPCell{request}{1}{Count request\\$X\leq2$\\High-demand slots.}
+\PPCell{integer}{1}{$X\in\{0,1,2\}$\\$P(X\leq2)$\\$=F_X(2)$}
+\PPCell{probability}{1}{$q_0+q_1+q_2$\\$=\HLProbability{\frac{513}{625}}$\\$\approx\HLProbability{0.8208}$\\Chance of the requested count.}
+\PPConnect{request-1}{integer-1}{}
+\PPConnect{integer-1}{probability-1}{}
+\PPCell{request}{2}{\textbf{$Y_1$: basic sticker pack}\\Strict net loss:\\$\Money{-40}+\Money{30}\Count{X}<0$.}
+\PPCell{integer}{2}{$X<\frac{4}{3}$\\$\iff X\leq 1$\\$X\in\{0,1\}$\\Intersect with $0,\ldots,n$.}
+\PPCell{probability}{2}{$P(Y_1<0)=\sum_{j=0}^{1}q_j$\\$=\HLProbability{\frac{297}{625}}$\\$\approx\HLProbability{0.4752}$\\Chance of net loss.}
+\PPConnect{request-2}{integer-2}{}
+\PPConnect{integer-2}{probability-2}{}
+\PPCell{request}{3}{\textbf{$Y_2$: premium sticker pack}\\Strict net loss:\\$\Money{-20}+\Money{50}\Count{X}<0$.}
+\PPCell{integer}{3}{$X<\frac{2}{5}$\\$\iff X\leq 0$\\$X\in\{0\}$\\Intersect with $0,\ldots,n$.}
+\PPCell{probability}{3}{$P(Y_2<0)=\sum_{j=0}^{0}q_j$\\$=\HLProbability{\frac{81}{625}}$\\$\approx\HLProbability{0.1296}$\\Chance of net loss.}
+\PPConnect{request-3}{integer-3}{}
+\PPConnect{integer-3}{probability-3}{}
+\end{PracticeProcedure}
+These are probabilities for one weekend; zero payoffs are excluded from loss. Mathematical success and financial benefit are different. All alternatives remain dependent functions of the same count.
+% END C4 PROCEDURE DIAGRAMS
 \secInicio[prob:c4-inventory][sec:t2-c4-general]
 \clearpage
 \subsubsection*{Task 2 --- Worked solution}\label{sol:c4-inventory-decision}
@@ -903,6 +1359,35 @@ Each period realizes one of the listed count-based payoffs, not necessarily the 
 Expected profit is an average in USD; probability of loss is a unitless chance of $Y_i<0$.
 Both strictly negative and strictly positive outcomes retain positive probability at each interior break-even value.
 All alternatives share $X$; separate graphs do not imply independent monetary outcomes.
+
+% BEGIN C4 PROCEDURE DIAGRAMS
+\clearpage
+\Needspace{147mm}
+\phantomsection\label{diag:c4-inventory-decision}\textbf{Compact expectation/break-even summary}\par
+Same four stages as \hyperref[diag:c4-art-decision]{Example 1} and \hyperref[diag:c4-internet-decision]{Example 2}; retain the alternative lanes across both panels. 
+\textbf{Panel 1 of 2: continues with Own zero and strict signs.} Shared initial count mean: $\ExpectedValue{\mathbb E[X]}=4(\frac{2}{5})=\frac{8}{5}$ successes per weekend. 
+\begin{PracticeProcedure}[mode=compact,lane height=47mm,heading height=17mm,column gap=9mm]{c4-expectation-start}{2}
+\PPCell{initial}{1}{\textbf{$Y_1$: basic sticker pack}\\$\mathbb E[Y_1]=\sum_{k=0}^{4}f_1(k)q_k$\\$=-40+30(\frac{8}{5})$\\$=\ExpectedValue{8}$ USD\\Expected net gain.}
+\PPCell{formula}{1}{\textbf{$Y_1$: basic sticker pack}\\$\ExpectedValue{\mathbb E}[\Money{Y_1}]$\\$=-40+(30)(4)p$\\$=\Money{-40}+\Money{120}\SuccessProb{p}$ USD\\Increasing; slope $120$ USD per unit $p$.}
+\PPConnect{initial-1}{formula-1}{}
+\PPCell{initial}{2}{\textbf{$Y_2$: premium sticker pack}\\$\mathbb E[Y_2]=\sum_{k=0}^{4}f_2(k)q_k$\\$=-20+50(\frac{8}{5})$\\$=\ExpectedValue{60}$ USD\\Expected net gain.}
+\PPCell{formula}{2}{\textbf{$Y_2$: premium sticker pack}\\$\ExpectedValue{\mathbb E}[\Money{Y_2}]$\\$=-20+(50)(4)p$\\$=\Money{-20}+\Money{200}\SuccessProb{p}$ USD\\Increasing; slope $200$ USD per unit $p$.}
+\PPConnect{initial-2}{formula-2}{}
+\end{PracticeProcedure}
+\clearpage
+\Needspace{142mm}
+\phantomsection\textbf{Panel 2 of 2: continues from the expectation formulas (USD)}\par
+Use the same formula and lane from Panel 1; check each line against its own zero line. 
+\begin{PracticeProcedure}[mode=compact,lane height=52mm,heading height=17mm,column gap=9mm]{c4-expectation-end}{2}
+\PPCell{zero}{1}{\textbf{$Y_1$: basic sticker pack}\\$\mathbb E[Y_1]=0$\\$\iff p_1^*=\frac{-(-40)}{120}$\\$=\SuccessProb{\frac{1}{3}}$\\Gain: $p\in (\frac{1}{3},1]$.\\Loss: $p\in [0,\frac{1}{3})$.\\Zero only at $p=\frac{1}{3}$.}
+\PPCell{graph}{1}{\textbf{$Y_1$: own line}\\Endpoints: $(0,-40)$, $(1,80)$.\\Root substitution:\\$-40+120(\frac{1}{3})=0$.\\Rises through $(\frac{1}{3},0)$.\\Vertical units: USD per weekend.}
+\PPConnect{zero-1}{graph-1}{}
+\PPCell{zero}{2}{\textbf{$Y_2$: premium sticker pack}\\$\mathbb E[Y_2]=0$\\$\iff p_2^*=\frac{-(-20)}{200}$\\$=\SuccessProb{\frac{1}{10}}$\\Gain: $p\in (\frac{1}{10},1]$.\\Loss: $p\in [0,\frac{1}{10})$.\\Zero only at $p=\frac{1}{10}$.}
+\PPCell{graph}{2}{\textbf{$Y_2$: own line}\\Endpoints: $(0,-20)$, $(1,180)$.\\Root substitution:\\$-20+200(\frac{1}{10})=0$.\\Rises through $(\frac{1}{10},0)$.\\Vertical units: USD per weekend.}
+\PPConnect{zero-2}{graph-2}{}
+\end{PracticeProcedure}
+At $p_0=\frac{2}{5}$, these averages describe one weekend over repeated comparable periods. A realized payoff must be one of the mapped USD values, and may differ from its expectation. Loss probabilities from the model summary are unitless; neither a positive expectation nor zero expectation removes the possibility of a realized loss.
+% END C4 PROCEDURE DIAGRAMS
 \secInicio[prob:c4-inventory][sec:t2-c4-general]
 \clearpage
 \subsection{Campus fair or online CV workshop}\label{prob:c4-coffee}
@@ -1037,6 +1522,68 @@ P(Y_2<0)=1-\sum_{j=0}^{3}q_j
 \]
 The loss counts are $\{4\}$. The cutoff is an integer; do not round the strict threshold to the nearest integer.
 }
+
+% BEGIN C4 PROCEDURE DIAGRAMS
+\clearpage
+\Needspace{76mm}
+\phantomsection\label{diag:c4-coffee-model}\textbf{Compact model/probability summary}\par
+Follow the explained stages in \hyperref[diag:c4-art-model]{Example 1} and \hyperref[diag:c4-internet-model]{Example 2}; the same $X$ supplies every alternative. 
+\begin{PracticeProcedure}[mode=compact,lane height=33mm,heading height=17mm,column gap=9mm]{c4-model}{1}
+\PPCell{conditions}{1}{Fixed $\TrialCount{n}=\TrialCount{4}$; all observed.\\Binary success/failure.\\Assumed independent; common $\SuccessProb{p_0}=\SuccessProb{\frac{1}{2}}$.}
+\PPCell{count}{1}{$\Indicator{B_j}=1$ on $E_j$, 0 otherwise.\\$\Count{X}=\sum_{j=1}^{4}\Indicator{B_j}$\\$X\sim\operatorname{Bin}(4,p)$\\Counts fairs that go ahead.}
+\PPConnect{conditions-1}{count-1}{}
+\end{PracticeProcedure}
+\par\medskip
+\Needspace{117mm}
+\phantomsection\textbf{Count masses to monetary transformations}\par
+\begin{PracticeProcedure}[mode=compact,lane height=42mm,heading height=17mm,column gap=9mm]{c4-map}{2}
+\PPShared{mass}{$\HLProbability{q_k}=\binom{4}k$\\$\SuccessProb{(\frac{1}{2})}^k\FailureProb{(\frac{1}{2})}^{4-k}$ at $p_0$.\\For $k=0,\ldots,4$, numerators:\\$1,4,6$\\$4,1$\\common denominator $16$.\\$\sum q_k=16/16=1$.}
+\PPCell{money}{1}{\textbf{$Y_1$: portrait sessions}\\$\Money{Y_1}=\Money{-40}+\Money{35}\Count{X}$\\For $k=0,\ldots,4$ (USD):\\$\Money{-40},\Money{-5},\Money{30}$\\$\Money{65},\Money{100}$\\Each value $f_1(k)$ inherits $q_k$.}
+\PPConnect{mass-shared}{money-1}{}
+\PPCell{money}{2}{\textbf{$Y_2$: online CV workshop}\\$\Money{Y_2}=\Money{100}-\Money{30}\Count{X}$\\For $k=0,\ldots,4$ (USD):\\$\Money{100},\Money{70},\Money{40}$\\$\Money{10},\Money{-20}$\\Each value $f_2(k)$ inherits $q_k$.}
+\PPConnect{mass-shared}{money-2}{}
+\end{PracticeProcedure}
+\clearpage
+\Needspace{76mm}
+\phantomsection\textbf{Count distribution}\par
+\begin{PracticeProcedure}[mode=compact,lane height=43mm,heading height=17mm,column gap=9mm]{c4-distribution}{1}
+\PPCell{support}{1}{$0<p<1$: $S_X=\{0,\ldots,4\}$.\\$m_X(k)=q_k$ on these integers;\\zero elsewhere, including nonintegers.\\$p=0$: $X=0$; $p=1$: $X=4$ surely.}
+\PPCell{cdf}{1}{$F_X(t)=\sum_{\substack{0\leq j\leq 4\\j\leq\lfloor t\rfloor}}q_j$\\Integer $j$ only; real $t$.\\$t<0$: 0; $t\geq 4$: 1.\\Endpoint masses: $q_0=1$ at $p=0$;\\$q_4=1$ at $p=1$.}
+\PPConnect{support-1}{cdf-1}{}
+\end{PracticeProcedure}
+\par\medskip
+\Needspace{133mm}
+\phantomsection\textbf{Monetary distributions: retain each lane}\par
+\begin{PracticeProcedure}[mode=compact,lane height=50mm,heading height=17mm,column gap=9mm]{c4-distribution}{2}
+\PPCell{support}{1}{\textbf{$Y_1$: portrait sessions}\\Ascending USD values:\\$\Money{-40},\Money{-5},\Money{30}$\\$\Money{65},\Money{100}$\\$m_{Y_1}(f_1(k))=q_k$; 0 elsewhere.\\$p=0$: $-40$; $p=1$: $100$ USD.}
+\PPCell{cdf}{1}{\textbf{$Y_1$: increasing}\\$f_1(X)\leq t$ means\\$X\leq\left\lfloor\frac{t-(-40)}{35}\right\rfloor$.\\$F_{Y_1}(t)=\sum_{\substack{0\leq j\leq 4\\j\leq\left\lfloor\frac{t-(-40)}{35}\right\rfloor}}q_j$\\$F_{Y_1}(-5)=q_0+q_1$.}
+\PPConnect{support-1}{cdf-1}{}
+\PPCell{support}{2}{\textbf{$Y_2$: online CV workshop}\\Ascending USD values:\\$\Money{-20},\Money{10},\Money{40}$\\$\Money{70},\Money{100}$\\$m_{Y_2}(f_2(k))=q_k$; 0 elsewhere.\\$p=0$: $100$; $p=1$: $-20$ USD.}
+\PPCell{cdf}{2}{\textbf{$Y_2$: decreasing}\\$f_2(X)\leq t$ means\\$X\geq\left\lceil\frac{100-t}{30}\right\rceil$.\\$F_{Y_2}(t)=\sum_{\substack{0\leq j\leq 4\\j\geq\left\lceil\frac{100-t}{30}\right\rceil}}q_j$\\$F_{Y_2}(10)=q_4+q_3$.}
+\PPConnect{support-2}{cdf-2}{}
+\end{PracticeProcedure}
+\clearpage
+\Needspace{153mm}
+\phantomsection\textbf{Requested event and strict losses}\par
+\begin{PracticeProcedure}[mode=compact,lane height=40mm,heading height=17mm,column gap=9mm]{c4-event}{3}
+\PPCell{request}{1}{Count request\\$1\leq X\leq3$\\Fairs that go ahead.}
+\PPCell{integer}{1}{$X\in\{1,2,3\}$\\$P(1\leq X\leq3)$\\$=F_X(3)-F_X(0)$}
+\PPCell{probability}{1}{$q_1+q_2+q_3$\\$=\HLProbability{\frac{7}{8}}$\\$\approx\HLProbability{0.8750}$\\Chance of the requested count.}
+\PPConnect{request-1}{integer-1}{}
+\PPConnect{integer-1}{probability-1}{}
+\PPCell{request}{2}{\textbf{$Y_1$: portrait sessions}\\Strict net loss:\\$\Money{-40}+\Money{35}\Count{X}<0$.}
+\PPCell{integer}{2}{$X<\frac{8}{7}$\\$\iff X\leq 1$\\$X\in\{0,1\}$\\Intersect with $0,\ldots,n$.}
+\PPCell{probability}{2}{$P(Y_1<0)=\sum_{j=0}^{1}q_j$\\$=\HLProbability{\frac{5}{16}}$\\$\approx\HLProbability{0.3125}$\\Chance of net loss.}
+\PPConnect{request-2}{integer-2}{}
+\PPConnect{integer-2}{probability-2}{}
+\PPCell{request}{3}{\textbf{$Y_2$: online CV workshop}\\Strict net loss:\\$\Money{100}-\Money{30}\Count{X}<0$.}
+\PPCell{integer}{3}{$X>\frac{10}{3}$\\$\iff X\geq 4$\\$X\in\{4\}$\\Reverse the inequality.}
+\PPCell{probability}{3}{$P(Y_2<0)=\sum_{j=4}^{4}q_j$\\$=\HLProbability{\frac{1}{16}}$\\$\approx\HLProbability{0.0625}$\\Chance of net loss.}
+\PPConnect{request-3}{integer-3}{}
+\PPConnect{integer-3}{probability-3}{}
+\end{PracticeProcedure}
+These are probabilities for one day; zero payoffs are excluded from loss. Mathematical success and financial benefit are different. All alternatives remain dependent functions of the same count.
+% END C4 PROCEDURE DIAGRAMS
 \secInicio[prob:c4-coffee][sec:t2-c4-general]
 \clearpage
 \subsubsection*{Task 2 --- Worked solution}\label{sol:c4-coffee-decision}
@@ -1135,6 +1682,35 @@ Each period realizes one of the listed count-based payoffs, not necessarily the 
 Expected profit is an average in USD; probability of loss is a unitless chance of $Y_i<0$.
 Both strictly negative and strictly positive outcomes retain positive probability at each interior break-even value.
 All alternatives share $X$; separate graphs do not imply independent monetary outcomes.
+
+% BEGIN C4 PROCEDURE DIAGRAMS
+\clearpage
+\Needspace{142mm}
+\phantomsection\label{diag:c4-coffee-decision}\textbf{Compact expectation/break-even summary}\par
+Same four stages as \hyperref[diag:c4-art-decision]{Example 1} and \hyperref[diag:c4-internet-decision]{Example 2}; retain the alternative lanes across both panels. 
+\textbf{Panel 1 of 2: continues with Own zero and strict signs.} Shared initial count mean: $\ExpectedValue{\mathbb E[X]}=4(\frac{1}{2})=2$ successes per day. 
+\begin{PracticeProcedure}[mode=compact,lane height=47mm,heading height=17mm,column gap=9mm]{c4-expectation-start}{2}
+\PPCell{initial}{1}{\textbf{$Y_1$: portrait sessions}\\$\mathbb E[Y_1]=\sum_{k=0}^{4}f_1(k)q_k$\\$=-40+35(2)$\\$=\ExpectedValue{30}$ USD\\Expected net gain.}
+\PPCell{formula}{1}{\textbf{$Y_1$: portrait sessions}\\$\ExpectedValue{\mathbb E}[\Money{Y_1}]$\\$=-40+(35)(4)p$\\$=\Money{-40}+\Money{140}\SuccessProb{p}$ USD\\Increasing; slope $140$ USD per unit $p$.}
+\PPConnect{initial-1}{formula-1}{}
+\PPCell{initial}{2}{\textbf{$Y_2$: online CV workshop}\\$\mathbb E[Y_2]=\sum_{k=0}^{4}f_2(k)q_k$\\$=100-30(2)$\\$=\ExpectedValue{40}$ USD\\Expected net gain.}
+\PPCell{formula}{2}{\textbf{$Y_2$: online CV workshop}\\$\ExpectedValue{\mathbb E}[\Money{Y_2}]$\\$=100-(30)(4)p$\\$=\Money{100}-\Money{120}\SuccessProb{p}$ USD\\Decreasing; slope $-120$ USD per unit $p$.}
+\PPConnect{initial-2}{formula-2}{}
+\end{PracticeProcedure}
+\clearpage
+\Needspace{142mm}
+\phantomsection\textbf{Panel 2 of 2: continues from the expectation formulas (USD)}\par
+Use the same formula and lane from Panel 1; check each line against its own zero line. 
+\begin{PracticeProcedure}[mode=compact,lane height=52mm,heading height=17mm,column gap=9mm]{c4-expectation-end}{2}
+\PPCell{zero}{1}{\textbf{$Y_1$: portrait sessions}\\$\mathbb E[Y_1]=0$\\$\iff p_1^*=\frac{-(-40)}{140}$\\$=\SuccessProb{\frac{2}{7}}$\\Gain: $p\in (\frac{2}{7},1]$.\\Loss: $p\in [0,\frac{2}{7})$.\\Zero only at $p=\frac{2}{7}$.}
+\PPCell{graph}{1}{\textbf{$Y_1$: own line}\\Endpoints: $(0,-40)$, $(1,100)$.\\Root substitution:\\$-40+140(\frac{2}{7})=0$.\\Rises through $(\frac{2}{7},0)$.\\Vertical units: USD per day.}
+\PPConnect{zero-1}{graph-1}{}
+\PPCell{zero}{2}{\textbf{$Y_2$: online CV workshop}\\$\mathbb E[Y_2]=0$\\$\iff p_2^*=\frac{-(100)}{-120}$\\$=\SuccessProb{\frac{5}{6}}$\\Gain: $p\in [0,\frac{5}{6})$.\\Loss: $p\in (\frac{5}{6},1]$.\\Zero only at $p=\frac{5}{6}$.}
+\PPCell{graph}{2}{\textbf{$Y_2$: own line}\\Endpoints: $(0,100)$, $(1,-20)$.\\Root substitution:\\$100-120(\frac{5}{6})=0$.\\Falls through $(\frac{5}{6},0)$.\\Vertical units: USD per day.}
+\PPConnect{zero-2}{graph-2}{}
+\end{PracticeProcedure}
+At $p_0=\frac{1}{2}$, these averages describe one day over repeated comparable periods. A realized payoff must be one of the mapped USD values, and may differ from its expectation. Loss probabilities from the model summary are unitless; neither a positive expectation nor zero expectation removes the possibility of a realized loss.
+% END C4 PROCEDURE DIAGRAMS
 \secInicio[prob:c4-coffee][sec:t2-c4-general]
 \clearpage
 \subsection{Freelance digital projects for one month}\label{prob:c4-energy}
@@ -1268,6 +1844,68 @@ P(Y_2<0)=\sum_{j=0}^{1}q_j
 \]
 The loss counts are $\{0,1\}$. A zero payoff is excluded by the strict inequality.
 }
+
+% BEGIN C4 PROCEDURE DIAGRAMS
+\clearpage
+\Needspace{76mm}
+\phantomsection\label{diag:c4-energy-model}\textbf{Compact model/probability summary}\par
+Follow the explained stages in \hyperref[diag:c4-art-model]{Example 1} and \hyperref[diag:c4-internet-model]{Example 2}; the same $X$ supplies every alternative. 
+\begin{PracticeProcedure}[mode=compact,lane height=33mm,heading height=17mm,column gap=9mm]{c4-model}{1}
+\PPCell{conditions}{1}{Fixed $\TrialCount{n}=\TrialCount{4}$; all observed.\\Binary success/failure.\\Assumed independent; common $\SuccessProb{p_0}=\SuccessProb{\frac{1}{4}}$.}
+\PPCell{count}{1}{$\Indicator{B_j}=1$ on $E_j$, 0 otherwise.\\$\Count{X}=\sum_{j=1}^{4}\Indicator{B_j}$\\$X\sim\operatorname{Bin}(4,p)$\\Counts confirmed projects.}
+\PPConnect{conditions-1}{count-1}{}
+\end{PracticeProcedure}
+\par\medskip
+\Needspace{117mm}
+\phantomsection\textbf{Count masses to monetary transformations}\par
+\begin{PracticeProcedure}[mode=compact,lane height=42mm,heading height=17mm,column gap=9mm]{c4-map}{2}
+\PPShared{mass}{$\HLProbability{q_k}=\binom{4}k$\\$\SuccessProb{(\frac{1}{4})}^k\FailureProb{(\frac{3}{4})}^{4-k}$ at $p_0$.\\For $k=0,\ldots,4$, numerators:\\$81,108,54$\\$12,1$\\common denominator $256$.\\$\sum q_k=256/256=1$.}
+\PPCell{money}{1}{\textbf{$Y_1$: social-media graphics}\\$\Money{Y_1}=\Money{-30}+\Money{30}\Count{X}$\\For $k=0,\ldots,4$ (USD):\\$\Money{-30},\Money{0},\Money{30}$\\$\Money{60},\Money{90}$\\Each value $f_1(k)$ inherits $q_k$.}
+\PPConnect{mass-shared}{money-1}{}
+\PPCell{money}{2}{\textbf{$Y_2$: short video edits}\\$\Money{Y_2}=\Money{-60}+\Money{30}\Count{X}$\\For $k=0,\ldots,4$ (USD):\\$\Money{-60},\Money{-30},\Money{0}$\\$\Money{30},\Money{60}$\\Each value $f_2(k)$ inherits $q_k$.}
+\PPConnect{mass-shared}{money-2}{}
+\end{PracticeProcedure}
+\clearpage
+\Needspace{76mm}
+\phantomsection\textbf{Count distribution}\par
+\begin{PracticeProcedure}[mode=compact,lane height=43mm,heading height=17mm,column gap=9mm]{c4-distribution}{1}
+\PPCell{support}{1}{$0<p<1$: $S_X=\{0,\ldots,4\}$.\\$m_X(k)=q_k$ on these integers;\\zero elsewhere, including nonintegers.\\$p=0$: $X=0$; $p=1$: $X=4$ surely.}
+\PPCell{cdf}{1}{$F_X(t)=\sum_{\substack{0\leq j\leq 4\\j\leq\lfloor t\rfloor}}q_j$\\Integer $j$ only; real $t$.\\$t<0$: 0; $t\geq 4$: 1.\\Endpoint masses: $q_0=1$ at $p=0$;\\$q_4=1$ at $p=1$.}
+\PPConnect{support-1}{cdf-1}{}
+\end{PracticeProcedure}
+\par\medskip
+\Needspace{133mm}
+\phantomsection\textbf{Monetary distributions: retain each lane}\par
+\begin{PracticeProcedure}[mode=compact,lane height=50mm,heading height=17mm,column gap=9mm]{c4-distribution}{2}
+\PPCell{support}{1}{\textbf{$Y_1$: social-media graphics}\\Ascending USD values:\\$\Money{-30},\Money{0},\Money{30}$\\$\Money{60},\Money{90}$\\$m_{Y_1}(f_1(k))=q_k$; 0 elsewhere.\\$p=0$: $-30$; $p=1$: $90$ USD.}
+\PPCell{cdf}{1}{\textbf{$Y_1$: increasing}\\$f_1(X)\leq t$ means\\$X\leq\left\lfloor\frac{t-(-30)}{30}\right\rfloor$.\\$F_{Y_1}(t)=\sum_{\substack{0\leq j\leq 4\\j\leq\left\lfloor\frac{t-(-30)}{30}\right\rfloor}}q_j$\\$F_{Y_1}(0)=q_0+q_1$.}
+\PPConnect{support-1}{cdf-1}{}
+\PPCell{support}{2}{\textbf{$Y_2$: short video edits}\\Ascending USD values:\\$\Money{-60},\Money{-30},\Money{0}$\\$\Money{30},\Money{60}$\\$m_{Y_2}(f_2(k))=q_k$; 0 elsewhere.\\$p=0$: $-60$; $p=1$: $60$ USD.}
+\PPCell{cdf}{2}{\textbf{$Y_2$: increasing}\\$f_2(X)\leq t$ means\\$X\leq\left\lfloor\frac{t-(-60)}{30}\right\rfloor$.\\$F_{Y_2}(t)=\sum_{\substack{0\leq j\leq 4\\j\leq\left\lfloor\frac{t-(-60)}{30}\right\rfloor}}q_j$\\$F_{Y_2}(-30)=q_0+q_1$.}
+\PPConnect{support-2}{cdf-2}{}
+\end{PracticeProcedure}
+\clearpage
+\Needspace{153mm}
+\phantomsection\textbf{Requested event and strict losses}\par
+\begin{PracticeProcedure}[mode=compact,lane height=40mm,heading height=17mm,column gap=9mm]{c4-event}{3}
+\PPCell{request}{1}{Count request\\$X=1$\\Confirmed projects.}
+\PPCell{integer}{1}{$X\in\{1\}$\\$P(X=1)$\\$=q_1$}
+\PPCell{probability}{1}{$q_1$\\$=\HLProbability{\frac{27}{64}}$\\$\approx\HLProbability{0.4219}$\\Chance of the requested count.}
+\PPConnect{request-1}{integer-1}{}
+\PPConnect{integer-1}{probability-1}{}
+\PPCell{request}{2}{\textbf{$Y_1$: social-media graphics}\\Strict net loss:\\$\Money{-30}+\Money{30}\Count{X}<0$.}
+\PPCell{integer}{2}{$X<1$\\$\iff X\leq 0$\\$X\in\{0\}$\\Intersect with $0,\ldots,n$.}
+\PPCell{probability}{2}{$P(Y_1<0)=\sum_{j=0}^{0}q_j$\\$=\HLProbability{\frac{81}{256}}$\\$\approx\HLProbability{0.3164}$\\Chance of net loss.}
+\PPConnect{request-2}{integer-2}{}
+\PPConnect{integer-2}{probability-2}{}
+\PPCell{request}{3}{\textbf{$Y_2$: short video edits}\\Strict net loss:\\$\Money{-60}+\Money{30}\Count{X}<0$.}
+\PPCell{integer}{3}{$X<2$\\$\iff X\leq 1$\\$X\in\{0,1\}$\\Intersect with $0,\ldots,n$.}
+\PPCell{probability}{3}{$P(Y_2<0)=\sum_{j=0}^{1}q_j$\\$=\HLProbability{\frac{189}{256}}$\\$\approx\HLProbability{0.7383}$\\Chance of net loss.}
+\PPConnect{request-3}{integer-3}{}
+\PPConnect{integer-3}{probability-3}{}
+\end{PracticeProcedure}
+These are probabilities for one month; zero payoffs are excluded from loss. Mathematical success and financial benefit are different. All alternatives remain dependent functions of the same count.
+% END C4 PROCEDURE DIAGRAMS
 \secInicio[prob:c4-energy][sec:t2-c4-general]
 \clearpage
 \subsubsection*{Task 2 --- Worked solution}\label{sol:c4-energy-decision}
@@ -1366,6 +2004,35 @@ Each period realizes one of the listed count-based payoffs, not necessarily the 
 Expected profit is an average in USD; probability of loss is a unitless chance of $Y_i<0$.
 Both strictly negative and strictly positive outcomes retain positive probability at each interior break-even value.
 All alternatives share $X$; separate graphs do not imply independent monetary outcomes.
+
+% BEGIN C4 PROCEDURE DIAGRAMS
+\clearpage
+\Needspace{142mm}
+\phantomsection\label{diag:c4-energy-decision}\textbf{Compact expectation/break-even summary}\par
+Same four stages as \hyperref[diag:c4-art-decision]{Example 1} and \hyperref[diag:c4-internet-decision]{Example 2}; retain the alternative lanes across both panels. 
+\textbf{Panel 1 of 2: continues with Own zero and strict signs.} Shared initial count mean: $\ExpectedValue{\mathbb E[X]}=4(\frac{1}{4})=1$ successes per month. 
+\begin{PracticeProcedure}[mode=compact,lane height=47mm,heading height=17mm,column gap=9mm]{c4-expectation-start}{2}
+\PPCell{initial}{1}{\textbf{$Y_1$: social-media graphics}\\$\mathbb E[Y_1]=\sum_{k=0}^{4}f_1(k)q_k$\\$=-30+30(1)$\\$=\ExpectedValue{0}$ USD\\Expected break-even.}
+\PPCell{formula}{1}{\textbf{$Y_1$: social-media graphics}\\$\ExpectedValue{\mathbb E}[\Money{Y_1}]$\\$=-30+(30)(4)p$\\$=\Money{-30}+\Money{120}\SuccessProb{p}$ USD\\Increasing; slope $120$ USD per unit $p$.}
+\PPConnect{initial-1}{formula-1}{}
+\PPCell{initial}{2}{\textbf{$Y_2$: short video edits}\\$\mathbb E[Y_2]=\sum_{k=0}^{4}f_2(k)q_k$\\$=-60+30(1)$\\$=\ExpectedValue{-30}$ USD\\Expected net loss.}
+\PPCell{formula}{2}{\textbf{$Y_2$: short video edits}\\$\ExpectedValue{\mathbb E}[\Money{Y_2}]$\\$=-60+(30)(4)p$\\$=\Money{-60}+\Money{120}\SuccessProb{p}$ USD\\Increasing; slope $120$ USD per unit $p$.}
+\PPConnect{initial-2}{formula-2}{}
+\end{PracticeProcedure}
+\clearpage
+\Needspace{142mm}
+\phantomsection\textbf{Panel 2 of 2: continues from the expectation formulas (USD)}\par
+Use the same formula and lane from Panel 1; check each line against its own zero line. 
+\begin{PracticeProcedure}[mode=compact,lane height=52mm,heading height=17mm,column gap=9mm]{c4-expectation-end}{2}
+\PPCell{zero}{1}{\textbf{$Y_1$: social-media graphics}\\$\mathbb E[Y_1]=0$\\$\iff p_1^*=\frac{-(-30)}{120}$\\$=\SuccessProb{\frac{1}{4}}$\\Gain: $p\in (\frac{1}{4},1]$.\\Loss: $p\in [0,\frac{1}{4})$.\\Zero only at $p=\frac{1}{4}$.}
+\PPCell{graph}{1}{\textbf{$Y_1$: own line}\\Endpoints: $(0,-30)$, $(1,90)$.\\Root substitution:\\$-30+120(\frac{1}{4})=0$.\\Rises through $(\frac{1}{4},0)$.\\Vertical units: USD per month.}
+\PPConnect{zero-1}{graph-1}{}
+\PPCell{zero}{2}{\textbf{$Y_2$: short video edits}\\$\mathbb E[Y_2]=0$\\$\iff p_2^*=\frac{-(-60)}{120}$\\$=\SuccessProb{\frac{1}{2}}$\\Gain: $p\in (\frac{1}{2},1]$.\\Loss: $p\in [0,\frac{1}{2})$.\\Zero only at $p=\frac{1}{2}$.}
+\PPCell{graph}{2}{\textbf{$Y_2$: own line}\\Endpoints: $(0,-60)$, $(1,60)$.\\Root substitution:\\$-60+120(\frac{1}{2})=0$.\\Rises through $(\frac{1}{2},0)$.\\Vertical units: USD per month.}
+\PPConnect{zero-2}{graph-2}{}
+\end{PracticeProcedure}
+At $p_0=\frac{1}{4}$, these averages describe one month over repeated comparable periods. A realized payoff must be one of the mapped USD values, and may differ from its expectation. Loss probabilities from the model summary are unitless; neither a positive expectation nor zero expectation removes the possibility of a realized loss.
+% END C4 PROCEDURE DIAGRAMS
 \secInicio[prob:c4-energy][sec:t2-c4-general]
 \clearpage
 \subsection{Graduation photography for one quarter}\label{prob:c4-manufacturing}
@@ -1500,6 +2167,68 @@ P(Y_2<0)=\sum_{j=0}^{0}q_j
 \]
 The loss counts are $\{0\}$. The cutoff is an integer; do not round the strict threshold to the nearest integer.
 }
+
+% BEGIN C4 PROCEDURE DIAGRAMS
+\clearpage
+\Needspace{76mm}
+\phantomsection\label{diag:c4-manufacturing-model}\textbf{Compact model/probability summary}\par
+Follow the explained stages in \hyperref[diag:c4-art-model]{Example 1} and \hyperref[diag:c4-internet-model]{Example 2}; the same $X$ supplies every alternative. 
+\begin{PracticeProcedure}[mode=compact,lane height=33mm,heading height=17mm,column gap=9mm]{c4-model}{1}
+\PPCell{conditions}{1}{Fixed $\TrialCount{n}=\TrialCount{3}$; all observed.\\Binary success/failure.\\Assumed independent; common $\SuccessProb{p_0}=\SuccessProb{\frac{3}{5}}$.}
+\PPCell{count}{1}{$\Indicator{B_j}=1$ on $E_j$, 0 otherwise.\\$\Count{X}=\sum_{j=1}^{3}\Indicator{B_j}$\\$X\sim\operatorname{Bin}(3,p)$\\Counts ceremonies that go ahead.}
+\PPConnect{conditions-1}{count-1}{}
+\end{PracticeProcedure}
+\par\medskip
+\Needspace{117mm}
+\phantomsection\textbf{Count masses to monetary transformations}\par
+\begin{PracticeProcedure}[mode=compact,lane height=42mm,heading height=17mm,column gap=9mm]{c4-map}{2}
+\PPShared{mass}{$\HLProbability{q_k}=\binom{3}k$\\$\SuccessProb{(\frac{3}{5})}^k\FailureProb{(\frac{2}{5})}^{3-k}$ at $p_0$.\\For $k=0,\ldots,3$, numerators:\\$8,36,54$\\$27$\\common denominator $125$.\\$\sum q_k=125/125=1$.}
+\PPCell{money}{1}{\textbf{$Y_1$: basic photo package}\\$\Money{Y_1}=\Money{-100}+\Money{100}\Count{X}$\\For $k=0,\ldots,3$ (USD):\\$\Money{-100},\Money{0},\Money{100}$\\$\Money{200}$\\Each value $f_1(k)$ inherits $q_k$.}
+\PPConnect{mass-shared}{money-1}{}
+\PPCell{money}{2}{\textbf{$Y_2$: edited photo package}\\$\Money{Y_2}=\Money{-100}+\Money{200}\Count{X}$\\For $k=0,\ldots,3$ (USD):\\$\Money{-100},\Money{100},\Money{300}$\\$\Money{500}$\\Each value $f_2(k)$ inherits $q_k$.}
+\PPConnect{mass-shared}{money-2}{}
+\end{PracticeProcedure}
+\clearpage
+\Needspace{76mm}
+\phantomsection\textbf{Count distribution}\par
+\begin{PracticeProcedure}[mode=compact,lane height=43mm,heading height=17mm,column gap=9mm]{c4-distribution}{1}
+\PPCell{support}{1}{$0<p<1$: $S_X=\{0,\ldots,3\}$.\\$m_X(k)=q_k$ on these integers;\\zero elsewhere, including nonintegers.\\$p=0$: $X=0$; $p=1$: $X=3$ surely.}
+\PPCell{cdf}{1}{$F_X(t)=\sum_{\substack{0\leq j\leq 3\\j\leq\lfloor t\rfloor}}q_j$\\Integer $j$ only; real $t$.\\$t<0$: 0; $t\geq 3$: 1.\\Endpoint masses: $q_0=1$ at $p=0$;\\$q_3=1$ at $p=1$.}
+\PPConnect{support-1}{cdf-1}{}
+\end{PracticeProcedure}
+\par\medskip
+\Needspace{133mm}
+\phantomsection\textbf{Monetary distributions: retain each lane}\par
+\begin{PracticeProcedure}[mode=compact,lane height=50mm,heading height=17mm,column gap=9mm]{c4-distribution}{2}
+\PPCell{support}{1}{\textbf{$Y_1$: basic photo package}\\Ascending USD values:\\$\Money{-100},\Money{0},\Money{100}$\\$\Money{200}$\\$m_{Y_1}(f_1(k))=q_k$; 0 elsewhere.\\$p=0$: $-100$; $p=1$: $200$ USD.}
+\PPCell{cdf}{1}{\textbf{$Y_1$: increasing}\\$f_1(X)\leq t$ means\\$X\leq\left\lfloor\frac{t-(-100)}{100}\right\rfloor$.\\$F_{Y_1}(t)=\sum_{\substack{0\leq j\leq 3\\j\leq\left\lfloor\frac{t-(-100)}{100}\right\rfloor}}q_j$\\$F_{Y_1}(0)=q_0+q_1$.}
+\PPConnect{support-1}{cdf-1}{}
+\PPCell{support}{2}{\textbf{$Y_2$: edited photo package}\\Ascending USD values:\\$\Money{-100},\Money{100},\Money{300}$\\$\Money{500}$\\$m_{Y_2}(f_2(k))=q_k$; 0 elsewhere.\\$p=0$: $-100$; $p=1$: $500$ USD.}
+\PPCell{cdf}{2}{\textbf{$Y_2$: increasing}\\$f_2(X)\leq t$ means\\$X\leq\left\lfloor\frac{t-(-100)}{200}\right\rfloor$.\\$F_{Y_2}(t)=\sum_{\substack{0\leq j\leq 3\\j\leq\left\lfloor\frac{t-(-100)}{200}\right\rfloor}}q_j$\\$F_{Y_2}(100)=q_0+q_1$.}
+\PPConnect{support-2}{cdf-2}{}
+\end{PracticeProcedure}
+\clearpage
+\Needspace{153mm}
+\phantomsection\textbf{Requested event and strict losses}\par
+\begin{PracticeProcedure}[mode=compact,lane height=40mm,heading height=17mm,column gap=9mm]{c4-event}{3}
+\PPCell{request}{1}{Count request\\$X\geq2$\\Ceremonies that go ahead.}
+\PPCell{integer}{1}{$X\in\{2,3\}$\\$P(X\geq2)$\\$=1-F_X(1)$}
+\PPCell{probability}{1}{$q_2+q_3$\\$=\HLProbability{\frac{81}{125}}$\\$\approx\HLProbability{0.6480}$\\Chance of the requested count.}
+\PPConnect{request-1}{integer-1}{}
+\PPConnect{integer-1}{probability-1}{}
+\PPCell{request}{2}{\textbf{$Y_1$: basic photo package}\\Strict net loss:\\$\Money{-100}+\Money{100}\Count{X}<0$.}
+\PPCell{integer}{2}{$X<1$\\$\iff X\leq 0$\\$X\in\{0\}$\\Intersect with $0,\ldots,n$.}
+\PPCell{probability}{2}{$P(Y_1<0)=\sum_{j=0}^{0}q_j$\\$=\HLProbability{\frac{8}{125}}$\\$\approx\HLProbability{0.0640}$\\Chance of net loss.}
+\PPConnect{request-2}{integer-2}{}
+\PPConnect{integer-2}{probability-2}{}
+\PPCell{request}{3}{\textbf{$Y_2$: edited photo package}\\Strict net loss:\\$\Money{-100}+\Money{200}\Count{X}<0$.}
+\PPCell{integer}{3}{$X<\frac{1}{2}$\\$\iff X\leq 0$\\$X\in\{0\}$\\Intersect with $0,\ldots,n$.}
+\PPCell{probability}{3}{$P(Y_2<0)=\sum_{j=0}^{0}q_j$\\$=\HLProbability{\frac{8}{125}}$\\$\approx\HLProbability{0.0640}$\\Chance of net loss.}
+\PPConnect{request-3}{integer-3}{}
+\PPConnect{integer-3}{probability-3}{}
+\end{PracticeProcedure}
+These are probabilities for one quarter; zero payoffs are excluded from loss. Mathematical success and financial benefit are different. All alternatives remain dependent functions of the same count.
+% END C4 PROCEDURE DIAGRAMS
 \secInicio[prob:c4-manufacturing][sec:t2-c4-general]
 \clearpage
 \subsubsection*{Task 2 --- Worked solution}\label{sol:c4-manufacturing-decision}
@@ -1598,6 +2327,35 @@ Each period realizes one of the listed count-based payoffs, not necessarily the 
 Expected profit is an average in USD; probability of loss is a unitless chance of $Y_i<0$.
 Both strictly negative and strictly positive outcomes retain positive probability at each interior break-even value.
 All alternatives share $X$; separate graphs do not imply independent monetary outcomes.
+
+% BEGIN C4 PROCEDURE DIAGRAMS
+\clearpage
+\Needspace{147mm}
+\phantomsection\label{diag:c4-manufacturing-decision}\textbf{Compact expectation/break-even summary}\par
+Same four stages as \hyperref[diag:c4-art-decision]{Example 1} and \hyperref[diag:c4-internet-decision]{Example 2}; retain the alternative lanes across both panels. 
+\textbf{Panel 1 of 2: continues with Own zero and strict signs.} Shared initial count mean: $\ExpectedValue{\mathbb E[X]}=3(\frac{3}{5})=\frac{9}{5}$ successes per quarter. 
+\begin{PracticeProcedure}[mode=compact,lane height=47mm,heading height=17mm,column gap=9mm]{c4-expectation-start}{2}
+\PPCell{initial}{1}{\textbf{$Y_1$: basic photo package}\\$\mathbb E[Y_1]=\sum_{k=0}^{3}f_1(k)q_k$\\$=-100+100(\frac{9}{5})$\\$=\ExpectedValue{80}$ USD\\Expected net gain.}
+\PPCell{formula}{1}{\textbf{$Y_1$: basic photo package}\\$\ExpectedValue{\mathbb E}[\Money{Y_1}]$\\$=-100+(100)(3)p$\\$=\Money{-100}+\Money{300}\SuccessProb{p}$ USD\\Increasing; slope $300$ USD per unit $p$.}
+\PPConnect{initial-1}{formula-1}{}
+\PPCell{initial}{2}{\textbf{$Y_2$: edited photo package}\\$\mathbb E[Y_2]=\sum_{k=0}^{3}f_2(k)q_k$\\$=-100+200(\frac{9}{5})$\\$=\ExpectedValue{260}$ USD\\Expected net gain.}
+\PPCell{formula}{2}{\textbf{$Y_2$: edited photo package}\\$\ExpectedValue{\mathbb E}[\Money{Y_2}]$\\$=-100+(200)(3)p$\\$=\Money{-100}+\Money{600}\SuccessProb{p}$ USD\\Increasing; slope $600$ USD per unit $p$.}
+\PPConnect{initial-2}{formula-2}{}
+\end{PracticeProcedure}
+\clearpage
+\Needspace{142mm}
+\phantomsection\textbf{Panel 2 of 2: continues from the expectation formulas (USD)}\par
+Use the same formula and lane from Panel 1; check each line against its own zero line. 
+\begin{PracticeProcedure}[mode=compact,lane height=52mm,heading height=17mm,column gap=9mm]{c4-expectation-end}{2}
+\PPCell{zero}{1}{\textbf{$Y_1$: basic photo package}\\$\mathbb E[Y_1]=0$\\$\iff p_1^*=\frac{-(-100)}{300}$\\$=\SuccessProb{\frac{1}{3}}$\\Gain: $p\in (\frac{1}{3},1]$.\\Loss: $p\in [0,\frac{1}{3})$.\\Zero only at $p=\frac{1}{3}$.}
+\PPCell{graph}{1}{\textbf{$Y_1$: own line}\\Endpoints: $(0,-100)$, $(1,200)$.\\Root substitution:\\$-100+300(\frac{1}{3})=0$.\\Rises through $(\frac{1}{3},0)$.\\Vertical units: USD per quarter.}
+\PPConnect{zero-1}{graph-1}{}
+\PPCell{zero}{2}{\textbf{$Y_2$: edited photo package}\\$\mathbb E[Y_2]=0$\\$\iff p_2^*=\frac{-(-100)}{600}$\\$=\SuccessProb{\frac{1}{6}}$\\Gain: $p\in (\frac{1}{6},1]$.\\Loss: $p\in [0,\frac{1}{6})$.\\Zero only at $p=\frac{1}{6}$.}
+\PPCell{graph}{2}{\textbf{$Y_2$: own line}\\Endpoints: $(0,-100)$, $(1,500)$.\\Root substitution:\\$-100+600(\frac{1}{6})=0$.\\Rises through $(\frac{1}{6},0)$.\\Vertical units: USD per quarter.}
+\PPConnect{zero-2}{graph-2}{}
+\end{PracticeProcedure}
+At $p_0=\frac{3}{5}$, these averages describe one quarter over repeated comparable periods. A realized payoff must be one of the mapped USD values, and may differ from its expectation. Loss probabilities from the model summary are unitless; neither a positive expectation nor zero expectation removes the possibility of a realized loss.
+% END C4 PROCEDURE DIAGRAMS
 \secInicio[prob:c4-manufacturing][sec:t2-c4-general]
 \clearpage\section{Advanced Problems}\label{sec:t2-c4-advanced}
 Coordinate three monetary transformations of one fixed count. Preserve each alternative's own zero threshold.
@@ -1775,6 +2533,78 @@ P(Y_3<0)=\sum_{j=0}^{0}q_j
 \]
 The loss counts are $\{0\}$. A zero payoff is excluded by the strict inequality.
 \end{minipage}\par
+
+% BEGIN C4 PROCEDURE DIAGRAMS
+\clearpage
+\Needspace{76mm}
+\phantomsection\label{diag:c4-restaurant-model}\textbf{Compact model/probability summary}\par
+Follow the explained stages in \hyperref[diag:c4-art-model]{Example 1} and \hyperref[diag:c4-internet-model]{Example 2}; the same $X$ supplies every alternative. 
+\begin{PracticeProcedure}[mode=compact,lane height=33mm,heading height=17mm,column gap=9mm]{c4-model}{1}
+\PPCell{conditions}{1}{Fixed $\TrialCount{n}=\TrialCount{5}$; all observed.\\Binary success/failure.\\Assumed independent; common $\SuccessProb{p_0}=\SuccessProb{\frac{9}{25}}$.}
+\PPCell{count}{1}{$\Indicator{B_j}=1$ on $E_j$, 0 otherwise.\\$\Count{X}=\sum_{j=1}^{5}\Indicator{B_j}$\\$X\sim\operatorname{Bin}(5,p)$\\Counts groups reaching their targets.}
+\PPConnect{conditions-1}{count-1}{}
+\end{PracticeProcedure}
+\par\medskip
+\Needspace{159mm}
+\phantomsection\textbf{Count masses to monetary transformations}\par
+\begin{PracticeProcedure}[mode=compact,lane height=42mm,heading height=17mm,column gap=9mm]{c4-map}{3}
+\PPShared{mass}{$\HLProbability{q_k}=\binom{5}k$\\$\SuccessProb{(\frac{9}{25})}^k\FailureProb{(\frac{16}{25})}^{5-k}$ at $p_0$.\\For $k=0,\ldots,5$, numerators:\\$1048576,2949120,3317760$\\$1866240,524880,59049$\\common denominator $9765625$.\\$\sum q_k=9765625/9765625=1$.}
+\PPCell{money}{1}{\textbf{$Y_1$: small hired room}\\$\Money{Y_1}=\Money{-80}+\Money{36}\Count{X}$\\For $k=0,\ldots,5$ (USD):\\$\Money{-80},\Money{-44},\Money{-8}$\\$\Money{28},\Money{64},\Money{100}$\\Each value $f_1(k)$ inherits $q_k$.}
+\PPConnect{mass-shared}{money-1}{}
+\PPCell{money}{2}{\textbf{$Y_2$: student-union room}\\$\Money{Y_2}=\Money{-20}+\Money{48}\Count{X}$\\For $k=0,\ldots,5$ (USD):\\$\Money{-20},\Money{28},\Money{76}$\\$\Money{124},\Money{172},\Money{220}$\\Each value $f_2(k)$ inherits $q_k$.}
+\PPConnect{mass-shared}{money-2}{}
+\PPCell{money}{3}{\textbf{$Y_3$: large hired room}\\$\Money{Y_3}=\Money{-100}+\Money{100}\Count{X}$\\For $k=0,\ldots,5$ (USD):\\$\Money{-100},\Money{0},\Money{100}$\\$\Money{200},\Money{300},\Money{400}$\\Each value $f_3(k)$ inherits $q_k$.}
+\PPConnect{mass-shared}{money-3}{}
+\end{PracticeProcedure}
+\clearpage
+\Needspace{76mm}
+\phantomsection\textbf{Count distribution}\par
+\begin{PracticeProcedure}[mode=compact,lane height=43mm,heading height=17mm,column gap=9mm]{c4-distribution}{1}
+\PPCell{support}{1}{$0<p<1$: $S_X=\{0,\ldots,5\}$.\\$m_X(k)=q_k$ on these integers;\\zero elsewhere, including nonintegers.\\$p=0$: $X=0$; $p=1$: $X=5$ surely.}
+\PPCell{cdf}{1}{$F_X(t)=\sum_{\substack{0\leq j\leq 5\\j\leq\lfloor t\rfloor}}q_j$\\Integer $j$ only; real $t$.\\$t<0$: 0; $t\geq 5$: 1.\\Endpoint masses: $q_0=1$ at $p=0$;\\$q_5=1$ at $p=1$.}
+\PPConnect{support-1}{cdf-1}{}
+\end{PracticeProcedure}
+\par\medskip
+\Needspace{183mm}
+\phantomsection\textbf{Monetary distributions: retain each lane}\par
+\begin{PracticeProcedure}[mode=compact,lane height=50mm,heading height=17mm,column gap=9mm]{c4-distribution}{3}
+\PPCell{support}{1}{\textbf{$Y_1$: small hired room}\\Ascending USD values:\\$\Money{-80},\Money{-44},\Money{-8}$\\$\Money{28},\Money{64},\Money{100}$\\$m_{Y_1}(f_1(k))=q_k$; 0 elsewhere.\\$p=0$: $-80$; $p=1$: $100$ USD.}
+\PPCell{cdf}{1}{\textbf{$Y_1$: increasing}\\$f_1(X)\leq t$ means\\$X\leq\left\lfloor\frac{t-(-80)}{36}\right\rfloor$.\\$F_{Y_1}(t)=\sum_{\substack{0\leq j\leq 5\\j\leq\left\lfloor\frac{t-(-80)}{36}\right\rfloor}}q_j$\\$F_{Y_1}(-44)=q_0+q_1$.}
+\PPConnect{support-1}{cdf-1}{}
+\PPCell{support}{2}{\textbf{$Y_2$: student-union room}\\Ascending USD values:\\$\Money{-20},\Money{28},\Money{76}$\\$\Money{124},\Money{172},\Money{220}$\\$m_{Y_2}(f_2(k))=q_k$; 0 elsewhere.\\$p=0$: $-20$; $p=1$: $220$ USD.}
+\PPCell{cdf}{2}{\textbf{$Y_2$: increasing}\\$f_2(X)\leq t$ means\\$X\leq\left\lfloor\frac{t-(-20)}{48}\right\rfloor$.\\$F_{Y_2}(t)=\sum_{\substack{0\leq j\leq 5\\j\leq\left\lfloor\frac{t-(-20)}{48}\right\rfloor}}q_j$\\$F_{Y_2}(28)=q_0+q_1$.}
+\PPConnect{support-2}{cdf-2}{}
+\PPCell{support}{3}{\textbf{$Y_3$: large hired room}\\Ascending USD values:\\$\Money{-100},\Money{0},\Money{100}$\\$\Money{200},\Money{300},\Money{400}$\\$m_{Y_3}(f_3(k))=q_k$; 0 elsewhere.\\$p=0$: $-100$; $p=1$: $400$ USD.}
+\PPCell{cdf}{3}{\textbf{$Y_3$: increasing}\\$f_3(X)\leq t$ means\\$X\leq\left\lfloor\frac{t-(-100)}{100}\right\rfloor$.\\$F_{Y_3}(t)=\sum_{\substack{0\leq j\leq 5\\j\leq\left\lfloor\frac{t-(-100)}{100}\right\rfloor}}q_j$\\$F_{Y_3}(0)=q_0+q_1$.}
+\PPConnect{support-3}{cdf-3}{}
+\end{PracticeProcedure}
+\clearpage
+\Needspace{193mm}
+\phantomsection\textbf{Requested event and strict losses}\par
+\begin{PracticeProcedure}[mode=compact,lane height=40mm,heading height=17mm,column gap=9mm]{c4-event}{4}
+\PPCell{request}{1}{Count request\\$2\leq X\leq4$\\Groups reaching their targets.}
+\PPCell{integer}{1}{$X\in\{2,3,4\}$\\$P(2\leq X\leq4)$\\$=F_X(4)-F_X(1)$}
+\PPCell{probability}{1}{$q_2+q_3+q_4$\\$=\HLProbability{\frac{1141776}{1953125}}$\\$\approx\HLProbability{0.5846}$\\Chance of the requested count.}
+\PPConnect{request-1}{integer-1}{}
+\PPConnect{integer-1}{probability-1}{}
+\PPCell{request}{2}{\textbf{$Y_1$: small hired room}\\Strict net loss:\\$\Money{-80}+\Money{36}\Count{X}<0$.}
+\PPCell{integer}{2}{$X<\frac{20}{9}$\\$\iff X\leq 2$\\$X\in\{0,1,2\}$\\Intersect with $0,\ldots,n$.}
+\PPCell{probability}{2}{$P(Y_1<0)=\sum_{j=0}^{2}q_j$\\$=\HLProbability{\frac{7315456}{9765625}}$\\$\approx\HLProbability{0.7491}$\\Chance of net loss.}
+\PPConnect{request-2}{integer-2}{}
+\PPConnect{integer-2}{probability-2}{}
+\PPCell{request}{3}{\textbf{$Y_2$: student-union room}\\Strict net loss:\\$\Money{-20}+\Money{48}\Count{X}<0$.}
+\PPCell{integer}{3}{$X<\frac{5}{12}$\\$\iff X\leq 0$\\$X\in\{0\}$\\Intersect with $0,\ldots,n$.}
+\PPCell{probability}{3}{$P(Y_2<0)=\sum_{j=0}^{0}q_j$\\$=\HLProbability{\frac{1048576}{9765625}}$\\$\approx\HLProbability{0.1074}$\\Chance of net loss.}
+\PPConnect{request-3}{integer-3}{}
+\PPConnect{integer-3}{probability-3}{}
+\PPCell{request}{4}{\textbf{$Y_3$: large hired room}\\Strict net loss:\\$\Money{-100}+\Money{100}\Count{X}<0$.}
+\PPCell{integer}{4}{$X<1$\\$\iff X\leq 0$\\$X\in\{0\}$\\Intersect with $0,\ldots,n$.}
+\PPCell{probability}{4}{$P(Y_3<0)=\sum_{j=0}^{0}q_j$\\$=\HLProbability{\frac{1048576}{9765625}}$\\$\approx\HLProbability{0.1074}$\\Chance of net loss.}
+\PPConnect{request-4}{integer-4}{}
+\PPConnect{integer-4}{probability-4}{}
+\end{PracticeProcedure}
+These are probabilities for one evening; zero payoffs are excluded from loss. Mathematical success and financial benefit are different. All alternatives remain dependent functions of the same count.
+% END C4 PROCEDURE DIAGRAMS
 \secInicio[prob:fees][sec:t2-c4-advanced]
 \clearpage
 \subsubsection*{Task 2 --- Worked solution}\label{sol:c4-restaurant-decision}
@@ -1913,6 +2743,41 @@ Each period realizes one of the listed count-based payoffs, not necessarily the 
 Expected profit is an average in USD; probability of loss is a unitless chance of $Y_i<0$.
 Both strictly negative and strictly positive outcomes retain positive probability at each interior break-even value.
 All alternatives share $X$; separate graphs do not imply independent monetary outcomes.
+
+% BEGIN C4 PROCEDURE DIAGRAMS
+\clearpage
+\Needspace{194mm}
+\phantomsection\label{diag:c4-restaurant-decision}\textbf{Compact expectation/break-even summary}\par
+Same four stages as \hyperref[diag:c4-art-decision]{Example 1} and \hyperref[diag:c4-internet-decision]{Example 2}; retain the alternative lanes across both panels. 
+\textbf{Panel 1 of 2: continues with Own zero and strict signs.} Shared initial count mean: $\ExpectedValue{\mathbb E[X]}=5(\frac{9}{25})=\frac{9}{5}$ successes per evening. 
+\begin{PracticeProcedure}[mode=compact,lane height=47mm,heading height=17mm,column gap=9mm]{c4-expectation-start}{3}
+\PPCell{initial}{1}{\textbf{$Y_1$: small hired room}\\$\mathbb E[Y_1]=\sum_{k=0}^{5}f_1(k)q_k$\\$=-80+36(\frac{9}{5})$\\$=\ExpectedValue{\frac{-76}{5}}$ USD\\Expected net loss.}
+\PPCell{formula}{1}{\textbf{$Y_1$: small hired room}\\$\ExpectedValue{\mathbb E}[\Money{Y_1}]$\\$=-80+(36)(5)p$\\$=\Money{-80}+\Money{180}\SuccessProb{p}$ USD\\Increasing; slope $180$ USD per unit $p$.}
+\PPConnect{initial-1}{formula-1}{}
+\PPCell{initial}{2}{\textbf{$Y_2$: student-union room}\\$\mathbb E[Y_2]=\sum_{k=0}^{5}f_2(k)q_k$\\$=-20+48(\frac{9}{5})$\\$=\ExpectedValue{\frac{332}{5}}$ USD\\Expected net gain.}
+\PPCell{formula}{2}{\textbf{$Y_2$: student-union room}\\$\ExpectedValue{\mathbb E}[\Money{Y_2}]$\\$=-20+(48)(5)p$\\$=\Money{-20}+\Money{240}\SuccessProb{p}$ USD\\Increasing; slope $240$ USD per unit $p$.}
+\PPConnect{initial-2}{formula-2}{}
+\PPCell{initial}{3}{\textbf{$Y_3$: large hired room}\\$\mathbb E[Y_3]=\sum_{k=0}^{5}f_3(k)q_k$\\$=-100+100(\frac{9}{5})$\\$=\ExpectedValue{80}$ USD\\Expected net gain.}
+\PPCell{formula}{3}{\textbf{$Y_3$: large hired room}\\$\ExpectedValue{\mathbb E}[\Money{Y_3}]$\\$=-100+(100)(5)p$\\$=\Money{-100}+\Money{500}\SuccessProb{p}$ USD\\Increasing; slope $500$ USD per unit $p$.}
+\PPConnect{initial-3}{formula-3}{}
+\end{PracticeProcedure}
+\clearpage
+\Needspace{194mm}
+\phantomsection\textbf{Panel 2 of 2: continues from the expectation formulas (USD)}\par
+Use the same formula and lane from Panel 1; check each line against its own zero line. 
+\begin{PracticeProcedure}[mode=compact,lane height=52mm,heading height=17mm,column gap=9mm]{c4-expectation-end}{3}
+\PPCell{zero}{1}{\textbf{$Y_1$: small hired room}\\$\mathbb E[Y_1]=0$\\$\iff p_1^*=\frac{-(-80)}{180}$\\$=\SuccessProb{\frac{4}{9}}$\\Gain: $p\in (\frac{4}{9},1]$.\\Loss: $p\in [0,\frac{4}{9})$.\\Zero only at $p=\frac{4}{9}$.}
+\PPCell{graph}{1}{\textbf{$Y_1$: own line}\\Endpoints: $(0,-80)$, $(1,100)$.\\Root substitution:\\$-80+180(\frac{4}{9})=0$.\\Rises through $(\frac{4}{9},0)$.\\Vertical units: USD per evening.}
+\PPConnect{zero-1}{graph-1}{}
+\PPCell{zero}{2}{\textbf{$Y_2$: student-union room}\\$\mathbb E[Y_2]=0$\\$\iff p_2^*=\frac{-(-20)}{240}$\\$=\SuccessProb{\frac{1}{12}}$\\Gain: $p\in (\frac{1}{12},1]$.\\Loss: $p\in [0,\frac{1}{12})$.\\Zero only at $p=\frac{1}{12}$.}
+\PPCell{graph}{2}{\textbf{$Y_2$: own line}\\Endpoints: $(0,-20)$, $(1,220)$.\\Root substitution:\\$-20+240(\frac{1}{12})=0$.\\Rises through $(\frac{1}{12},0)$.\\Vertical units: USD per evening.}
+\PPConnect{zero-2}{graph-2}{}
+\PPCell{zero}{3}{\textbf{$Y_3$: large hired room}\\$\mathbb E[Y_3]=0$\\$\iff p_3^*=\frac{-(-100)}{500}$\\$=\SuccessProb{\frac{1}{5}}$\\Gain: $p\in (\frac{1}{5},1]$.\\Loss: $p\in [0,\frac{1}{5})$.\\Zero only at $p=\frac{1}{5}$.}
+\PPCell{graph}{3}{\textbf{$Y_3$: own line}\\Endpoints: $(0,-100)$, $(1,400)$.\\Root substitution:\\$-100+500(\frac{1}{5})=0$.\\Rises through $(\frac{1}{5},0)$.\\Vertical units: USD per evening.}
+\PPConnect{zero-3}{graph-3}{}
+\end{PracticeProcedure}
+At $p_0=\frac{9}{25}$, these averages describe one evening over repeated comparable periods. A realized payoff must be one of the mapped USD values, and may differ from its expectation. Loss probabilities from the model summary are unitless; neither a positive expectation nor zero expectation removes the possibility of a realized loss.
+% END C4 PROCEDURE DIAGRAMS
 \secInicio[prob:fees][sec:t2-c4-advanced]
 \clearpage
 \subsection{Student fitness sessions: three break-even thresholds}\label{prob:defects}
@@ -2086,6 +2951,78 @@ P(Y_3<0)=\sum_{j=0}^{1}q_j
 \]
 The loss counts are $\{0,1\}$. A zero payoff is excluded by the strict inequality.
 \end{minipage}\par
+
+% BEGIN C4 PROCEDURE DIAGRAMS
+\clearpage
+\Needspace{76mm}
+\phantomsection\label{diag:c4-agriculture-model}\textbf{Compact model/probability summary}\par
+Follow the explained stages in \hyperref[diag:c4-art-model]{Example 1} and \hyperref[diag:c4-internet-model]{Example 2}; the same $X$ supplies every alternative. 
+\begin{PracticeProcedure}[mode=compact,lane height=33mm,heading height=17mm,column gap=9mm]{c4-model}{1}
+\PPCell{conditions}{1}{Fixed $\TrialCount{n}=\TrialCount{4}$; all observed.\\Binary success/failure.\\Assumed independent; common $\SuccessProb{p_0}=\SuccessProb{\frac{1}{2}}$.}
+\PPCell{count}{1}{$\Indicator{B_j}=1$ on $E_j$, 0 otherwise.\\$\Count{X}=\sum_{j=1}^{4}\Indicator{B_j}$\\$X\sim\operatorname{Bin}(4,p)$\\Counts groups reaching their enrollment targets.}
+\PPConnect{conditions-1}{count-1}{}
+\end{PracticeProcedure}
+\par\medskip
+\Needspace{159mm}
+\phantomsection\textbf{Count masses to monetary transformations}\par
+\begin{PracticeProcedure}[mode=compact,lane height=42mm,heading height=17mm,column gap=9mm]{c4-map}{3}
+\PPShared{mass}{$\HLProbability{q_k}=\binom{4}k$\\$\SuccessProb{(\frac{1}{2})}^k\FailureProb{(\frac{1}{2})}^{4-k}$ at $p_0$.\\For $k=0,\ldots,4$, numerators:\\$1,4,6$\\$4,1$\\common denominator $16$.\\$\sum q_k=16/16=1$.}
+\PPCell{money}{1}{\textbf{$Y_1$: walking group}\\$\Money{Y_1}=\Money{-70}+\Money{40}\Count{X}$\\For $k=0,\ldots,4$ (USD):\\$\Money{-70},\Money{-30},\Money{10}$\\$\Money{50},\Money{90}$\\Each value $f_1(k)$ inherits $q_k$.}
+\PPConnect{mass-shared}{money-1}{}
+\PPCell{money}{2}{\textbf{$Y_2$: dance sessions}\\$\Money{Y_2}=\Money{-30}+\Money{55}\Count{X}$\\For $k=0,\ldots,4$ (USD):\\$\Money{-30},\Money{25},\Money{80}$\\$\Money{135},\Money{190}$\\Each value $f_2(k)$ inherits $q_k$.}
+\PPConnect{mass-shared}{money-2}{}
+\PPCell{money}{3}{\textbf{$Y_3$: circuit sessions}\\$\Money{Y_3}=\Money{-150}+\Money{75}\Count{X}$\\For $k=0,\ldots,4$ (USD):\\$\Money{-150},\Money{-75},\Money{0}$\\$\Money{75},\Money{150}$\\Each value $f_3(k)$ inherits $q_k$.}
+\PPConnect{mass-shared}{money-3}{}
+\end{PracticeProcedure}
+\clearpage
+\Needspace{76mm}
+\phantomsection\textbf{Count distribution}\par
+\begin{PracticeProcedure}[mode=compact,lane height=43mm,heading height=17mm,column gap=9mm]{c4-distribution}{1}
+\PPCell{support}{1}{$0<p<1$: $S_X=\{0,\ldots,4\}$.\\$m_X(k)=q_k$ on these integers;\\zero elsewhere, including nonintegers.\\$p=0$: $X=0$; $p=1$: $X=4$ surely.}
+\PPCell{cdf}{1}{$F_X(t)=\sum_{\substack{0\leq j\leq 4\\j\leq\lfloor t\rfloor}}q_j$\\Integer $j$ only; real $t$.\\$t<0$: 0; $t\geq 4$: 1.\\Endpoint masses: $q_0=1$ at $p=0$;\\$q_4=1$ at $p=1$.}
+\PPConnect{support-1}{cdf-1}{}
+\end{PracticeProcedure}
+\par\medskip
+\Needspace{183mm}
+\phantomsection\textbf{Monetary distributions: retain each lane}\par
+\begin{PracticeProcedure}[mode=compact,lane height=50mm,heading height=17mm,column gap=9mm]{c4-distribution}{3}
+\PPCell{support}{1}{\textbf{$Y_1$: walking group}\\Ascending USD values:\\$\Money{-70},\Money{-30},\Money{10}$\\$\Money{50},\Money{90}$\\$m_{Y_1}(f_1(k))=q_k$; 0 elsewhere.\\$p=0$: $-70$; $p=1$: $90$ USD.}
+\PPCell{cdf}{1}{\textbf{$Y_1$: increasing}\\$f_1(X)\leq t$ means\\$X\leq\left\lfloor\frac{t-(-70)}{40}\right\rfloor$.\\$F_{Y_1}(t)=\sum_{\substack{0\leq j\leq 4\\j\leq\left\lfloor\frac{t-(-70)}{40}\right\rfloor}}q_j$\\$F_{Y_1}(-30)=q_0+q_1$.}
+\PPConnect{support-1}{cdf-1}{}
+\PPCell{support}{2}{\textbf{$Y_2$: dance sessions}\\Ascending USD values:\\$\Money{-30},\Money{25},\Money{80}$\\$\Money{135},\Money{190}$\\$m_{Y_2}(f_2(k))=q_k$; 0 elsewhere.\\$p=0$: $-30$; $p=1$: $190$ USD.}
+\PPCell{cdf}{2}{\textbf{$Y_2$: increasing}\\$f_2(X)\leq t$ means\\$X\leq\left\lfloor\frac{t-(-30)}{55}\right\rfloor$.\\$F_{Y_2}(t)=\sum_{\substack{0\leq j\leq 4\\j\leq\left\lfloor\frac{t-(-30)}{55}\right\rfloor}}q_j$\\$F_{Y_2}(25)=q_0+q_1$.}
+\PPConnect{support-2}{cdf-2}{}
+\PPCell{support}{3}{\textbf{$Y_3$: circuit sessions}\\Ascending USD values:\\$\Money{-150},\Money{-75},\Money{0}$\\$\Money{75},\Money{150}$\\$m_{Y_3}(f_3(k))=q_k$; 0 elsewhere.\\$p=0$: $-150$; $p=1$: $150$ USD.}
+\PPCell{cdf}{3}{\textbf{$Y_3$: increasing}\\$f_3(X)\leq t$ means\\$X\leq\left\lfloor\frac{t-(-150)}{75}\right\rfloor$.\\$F_{Y_3}(t)=\sum_{\substack{0\leq j\leq 4\\j\leq\left\lfloor\frac{t-(-150)}{75}\right\rfloor}}q_j$\\$F_{Y_3}(-75)=q_0+q_1$.}
+\PPConnect{support-3}{cdf-3}{}
+\end{PracticeProcedure}
+\clearpage
+\Needspace{193mm}
+\phantomsection\textbf{Requested event and strict losses}\par
+\begin{PracticeProcedure}[mode=compact,lane height=40mm,heading height=17mm,column gap=9mm]{c4-event}{4}
+\PPCell{request}{1}{Count request\\$X\leq1$\\Groups reaching their enrollment targets.}
+\PPCell{integer}{1}{$X\in\{0,1\}$\\$P(X\leq1)$\\$=F_X(1)$}
+\PPCell{probability}{1}{$q_0+q_1$\\$=\HLProbability{\frac{5}{16}}$\\$\approx\HLProbability{0.3125}$\\Chance of the requested count.}
+\PPConnect{request-1}{integer-1}{}
+\PPConnect{integer-1}{probability-1}{}
+\PPCell{request}{2}{\textbf{$Y_1$: walking group}\\Strict net loss:\\$\Money{-70}+\Money{40}\Count{X}<0$.}
+\PPCell{integer}{2}{$X<\frac{7}{4}$\\$\iff X\leq 1$\\$X\in\{0,1\}$\\Intersect with $0,\ldots,n$.}
+\PPCell{probability}{2}{$P(Y_1<0)=\sum_{j=0}^{1}q_j$\\$=\HLProbability{\frac{5}{16}}$\\$\approx\HLProbability{0.3125}$\\Chance of net loss.}
+\PPConnect{request-2}{integer-2}{}
+\PPConnect{integer-2}{probability-2}{}
+\PPCell{request}{3}{\textbf{$Y_2$: dance sessions}\\Strict net loss:\\$\Money{-30}+\Money{55}\Count{X}<0$.}
+\PPCell{integer}{3}{$X<\frac{6}{11}$\\$\iff X\leq 0$\\$X\in\{0\}$\\Intersect with $0,\ldots,n$.}
+\PPCell{probability}{3}{$P(Y_2<0)=\sum_{j=0}^{0}q_j$\\$=\HLProbability{\frac{1}{16}}$\\$\approx\HLProbability{0.0625}$\\Chance of net loss.}
+\PPConnect{request-3}{integer-3}{}
+\PPConnect{integer-3}{probability-3}{}
+\PPCell{request}{4}{\textbf{$Y_3$: circuit sessions}\\Strict net loss:\\$\Money{-150}+\Money{75}\Count{X}<0$.}
+\PPCell{integer}{4}{$X<2$\\$\iff X\leq 1$\\$X\in\{0,1\}$\\Intersect with $0,\ldots,n$.}
+\PPCell{probability}{4}{$P(Y_3<0)=\sum_{j=0}^{1}q_j$\\$=\HLProbability{\frac{5}{16}}$\\$\approx\HLProbability{0.3125}$\\Chance of net loss.}
+\PPConnect{request-4}{integer-4}{}
+\PPConnect{integer-4}{probability-4}{}
+\end{PracticeProcedure}
+These are probabilities for one university term; zero payoffs are excluded from loss. Mathematical success and financial benefit are different. All alternatives remain dependent functions of the same count.
+% END C4 PROCEDURE DIAGRAMS
 \secInicio[prob:defects][sec:t2-c4-advanced]
 \clearpage
 \subsubsection*{Task 2 --- Worked solution}\label{sol:c4-agriculture-decision}
@@ -2224,6 +3161,41 @@ Each period realizes one of the listed count-based payoffs, not necessarily the 
 Expected profit is an average in USD; probability of loss is a unitless chance of $Y_i<0$.
 Both strictly negative and strictly positive outcomes retain positive probability at each interior break-even value.
 All alternatives share $X$; separate graphs do not imply independent monetary outcomes.
+
+% BEGIN C4 PROCEDURE DIAGRAMS
+\clearpage
+\Needspace{194mm}
+\phantomsection\label{diag:c4-agriculture-decision}\textbf{Compact expectation/break-even summary}\par
+Same four stages as \hyperref[diag:c4-art-decision]{Example 1} and \hyperref[diag:c4-internet-decision]{Example 2}; retain the alternative lanes across both panels. 
+\textbf{Panel 1 of 2: continues with Own zero and strict signs.} Shared initial count mean: $\ExpectedValue{\mathbb E[X]}=4(\frac{1}{2})=2$ successes per university term. 
+\begin{PracticeProcedure}[mode=compact,lane height=47mm,heading height=17mm,column gap=9mm]{c4-expectation-start}{3}
+\PPCell{initial}{1}{\textbf{$Y_1$: walking group}\\$\mathbb E[Y_1]=\sum_{k=0}^{4}f_1(k)q_k$\\$=-70+40(2)$\\$=\ExpectedValue{10}$ USD\\Expected net gain.}
+\PPCell{formula}{1}{\textbf{$Y_1$: walking group}\\$\ExpectedValue{\mathbb E}[\Money{Y_1}]$\\$=-70+(40)(4)p$\\$=\Money{-70}+\Money{160}\SuccessProb{p}$ USD\\Increasing; slope $160$ USD per unit $p$.}
+\PPConnect{initial-1}{formula-1}{}
+\PPCell{initial}{2}{\textbf{$Y_2$: dance sessions}\\$\mathbb E[Y_2]=\sum_{k=0}^{4}f_2(k)q_k$\\$=-30+55(2)$\\$=\ExpectedValue{80}$ USD\\Expected net gain.}
+\PPCell{formula}{2}{\textbf{$Y_2$: dance sessions}\\$\ExpectedValue{\mathbb E}[\Money{Y_2}]$\\$=-30+(55)(4)p$\\$=\Money{-30}+\Money{220}\SuccessProb{p}$ USD\\Increasing; slope $220$ USD per unit $p$.}
+\PPConnect{initial-2}{formula-2}{}
+\PPCell{initial}{3}{\textbf{$Y_3$: circuit sessions}\\$\mathbb E[Y_3]=\sum_{k=0}^{4}f_3(k)q_k$\\$=-150+75(2)$\\$=\ExpectedValue{0}$ USD\\Expected break-even.}
+\PPCell{formula}{3}{\textbf{$Y_3$: circuit sessions}\\$\ExpectedValue{\mathbb E}[\Money{Y_3}]$\\$=-150+(75)(4)p$\\$=\Money{-150}+\Money{300}\SuccessProb{p}$ USD\\Increasing; slope $300$ USD per unit $p$.}
+\PPConnect{initial-3}{formula-3}{}
+\end{PracticeProcedure}
+\clearpage
+\Needspace{194mm}
+\phantomsection\textbf{Panel 2 of 2: continues from the expectation formulas (USD)}\par
+Use the same formula and lane from Panel 1; check each line against its own zero line. 
+\begin{PracticeProcedure}[mode=compact,lane height=52mm,heading height=17mm,column gap=9mm]{c4-expectation-end}{3}
+\PPCell{zero}{1}{\textbf{$Y_1$: walking group}\\$\mathbb E[Y_1]=0$\\$\iff p_1^*=\frac{-(-70)}{160}$\\$=\SuccessProb{\frac{7}{16}}$\\Gain: $p\in (\frac{7}{16},1]$.\\Loss: $p\in [0,\frac{7}{16})$.\\Zero only at $p=\frac{7}{16}$.}
+\PPCell{graph}{1}{\textbf{$Y_1$: own line}\\Endpoints: $(0,-70)$, $(1,90)$.\\Root substitution:\\$-70+160(\frac{7}{16})=0$.\\Rises through $(\frac{7}{16},0)$.\\Vertical units: USD per university term.}
+\PPConnect{zero-1}{graph-1}{}
+\PPCell{zero}{2}{\textbf{$Y_2$: dance sessions}\\$\mathbb E[Y_2]=0$\\$\iff p_2^*=\frac{-(-30)}{220}$\\$=\SuccessProb{\frac{3}{22}}$\\Gain: $p\in (\frac{3}{22},1]$.\\Loss: $p\in [0,\frac{3}{22})$.\\Zero only at $p=\frac{3}{22}$.}
+\PPCell{graph}{2}{\textbf{$Y_2$: own line}\\Endpoints: $(0,-30)$, $(1,190)$.\\Root substitution:\\$-30+220(\frac{3}{22})=0$.\\Rises through $(\frac{3}{22},0)$.\\Vertical units: USD per university term.}
+\PPConnect{zero-2}{graph-2}{}
+\PPCell{zero}{3}{\textbf{$Y_3$: circuit sessions}\\$\mathbb E[Y_3]=0$\\$\iff p_3^*=\frac{-(-150)}{300}$\\$=\SuccessProb{\frac{1}{2}}$\\Gain: $p\in (\frac{1}{2},1]$.\\Loss: $p\in [0,\frac{1}{2})$.\\Zero only at $p=\frac{1}{2}$.}
+\PPCell{graph}{3}{\textbf{$Y_3$: own line}\\Endpoints: $(0,-150)$, $(1,150)$.\\Root substitution:\\$-150+300(\frac{1}{2})=0$.\\Rises through $(\frac{1}{2},0)$.\\Vertical units: USD per university term.}
+\PPConnect{zero-3}{graph-3}{}
+\end{PracticeProcedure}
+At $p_0=\frac{1}{2}$, these averages describe one university term over repeated comparable periods. A realized payoff must be one of the mapped USD values, and may differ from its expectation. Loss probabilities from the model summary are unitless; neither a positive expectation nor zero expectation removes the possibility of a realized loss.
+% END C4 PROCEDURE DIAGRAMS
 \secInicio[prob:defects][sec:t2-c4-advanced]
 
 \subsection*{Key ideas and common errors}

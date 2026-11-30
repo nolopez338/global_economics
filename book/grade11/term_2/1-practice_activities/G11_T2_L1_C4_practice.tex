@@ -6,6 +6,44 @@
 % \GTenHighlightsfalse % Uncomment to disable instructional highlights.
 \input{graphs/specific_highlights.tex}
 \CoordinatedTermTwoPalette
+
+% Procedure families: declarations contain stage identities, never example data.
+% Related families preserve known/center/recover/rebuild/decision identities.
+\input{practice_procedure_diagrams.tex}
+\newcommand{\CfourForwardStart}{%
+  \PPStage{known}{Knowns and confidence}%
+  \PPStage{cutoff}{Construction cutoff}%
+  \PPStage{uncertainty}{SE and margin}}
+\newcommand{\CfourForwardEnd}{%
+  \PPStage{bounds}{Endpoints and width}%
+  \PPStage{decision}{Interpret and check}}
+\PPDeclareFamily{c4-forward}{\CfourForwardStart\CfourForwardEnd}
+\PPDeclareFamily{c4-forward-start}{\CfourForwardStart}
+\PPDeclareFamily{c4-forward-end}{\CfourForwardEnd}
+\newcommand{\CfourInverseStart}{%
+  \PPStage{known}{Report knowns}%
+  \PPStage{center}{Midpoint and half-width}}
+\newcommand{\CfourRecoverN}{\PPStage{recover}{Recover sample size}}
+\newcommand{\CfourRecoverSD}{\PPStage{recover}{Recover population SD}}
+\newcommand{\CfourInverseEnd}{%
+  \PPStage{rebuild}{Reconstruct endpoints}%
+  \PPStage{decision}{Interpret and check}}
+\PPDeclareFamily{c4-recover-n}{\CfourInverseStart\CfourRecoverN\CfourInverseEnd}
+\PPDeclareFamily{c4-recover-sd}{\CfourInverseStart\CfourRecoverSD\CfourInverseEnd}
+\PPDeclareFamily{c4-recover-n-start}{\CfourInverseStart\CfourRecoverN}
+\PPDeclareFamily{c4-recover-sd-start}{\CfourInverseStart\CfourRecoverSD}
+\PPDeclareFamily{c4-inverse-end}{\CfourInverseEnd}
+\newcommand{\CfourRoundedStart}{%
+  \PPStage{known}{Report precision}%
+  \PPStage{center}{Midpoint and half-width}%
+  \PPExtension{test}{Candidate construction}{Forward check}}
+\newcommand{\CfourRoundedEnd}{%
+  \PPStage{rounded}{Compare rounded outputs}%
+  \PPStage{decision}{Interpret and check}}
+\PPDeclareFamily{c4-rounded}{\CfourRoundedStart\CfourRoundedEnd}
+\PPDeclareFamily{c4-rounded-start}{\CfourRoundedStart}
+\PPDeclareFamily{c4-rounded-end}{\CfourRoundedEnd}
+
 \usepackage{needspace}
 \usepackage{titling}
 \setlength{\droptitle}{-2em}
@@ -64,10 +102,158 @@ A cooperative needs an estimate of its couriers' average reference-week earnings
 
 The \HLStandardError{standard error} is $\HLStandardError{\mathrm{SE}}=\HLPopulationSD{50}/\sqrt{\HLObservationCount{100}}=\HLStandardError{5}$ thousand COP. At $\HLConfidence{C=0.95}$, using $\HLCriticalValue{z^*=1.96}$ gives $\HLMarginOfError{E=9.8}$ thousand COP. Thus the estimate is centered at 420 with endpoints 410.2 and 429.8 thousand COP. It estimates a mean, not where 95\% of individual couriers' earnings lie.
 
+
+\phantomsection\label{diag:intro-forward}
+\textbf{Reading a forward construction.} Here $\bar x$ is the sample mean,
+$\sigma$ the known population SD of individual earnings, and $n$ the number
+of couriers. The response quantities $\bar x,\sigma,\mathrm{SE},E,L,U,W$
+are in thousand COP per courier; $C$ and the cutoff $z^*$ have no units.
+SE measures the sampling spread of the mean; $E=z^*\mathrm{SE}$ measures
+the distance from that mean to either endpoint, and $W=2E$ is the full width.
+Each rectangle names a stage. Read its single lane from left to right:
+arrows carry the preceding results into the next calculation or check.
+The two panels are one procedure: carry $\bar x=420$ and $E=9.8$ into
+the second panel, with the same units. Confidence $C=0.95$ corresponds to
+significance $\alpha=1-C=0.05$, not $0.95$.
+\Needspace{95mm}
+\par\noindent\textbf{Courier construction: panel 1 of 2 --- continues with $\bar x=420$, $E=9.8$}
+\begin{PracticeProcedure}[mode=detailed,lane height=57mm,heading height=18mm]{c4-forward-start}{1}
+  \PPCell{known}{1}{$\HLSampleMean{\bar x}=\HLSampleMean{420}$\\$\HLPopulationSD{\sigma}=\HLPopulationSD{50}$\\$\HLObservationCount{n}=\HLObservationCount{100}$ couriers\\$\HLConfidence{C}=\HLConfidence{0.95}$\\$\alpha=0.05$}
+  \PPCell{cutoff}{1}{Rule: $z^*=\Phi^{-1}((1+C)/2)$\\Left area: $(1+0.95)/2=0.975$\\Use $\HLCriticalValue{z^*}=\HLCriticalValue{1.96}$}
+  \PPCell{uncertainty}{1}{$\HLStandardError{\mathrm{SE}}=\frac{\HLPopulationSD{50}}{\sqrt{\HLObservationCount{100}}}= \HLStandardError{5}$\\$\HLMarginOfError{E}=\HLCriticalValue{1.96}(\HLStandardError{5})$\\$=\HLMarginOfError{9.8}$}
+  \PPConnect[shorten <=3mm,shorten >=3mm]{known-1}{cutoff-1}{}
+  \PPConnect[shorten <=3mm,shorten >=3mm]{cutoff-1}{uncertainty-1}{}
+\end{PracticeProcedure}
+\Needspace{81mm}
+\par\noindent\textbf{Courier construction: panel 2 of 2 --- continues from $\bar x=420$, $E=9.8$}
+\begin{PracticeProcedure}[mode=detailed,lane height=43mm,heading height=18mm]{c4-forward-end}{1}
+  \PPCell{bounds}{1}{$L=420-9.8=\HLIntervalBounds{410.2}$\\$U=420+9.8=\HLIntervalBounds{429.8}$\\$W=2(9.8)=19.6$ thousand COP}
+  \PPCell{decision}{1}{The bounds estimate $\mu$, the population mean.\\Check center: $(410.2+429.8)/2=420$.\\Check width: $429.8-410.2=19.6$.\\Individual earnings need not lie inside.}
+  \PPConnect[shorten <=3mm,shorten >=3mm]{bounds-1}{decision-1}{}
+\end{PracticeProcedure}
+
 \subsection{Introductory example 2: reading a warehouse report}\label{ex:intro-two}
 A warehouse budgeting team receives a report placing the average handling charge between 48.355 and 51.645 US dollars per pallet at a confidence level of 90 percent. The report covers 100 pallets. The analyst used a spread already known from population records and multiplied the uncertainty in the average by 1.645 when setting the distance from the average to either reported limit. How can the team read the report's center, and would an individual pallet charge of 52 US dollars contradict it?
 
 The midpoint is $\HLSampleMean{50}$ USD and the half-width is $\HLMarginOfError{1.645}$ USD. Reading an interval backward can reveal its center and the spread used in its construction. \textbf{Quick check:} does a USD 52 charge on one pallet contradict this report? No: an individual charge is not the population mean.
+
+
+\Needspace{75mm}
+\phantomsection\label{diag:intro-sd}
+\textbf{Inverse reasoning: recover the center and population SD.}
+The warehouse report gives $L=48.355$, $U=51.645$, $n=100$, $C=0.90$
+and the construction cutoff $z^*=1.645$; its unknowns are $\bar x$ and $\sigma$.
+Adding symmetric endpoints cancels the margin, so
+$\bar x=(L+U)/2=(48.355+51.645)/2=50$ USD per pallet.
+Subtracting them gives twice the margin, so
+$E=(U-L)/2=(51.645-48.355)/2=1.645$ USD per pallet.
+Rearrange the construction equation before substituting:
+\[
+ E=\frac{z^*\sigma}{\sqrt n}
+ \quad\Longrightarrow\quad E\sqrt n=z^*\sigma
+ \quad\Longrightarrow\quad \sigma=\frac{E\sqrt n}{z^*}
+ =\frac{1.645\sqrt{100}}{1.645}=10\text{ USD per pallet}.
+\]
+This recovers the population SD already used by the analyst, not a sample SD.
+It differs from $\mathrm{SE}=10/\sqrt{100}=1$ USD per pallet.
+Arrows now mean: read this report's knowns, extract center and half-width,
+solve for its missing quantity, then run the construction forward to check.
+The recovered record passes between panels; it is not a second report.
+\Needspace{28mm}
+\par\noindent\textbf{Warehouse inverse construction}
+All response quantities are in USD per pallet; $n$ counts pallets. Each lane is one independent report, with its own knowns and unknowns.
+\Needspace{92mm}
+\par\noindent\textbf{Warehouse inverse construction: panel 1 of 2 --- continues with each lane\textquotesingle s recovered record}
+\begin{PracticeProcedure}[mode=detailed,lane height=54mm,heading height=18mm]{c4-recover-sd-start}{1}
+  \PPCell{known}{1}{\textbf{Warehouse report}\\$\HLIntervalBounds{L}=\HLIntervalBounds{48.355}$\\$\HLIntervalBounds{U}=\HLIntervalBounds{51.645}$\\$\HLConfidence{C}=\HLConfidence{0.90}$, $\HLCriticalValue{z^*}=\HLCriticalValue{1.645}$\\$\HLObservationCount{n}=\HLObservationCount{100}$\\Unknown: $\bar x,\sigma$}
+  \PPCell{center}{1}{$L+U=100$\\$\HLSampleMean{\bar x}=\frac{100}{2}=\HLSampleMean{50}$\\$U-L=3.29$\\$\HLMarginOfError{E}=\frac{3.29}{2}=\HLMarginOfError{1.645}$}
+  \PPCell{recover}{1}{$\sigma=\frac{E\sqrt n}{z^*}$\\$=\frac{\HLMarginOfError{1.645}\sqrt{\HLObservationCount{100}}}{\HLCriticalValue{1.645}}$\\$=\HLPopulationSD{10}$\\Population SD, not SE}
+  \PPConnect[shorten <=3mm,shorten >=3mm]{known-1}{center-1}{}
+  \PPConnect[shorten <=3mm,shorten >=3mm]{center-1}{recover-1}{}
+\end{PracticeProcedure}
+\Needspace{77mm}
+\par\noindent\textbf{Warehouse inverse construction: panel 2 of 2 --- continues from each lane\textquotesingle s $\bar x,n,\sigma$}
+\begin{PracticeProcedure}[mode=detailed,lane height=39mm,heading height=18mm]{c4-inverse-end}{1}
+  \PPCell{rebuild}{1}{\textbf{Warehouse report}\\$\HLStandardError{\mathrm{SE}}=\frac{\HLPopulationSD{10}}{\sqrt{\HLObservationCount{100}}}=\HLStandardError{1}$\\$\HLMarginOfError{E}=\HLCriticalValue{1.645}(\HLStandardError{1})=\HLMarginOfError{1.645}$\\$L=50-1.645=\HLIntervalBounds{48.355}$\\$U=50+1.645=\HLIntervalBounds{51.645}$}
+  \PPCell{decision}{1}{This 90\% interval estimates the population mean charge. A USD 52 individual charge does not contradict it.\\Both endpoints reproduced at $C=0.90$.}
+  \PPConnect[shorten <=3mm,shorten >=3mm]{rebuild-1}{decision-1}{}
+\end{PracticeProcedure}
+
+\phantomsection\label{diag:intro-n}
+\textbf{Reverse check of existing introductory data: recover $n$.}
+Use the very same warehouse record, with the recovered population SD
+$\sigma=10$ USD per pallet now treated as known, and temporarily hide its
+stated count of 100 pallets. This is a reverse check, not a new scenario
+or a second report. The knowns are its endpoints, $C=0.90$, $z^*=1.645$
+and $\sigma=10$; the unknowns are $\bar x,n$. The midpoint and half-width
+remain 50 and 1.645 USD per pallet. Algebra gives
+\[
+ E\sqrt n=z^*\sigma\ \Longrightarrow\ \sqrt n=\frac{z^*\sigma}{E}
+ \ \Longrightarrow\ n=\left(\frac{z^*\sigma}{E}\right)^2
+ =\left(\frac{1.645(10)}{1.645}\right)^2=100\text{ pallets}.
+\]
+The response units cancel inside the ratio; $n$ is a count. The forward
+check must reproduce both original endpoints. In later audits, use only
+each report's own knowns; two independent reports never supply simultaneous
+equations for shared unknowns.
+\Needspace{28mm}
+\par\noindent\textbf{Warehouse reverse check}
+All response quantities are in USD per pallet; $n$ counts pallets. Each lane is one independent report, with its own knowns and unknowns.
+\Needspace{92mm}
+\par\noindent\textbf{Warehouse reverse check: panel 1 of 2 --- continues with each lane\textquotesingle s recovered record}
+\begin{PracticeProcedure}[mode=detailed,lane height=54mm,heading height=18mm]{c4-recover-n-start}{1}
+  \PPCell{known}{1}{\textbf{Warehouse report}\\$\HLIntervalBounds{L}=\HLIntervalBounds{48.355}$\\$\HLIntervalBounds{U}=\HLIntervalBounds{51.645}$\\$\HLConfidence{C}=\HLConfidence{0.90}$, $\HLCriticalValue{z^*}=\HLCriticalValue{1.645}$\\$\HLPopulationSD{\sigma}=\HLPopulationSD{10}$\\Unknown: $\bar x,n$}
+  \PPCell{center}{1}{$L+U=100$\\$\HLSampleMean{\bar x}=\frac{100}{2}=\HLSampleMean{50}$\\$U-L=3.29$\\$\HLMarginOfError{E}=\frac{3.29}{2}=\HLMarginOfError{1.645}$}
+  \PPCell{recover}{1}{$n=\left(\frac{z^*\sigma}{E}\right)^2$\\$=\left(\frac{\HLCriticalValue{1.645}\cdot\HLPopulationSD{10}}{\HLMarginOfError{1.645}}\right)^2$\\$=10^2=\HLObservationCount{100}$\\pallets; exact integer}
+  \PPConnect[shorten <=3mm,shorten >=3mm]{known-1}{center-1}{}
+  \PPConnect[shorten <=3mm,shorten >=3mm]{center-1}{recover-1}{}
+\end{PracticeProcedure}
+\Needspace{77mm}
+\par\noindent\textbf{Warehouse reverse check: panel 2 of 2 --- continues from each lane\textquotesingle s $\bar x,n,\sigma$}
+\begin{PracticeProcedure}[mode=detailed,lane height=39mm,heading height=18mm]{c4-inverse-end}{1}
+  \PPCell{rebuild}{1}{\textbf{Warehouse report}\\$\HLStandardError{\mathrm{SE}}=\frac{\HLPopulationSD{10}}{\sqrt{\HLObservationCount{100}}}=\HLStandardError{1}$\\$\HLMarginOfError{E}=\HLCriticalValue{1.645}(\HLStandardError{1})=\HLMarginOfError{1.645}$\\$L=50-1.645=\HLIntervalBounds{48.355}$\\$U=50+1.645=\HLIntervalBounds{51.645}$}
+  \PPCell{decision}{1}{The recovered 100 pallets matches the stated count. The recovered center is 50 USD per pallet. No upward rounding is needed.\\Both endpoints reproduced at $C=0.90$.}
+  \PPConnect[shorten <=3mm,shorten >=3mm]{rebuild-1}{decision-1}{}
+\end{PracticeProcedure}
+
+\phantomsection\label{diag:intro-rounded}
+\textbf{Rounded-report extension of the same warehouse data.}
+The original warehouse endpoints above are exact relative to the stated
+cutoff. If that same report were instead published to the nearest whole
+USD, it would display $[48,52]$. A displayed lower limit of 48 represents
+an underlying limit in $[47.5,48.5)$, and 52 represents $[51.5,52.5)$,
+under ordinary nearest-integer rounding away from zero at positive ties.
+Consequently its displayed midpoint and half-width, 50 and 2 USD, need
+not equal the exact underlying center and margin. Pretending they were
+exact would give $n=(1.645(10)/2)^2=67.650625$, which does not recover
+a historical integer count.
+
+Test candidate records by the forward construction, then round only the
+endpoints. Keeping $\bar x=50$, $\sigma=10$ and $z^*=1.645$, $n=100$
+gives $50\pm1.645=[48.355,51.645]$; $n=64$ gives
+$50\pm2.05625=[47.94375,52.05625]$. Both display $[48,52]$.
+Even with $n=100$, $\bar x=50.05$ gives $[48.405,51.695]$, again displaying
+$[48,52]$. These are candidate checks of the existing introductory data,
+not additional claims about the original warehouse sample.
+The arrows in this family distinguish the provisional exact inversion
+from the candidate forward checks; equality of rounded outputs is a
+compatibility test, not proof of a unique original record.
+\Needspace{100mm}
+\par\noindent\textbf{Rounded warehouse extension: panel 1 of 2 --- continues with candidate records and margins}
+\begin{PracticeProcedure}[mode=detailed,lane height=62mm,heading height=18mm]{c4-rounded-start}{1}
+  \PPCell{known}{1}{Warehouse extension\\$[\HLIntervalBounds{L_r},\HLIntervalBounds{U_r}]=[\HLIntervalBounds{48},\HLIntervalBounds{52}]$\\Nearest whole USD\\$\HLPopulationSD{\sigma}=\HLPopulationSD{10}$\\$\HLCriticalValue{z^*}=\HLCriticalValue{1.645}$}
+  \PPCell{center}{1}{If treated as exact:\\$\bar x=(48+52)/2=50$\\$E=(52-48)/2=2$\\$n=(16.45/2)^2$\\$=67.650625$\\Provisional, not recovery}
+  \PPCell{test}{1}{$\HLSampleMean{\bar x}=\HLSampleMean{50}, \HLObservationCount{n}=\HLObservationCount{100}$:\\$E=1.645(10)/10$\\$=1.645$\\$\HLSampleMean{\bar x}=\HLSampleMean{50}, \HLObservationCount{n}=\HLObservationCount{64}$:\\$E=1.645(10)/8$\\$=2.05625$}
+  \PPConnect[shorten <=3mm,shorten >=3mm]{known-1}{center-1}{}
+  \PPConnect[shorten <=3mm,shorten >=3mm]{center-1}{test-1}{}
+\end{PracticeProcedure}
+\Needspace{94mm}
+\par\noindent\textbf{Rounded warehouse extension: panel 2 of 2 --- continues from candidate endpoints in USD}
+\begin{PracticeProcedure}[mode=detailed,lane height=56mm,heading height=18mm]{c4-rounded-end}{1}
+  \PPCell{rounded}{1}{$n=100:$\\$[48.355,51.645]$\\$\longrightarrow[48,52]$\\$n=64:$\\$[47.94375,52.05625]$\\$\longrightarrow[48,52]$\\Round endpoints only}
+  \PPCell{decision}{1}{The same display fits two counts.\\$n=100,\ \bar x=50.05$\\$[48.405,51.695]$\\$\longrightarrow[48,52]$\\Neither the exact count nor the exact center is unique. Do not round $n$ upward to infer history.}
+  \PPConnect[shorten <=3mm,shorten >=3mm]{rounded-1}{decision-1}{}
+\end{PracticeProcedure}
 
 \clearpage
 \section{Notation Reference and Practice Procedure}\label{sec:notation-and-procedure}
@@ -127,6 +313,100 @@ Starting from $E\sqrt n=z^*\sigma$ gives the inverse rules
 \item \textbf{Interpret and compare.} The interval estimates $\mu$, not individual observations. At fixed other inputs, larger $C$ increases $z^*$ and width; larger $n$ reduces width by $1/\sqrt n$; larger $\sigma$ increases width proportionally.
 \end{enumerate}
 \textbf{Confidence meaning.} We use ``95\% confident'' to describe a procedure that captures the fixed population mean in about 95\% of repeated samples. It is not a 95\% probability assigned to the fixed $\mu$ after observing this particular interval.
+
+\phantomsection\label{diag:symbolic-families}
+\textbf{Four reusable families.} The written steps above select a family
+by its knowns and unknowns. Within each family, follow the named stages
+in order; each arrow transfers results used by the next stage. Linked
+panels retain the same lane and carry the explicitly named quantities,
+in the response units. A $2\times2$ forward grid uses four aligned lanes;
+each inverse lane remains a separate report. The stage headings below
+match the detailed introductory diagrams.
+\Needspace{28mm}
+\par\noindent\textbf{Forward construction: \hyperref[diag:intro-forward]{courier explanation}}
+\Needspace{77mm}
+\par\noindent\textbf{Forward family: panel 1 of 2 --- continues with $\bar x,E$}
+\begin{PracticeProcedure}[mode=compact,lane height=39mm,heading height=18mm]{c4-forward-start}{1}
+  \PPCell{known}{1}{$\HLSampleMean{\bar x}, \HLPopulationSD{\sigma}, \HLObservationCount{n}$\\$\HLConfidence{C}=1-\alpha$\\Define population and units}
+  \PPCell{cutoff}{1}{$z^*=\Phi^{-1}((1+C)/2)$\\Use the stated approximation when supplied}
+  \PPCell{uncertainty}{1}{$\HLStandardError{\mathrm{SE}}=\frac{\HLPopulationSD{\sigma}}{\sqrt{\HLObservationCount{n}}}$\\$\HLMarginOfError{E}=\HLCriticalValue{z^*}\HLStandardError{\mathrm{SE}}$}
+  \PPConnect[shorten <=3mm,shorten >=3mm]{known-1}{cutoff-1}{}
+  \PPConnect[shorten <=3mm,shorten >=3mm]{cutoff-1}{uncertainty-1}{}
+\end{PracticeProcedure}
+\Needspace{69mm}
+\par\noindent\textbf{Forward family: panel 2 of 2 --- continues from $\bar x,E$}
+\begin{PracticeProcedure}[mode=compact,lane height=31mm,heading height=18mm]{c4-forward-end}{1}
+  \PPCell{bounds}{1}{$\HLIntervalBounds{L}=\HLSampleMean{\bar x}-\HLMarginOfError{E}$\\$\HLIntervalBounds{U}=\HLSampleMean{\bar x}+\HLMarginOfError{E}$\\$W=U-L=2E$}
+  \PPCell{decision}{1}{Estimate $\mu$, not individual observations.\\Check midpoint and width; apply the stated precision rule.}
+  \PPConnect[shorten <=3mm,shorten >=3mm]{bounds-1}{decision-1}{}
+\end{PracticeProcedure}
+\Needspace{28mm}
+\par\noindent\textbf{Recover $\bar x,n$: \hyperref[diag:intro-n]{warehouse explanation}}
+\Needspace{78mm}
+\par\noindent\textbf{Recover $\bar x,n$: panel 1 of 2 --- continues with this report\textquotesingle s recovered record}
+\begin{PracticeProcedure}[mode=compact,lane height=40mm,heading height=18mm]{c4-recover-n-start}{1}
+  \PPCell{known}{1}{$\HLIntervalBounds{L}, \HLIntervalBounds{U}, \HLConfidence{C}, \HLCriticalValue{z^*}$\\Known $\sigma$; unknown $\bar x,n$\\Stated cutoff; exact endpoints}
+  \PPCell{center}{1}{$\HLSampleMean{\bar x}=\frac{L+U}{2}$\\$\HLMarginOfError{E}=\frac{U-L}{2}$}
+  \PPCell{recover}{1}{$\HLObservationCount{n}=\left(\frac{z^*\sigma}{E}\right)^2$\\Require a positive integer}
+  \PPConnect[shorten <=3mm,shorten >=3mm]{known-1}{center-1}{}
+  \PPConnect[shorten <=3mm,shorten >=3mm]{center-1}{recover-1}{}
+\end{PracticeProcedure}
+\Needspace{71mm}
+\par\noindent\textbf{Recover $\bar x,n$: panel 2 of 2 --- continues from this report\textquotesingle s $\bar x,n,\sigma$}
+\begin{PracticeProcedure}[mode=compact,lane height=33mm,heading height=18mm]{c4-inverse-end}{1}
+  \PPCell{rebuild}{1}{$\mathrm{SE}=\sigma/\sqrt n$\\$E=z^*\mathrm{SE}$\\$[L,U]=[\bar x-E,\bar x+E]$}
+  \PPCell{decision}{1}{Reproduce both supplied endpoints.\\Apply requirements to recovered $n,\bar x$.\\The interval estimates $\mu$.}
+  \PPConnect[shorten <=3mm,shorten >=3mm]{rebuild-1}{decision-1}{}
+\end{PracticeProcedure}
+\Needspace{28mm}
+\par\noindent\textbf{Recover $\bar x,\sigma$: \hyperref[diag:intro-sd]{warehouse explanation}}
+\Needspace{78mm}
+\par\noindent\textbf{Recover $\bar x,\sigma$: panel 1 of 2 --- continues with this report\textquotesingle s recovered record}
+\begin{PracticeProcedure}[mode=compact,lane height=40mm,heading height=18mm]{c4-recover-sd-start}{1}
+  \PPCell{known}{1}{$\HLIntervalBounds{L}, \HLIntervalBounds{U}, \HLConfidence{C}, \HLCriticalValue{z^*}$\\Known $n$; unknown $\bar x,\sigma$\\Stated cutoff; exact endpoints}
+  \PPCell{center}{1}{$\HLSampleMean{\bar x}=\frac{L+U}{2}$\\$\HLMarginOfError{E}=\frac{U-L}{2}$}
+  \PPCell{recover}{1}{$\HLPopulationSD{\sigma}=\frac{E\sqrt n}{z^*}$\\Require $\sigma>0$; known-$\sigma$ model}
+  \PPConnect[shorten <=3mm,shorten >=3mm]{known-1}{center-1}{}
+  \PPConnect[shorten <=3mm,shorten >=3mm]{center-1}{recover-1}{}
+\end{PracticeProcedure}
+\Needspace{71mm}
+\par\noindent\textbf{Recover $\bar x,\sigma$: panel 2 of 2 --- continues from this report\textquotesingle s $\bar x,n,\sigma$}
+\begin{PracticeProcedure}[mode=compact,lane height=33mm,heading height=18mm]{c4-inverse-end}{1}
+  \PPCell{rebuild}{1}{$\mathrm{SE}=\sigma/\sqrt n$\\$E=z^*\mathrm{SE}$\\$[L,U]=[\bar x-E,\bar x+E]$}
+  \PPCell{decision}{1}{Reproduce both supplied endpoints.\\Interpret $\bar x$ and individual spread $\sigma$ separately.\\The interval estimates $\mu$.}
+  \PPConnect[shorten <=3mm,shorten >=3mm]{rebuild-1}{decision-1}{}
+\end{PracticeProcedure}
+
+\phantomsection\label{diag:symbolic-rounded}
+\textbf{Rounded-report checks: an extension, not exact inversion.}
+See the \hyperref[diag:intro-rounded]{warehouse precision explanation}.
+The subscript $r$ denotes displayed, rounded limits. If the reporting
+increment is $q$, an underlying endpoint generally lies within $q/2$
+of its display, subject to the stated tie convention. Thus the midpoint
+and half-width of $[L_r,U_r]$ are only provisional. A noninteger inverse
+result warns against treating the display as exact; even an integer
+does not prove uniqueness. Test candidate underlying records by
+$\mathrm{SE}=\sigma/\sqrt n$, $E=z^*\mathrm{SE}$ and $\bar x\pm E$,
+then round each endpoint exactly as the report did. More than one match
+is a counterexample to unique recovery. Historical recovery never uses
+the upward-rounding rule for a planned minimum sample size.
+\Needspace{87mm}
+\par\noindent\textbf{Rounded family: panel 1 of 2 --- continues with candidate endpoints}
+\begin{PracticeProcedure}[mode=compact,lane height=49mm,heading height=18mm]{c4-rounded-start}{1}
+  \PPCell{known}{1}{$[L_r,U_r]$\\Reporting increment $q$\\Known $\sigma,C,z^*$; distinguish exact from rounded limits}
+  \PPCell{center}{1}{Provisional exact assumption:\\$\bar x_r=(L_r+U_r)/2$\\$E_r=(U_r-L_r)/2$\\$n_r=(z^*\sigma/E_r)^2$}
+  \PPCell{test}{1}{Candidate $(\bar x_i,n_i)$:\\$\mathrm{SE}_i=\sigma/\sqrt{n_i}$\\$E_i=z^*\mathrm{SE}_i$\\$[L_i,U_i]=[\bar x_i-E_i,$\\$\bar x_i+E_i]$}
+  \PPConnect[shorten <=3mm,shorten >=3mm]{known-1}{center-1}{}
+  \PPConnect[shorten <=3mm,shorten >=3mm]{center-1}{test-1}{}
+\end{PracticeProcedure}
+\Needspace{72mm}
+\par\noindent\textbf{Rounded family: panel 2 of 2 --- continues from candidate endpoints and reporting rule}
+\begin{PracticeProcedure}[mode=compact,lane height=34mm,heading height=18mm]{c4-rounded-end}{1}
+  \PPCell{rounded}{1}{$R_q(L_i)=L_r$\\$R_q(U_i)=U_r$\\$R_q$ rounds to increment $q$ using the report\textquotesingle s rule.}
+  \PPCell{decision}{1}{Two matching records disprove unique recovery.\\Request original count or finer precision; interpret an approximate interval for $\mu$.}
+  \PPConnect[shorten <=3mm,shorten >=3mm]{rounded-1}{decision-1}{}
+\end{PracticeProcedure}
+
 \secInicio[][sec:notation-and-procedure]
 
 \clearpage
@@ -211,7 +491,65 @@ $\HLObservationCount{256}$&$\HLConfidence{99\%}$&$\HLCriticalValue{2.576}$&$\HLM
 At each row's stated confidence level, the bounds estimate the cooperative's mean reference-week earnings, not a range of individual values. With the observed mean and population spread fixed, increasing $n$ from 64 to 256 halves width: $\sqrt{64/256}=1/2$. Raising confidence from 95\% to 99\% increases width by $z_2^*/z_1^*=2.576/1.96\approx 1.3143$ at either count.
 \textbf{Practical conclusion.} The committee should choose the budget for 256 couriers: its widths of 19.6 and 25.76 thousand COP meet the 30-thousand-COP limit at both levels; 64 couriers gives widths of 39.2 and 51.52 and fails both. The larger budget supports the requested precision even at 99\% confidence.
 \endgroup
+
+% BEGIN procedure summary sol:c4-1-a
+\Needspace{122mm}
+\par\noindent\textbf{Actual-value summary: forward construction}
+See the \hyperref[diag:intro-forward]{introduction} and \hyperref[diag:symbolic-families]{symbolic procedure}. All response quantities are in thousand COP per courier.
+\Needspace{104mm}
+\par\noindent\textbf{Forward cases for $n=64$: panel 1 of 2 --- continues with the same $\bar x,E$ in each lane}
+\begin{PracticeProcedure}[mode=compact,lane height=33mm,heading height=18mm]{c4-forward-start}{2}
+  \PPCell{known}{1}{$\HLSampleMean{\bar x}=\HLSampleMean{410}$\\$\HLPopulationSD{\sigma}=\HLPopulationSD{80}$\\$\HLObservationCount{n}=\HLObservationCount{64}$\\$\HLConfidence{C}=\HLConfidence{0.95}$}
+  \PPCell{cutoff}{1}{$\alpha=1-0.95=0.05$\\$\HLConfidence{C}=\HLConfidence{0.95}$\\$\HLCriticalValue{z^*}=\HLCriticalValue{1.96}$\\Stated construction cutoff}
+  \PPCell{uncertainty}{1}{$\HLStandardError{\mathrm{SE}}=\frac{\HLPopulationSD{80}}{\sqrt{\HLObservationCount{64}}}=\HLStandardError{10}$\\$\HLMarginOfError{E}=\HLCriticalValue{1.96}(\HLStandardError{10})$\\$=\HLMarginOfError{19.6}$}
+  \PPConnect[shorten <=3mm,shorten >=3mm]{known-1}{cutoff-1}{}
+  \PPConnect[shorten <=3mm,shorten >=3mm]{cutoff-1}{uncertainty-1}{}
+  \PPCell{known}{2}{$\HLSampleMean{\bar x}=\HLSampleMean{410}$\\$\HLPopulationSD{\sigma}=\HLPopulationSD{80}$\\$\HLObservationCount{n}=\HLObservationCount{64}$\\$\HLConfidence{C}=\HLConfidence{0.99}$}
+  \PPCell{cutoff}{2}{$\alpha=1-0.99=0.01$\\$\HLConfidence{C}=\HLConfidence{0.99}$\\$\HLCriticalValue{z^*}=\HLCriticalValue{2.576}$\\Stated construction cutoff}
+  \PPCell{uncertainty}{2}{$\HLStandardError{\mathrm{SE}}=\frac{\HLPopulationSD{80}}{\sqrt{\HLObservationCount{64}}}=\HLStandardError{10}$\\$\HLMarginOfError{E}=\HLCriticalValue{2.576}(\HLStandardError{10})$\\$=\HLMarginOfError{25.76}$}
+  \PPConnect[shorten <=3mm,shorten >=3mm]{known-2}{cutoff-2}{}
+  \PPConnect[shorten <=3mm,shorten >=3mm]{cutoff-2}{uncertainty-2}{}
+\end{PracticeProcedure}
+\Needspace{102mm}
+\par\noindent\textbf{Forward cases for $n=64$: panel 2 of 2 --- continues from the same $\bar x,E$ in each lane}
+\begin{PracticeProcedure}[mode=compact,lane height=32mm,heading height=18mm]{c4-forward-end}{2}
+  \PPCell{bounds}{1}{$C=0.95$\\$L=410-19.6=\HLIntervalBounds{390.4}$\\$U=410+19.6=\HLIntervalBounds{429.6}$\\$W=2(19.6)=39.2$}
+  \PPCell{decision}{1}{$39.2>30$\\Fails the width requirement.\\Check: midpoint $=410$.\\At $C=0.95$, bounds estimate $\mu$, not individuals.}
+  \PPConnect[shorten <=3mm,shorten >=3mm]{bounds-1}{decision-1}{}
+  \PPCell{bounds}{2}{$C=0.99$\\$L=410-25.76=\HLIntervalBounds{384.24}$\\$U=410+25.76=\HLIntervalBounds{435.76}$\\$W=2(25.76)=51.52$}
+  \PPCell{decision}{2}{$51.52>30$\\Fails the width requirement.\\Check: midpoint $=410$.\\At $C=0.99$, bounds estimate $\mu$, not individuals.}
+  \PPConnect[shorten <=3mm,shorten >=3mm]{bounds-2}{decision-2}{}
+\end{PracticeProcedure}
+\Needspace{104mm}
+\par\noindent\textbf{Forward cases for $n=256$: panel 1 of 2 --- continues with the same $\bar x,E$ in each lane}
+\begin{PracticeProcedure}[mode=compact,lane height=33mm,heading height=18mm]{c4-forward-start}{2}
+  \PPCell{known}{1}{$\HLSampleMean{\bar x}=\HLSampleMean{410}$\\$\HLPopulationSD{\sigma}=\HLPopulationSD{80}$\\$\HLObservationCount{n}=\HLObservationCount{256}$\\$\HLConfidence{C}=\HLConfidence{0.95}$}
+  \PPCell{cutoff}{1}{$\alpha=1-0.95=0.05$\\$\HLConfidence{C}=\HLConfidence{0.95}$\\$\HLCriticalValue{z^*}=\HLCriticalValue{1.96}$\\Stated construction cutoff}
+  \PPCell{uncertainty}{1}{$\HLStandardError{\mathrm{SE}}=\frac{\HLPopulationSD{80}}{\sqrt{\HLObservationCount{256}}}=\HLStandardError{5}$\\$\HLMarginOfError{E}=\HLCriticalValue{1.96}(\HLStandardError{5})$\\$=\HLMarginOfError{9.8}$}
+  \PPConnect[shorten <=3mm,shorten >=3mm]{known-1}{cutoff-1}{}
+  \PPConnect[shorten <=3mm,shorten >=3mm]{cutoff-1}{uncertainty-1}{}
+  \PPCell{known}{2}{$\HLSampleMean{\bar x}=\HLSampleMean{410}$\\$\HLPopulationSD{\sigma}=\HLPopulationSD{80}$\\$\HLObservationCount{n}=\HLObservationCount{256}$\\$\HLConfidence{C}=\HLConfidence{0.99}$}
+  \PPCell{cutoff}{2}{$\alpha=1-0.99=0.01$\\$\HLConfidence{C}=\HLConfidence{0.99}$\\$\HLCriticalValue{z^*}=\HLCriticalValue{2.576}$\\Stated construction cutoff}
+  \PPCell{uncertainty}{2}{$\HLStandardError{\mathrm{SE}}=\frac{\HLPopulationSD{80}}{\sqrt{\HLObservationCount{256}}}=\HLStandardError{5}$\\$\HLMarginOfError{E}=\HLCriticalValue{2.576}(\HLStandardError{5})$\\$=\HLMarginOfError{12.88}$}
+  \PPConnect[shorten <=3mm,shorten >=3mm]{known-2}{cutoff-2}{}
+  \PPConnect[shorten <=3mm,shorten >=3mm]{cutoff-2}{uncertainty-2}{}
+\end{PracticeProcedure}
+\par\noindent\begin{minipage}{\linewidth}
+\Needspace{102mm}
+\par\noindent\textbf{Forward cases for $n=256$: panel 2 of 2 --- continues from the same $\bar x,E$ in each lane}
+\begin{PracticeProcedure}[mode=compact,lane height=32mm,heading height=18mm]{c4-forward-end}{2}
+  \PPCell{bounds}{1}{$C=0.95$\\$L=410-9.8=\HLIntervalBounds{400.2}$\\$U=410+9.8=\HLIntervalBounds{419.8}$\\$W=2(9.8)=19.6$}
+  \PPCell{decision}{1}{$19.6\leq 30$\\Meets the width requirement.\\Check: midpoint $=410$.\\At $C=0.95$, bounds estimate $\mu$, not individuals.}
+  \PPConnect[shorten <=3mm,shorten >=3mm]{bounds-1}{decision-1}{}
+  \PPCell{bounds}{2}{$C=0.99$\\$L=410-12.88=\HLIntervalBounds{397.12}$\\$U=410+12.88=\HLIntervalBounds{422.88}$\\$W=2(12.88)=25.76$}
+  \PPCell{decision}{2}{$25.76\leq 30$\\Meets the width requirement.\\Check: midpoint $=410$.\\At $C=0.99$, bounds estimate $\mu$, not individuals.}
+  \PPConnect[shorten <=3mm,shorten >=3mm]{bounds-2}{decision-2}{}
+\end{PracticeProcedure}
+Choose 256 couriers: both widths meet the limit of 30 thousand COP per courier.
+% END procedure summary sol:c4-1-a
+\par\addvspace{5mm}% Clearance above the upward-offset navigation.
 \secInicio[prob:c4-1][sec:general-worked]
+\end{minipage}\par
 \clearpage
 \subsubsection*{C4 -- Stage 2: recover $n$ and $\bar x$}\label{sol:c4-1-b}
 \textbf{Problem statement with concept highlights.}
@@ -255,7 +593,41 @@ The response units cancel in the ratio. Thus $\bar x=425$ thousand COP and $n=10
 Both supplied endpoints are reproduced. We are 99\% confident that the cooperative's mean reference-week earnings is between 404.392 and 445.608 thousand COP.
 For the effect of rounded endpoints on historical $n$, see \hyperref[prob:c4-advanced-2]{Advanced Problem 4.2}.
 \textbf{Practical conclusion.} Only Report 2 qualifies: it recovers 100 couriers and an observed average of 425 thousand COP, meeting both requirements. Report 1 recovers 64 couriers and 410 thousand COP and meets neither. This is eligibility for a briefing, not proof that the population mean exceeds 420 thousand COP.
+
+% BEGIN procedure summary sol:c4-1-b
+\Needspace{144mm}
+\par\noindent\textbf{Actual-value summary: recover $\bar x,n$}
+All response quantities are in thousand COP per courier; $n$ counts couriers. Each lane is one independent report, with its own knowns and unknowns.
+\Needspace{126mm}
+\par\noindent\textbf{Actual-value summary: recover $\bar x,n$: panel 1 of 2 --- continues with each lane\textquotesingle s recovered record}
+\begin{PracticeProcedure}[mode=compact,lane height=44mm,heading height=18mm]{c4-recover-n-start}{2}
+  \PPCell{known}{1}{\textbf{Report 1}\\$\HLIntervalBounds{L}=\HLIntervalBounds{390.4}$\\$\HLIntervalBounds{U}=\HLIntervalBounds{429.6}$\\$\HLConfidence{C}=\HLConfidence{0.95}$, $\HLCriticalValue{z^*}=\HLCriticalValue{1.96}$\\$\HLPopulationSD{\sigma}=\HLPopulationSD{80}$\\Unknown: $\bar x,n$}
+  \PPCell{center}{1}{$L+U=820$\\$\HLSampleMean{\bar x}=\frac{820}{2}=\HLSampleMean{410}$\\$U-L=39.2$\\$\HLMarginOfError{E}=\frac{39.2}{2}=\HLMarginOfError{19.6}$}
+  \PPCell{recover}{1}{$n=\left(\frac{z^*\sigma}{E}\right)^2$\\$=\left(\frac{\HLCriticalValue{1.96}\cdot\HLPopulationSD{80}}{\HLMarginOfError{19.6}}\right)^2$\\$=8^2=\HLObservationCount{64}$\\couriers; exact integer}
+  \PPConnect[shorten <=3mm,shorten >=3mm]{known-1}{center-1}{}
+  \PPConnect[shorten <=3mm,shorten >=3mm]{center-1}{recover-1}{}
+  \PPCell{known}{2}{\textbf{Report 2}\\$\HLIntervalBounds{L}=\HLIntervalBounds{404.392}$\\$\HLIntervalBounds{U}=\HLIntervalBounds{445.608}$\\$\HLConfidence{C}=\HLConfidence{0.99}$, $\HLCriticalValue{z^*}=\HLCriticalValue{2.576}$\\$\HLPopulationSD{\sigma}=\HLPopulationSD{80}$\\Unknown: $\bar x,n$}
+  \PPCell{center}{2}{$L+U=850$\\$\HLSampleMean{\bar x}=\frac{850}{2}=\HLSampleMean{425}$\\$U-L=41.216$\\$\HLMarginOfError{E}=\frac{41.216}{2}=\HLMarginOfError{20.608}$}
+  \PPCell{recover}{2}{$n=\left(\frac{z^*\sigma}{E}\right)^2$\\$=\left(\frac{\HLCriticalValue{2.576}\cdot\HLPopulationSD{80}}{\HLMarginOfError{20.608}}\right)^2$\\$=10^2=\HLObservationCount{100}$\\couriers; exact integer}
+  \PPConnect[shorten <=3mm,shorten >=3mm]{known-2}{center-2}{}
+  \PPConnect[shorten <=3mm,shorten >=3mm]{center-2}{recover-2}{}
+\end{PracticeProcedure}
+\par\noindent\begin{minipage}{\linewidth}
+\Needspace{108mm}
+\par\noindent\textbf{Actual-value summary: recover $\bar x,n$: panel 2 of 2 --- continues from each lane\textquotesingle s $\bar x,n,\sigma$}
+\begin{PracticeProcedure}[mode=compact,lane height=35mm,heading height=18mm]{c4-inverse-end}{2}
+  \PPCell{rebuild}{1}{\textbf{Report 1}\\$\HLStandardError{\mathrm{SE}}=\frac{\HLPopulationSD{80}}{\sqrt{\HLObservationCount{64}}}=\HLStandardError{10}$\\$\HLMarginOfError{E}=\HLCriticalValue{1.96}(\HLStandardError{10})=\HLMarginOfError{19.6}$\\$L=410-19.6=\HLIntervalBounds{390.4}$\\$U=410+19.6=\HLIntervalBounds{429.6}$}
+  \PPCell{decision}{1}{$64<100$ and $410<420$: fails both briefing requirements.\\Both endpoints reproduced at $C=0.95$.}
+  \PPConnect[shorten <=3mm,shorten >=3mm]{rebuild-1}{decision-1}{}
+  \PPCell{rebuild}{2}{\textbf{Report 2}\\$\HLStandardError{\mathrm{SE}}=\frac{\HLPopulationSD{80}}{\sqrt{\HLObservationCount{100}}}=\HLStandardError{8}$\\$\HLMarginOfError{E}=\HLCriticalValue{2.576}(\HLStandardError{8})=\HLMarginOfError{20.608}$\\$L=425-20.608=\HLIntervalBounds{404.392}$\\$U=425+20.608=\HLIntervalBounds{445.608}$}
+  \PPCell{decision}{2}{$100\geq100$ and $425\geq420$: qualifies for the briefing.\\Both endpoints reproduced at $C=0.99$.}
+  \PPConnect[shorten <=3mm,shorten >=3mm]{rebuild-2}{decision-2}{}
+\end{PracticeProcedure}
+Eligibility concerns the observed evidence; it does not prove that $\mu$ exceeds the reporting threshold.
+% END procedure summary sol:c4-1-b
+\par\addvspace{5mm}% Clearance above the upward-offset navigation.
 \secInicio[prob:c4-1][sec:general-worked]
+\end{minipage}\par
 \clearpage
 \subsubsection*{C4 -- Stage 3: recover $\bar x$ and $\sigma$}\label{sol:c4-1-c}
 \textbf{Problem statement with concept highlights.}
@@ -307,7 +679,41 @@ Both supplied endpoints are reproduced. We are 95\% confident that the cooperati
 The recovered SD 60 thousand COP describes individual population values; SE 5 thousand COP describes the sampling spread of their mean.
 \textbf{Practical conclusion.} Prioritize Report 3: its observed average is 430 versus 415 thousand COP, and its population spread is 80 versus 60 thousand COP. It has the higher observed center and greater individual variability; these intervals do not prove an ordering of population means or rank every courier's earnings.
 \endgroup
+
+% BEGIN procedure summary sol:c4-1-c
+\Needspace{144mm}
+\par\noindent\textbf{Actual-value summary: recover $\bar x,\sigma$}
+All response quantities are in thousand COP per courier; $n$ counts couriers. Each lane is one independent report, with its own knowns and unknowns.
+\Needspace{126mm}
+\par\noindent\textbf{Actual-value summary: recover $\bar x,\sigma$: panel 1 of 2 --- continues with each lane\textquotesingle s recovered record}
+\begin{PracticeProcedure}[mode=compact,lane height=44mm,heading height=18mm]{c4-recover-sd-start}{2}
+  \PPCell{known}{1}{\textbf{Report 3}\\$\HLIntervalBounds{L}=\HLIntervalBounds{416.84}$\\$\HLIntervalBounds{U}=\HLIntervalBounds{443.16}$\\$\HLConfidence{C}=\HLConfidence{0.90}$, $\HLCriticalValue{z^*}=\HLCriticalValue{1.645}$\\$\HLObservationCount{n}=\HLObservationCount{100}$\\Unknown: $\bar x,\sigma$}
+  \PPCell{center}{1}{$L+U=860$\\$\HLSampleMean{\bar x}=\frac{860}{2}=\HLSampleMean{430}$\\$U-L=26.32$\\$\HLMarginOfError{E}=\frac{26.32}{2}=\HLMarginOfError{13.16}$}
+  \PPCell{recover}{1}{$\sigma=\frac{E\sqrt n}{z^*}$\\$=\frac{\HLMarginOfError{13.16}\sqrt{\HLObservationCount{100}}}{\HLCriticalValue{1.645}}$\\$=\HLPopulationSD{80}$\\Population SD, not SE}
+  \PPConnect[shorten <=3mm,shorten >=3mm]{known-1}{center-1}{}
+  \PPConnect[shorten <=3mm,shorten >=3mm]{center-1}{recover-1}{}
+  \PPCell{known}{2}{\textbf{Report 4}\\$\HLIntervalBounds{L}=\HLIntervalBounds{405.2}$\\$\HLIntervalBounds{U}=\HLIntervalBounds{424.8}$\\$\HLConfidence{C}=\HLConfidence{0.95}$, $\HLCriticalValue{z^*}=\HLCriticalValue{1.96}$\\$\HLObservationCount{n}=\HLObservationCount{144}$\\Unknown: $\bar x,\sigma$}
+  \PPCell{center}{2}{$L+U=830$\\$\HLSampleMean{\bar x}=\frac{830}{2}=\HLSampleMean{415}$\\$U-L=19.6$\\$\HLMarginOfError{E}=\frac{19.6}{2}=\HLMarginOfError{9.8}$}
+  \PPCell{recover}{2}{$\sigma=\frac{E\sqrt n}{z^*}$\\$=\frac{\HLMarginOfError{9.8}\sqrt{\HLObservationCount{144}}}{\HLCriticalValue{1.96}}$\\$=\HLPopulationSD{60}$\\Population SD, not SE}
+  \PPConnect[shorten <=3mm,shorten >=3mm]{known-2}{center-2}{}
+  \PPConnect[shorten <=3mm,shorten >=3mm]{center-2}{recover-2}{}
+\end{PracticeProcedure}
+\par\noindent\begin{minipage}{\linewidth}
+\Needspace{108mm}
+\par\noindent\textbf{Actual-value summary: recover $\bar x,\sigma$: panel 2 of 2 --- continues from each lane\textquotesingle s $\bar x,n,\sigma$}
+\begin{PracticeProcedure}[mode=compact,lane height=35mm,heading height=18mm]{c4-inverse-end}{2}
+  \PPCell{rebuild}{1}{\textbf{Report 3}\\$\HLStandardError{\mathrm{SE}}=\frac{\HLPopulationSD{80}}{\sqrt{\HLObservationCount{100}}}=\HLStandardError{8}$\\$\HLMarginOfError{E}=\HLCriticalValue{1.645}(\HLStandardError{8})=\HLMarginOfError{13.16}$\\$L=430-13.16=\HLIntervalBounds{416.84}$\\$U=430+13.16=\HLIntervalBounds{443.16}$}
+  \PPCell{decision}{1}{$\bar x=430>415$ and $\sigma=80>60$: prioritize Report 3.\\Both endpoints reproduced at $C=0.90$.}
+  \PPConnect[shorten <=3mm,shorten >=3mm]{rebuild-1}{decision-1}{}
+  \PPCell{rebuild}{2}{\textbf{Report 4}\\$\HLStandardError{\mathrm{SE}}=\frac{\HLPopulationSD{60}}{\sqrt{\HLObservationCount{144}}}=\HLStandardError{5}$\\$\HLMarginOfError{E}=\HLCriticalValue{1.96}(\HLStandardError{5})=\HLMarginOfError{9.8}$\\$L=415-9.8=\HLIntervalBounds{405.2}$\\$U=415+9.8=\HLIntervalBounds{424.8}$}
+  \PPCell{decision}{2}{$\bar x=415$, $\sigma=60$: lower center and individual spread.\\Both endpoints reproduced at $C=0.95$.}
+  \PPConnect[shorten <=3mm,shorten >=3mm]{rebuild-2}{decision-2}{}
+\end{PracticeProcedure}
+Compare centers and individual variability only after each independent recovery. The intervals do not prove an ordering of population means or individual values.
+% END procedure summary sol:c4-1-c
+\par\addvspace{5mm}% Clearance above the upward-offset navigation.
 \secInicio[prob:c4-1][sec:general-worked]
+\end{minipage}\par
 \clearpage
 \subsection{Warehouse charges: budgeting and evidence review}\label{prob:c4-2}
 The importer uses quarterly pallet handling reports to plan its cost research and review warehouse charges. Each report describes its own group; analyze it separately.
@@ -377,7 +783,65 @@ $\HLObservationCount{144}$&$\HLConfidence{99\%}$&$\HLCriticalValue{2.576}$&$\HLM
 At each row's stated confidence level, the bounds estimate the importer's mean quarterly charge, not a range of individual values. With the observed mean and population spread fixed, increasing $n$ from 36 to 144 halves width: $\sqrt{36/144}=1/2$. Raising confidence from 95\% to 99\% increases width by $z_2^*/z_1^*=2.576/1.96\approx 1.3143$ at either count.
 \textbf{Practical conclusion.} Choose the audit budget for 144 pallets: widths of 3.92 and 5.152 USD per pallet meet the 6-USD limit at both levels. The 36-pallet widths, 7.84 and 10.304 USD, fail both. The larger audit retains the requested precision at 99\% confidence.
 \endgroup
+
+% BEGIN procedure summary sol:c4-2-a
+\Needspace{122mm}
+\par\noindent\textbf{Actual-value summary: forward construction}
+See the \hyperref[diag:intro-forward]{introduction} and \hyperref[diag:symbolic-families]{symbolic procedure}. All response quantities are in USD per pallet.
+\Needspace{104mm}
+\par\noindent\textbf{Forward cases for $n=36$: panel 1 of 2 --- continues with the same $\bar x,E$ in each lane}
+\begin{PracticeProcedure}[mode=compact,lane height=33mm,heading height=18mm]{c4-forward-start}{2}
+  \PPCell{known}{1}{$\HLSampleMean{\bar x}=\HLSampleMean{74}$\\$\HLPopulationSD{\sigma}=\HLPopulationSD{12}$\\$\HLObservationCount{n}=\HLObservationCount{36}$\\$\HLConfidence{C}=\HLConfidence{0.95}$}
+  \PPCell{cutoff}{1}{$\alpha=1-0.95=0.05$\\$\HLConfidence{C}=\HLConfidence{0.95}$\\$\HLCriticalValue{z^*}=\HLCriticalValue{1.96}$\\Stated construction cutoff}
+  \PPCell{uncertainty}{1}{$\HLStandardError{\mathrm{SE}}=\frac{\HLPopulationSD{12}}{\sqrt{\HLObservationCount{36}}}=\HLStandardError{2}$\\$\HLMarginOfError{E}=\HLCriticalValue{1.96}(\HLStandardError{2})$\\$=\HLMarginOfError{3.92}$}
+  \PPConnect[shorten <=3mm,shorten >=3mm]{known-1}{cutoff-1}{}
+  \PPConnect[shorten <=3mm,shorten >=3mm]{cutoff-1}{uncertainty-1}{}
+  \PPCell{known}{2}{$\HLSampleMean{\bar x}=\HLSampleMean{74}$\\$\HLPopulationSD{\sigma}=\HLPopulationSD{12}$\\$\HLObservationCount{n}=\HLObservationCount{36}$\\$\HLConfidence{C}=\HLConfidence{0.99}$}
+  \PPCell{cutoff}{2}{$\alpha=1-0.99=0.01$\\$\HLConfidence{C}=\HLConfidence{0.99}$\\$\HLCriticalValue{z^*}=\HLCriticalValue{2.576}$\\Stated construction cutoff}
+  \PPCell{uncertainty}{2}{$\HLStandardError{\mathrm{SE}}=\frac{\HLPopulationSD{12}}{\sqrt{\HLObservationCount{36}}}=\HLStandardError{2}$\\$\HLMarginOfError{E}=\HLCriticalValue{2.576}(\HLStandardError{2})$\\$=\HLMarginOfError{5.152}$}
+  \PPConnect[shorten <=3mm,shorten >=3mm]{known-2}{cutoff-2}{}
+  \PPConnect[shorten <=3mm,shorten >=3mm]{cutoff-2}{uncertainty-2}{}
+\end{PracticeProcedure}
+\Needspace{102mm}
+\par\noindent\textbf{Forward cases for $n=36$: panel 2 of 2 --- continues from the same $\bar x,E$ in each lane}
+\begin{PracticeProcedure}[mode=compact,lane height=32mm,heading height=18mm]{c4-forward-end}{2}
+  \PPCell{bounds}{1}{$C=0.95$\\$L=74-3.92=\HLIntervalBounds{70.08}$\\$U=74+3.92=\HLIntervalBounds{77.92}$\\$W=2(3.92)=7.84$}
+  \PPCell{decision}{1}{$7.84>6$\\Fails the width requirement.\\Check: midpoint $=74$.\\At $C=0.95$, bounds estimate $\mu$, not individuals.}
+  \PPConnect[shorten <=3mm,shorten >=3mm]{bounds-1}{decision-1}{}
+  \PPCell{bounds}{2}{$C=0.99$\\$L=74-5.152=\HLIntervalBounds{68.848}$\\$U=74+5.152=\HLIntervalBounds{79.152}$\\$W=2(5.152)=10.304$}
+  \PPCell{decision}{2}{$10.304>6$\\Fails the width requirement.\\Check: midpoint $=74$.\\At $C=0.99$, bounds estimate $\mu$, not individuals.}
+  \PPConnect[shorten <=3mm,shorten >=3mm]{bounds-2}{decision-2}{}
+\end{PracticeProcedure}
+\Needspace{104mm}
+\par\noindent\textbf{Forward cases for $n=144$: panel 1 of 2 --- continues with the same $\bar x,E$ in each lane}
+\begin{PracticeProcedure}[mode=compact,lane height=33mm,heading height=18mm]{c4-forward-start}{2}
+  \PPCell{known}{1}{$\HLSampleMean{\bar x}=\HLSampleMean{74}$\\$\HLPopulationSD{\sigma}=\HLPopulationSD{12}$\\$\HLObservationCount{n}=\HLObservationCount{144}$\\$\HLConfidence{C}=\HLConfidence{0.95}$}
+  \PPCell{cutoff}{1}{$\alpha=1-0.95=0.05$\\$\HLConfidence{C}=\HLConfidence{0.95}$\\$\HLCriticalValue{z^*}=\HLCriticalValue{1.96}$\\Stated construction cutoff}
+  \PPCell{uncertainty}{1}{$\HLStandardError{\mathrm{SE}}=\frac{\HLPopulationSD{12}}{\sqrt{\HLObservationCount{144}}}=\HLStandardError{1}$\\$\HLMarginOfError{E}=\HLCriticalValue{1.96}(\HLStandardError{1})$\\$=\HLMarginOfError{1.96}$}
+  \PPConnect[shorten <=3mm,shorten >=3mm]{known-1}{cutoff-1}{}
+  \PPConnect[shorten <=3mm,shorten >=3mm]{cutoff-1}{uncertainty-1}{}
+  \PPCell{known}{2}{$\HLSampleMean{\bar x}=\HLSampleMean{74}$\\$\HLPopulationSD{\sigma}=\HLPopulationSD{12}$\\$\HLObservationCount{n}=\HLObservationCount{144}$\\$\HLConfidence{C}=\HLConfidence{0.99}$}
+  \PPCell{cutoff}{2}{$\alpha=1-0.99=0.01$\\$\HLConfidence{C}=\HLConfidence{0.99}$\\$\HLCriticalValue{z^*}=\HLCriticalValue{2.576}$\\Stated construction cutoff}
+  \PPCell{uncertainty}{2}{$\HLStandardError{\mathrm{SE}}=\frac{\HLPopulationSD{12}}{\sqrt{\HLObservationCount{144}}}=\HLStandardError{1}$\\$\HLMarginOfError{E}=\HLCriticalValue{2.576}(\HLStandardError{1})$\\$=\HLMarginOfError{2.576}$}
+  \PPConnect[shorten <=3mm,shorten >=3mm]{known-2}{cutoff-2}{}
+  \PPConnect[shorten <=3mm,shorten >=3mm]{cutoff-2}{uncertainty-2}{}
+\end{PracticeProcedure}
+\par\noindent\begin{minipage}{\linewidth}
+\Needspace{102mm}
+\par\noindent\textbf{Forward cases for $n=144$: panel 2 of 2 --- continues from the same $\bar x,E$ in each lane}
+\begin{PracticeProcedure}[mode=compact,lane height=32mm,heading height=18mm]{c4-forward-end}{2}
+  \PPCell{bounds}{1}{$C=0.95$\\$L=74-1.96=\HLIntervalBounds{72.04}$\\$U=74+1.96=\HLIntervalBounds{75.96}$\\$W=2(1.96)=3.92$}
+  \PPCell{decision}{1}{$3.92\leq 6$\\Meets the width requirement.\\Check: midpoint $=74$.\\At $C=0.95$, bounds estimate $\mu$, not individuals.}
+  \PPConnect[shorten <=3mm,shorten >=3mm]{bounds-1}{decision-1}{}
+  \PPCell{bounds}{2}{$C=0.99$\\$L=74-2.576=\HLIntervalBounds{71.424}$\\$U=74+2.576=\HLIntervalBounds{76.576}$\\$W=2(2.576)=5.152$}
+  \PPCell{decision}{2}{$5.152\leq 6$\\Meets the width requirement.\\Check: midpoint $=74$.\\At $C=0.99$, bounds estimate $\mu$, not individuals.}
+  \PPConnect[shorten <=3mm,shorten >=3mm]{bounds-2}{decision-2}{}
+\end{PracticeProcedure}
+Choose 144 pallets: both widths meet the limit of 6 USD per pallet.
+% END procedure summary sol:c4-2-a
+\par\addvspace{5mm}% Clearance above the upward-offset navigation.
 \secInicio[prob:c4-2][sec:general-worked]
+\end{minipage}\par
 \clearpage
 \subsubsection*{C4 -- Stage 2: recover $n$ and $\bar x$}\label{sol:c4-2-b}
 \textbf{Problem statement with concept highlights.}
@@ -421,7 +885,41 @@ The response units cancel in the ratio. Thus $\bar x=78$ USD per pallet and $n=1
 Both supplied endpoints are reproduced. We are 90\% confident that the mean quarterly handling charge across the importer's pallets is between 75.5325 and 80.4675 USD per pallet.
 For the effect of rounded endpoints on historical $n$, see \hyperref[prob:c4-advanced-2]{Advanced Problem 4.2}.
 \textbf{Practical conclusion.} Only Report 2 qualifies for the supplier review: its 100 pallets and observed average of 78 USD per pallet satisfy both requirements. Report 1 has 36 pallets and an observed average of 74 USD and satisfies neither. The eligibility rule concerns the observed evidence, not a proven population mean above 76 USD.
+
+% BEGIN procedure summary sol:c4-2-b
+\Needspace{144mm}
+\par\noindent\textbf{Actual-value summary: recover $\bar x,n$}
+All response quantities are in USD per pallet; $n$ counts pallets. Each lane is one independent report, with its own knowns and unknowns.
+\Needspace{126mm}
+\par\noindent\textbf{Actual-value summary: recover $\bar x,n$: panel 1 of 2 --- continues with each lane\textquotesingle s recovered record}
+\begin{PracticeProcedure}[mode=compact,lane height=44mm,heading height=18mm]{c4-recover-n-start}{2}
+  \PPCell{known}{1}{\textbf{Report 1}\\$\HLIntervalBounds{L}=\HLIntervalBounds{68.848}$\\$\HLIntervalBounds{U}=\HLIntervalBounds{79.152}$\\$\HLConfidence{C}=\HLConfidence{0.99}$, $\HLCriticalValue{z^*}=\HLCriticalValue{2.576}$\\$\HLPopulationSD{\sigma}=\HLPopulationSD{12}$\\Unknown: $\bar x,n$}
+  \PPCell{center}{1}{$L+U=148$\\$\HLSampleMean{\bar x}=\frac{148}{2}=\HLSampleMean{74}$\\$U-L=10.304$\\$\HLMarginOfError{E}=\frac{10.304}{2}=\HLMarginOfError{5.152}$}
+  \PPCell{recover}{1}{$n=\left(\frac{z^*\sigma}{E}\right)^2$\\$=\left(\frac{\HLCriticalValue{2.576}\cdot\HLPopulationSD{12}}{\HLMarginOfError{5.152}}\right)^2$\\$=6^2=\HLObservationCount{36}$\\pallets; exact integer}
+  \PPConnect[shorten <=3mm,shorten >=3mm]{known-1}{center-1}{}
+  \PPConnect[shorten <=3mm,shorten >=3mm]{center-1}{recover-1}{}
+  \PPCell{known}{2}{\textbf{Report 2}\\$\HLIntervalBounds{L}=\HLIntervalBounds{75.5325}$\\$\HLIntervalBounds{U}=\HLIntervalBounds{80.4675}$\\$\HLConfidence{C}=\HLConfidence{0.90}$, $\HLCriticalValue{z^*}=\HLCriticalValue{1.645}$\\$\HLPopulationSD{\sigma}=\HLPopulationSD{15}$\\Unknown: $\bar x,n$}
+  \PPCell{center}{2}{$L+U=156$\\$\HLSampleMean{\bar x}=\frac{156}{2}=\HLSampleMean{78}$\\$U-L=4.935$\\$\HLMarginOfError{E}=\frac{4.935}{2}=\HLMarginOfError{2.4675}$}
+  \PPCell{recover}{2}{$n=\left(\frac{z^*\sigma}{E}\right)^2$\\$=\left(\frac{\HLCriticalValue{1.645}\cdot\HLPopulationSD{15}}{\HLMarginOfError{2.4675}}\right)^2$\\$=10^2=\HLObservationCount{100}$\\pallets; exact integer}
+  \PPConnect[shorten <=3mm,shorten >=3mm]{known-2}{center-2}{}
+  \PPConnect[shorten <=3mm,shorten >=3mm]{center-2}{recover-2}{}
+\end{PracticeProcedure}
+\par\noindent\begin{minipage}{\linewidth}
+\Needspace{108mm}
+\par\noindent\textbf{Actual-value summary: recover $\bar x,n$: panel 2 of 2 --- continues from each lane\textquotesingle s $\bar x,n,\sigma$}
+\begin{PracticeProcedure}[mode=compact,lane height=35mm,heading height=18mm]{c4-inverse-end}{2}
+  \PPCell{rebuild}{1}{\textbf{Report 1}\\$\HLStandardError{\mathrm{SE}}=\frac{\HLPopulationSD{12}}{\sqrt{\HLObservationCount{36}}}=\HLStandardError{2}$\\$\HLMarginOfError{E}=\HLCriticalValue{2.576}(\HLStandardError{2})=\HLMarginOfError{5.152}$\\$L=74-5.152=\HLIntervalBounds{68.848}$\\$U=74+5.152=\HLIntervalBounds{79.152}$}
+  \PPCell{decision}{1}{$36<64$ and $74<76$: fails both supplier-review requirements.\\Both endpoints reproduced at $C=0.99$.}
+  \PPConnect[shorten <=3mm,shorten >=3mm]{rebuild-1}{decision-1}{}
+  \PPCell{rebuild}{2}{\textbf{Report 2}\\$\HLStandardError{\mathrm{SE}}=\frac{\HLPopulationSD{15}}{\sqrt{\HLObservationCount{100}}}=\HLStandardError{1.5}$\\$\HLMarginOfError{E}=\HLCriticalValue{1.645}(\HLStandardError{1.5})=\HLMarginOfError{2.4675}$\\$L=78-2.4675=\HLIntervalBounds{75.5325}$\\$U=78+2.4675=\HLIntervalBounds{80.4675}$}
+  \PPCell{decision}{2}{$100\geq64$ and $78\geq76$: qualifies for the supplier review.\\Both endpoints reproduced at $C=0.90$.}
+  \PPConnect[shorten <=3mm,shorten >=3mm]{rebuild-2}{decision-2}{}
+\end{PracticeProcedure}
+Eligibility concerns the observed evidence; it does not prove that $\mu$ exceeds the reporting threshold.
+% END procedure summary sol:c4-2-b
+\par\addvspace{5mm}% Clearance above the upward-offset navigation.
 \secInicio[prob:c4-2][sec:general-worked]
+\end{minipage}\par
 \clearpage
 \subsubsection*{C4 -- Stage 3: recover $\bar x$ and $\sigma$}\label{sol:c4-2-c}
 \textbf{Problem statement with concept highlights.}
@@ -473,7 +971,41 @@ Both supplied endpoints are reproduced. We are 99\% confident that the mean quar
 The recovered SD 18 USD per pallet describes individual population values; SE 1.5 USD per pallet describes the sampling spread of their mean.
 \textbf{Practical conclusion.} Prioritize Report 4: its observed average is 80 versus 72 USD per pallet, and its population spread is 18 versus 12 USD. It has the higher observed center and greater individual variability; these intervals do not prove an ordering of population means or rank every pallet charge.
 \endgroup
+
+% BEGIN procedure summary sol:c4-2-c
+\Needspace{144mm}
+\par\noindent\textbf{Actual-value summary: recover $\bar x,\sigma$}
+All response quantities are in USD per pallet; $n$ counts pallets. Each lane is one independent report, with its own knowns and unknowns.
+\Needspace{126mm}
+\par\noindent\textbf{Actual-value summary: recover $\bar x,\sigma$: panel 1 of 2 --- continues with each lane\textquotesingle s recovered record}
+\begin{PracticeProcedure}[mode=compact,lane height=44mm,heading height=18mm]{c4-recover-sd-start}{2}
+  \PPCell{known}{1}{\textbf{Report 3}\\$\HLIntervalBounds{L}=\HLIntervalBounds{69.06}$\\$\HLIntervalBounds{U}=\HLIntervalBounds{74.94}$\\$\HLConfidence{C}=\HLConfidence{0.95}$, $\HLCriticalValue{z^*}=\HLCriticalValue{1.96}$\\$\HLObservationCount{n}=\HLObservationCount{64}$\\Unknown: $\bar x,\sigma$}
+  \PPCell{center}{1}{$L+U=144$\\$\HLSampleMean{\bar x}=\frac{144}{2}=\HLSampleMean{72}$\\$U-L=5.88$\\$\HLMarginOfError{E}=\frac{5.88}{2}=\HLMarginOfError{2.94}$}
+  \PPCell{recover}{1}{$\sigma=\frac{E\sqrt n}{z^*}$\\$=\frac{\HLMarginOfError{2.94}\sqrt{\HLObservationCount{64}}}{\HLCriticalValue{1.96}}$\\$=\HLPopulationSD{12}$\\Population SD, not SE}
+  \PPConnect[shorten <=3mm,shorten >=3mm]{known-1}{center-1}{}
+  \PPConnect[shorten <=3mm,shorten >=3mm]{center-1}{recover-1}{}
+  \PPCell{known}{2}{\textbf{Report 4}\\$\HLIntervalBounds{L}=\HLIntervalBounds{76.136}$\\$\HLIntervalBounds{U}=\HLIntervalBounds{83.864}$\\$\HLConfidence{C}=\HLConfidence{0.99}$, $\HLCriticalValue{z^*}=\HLCriticalValue{2.576}$\\$\HLObservationCount{n}=\HLObservationCount{144}$\\Unknown: $\bar x,\sigma$}
+  \PPCell{center}{2}{$L+U=160$\\$\HLSampleMean{\bar x}=\frac{160}{2}=\HLSampleMean{80}$\\$U-L=7.728$\\$\HLMarginOfError{E}=\frac{7.728}{2}=\HLMarginOfError{3.864}$}
+  \PPCell{recover}{2}{$\sigma=\frac{E\sqrt n}{z^*}$\\$=\frac{\HLMarginOfError{3.864}\sqrt{\HLObservationCount{144}}}{\HLCriticalValue{2.576}}$\\$=\HLPopulationSD{18}$\\Population SD, not SE}
+  \PPConnect[shorten <=3mm,shorten >=3mm]{known-2}{center-2}{}
+  \PPConnect[shorten <=3mm,shorten >=3mm]{center-2}{recover-2}{}
+\end{PracticeProcedure}
+\par\noindent\begin{minipage}{\linewidth}
+\Needspace{108mm}
+\par\noindent\textbf{Actual-value summary: recover $\bar x,\sigma$: panel 2 of 2 --- continues from each lane\textquotesingle s $\bar x,n,\sigma$}
+\begin{PracticeProcedure}[mode=compact,lane height=35mm,heading height=18mm]{c4-inverse-end}{2}
+  \PPCell{rebuild}{1}{\textbf{Report 3}\\$\HLStandardError{\mathrm{SE}}=\frac{\HLPopulationSD{12}}{\sqrt{\HLObservationCount{64}}}=\HLStandardError{1.5}$\\$\HLMarginOfError{E}=\HLCriticalValue{1.96}(\HLStandardError{1.5})=\HLMarginOfError{2.94}$\\$L=72-2.94=\HLIntervalBounds{69.06}$\\$U=72+2.94=\HLIntervalBounds{74.94}$}
+  \PPCell{decision}{1}{$\bar x=72$, $\sigma=12$: lower center and individual spread.\\Both endpoints reproduced at $C=0.95$.}
+  \PPConnect[shorten <=3mm,shorten >=3mm]{rebuild-1}{decision-1}{}
+  \PPCell{rebuild}{2}{\textbf{Report 4}\\$\HLStandardError{\mathrm{SE}}=\frac{\HLPopulationSD{18}}{\sqrt{\HLObservationCount{144}}}=\HLStandardError{1.5}$\\$\HLMarginOfError{E}=\HLCriticalValue{2.576}(\HLStandardError{1.5})=\HLMarginOfError{3.864}$\\$L=80-3.864=\HLIntervalBounds{76.136}$\\$U=80+3.864=\HLIntervalBounds{83.864}$}
+  \PPCell{decision}{2}{$\bar x=80>72$ and $\sigma=18>12$: prioritize Report 4.\\Both endpoints reproduced at $C=0.99$.}
+  \PPConnect[shorten <=3mm,shorten >=3mm]{rebuild-2}{decision-2}{}
+\end{PracticeProcedure}
+Compare centers and individual variability only after each independent recovery. The intervals do not prove an ordering of population means or individual values.
+% END procedure summary sol:c4-2-c
+\par\addvspace{5mm}% Clearance above the upward-offset navigation.
 \secInicio[prob:c4-2][sec:general-worked]
+\end{minipage}\par
 \clearpage
 \subsection{Freight charges: precision budgets and cost reporting}\label{prob:c4-3}
 The freight insurer uses shipment processing reports to allocate research funds and review operating charges. Each report describes its own group; analyze it separately.
@@ -543,7 +1075,65 @@ $\HLObservationCount{324}$&$\HLConfidence{95\%}$&$\HLCriticalValue{1.96}$&$\HLMa
 At each row's stated confidence level, the bounds estimate the insurer's mean processing charge, not a range of individual values. With the observed mean and population spread fixed, increasing $n$ from 81 to 324 halves width: $\sqrt{81/324}=1/2$. Raising confidence from 90\% to 95\% increases width by $z_2^*/z_1^*=1.96/1.645\approx 1.1915$ at either count.
 \textbf{Practical conclusion.} Choose the budget for 324 shipments: widths of 4.935 and 5.88 USD per shipment meet the 6-USD limit at both levels. The 81-shipment widths, 9.87 and 11.76 USD, fail both. The larger budget meets the precision requirement even at 95\% confidence.
 \endgroup
+
+% BEGIN procedure summary sol:c4-3-a
+\Needspace{122mm}
+\par\noindent\textbf{Actual-value summary: forward construction}
+See the \hyperref[diag:intro-forward]{introduction} and \hyperref[diag:symbolic-families]{symbolic procedure}. All response quantities are in USD per shipment.
+\Needspace{104mm}
+\par\noindent\textbf{Forward cases for $n=81$: panel 1 of 2 --- continues with the same $\bar x,E$ in each lane}
+\begin{PracticeProcedure}[mode=compact,lane height=33mm,heading height=18mm]{c4-forward-start}{2}
+  \PPCell{known}{1}{$\HLSampleMean{\bar x}=\HLSampleMean{120}$\\$\HLPopulationSD{\sigma}=\HLPopulationSD{27}$\\$\HLObservationCount{n}=\HLObservationCount{81}$\\$\HLConfidence{C}=\HLConfidence{0.90}$}
+  \PPCell{cutoff}{1}{$\alpha=1-0.90=0.1$\\$\HLConfidence{C}=\HLConfidence{0.90}$\\$\HLCriticalValue{z^*}=\HLCriticalValue{1.645}$\\Stated construction cutoff}
+  \PPCell{uncertainty}{1}{$\HLStandardError{\mathrm{SE}}=\frac{\HLPopulationSD{27}}{\sqrt{\HLObservationCount{81}}}=\HLStandardError{3}$\\$\HLMarginOfError{E}=\HLCriticalValue{1.645}(\HLStandardError{3})$\\$=\HLMarginOfError{4.935}$}
+  \PPConnect[shorten <=3mm,shorten >=3mm]{known-1}{cutoff-1}{}
+  \PPConnect[shorten <=3mm,shorten >=3mm]{cutoff-1}{uncertainty-1}{}
+  \PPCell{known}{2}{$\HLSampleMean{\bar x}=\HLSampleMean{120}$\\$\HLPopulationSD{\sigma}=\HLPopulationSD{27}$\\$\HLObservationCount{n}=\HLObservationCount{81}$\\$\HLConfidence{C}=\HLConfidence{0.95}$}
+  \PPCell{cutoff}{2}{$\alpha=1-0.95=0.05$\\$\HLConfidence{C}=\HLConfidence{0.95}$\\$\HLCriticalValue{z^*}=\HLCriticalValue{1.96}$\\Stated construction cutoff}
+  \PPCell{uncertainty}{2}{$\HLStandardError{\mathrm{SE}}=\frac{\HLPopulationSD{27}}{\sqrt{\HLObservationCount{81}}}=\HLStandardError{3}$\\$\HLMarginOfError{E}=\HLCriticalValue{1.96}(\HLStandardError{3})$\\$=\HLMarginOfError{5.88}$}
+  \PPConnect[shorten <=3mm,shorten >=3mm]{known-2}{cutoff-2}{}
+  \PPConnect[shorten <=3mm,shorten >=3mm]{cutoff-2}{uncertainty-2}{}
+\end{PracticeProcedure}
+\Needspace{102mm}
+\par\noindent\textbf{Forward cases for $n=81$: panel 2 of 2 --- continues from the same $\bar x,E$ in each lane}
+\begin{PracticeProcedure}[mode=compact,lane height=32mm,heading height=18mm]{c4-forward-end}{2}
+  \PPCell{bounds}{1}{$C=0.90$\\$L=120-4.935=\HLIntervalBounds{115.065}$\\$U=120+4.935=\HLIntervalBounds{124.935}$\\$W=2(4.935)=9.87$}
+  \PPCell{decision}{1}{$9.87>6$\\Fails the width requirement.\\Check: midpoint $=120$.\\At $C=0.90$, bounds estimate $\mu$, not individuals.}
+  \PPConnect[shorten <=3mm,shorten >=3mm]{bounds-1}{decision-1}{}
+  \PPCell{bounds}{2}{$C=0.95$\\$L=120-5.88=\HLIntervalBounds{114.12}$\\$U=120+5.88=\HLIntervalBounds{125.88}$\\$W=2(5.88)=11.76$}
+  \PPCell{decision}{2}{$11.76>6$\\Fails the width requirement.\\Check: midpoint $=120$.\\At $C=0.95$, bounds estimate $\mu$, not individuals.}
+  \PPConnect[shorten <=3mm,shorten >=3mm]{bounds-2}{decision-2}{}
+\end{PracticeProcedure}
+\Needspace{104mm}
+\par\noindent\textbf{Forward cases for $n=324$: panel 1 of 2 --- continues with the same $\bar x,E$ in each lane}
+\begin{PracticeProcedure}[mode=compact,lane height=33mm,heading height=18mm]{c4-forward-start}{2}
+  \PPCell{known}{1}{$\HLSampleMean{\bar x}=\HLSampleMean{120}$\\$\HLPopulationSD{\sigma}=\HLPopulationSD{27}$\\$\HLObservationCount{n}=\HLObservationCount{324}$\\$\HLConfidence{C}=\HLConfidence{0.90}$}
+  \PPCell{cutoff}{1}{$\alpha=1-0.90=0.1$\\$\HLConfidence{C}=\HLConfidence{0.90}$\\$\HLCriticalValue{z^*}=\HLCriticalValue{1.645}$\\Stated construction cutoff}
+  \PPCell{uncertainty}{1}{$\HLStandardError{\mathrm{SE}}=\frac{\HLPopulationSD{27}}{\sqrt{\HLObservationCount{324}}}=\HLStandardError{1.5}$\\$\HLMarginOfError{E}=\HLCriticalValue{1.645}(\HLStandardError{1.5})$\\$=\HLMarginOfError{2.4675}$}
+  \PPConnect[shorten <=3mm,shorten >=3mm]{known-1}{cutoff-1}{}
+  \PPConnect[shorten <=3mm,shorten >=3mm]{cutoff-1}{uncertainty-1}{}
+  \PPCell{known}{2}{$\HLSampleMean{\bar x}=\HLSampleMean{120}$\\$\HLPopulationSD{\sigma}=\HLPopulationSD{27}$\\$\HLObservationCount{n}=\HLObservationCount{324}$\\$\HLConfidence{C}=\HLConfidence{0.95}$}
+  \PPCell{cutoff}{2}{$\alpha=1-0.95=0.05$\\$\HLConfidence{C}=\HLConfidence{0.95}$\\$\HLCriticalValue{z^*}=\HLCriticalValue{1.96}$\\Stated construction cutoff}
+  \PPCell{uncertainty}{2}{$\HLStandardError{\mathrm{SE}}=\frac{\HLPopulationSD{27}}{\sqrt{\HLObservationCount{324}}}=\HLStandardError{1.5}$\\$\HLMarginOfError{E}=\HLCriticalValue{1.96}(\HLStandardError{1.5})$\\$=\HLMarginOfError{2.94}$}
+  \PPConnect[shorten <=3mm,shorten >=3mm]{known-2}{cutoff-2}{}
+  \PPConnect[shorten <=3mm,shorten >=3mm]{cutoff-2}{uncertainty-2}{}
+\end{PracticeProcedure}
+\par\noindent\begin{minipage}{\linewidth}
+\Needspace{102mm}
+\par\noindent\textbf{Forward cases for $n=324$: panel 2 of 2 --- continues from the same $\bar x,E$ in each lane}
+\begin{PracticeProcedure}[mode=compact,lane height=32mm,heading height=18mm]{c4-forward-end}{2}
+  \PPCell{bounds}{1}{$C=0.90$\\$L=120-2.4675=\HLIntervalBounds{117.5325}$\\$U=120+2.4675=\HLIntervalBounds{122.4675}$\\$W=2(2.4675)=4.935$}
+  \PPCell{decision}{1}{$4.935\leq 6$\\Meets the width requirement.\\Check: midpoint $=120$.\\At $C=0.90$, bounds estimate $\mu$, not individuals.}
+  \PPConnect[shorten <=3mm,shorten >=3mm]{bounds-1}{decision-1}{}
+  \PPCell{bounds}{2}{$C=0.95$\\$L=120-2.94=\HLIntervalBounds{117.06}$\\$U=120+2.94=\HLIntervalBounds{122.94}$\\$W=2(2.94)=5.88$}
+  \PPCell{decision}{2}{$5.88\leq 6$\\Meets the width requirement.\\Check: midpoint $=120$.\\At $C=0.95$, bounds estimate $\mu$, not individuals.}
+  \PPConnect[shorten <=3mm,shorten >=3mm]{bounds-2}{decision-2}{}
+\end{PracticeProcedure}
+Choose 324 shipments: both widths meet the limit of 6 USD per shipment.
+% END procedure summary sol:c4-3-a
+\par\addvspace{5mm}% Clearance above the upward-offset navigation.
 \secInicio[prob:c4-3][sec:general-worked]
+\end{minipage}\par
 \clearpage
 \subsubsection*{C4 -- Stage 2: recover $n$ and $\bar x$}\label{sol:c4-3-b}
 \textbf{Problem statement with concept highlights.}
@@ -587,7 +1177,41 @@ The response units cancel in the ratio. Thus $\bar x=126$ USD per shipment and $
 Both supplied endpoints are reproduced. We are 95\% confident that the mean processing charge across the insurer's shipments is between 121.1 and 130.9 USD per shipment.
 For the effect of rounded endpoints on historical $n$, see \hyperref[prob:c4-advanced-2]{Advanced Problem 4.2}.
 \textbf{Practical conclusion.} Only Report 2 qualifies for the high-cost briefing: 144 shipments and an observed average of 126 USD per shipment meet both requirements. Report 1 gives 81 shipments and an observed average of 120 USD and meets neither. This reporting rule does not prove that the population mean exceeds 125 USD.
+
+% BEGIN procedure summary sol:c4-3-b
+\Needspace{144mm}
+\par\noindent\textbf{Actual-value summary: recover $\bar x,n$}
+All response quantities are in USD per shipment; $n$ counts shipments. Each lane is one independent report, with its own knowns and unknowns.
+\Needspace{126mm}
+\par\noindent\textbf{Actual-value summary: recover $\bar x,n$: panel 1 of 2 --- continues with each lane\textquotesingle s recovered record}
+\begin{PracticeProcedure}[mode=compact,lane height=44mm,heading height=18mm]{c4-recover-n-start}{2}
+  \PPCell{known}{1}{\textbf{Report 1}\\$\HLIntervalBounds{L}=\HLIntervalBounds{115.065}$\\$\HLIntervalBounds{U}=\HLIntervalBounds{124.935}$\\$\HLConfidence{C}=\HLConfidence{0.90}$, $\HLCriticalValue{z^*}=\HLCriticalValue{1.645}$\\$\HLPopulationSD{\sigma}=\HLPopulationSD{27}$\\Unknown: $\bar x,n$}
+  \PPCell{center}{1}{$L+U=240$\\$\HLSampleMean{\bar x}=\frac{240}{2}=\HLSampleMean{120}$\\$U-L=9.87$\\$\HLMarginOfError{E}=\frac{9.87}{2}=\HLMarginOfError{4.935}$}
+  \PPCell{recover}{1}{$n=\left(\frac{z^*\sigma}{E}\right)^2$\\$=\left(\frac{\HLCriticalValue{1.645}\cdot\HLPopulationSD{27}}{\HLMarginOfError{4.935}}\right)^2$\\$=9^2=\HLObservationCount{81}$\\shipments; exact integer}
+  \PPConnect[shorten <=3mm,shorten >=3mm]{known-1}{center-1}{}
+  \PPConnect[shorten <=3mm,shorten >=3mm]{center-1}{recover-1}{}
+  \PPCell{known}{2}{\textbf{Report 2}\\$\HLIntervalBounds{L}=\HLIntervalBounds{121.1}$\\$\HLIntervalBounds{U}=\HLIntervalBounds{130.9}$\\$\HLConfidence{C}=\HLConfidence{0.95}$, $\HLCriticalValue{z^*}=\HLCriticalValue{1.96}$\\$\HLPopulationSD{\sigma}=\HLPopulationSD{30}$\\Unknown: $\bar x,n$}
+  \PPCell{center}{2}{$L+U=252$\\$\HLSampleMean{\bar x}=\frac{252}{2}=\HLSampleMean{126}$\\$U-L=9.8$\\$\HLMarginOfError{E}=\frac{9.8}{2}=\HLMarginOfError{4.9}$}
+  \PPCell{recover}{2}{$n=\left(\frac{z^*\sigma}{E}\right)^2$\\$=\left(\frac{\HLCriticalValue{1.96}\cdot\HLPopulationSD{30}}{\HLMarginOfError{4.9}}\right)^2$\\$=12^2=\HLObservationCount{144}$\\shipments; exact integer}
+  \PPConnect[shorten <=3mm,shorten >=3mm]{known-2}{center-2}{}
+  \PPConnect[shorten <=3mm,shorten >=3mm]{center-2}{recover-2}{}
+\end{PracticeProcedure}
+\par\noindent\begin{minipage}{\linewidth}
+\Needspace{108mm}
+\par\noindent\textbf{Actual-value summary: recover $\bar x,n$: panel 2 of 2 --- continues from each lane\textquotesingle s $\bar x,n,\sigma$}
+\begin{PracticeProcedure}[mode=compact,lane height=35mm,heading height=18mm]{c4-inverse-end}{2}
+  \PPCell{rebuild}{1}{\textbf{Report 1}\\$\HLStandardError{\mathrm{SE}}=\frac{\HLPopulationSD{27}}{\sqrt{\HLObservationCount{81}}}=\HLStandardError{3}$\\$\HLMarginOfError{E}=\HLCriticalValue{1.645}(\HLStandardError{3})=\HLMarginOfError{4.935}$\\$L=120-4.935=\HLIntervalBounds{115.065}$\\$U=120+4.935=\HLIntervalBounds{124.935}$}
+  \PPCell{decision}{1}{$81<100$ and $120<125$: fails both briefing requirements.\\Both endpoints reproduced at $C=0.90$.}
+  \PPConnect[shorten <=3mm,shorten >=3mm]{rebuild-1}{decision-1}{}
+  \PPCell{rebuild}{2}{\textbf{Report 2}\\$\HLStandardError{\mathrm{SE}}=\frac{\HLPopulationSD{30}}{\sqrt{\HLObservationCount{144}}}=\HLStandardError{2.5}$\\$\HLMarginOfError{E}=\HLCriticalValue{1.96}(\HLStandardError{2.5})=\HLMarginOfError{4.9}$\\$L=126-4.9=\HLIntervalBounds{121.1}$\\$U=126+4.9=\HLIntervalBounds{130.9}$}
+  \PPCell{decision}{2}{$144\geq100$ and $126\geq125$: qualifies for the high-cost briefing.\\Both endpoints reproduced at $C=0.95$.}
+  \PPConnect[shorten <=3mm,shorten >=3mm]{rebuild-2}{decision-2}{}
+\end{PracticeProcedure}
+Eligibility concerns the observed evidence; it does not prove that $\mu$ exceeds the reporting threshold.
+% END procedure summary sol:c4-3-b
+\par\addvspace{5mm}% Clearance above the upward-offset navigation.
 \secInicio[prob:c4-3][sec:general-worked]
+\end{minipage}\par
 \clearpage
 \subsubsection*{C4 -- Stage 3: recover $\bar x$ and $\sigma$}\label{sol:c4-3-c}
 \textbf{Problem statement with concept highlights.}
@@ -639,7 +1263,41 @@ Both supplied endpoints are reproduced. We are 99\% confident that the mean proc
 The recovered SD 32 USD per shipment describes individual population values; SE 2 USD per shipment describes the sampling spread of their mean.
 \textbf{Practical conclusion.} Prioritize Report 4: its observed average is 130 versus 122 USD per shipment, and its population spread is 32 versus 24 USD. It has the higher observed center and greater individual variability; these intervals do not prove an ordering of population means or rank every shipment charge.
 \endgroup
+
+% BEGIN procedure summary sol:c4-3-c
+\Needspace{144mm}
+\par\noindent\textbf{Actual-value summary: recover $\bar x,\sigma$}
+All response quantities are in USD per shipment; $n$ counts shipments. Each lane is one independent report, with its own knowns and unknowns.
+\Needspace{126mm}
+\par\noindent\textbf{Actual-value summary: recover $\bar x,\sigma$: panel 1 of 2 --- continues with each lane\textquotesingle s recovered record}
+\begin{PracticeProcedure}[mode=compact,lane height=44mm,heading height=18mm]{c4-recover-sd-start}{2}
+  \PPCell{known}{1}{\textbf{Report 3}\\$\HLIntervalBounds{L}=\HLIntervalBounds{117.065}$\\$\HLIntervalBounds{U}=\HLIntervalBounds{126.935}$\\$\HLConfidence{C}=\HLConfidence{0.90}$, $\HLCriticalValue{z^*}=\HLCriticalValue{1.645}$\\$\HLObservationCount{n}=\HLObservationCount{64}$\\Unknown: $\bar x,\sigma$}
+  \PPCell{center}{1}{$L+U=244$\\$\HLSampleMean{\bar x}=\frac{244}{2}=\HLSampleMean{122}$\\$U-L=9.87$\\$\HLMarginOfError{E}=\frac{9.87}{2}=\HLMarginOfError{4.935}$}
+  \PPCell{recover}{1}{$\sigma=\frac{E\sqrt n}{z^*}$\\$=\frac{\HLMarginOfError{4.935}\sqrt{\HLObservationCount{64}}}{\HLCriticalValue{1.645}}$\\$=\HLPopulationSD{24}$\\Population SD, not SE}
+  \PPConnect[shorten <=3mm,shorten >=3mm]{known-1}{center-1}{}
+  \PPConnect[shorten <=3mm,shorten >=3mm]{center-1}{recover-1}{}
+  \PPCell{known}{2}{\textbf{Report 4}\\$\HLIntervalBounds{L}=\HLIntervalBounds{124.848}$\\$\HLIntervalBounds{U}=\HLIntervalBounds{135.152}$\\$\HLConfidence{C}=\HLConfidence{0.99}$, $\HLCriticalValue{z^*}=\HLCriticalValue{2.576}$\\$\HLObservationCount{n}=\HLObservationCount{256}$\\Unknown: $\bar x,\sigma$}
+  \PPCell{center}{2}{$L+U=260$\\$\HLSampleMean{\bar x}=\frac{260}{2}=\HLSampleMean{130}$\\$U-L=10.304$\\$\HLMarginOfError{E}=\frac{10.304}{2}=\HLMarginOfError{5.152}$}
+  \PPCell{recover}{2}{$\sigma=\frac{E\sqrt n}{z^*}$\\$=\frac{\HLMarginOfError{5.152}\sqrt{\HLObservationCount{256}}}{\HLCriticalValue{2.576}}$\\$=\HLPopulationSD{32}$\\Population SD, not SE}
+  \PPConnect[shorten <=3mm,shorten >=3mm]{known-2}{center-2}{}
+  \PPConnect[shorten <=3mm,shorten >=3mm]{center-2}{recover-2}{}
+\end{PracticeProcedure}
+\par\noindent\begin{minipage}{\linewidth}
+\Needspace{108mm}
+\par\noindent\textbf{Actual-value summary: recover $\bar x,\sigma$: panel 2 of 2 --- continues from each lane\textquotesingle s $\bar x,n,\sigma$}
+\begin{PracticeProcedure}[mode=compact,lane height=35mm,heading height=18mm]{c4-inverse-end}{2}
+  \PPCell{rebuild}{1}{\textbf{Report 3}\\$\HLStandardError{\mathrm{SE}}=\frac{\HLPopulationSD{24}}{\sqrt{\HLObservationCount{64}}}=\HLStandardError{3}$\\$\HLMarginOfError{E}=\HLCriticalValue{1.645}(\HLStandardError{3})=\HLMarginOfError{4.935}$\\$L=122-4.935=\HLIntervalBounds{117.065}$\\$U=122+4.935=\HLIntervalBounds{126.935}$}
+  \PPCell{decision}{1}{$\bar x=122$, $\sigma=24$: lower center and individual spread.\\Both endpoints reproduced at $C=0.90$.}
+  \PPConnect[shorten <=3mm,shorten >=3mm]{rebuild-1}{decision-1}{}
+  \PPCell{rebuild}{2}{\textbf{Report 4}\\$\HLStandardError{\mathrm{SE}}=\frac{\HLPopulationSD{32}}{\sqrt{\HLObservationCount{256}}}=\HLStandardError{2}$\\$\HLMarginOfError{E}=\HLCriticalValue{2.576}(\HLStandardError{2})=\HLMarginOfError{5.152}$\\$L=130-5.152=\HLIntervalBounds{124.848}$\\$U=130+5.152=\HLIntervalBounds{135.152}$}
+  \PPCell{decision}{2}{$\bar x=130>122$ and $\sigma=32>24$: prioritize Report 4.\\Both endpoints reproduced at $C=0.99$.}
+  \PPConnect[shorten <=3mm,shorten >=3mm]{rebuild-2}{decision-2}{}
+\end{PracticeProcedure}
+Compare centers and individual variability only after each independent recovery. The intervals do not prove an ordering of population means or individual values.
+% END procedure summary sol:c4-3-c
+\par\addvspace{5mm}% Clearance above the upward-offset navigation.
 \secInicio[prob:c4-3][sec:general-worked]
+\end{minipage}\par
 
 \clearpage
 \Needspace{20\baselineskip}
@@ -682,7 +1340,70 @@ Check: A has $\mathrm{SE}_A=16/8=2$ USD and $60\pm1.96(2)=[56.08,63.92]$ USD; B 
 Widths are $W_A=7.84$ and $W_B=5.88$ USD. Equal sample sizes and confidence levels give $W_B/W_A=\sigma_B/\sigma_A=12/16=0.75$: B's smaller population spread explains its narrower interval.
 
 For B at 99\%, $E=2.576(12)/8=3.864$ USD, giving $[56.136,63.864]$ USD and width $7.728$ USD. It is wider than B's 95\% interval, yet narrower than A's 95\% width of 7.84 USD. Confidence alone does not determine width across populations. Equal sample means of 60 USD do not prove $\mu_A=\mu_B$; each interval estimates its own population mean.
+
+% BEGIN procedure summary sol:c4-advanced-1
+\Needspace{100mm}
+\par\noindent\textbf{Audit A: independent recovery}
+All response quantities are in USD per pallet; $n$ counts pallets. Each lane is one independent report, with its own knowns and unknowns.
+\Needspace{82mm}
+\par\noindent\textbf{Audit A: independent recovery: panel 1 of 2 --- continues with each lane\textquotesingle s recovered record}
+\begin{PracticeProcedure}[mode=compact,lane height=44mm,heading height=18mm]{c4-recover-n-start}{1}
+  \PPCell{known}{1}{\textbf{Audit A}\\$\HLIntervalBounds{L}=\HLIntervalBounds{56.08}$\\$\HLIntervalBounds{U}=\HLIntervalBounds{63.92}$\\$\HLConfidence{C}=\HLConfidence{0.95}$, $\HLCriticalValue{z^*}=\HLCriticalValue{1.96}$\\$\HLPopulationSD{\sigma}=\HLPopulationSD{16}$\\Unknown: $\bar x,n$}
+  \PPCell{center}{1}{$L+U=120$\\$\HLSampleMean{\bar x}=\frac{120}{2}=\HLSampleMean{60}$\\$U-L=7.84$\\$\HLMarginOfError{E}=\frac{7.84}{2}=\HLMarginOfError{3.92}$}
+  \PPCell{recover}{1}{$n=\left(\frac{z^*\sigma}{E}\right)^2$\\$=\left(\frac{\HLCriticalValue{1.96}\cdot\HLPopulationSD{16}}{\HLMarginOfError{3.92}}\right)^2$\\$=8^2=\HLObservationCount{64}$\\pallets; exact integer}
+  \PPConnect[shorten <=3mm,shorten >=3mm]{known-1}{center-1}{}
+  \PPConnect[shorten <=3mm,shorten >=3mm]{center-1}{recover-1}{}
+\end{PracticeProcedure}
+\Needspace{73mm}
+\par\noindent\textbf{Audit A: independent recovery: panel 2 of 2 --- continues from each lane\textquotesingle s $\bar x,n,\sigma$}
+\begin{PracticeProcedure}[mode=compact,lane height=35mm,heading height=18mm]{c4-inverse-end}{1}
+  \PPCell{rebuild}{1}{\textbf{Audit A}\\$\HLStandardError{\mathrm{SE}}=\frac{\HLPopulationSD{16}}{\sqrt{\HLObservationCount{64}}}=\HLStandardError{2}$\\$\HLMarginOfError{E}=\HLCriticalValue{1.96}(\HLStandardError{2})=\HLMarginOfError{3.92}$\\$L=60-3.92=\HLIntervalBounds{56.08}$\\$U=60+3.92=\HLIntervalBounds{63.92}$}
+  \PPCell{decision}{1}{$\bar x_A=60$, $n_A=64$ pallets; $W_A=2(3.92)=7.84$ USD per pallet.\\Both endpoints reproduced at $C=0.95$.}
+  \PPConnect[shorten <=3mm,shorten >=3mm]{rebuild-1}{decision-1}{}
+\end{PracticeProcedure}
+\Needspace{28mm}
+\par\noindent\textbf{Audit B: independent recovery}
+All response quantities are in USD per pallet; $n$ counts pallets. Each lane is one independent report, with its own knowns and unknowns.
+\Needspace{82mm}
+\par\noindent\textbf{Audit B: independent recovery: panel 1 of 2 --- continues with each lane\textquotesingle s recovered record}
+\begin{PracticeProcedure}[mode=compact,lane height=44mm,heading height=18mm]{c4-recover-sd-start}{1}
+  \PPCell{known}{1}{\textbf{Audit B}\\$\HLIntervalBounds{L}=\HLIntervalBounds{57.06}$\\$\HLIntervalBounds{U}=\HLIntervalBounds{62.94}$\\$\HLConfidence{C}=\HLConfidence{0.95}$, $\HLCriticalValue{z^*}=\HLCriticalValue{1.96}$\\$\HLObservationCount{n}=\HLObservationCount{64}$\\Unknown: $\bar x,\sigma$}
+  \PPCell{center}{1}{$L+U=120$\\$\HLSampleMean{\bar x}=\frac{120}{2}=\HLSampleMean{60}$\\$U-L=5.88$\\$\HLMarginOfError{E}=\frac{5.88}{2}=\HLMarginOfError{2.94}$}
+  \PPCell{recover}{1}{$\sigma=\frac{E\sqrt n}{z^*}$\\$=\frac{\HLMarginOfError{2.94}\sqrt{\HLObservationCount{64}}}{\HLCriticalValue{1.96}}$\\$=\HLPopulationSD{12}$\\Population SD, not SE}
+  \PPConnect[shorten <=3mm,shorten >=3mm]{known-1}{center-1}{}
+  \PPConnect[shorten <=3mm,shorten >=3mm]{center-1}{recover-1}{}
+\end{PracticeProcedure}
+\Needspace{73mm}
+\par\noindent\textbf{Audit B: independent recovery: panel 2 of 2 --- continues from each lane\textquotesingle s $\bar x,n,\sigma$}
+\begin{PracticeProcedure}[mode=compact,lane height=35mm,heading height=18mm]{c4-inverse-end}{1}
+  \PPCell{rebuild}{1}{\textbf{Audit B}\\$\HLStandardError{\mathrm{SE}}=\frac{\HLPopulationSD{12}}{\sqrt{\HLObservationCount{64}}}=\HLStandardError{1.5}$\\$\HLMarginOfError{E}=\HLCriticalValue{1.96}(\HLStandardError{1.5})=\HLMarginOfError{2.94}$\\$L=60-2.94=\HLIntervalBounds{57.06}$\\$U=60+2.94=\HLIntervalBounds{62.94}$}
+  \PPCell{decision}{1}{$\bar x_B=60$, $\sigma_B=12$ USD per pallet; $W_B=5.88$ USD per pallet.\\Both endpoints reproduced at $C=0.95$.}
+  \PPConnect[shorten <=3mm,shorten >=3mm]{rebuild-1}{decision-1}{}
+\end{PracticeProcedure}
+\Needspace{28mm}
+\par\noindent\textbf{Audit B: subsequent 99\% construction and width comparison}
+\Needspace{74mm}
+\par\noindent\textbf{Audit B at 99\%: panel 1 of 2 --- continues with $\bar x_B=60$, $E=3.864$ USD}
+\begin{PracticeProcedure}[mode=compact,lane height=36mm,heading height=18mm]{c4-forward-start}{1}
+  \PPCell{known}{1}{$\HLSampleMean{\bar x}=\HLSampleMean{60}$\\$\HLPopulationSD{\sigma}=\HLPopulationSD{12}$\\$\HLObservationCount{n}=\HLObservationCount{64}$ pallets\\$\HLConfidence{C}=\HLConfidence{0.99}$}
+  \PPCell{cutoff}{1}{$\alpha=0.01$\\$\HLCriticalValue{z^*}=\HLCriticalValue{2.576}$\\Stated 99\% cutoff}
+  \PPCell{uncertainty}{1}{$\HLStandardError{\mathrm{SE}}=12/\sqrt{64}=\HLStandardError{1.5}$\\$\HLMarginOfError{E}=2.576(1.5)$\\$=\HLMarginOfError{3.864}$}
+  \PPConnect[shorten <=3mm,shorten >=3mm]{known-1}{cutoff-1}{}
+  \PPConnect[shorten <=3mm,shorten >=3mm]{cutoff-1}{uncertainty-1}{}
+\end{PracticeProcedure}
+\par\noindent\begin{minipage}{\linewidth}
+\Needspace{71mm}
+\par\noindent\textbf{Audit B at 99\%: panel 2 of 2 --- continues from $\bar x_B=60$, $E=3.864$ USD}
+\begin{PracticeProcedure}[mode=compact,lane height=33mm,heading height=18mm]{c4-forward-end}{1}
+  \PPCell{bounds}{1}{$L=60-3.864=\HLIntervalBounds{56.136}$\\$U=60+3.864=\HLIntervalBounds{63.864}$\\$W=2(3.864)=7.728$}
+  \PPCell{decision}{1}{Check center: 60 USD.\\$5.88<7.728<7.84$\\B at 99\% is wider than B at 95\%, but narrower than A at 95\%.}
+  \PPConnect[shorten <=3mm,shorten >=3mm]{bounds-1}{decision-1}{}
+\end{PracticeProcedure}
+At 95\%, $W_B/W_A=5.88/7.84=12/16=0.75$: equal $n,C$ isolate the population SD effect. Each audit estimates its own $\mu$; $\bar x_A=\bar x_B=60$ does not establish $\mu_A=\mu_B$.
+% END procedure summary sol:c4-advanced-1
+\par\addvspace{5mm}% Clearance above the upward-offset navigation.
 \secInicio[prob:c4-advanced-1][sec:advanced]
+\end{minipage}\par
 
 \clearpage
 \subsection{Rounded courier reports and nonunique recovery}\label{prob:c4-advanced-2}
@@ -723,5 +1444,37 @@ All monetary values are in thousand COP. Both intervals round to $[390,430]$, so
 The exact sample mean is not uniquely determined either. Even for $n=64$, a sample mean of 410.05 gives $[390.45,429.65]$ thousand COP, which also rounds to $[390,430]$. The midpoint of displayed endpoints is only an approximate reconstruction.
 
 Taking $\lceil61.4656\rceil=62$ would answer a different question: the minimum planned $n$ to achieve $E\leq20$ thousand COP at this confidence and known SD. It does not recover the historical sample size. Request greater endpoint precision or the original sample count to distinguish the possibilities. Interpret the report as an approximate interval for the population mean, never as a range for individual courier earnings.
+
+% BEGIN procedure summary sol:c4-advanced-2
+\Needspace{123mm}
+\par\noindent\textbf{Actual-value summary: rounded courier report}
+See the \hyperref[diag:intro-rounded]{detailed rounded-report introduction}. All response quantities are in thousand COP per courier; $n$ counts couriers.
+\Needspace{105mm}
+\par\noindent\textbf{Rounded courier report: panel 1 of 2 --- continues with candidate centers and margins}
+\begin{PracticeProcedure}[mode=compact,lane height=67mm,heading height=18mm]{c4-rounded-start}{1}
+  \PPCell{known}{1}{$[\HLIntervalBounds{L_r},\HLIntervalBounds{U_r}]=[\HLIntervalBounds{390},\HLIntervalBounds{430}]$\\Nearest whole thousand COP\\$\HLPopulationSD{\sigma}=\HLPopulationSD{80}$\\$\HLConfidence{C}=\HLConfidence{0.95}$\\$\HLCriticalValue{z^*}=\HLCriticalValue{1.96}$}
+  \PPCell{center}{1}{If displayed limits were exact:\\$\bar x_r=(390+430)/2$\\$=410$\\$E_r=(430-390)/2=20$\\$n_r=(1.96(80)/20)^2$\\$=61.4656$\\Not an integer recovery}
+  \PPCell{test}{1}{With $\bar x=410$, $\sigma=80$:\\$n=60:\ \mathrm{SE}=80/\sqrt{60}$\\$\approx10.32796$\\$E=1.96(80)/\sqrt{60}$\\$\approx20.24279$\\$n=64:\ \mathrm{SE}=80/8=10$\\$E=1.96(10)=19.6$}
+  \PPConnect[shorten <=3mm,shorten >=3mm]{known-1}{center-1}{}
+  \PPConnect[shorten <=3mm,shorten >=3mm]{center-1}{test-1}{}
+\end{PracticeProcedure}
+\par\noindent\begin{minipage}{\linewidth}
+\Needspace{128mm}
+\par\noindent\textbf{Rounded courier report: panel 2 of 2 --- continues from candidate unrounded endpoints}
+\begin{PracticeProcedure}[mode=compact,lane height=30mm,heading height=18mm]{c4-rounded-end}{3}
+  \PPCell{rounded}{1}{$\HLObservationCount{n}=\HLObservationCount{60}, \HLSampleMean{\bar x}=\HLSampleMean{410}:$\\$\approx[389.75721,430.24279]$\\$\longrightarrow[390,430]$}
+  \PPCell{decision}{1}{Compatible count: 60.\\Unrounded width $\approx40.48558$.}
+  \PPCell{rounded}{2}{$\HLObservationCount{n}=\HLObservationCount{64}, \HLSampleMean{\bar x}=\HLSampleMean{410}:$\\$[390.4,429.6]$\\$\longrightarrow[390,430]$}
+  \PPCell{decision}{2}{Compatible count: 64.\\Unrounded width $=39.2$; the display hides the difference.}
+  \PPCell{rounded}{3}{$\HLObservationCount{n}=\HLObservationCount{64}, \HLSampleMean{\bar x}=\HLSampleMean{410.05}:$\\$[390.45,429.65]$\\$\longrightarrow[390,430]$}
+  \PPCell{decision}{3}{Compatible alternative center: 410.05.\\The exact mean is not uniquely recoverable either.}
+  \PPConnect[shorten <=3mm,shorten >=3mm]{rounded-1}{decision-1}{}
+  \PPConnect[shorten <=3mm,shorten >=3mm]{rounded-2}{decision-2}{}
+  \PPConnect[shorten <=3mm,shorten >=3mm]{rounded-3}{decision-3}{}
+\end{PracticeProcedure}
+Three matches disprove unique recovery. $\lceil61.4656\rceil=62$ plans a minimum count for $E\leq20$; it does not recover history. Request finer limits or the original count. The rounded interval estimates $\mu$, not individual earnings.
+% END procedure summary sol:c4-advanced-2
+\par\addvspace{5mm}% Clearance above the upward-offset navigation.
 \secInicio[prob:c4-advanced-2][sec:advanced]
+\end{minipage}\par
 \end{document}
