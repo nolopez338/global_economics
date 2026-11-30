@@ -1,0 +1,164 @@
+\documentclass[12pt,aspectratio=169]{beamer}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,array,booktabs,tabularx,tikz,adjustbox}
+\usetikzlibrary{arrows.meta,fit,backgrounds}
+% Add language support appropriate to the source, if needed.
+% Keep this preamble inline in every delivered deck.
+\definecolor{GEInk}{HTML}{132A3E}
+\definecolor{GETeal}{HTML}{17675E}
+\definecolor{GEFooter}{HTML}{EAF2F1}
+\setbeamercolor{background canvas}{bg=white}
+\setbeamercolor{normal text}{fg=GEInk,bg=white}
+\setbeamercolor{structure}{fg=GETeal}
+\setbeamercolor{frametitle}{fg=GEInk}
+\setbeamercolor{GE footer}{fg=GETeal,bg=GEFooter}
+\setbeamerfont{normal text}{family=\sffamily,size=\normalsize}
+\setbeamerfont{title}{size=\huge,series=\bfseries}
+\setbeamerfont{subtitle}{size=\normalsize,series=\bfseries}
+\setbeamerfont{frametitle}{size=\Large,series=\bfseries}
+\setbeamerfont{framesubtitle}{size=\normalsize,series=\mdseries}
+\setbeamerfont{GE footer}{size=\footnotesize}
+\setbeamersize{text margin left=9mm,text margin right=9mm}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{headline}{}
+\setbeamercovered{invisible}
+\setbeamertemplate{frametitle}{%
+  \vskip.5em
+  {\usebeamerfont{frametitle}\strut\insertframetitle\strut\par}%
+  \ifx\insertframesubtitle\empty\else
+    {\usebeamerfont{framesubtitle}\strut\insertframesubtitle\strut\par}%
+  \fi
+  \vskip.25em
+}
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[wd=\paperwidth,ht=3ex,dp=1.3ex,
+    leftskip=9mm,rightskip=9mm]{GE footer}%
+    \usebeamerfont{GE footer}\insertsectionhead\hfill
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{.35em}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.22}
+\AtBeginEnvironment{frame}{\raggedright}
+\addtobeamertemplate{frametitle}{}{%
+  \setlength{\abovedisplayskip}{6pt plus 2pt minus 2pt}%
+  \setlength{\belowdisplayskip}{6pt plus 2pt minus 2pt}%
+  \setlength{\abovedisplayshortskip}{6pt plus 2pt minus 2pt}%
+  \setlength{\belowdisplayshortskip}{6pt plus 2pt minus 2pt}%
+}
+
+% Define source-derived role colors here. No fixed lesson palette.
+% Use \definecolor{MeaningfulRoleName}{HTML}{...} for each used role.
+% Slide-only padding per side, shared by every semantic highlight wrapper.
+\newlength{\GEHighlightVerticalPadding}
+\setlength{\GEHighlightVerticalPadding}{.5mm}
+\tikzset{ge marker/.style={rectangle,rounded corners=1mm,draw=none,
+  fill=#1,fill opacity=.32,text opacity=1,text=GEInk,
+  inner xsep=.6mm,inner ysep=\GEHighlightVerticalPadding,outer sep=0pt}}
+\newif\ifGTenHighlights
+\GTenHighlightstrue
+% \GTenHighlightsfalse % Uncomment to disable instructional highlights.
+% Preserve an existing source toggle setting when adapting a deck.
+\makeatletter
+\newcommand{\GEHighlightMath}[2]{%
+  \tikz[baseline=(gehl.base)]\node[ge marker=\GECurrentRole]
+    (gehl) {$\m@th#1#2$};}
+\newcommand{\GEHighlight}[2]{%
+  \ifGTenHighlights
+  \begingroup\def\GECurrentRole{#1}%
+  \ifmmode\mathpalette\GEHighlightMath{#2}%
+  \else\tikz[baseline=(gehl.base)]\node[ge marker=#1](gehl){#2};\fi
+  \endgroup
+  \else#2\fi}
+\makeatother
+% Keep rows, rules, and table structure outside this space-reserving command.
+\newcommand{\GERevealCell}[2]{\leavevmode\visible<#1->{#2}}
+
+% Process-map support: scale ONLY miniature internals, never the picture.
+% Inline shared source-derived fragments and fixed map geometry in the deck.
+\tikzset{
+  ge process box/.style={draw=GEInk,fill=white,rounded corners=1mm,
+    inner sep=1.5mm,outer sep=0pt},
+  ge process heading/.style={anchor=south west,yshift=1mm,inner sep=0pt,
+    font=\small\bfseries,text=GEInk},
+  ge process arrow/.style={-{Stealth[length=2mm]},draw=GETeal,thick},
+  ge process group/.style={draw=GETeal,rounded corners=2mm,
+    fill=GETeal,fill opacity=0.20,draw opacity=1,text opacity=1,
+    inner sep=4mm},
+  ge process label/.style={font=\small,text=GEInk,fill=white,inner sep=1pt}
+}
+% #1 ID; #2 coordinate; #3 readable ID/heading; #4 width; #5 height;
+% #6 shared miniature content. Fixed viewport geometry in both map states.
+\newcommand{\GEProcessNode}[6]{%
+  \node[ge process box] (#1) at #2 {%
+    \begin{minipage}[c][#5][c]{#4}\centering
+      \begin{adjustbox}{max totalsize={#4}{#5}}
+        \begin{minipage}{11cm}\normalsize #6\end{minipage}%
+      \end{adjustbox}%
+    \end{minipage}};
+  \node[ge process heading] (#1-heading) at (#1.north west) {#3};
+}
+% fit=(node)(node-heading)... on a background layer groups each subtask.
+% See references/process-maps.md for shared state, topology and timing.
+
+% Resolve the practice's live registry ID and renderer before filling rows.
+% Copy every rendered row, including its notation, concept, brief meaning,
+% semantic wrappers and required definitions. Split across consecutive frames.
+\newcommand{\GEConciseHighlightLegend}{%
+  \begingroup\small
+  \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{.30\linewidth}
+    >{\raggedright\arraybackslash}p{.25\linewidth}
+    >{\raggedright\arraybackslash}X@{}}
+    \toprule
+    \textbf{Symbol or notation} & \textbf{Concept} & \textbf{Brief meaning}\\
+    \midrule
+    {[Registered notation]} & {[Registered concept]} & {[Registered meaning]}\\
+    \bottomrule
+  \end{tabularx}\par\endgroup
+}
+
+% Replace neutral metadata using the practice; omit unavailable fields.
+\title{Lesson topic}
+\subtitle{Lesson metadata}
+\author{}
+\date{}
+\newcommand{\GEOfficialCriterion}{} % Insert identifier and verbatim wording.
+\setbeamertemplate{title page}{%
+  \raggedright\vfill
+  {\color{GETeal}\usebeamerfont{subtitle}\insertsubtitle\par}
+  \medskip
+  {\color{GEInk}\usebeamerfont{title}\inserttitle\par}
+  \bigskip
+  {\normalsize\GEOfficialCriterion\par}
+  \vfill
+}
+
+\begin{document}
+\section{Legend}
+\begin{frame}
+  \titlepage
+\end{frame}
+% Source map: practice path, classroom path, registry ID/renderer and row inventory.
+\begin{frame}[t]{Highlight legend}
+  \GEConciseHighlightLegend
+\end{frame}
+% Add consecutive complete-legend continuation frames as needed.
+\section{Worked examples}
+% Source map: classroom example identifier, statement/solution line locations.
+\begin{frame}[t]{Classroom worked example}
+  [Source context and question.]
+  \visible<2->{[Relevant concept and notation.]}
+  \visible<3->{[Formula, then substitution, calculation and interpretation.]}
+\end{frame}
+% Wrap every qualifying process in immediate opening/closing maps.
+% Add one combined task map after the final subtask summary when needed.
+% Develop ALL designated worked examples unless the user narrows selection.
+% Preserve graphs and explanatory comparisons; exclude guided/independent work.
+\section{Synthesis}
+\begin{frame}[t]{What the example shows}
+  [Brief source-derived synthesis.]
+\end{frame}
+\end{document}

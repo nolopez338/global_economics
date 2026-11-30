@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Repository Atlas · Storage management</title>
+  <link rel="stylesheet" href="assets/style.css">
+  <script src="assets/app.js" defer></script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%276%27 fill=%27%23243b53%27/%3E%3Cpath d=%27M8 9h16M16 9v15%27 stroke=%27white%27 stroke-width=%273%27/%3E%3C/svg%3E"></head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidebar">
+  <div class="brand"><span class="brand-icon">▦</span><div>Repository Atlas<small>LOCAL STORAGE WORKSPACE</small></div></div>
+  <nav aria-label="Workflow">
+    <button data-view="select" class="nav active"><span>01</span>Select repository</button>
+    <button data-view="explore" class="nav"><span>02</span>Storage explorer</button>
+    <button data-view="history" class="nav"><span>03</span>Git history</button>
+    <button data-view="audit" class="nav"><span>04</span>Audit candidates</button>
+    <button data-view="review" class="nav"><span>05</span>Review & delete <b id="selectionBadge">0</b></button>
+    <button data-view="compare" class="nav"><span>06</span>Compare & export</button>
+  </nav>
+  <div class="sidebar-bottom"><span class="privacy-mark">◈</span><strong>Your files stay here.</strong><p>No uploads. No telemetry.<br>No automatic cleanup.</p><a href="#setup" id="setupLink">Helper setup & limitations</a></div>
+</aside>
+<div class="workspace">
+  <header class="topbar"><div id="repositoryLabel">No repository selected</div><div class="connection"><span id="permission" class="pill">READ ONLY</span><span id="connectionLabel">Detecting capabilities</span><button id="disconnect" class="quiet" hidden>Disconnect</button></div></header>
+<nav class="tools-return" aria-label="Teacher tools navigation"><a data-tools-link href="../index.html">← Tools</a><a data-schedule-link href="../../schedule-teacher.html">Back to teacher schedule</a></nav><details id="tools-return-help" class="tools-return-help"><summary>Return to Tools or teacher schedule</summary><p>If you opened this isolated app from Tools, switch back to the original tab. A launch URL with <code>?return=</code> and the encoded full Tools hub URL also enables direct return links.</p><p>For a local return path, run <code>python -m http.server 8000 --bind 127.0.0.1</code> from the repository root and keep it running: <a href="http://127.0.0.1:8000/teacher/tools/index.html">Tools hub</a> · <a href="http://127.0.0.1:8000/teacher/schedule-teacher.html">Teacher schedule</a>.</p></details>
+  <main id="main" tabindex="-1">
+    <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+    <div id="progressBox" class="progress-box" hidden><div><strong id="progressText">Scanning</strong><button id="cancelJob" class="quiet">Cancel operation</button></div><progress aria-label="Operation progress"></progress><small id="progressCount"></small></div>
+
+    <section id="view-select" class="view">
+      <div class="eyebrow">A CLEARER PICTURE OF YOUR REPOSITORY</div>
+      <h1>Select a local repository</h1><p class="lede">Understand the space. Preserve what matters.<br>Review every deletion before it happens.</p>
+      <div class="onboard-grid">
+        <article class="card onboarding"><span class="feature-icon">⌘</span><h2>Open with the local helper</h2><p>Full storage accounting, Git history, reference checks, and explicitly approved deletion.</p>
+          <div id="localSelection" hidden><label for="repoPath">Absolute repository path</label><input id="repoPath" placeholder="C:\Projects\my-repository" autocomplete="off" spellcheck="false"><div class="button-row"><button id="selectPath" class="primary">Select repository</button><button id="nativePick">Browse folders</button></div><p class="muted">This selects the repository the Python helper will operate on. It starts read-only.</p></div>
+          <div id="helperSetup"><p>Start the helper on your computer:</p><pre>python teacher/tools/storage_management/launch.py</pre><a class="button primary" href="http://127.0.0.1:8765/" target="_blank" rel="noopener">Continue in local application</a><p class="muted">If the helper is not running, this link cannot connect. Python 3.10+ and Git are system prerequisites.</p></div>
+        </article>
+        <article class="card onboarding"><span class="feature-icon mint">▱</span><h2>Explore in this browser</h2><p>Select a folder with your browser’s directory picker for a read-only size inventory. No helper required.</p><button id="browserPick">Choose local folder</button><p id="browserCapability" class="muted"></p><p class="muted">Browser selection does not reveal an absolute path. Git plumbing, reference audits, hashing and deletion require the local helper and a separate repository selection.</p></article>
+      </div>
+      <details class="card" id="setup"><summary>Hosted connection, file:// setup & platform limitations</summary><div class="details-body"><p>A static page cannot run Python or Git. The reliable full-feature workflow is to launch the helper and continue in its local application. Opening this page via file:// still offers these instructions and browser exploration where available.</p><p>Optional: allow this exact trusted HTTPS origin when launching the helper, then paste its per-launch token below. Browser mixed-content, private-network policies or organization settings can deny this connection; continue in the local application if denied. Never put the token in a URL.</p><pre id="hostedCommand">python teacher/tools/storage_management/launch.py --allow-origin https://your-trusted-host.example</pre><div class="form-grid"><label>Helper address<input id="helperAddress" value="http://127.0.0.1:8765" autocomplete="off"></label><label>Per-launch token<input id="helperToken" type="password" autocomplete="off"></label></div><button id="connectHelper">Connect to helper</button><p>Only the exact 127.0.0.1 address is supported. Origin allowlisting grants the trusted page access to the selected local repository; use it only on a page you trust. Tokens stay in tab memory. Local helper sessions are shared by tabs; selecting or disconnecting revokes the previous selection.</p><p>Allocated bytes are unavailable on Windows in this version. Cloud placeholders are never opened by the helper for previews, references or hashing. Git plumbing itself can read metadata; it does not check out blobs. Browser-only traversal depends on browser and OS permission behavior. Re-select after permission revocation or a lost handle.</p></div></details>
+    </section>
+
+    <section id="view-explore" class="view" hidden>
+      <div class="heading-row"><div><div class="eyebrow">WORKING FILES + GIT METADATA</div><h1>Storage explorer</h1><p class="muted" id="scanStamp">Select a repository and scan its storage.</p></div><button id="scan" class="primary">Scan storage & audit</button></div>
+      <div class="metrics" id="metrics"></div>
+      <article class="card storage-split"><div class="section-title"><h2>Where the space goes</h2><span id="coverageBadge" class="pill">No scan yet</span></div><div class="storage-bar"><span id="workingBar"></span><span id="gitBar"></span></div><div class="legend"><span><i class="swatch work"></i>Working files</span><span><i class="swatch git"></i>Git metadata / history</span></div><p class="muted">Deleting a working file does not erase its earlier Git versions. Explore history separately before expecting large storage savings.</p></article>
+      <div id="explorerContent"></div>
+      <details class="card"><summary>How size and coverage are measured</summary><div id="measurementNotes" class="details-body"></div></details>
+      <article class="card"><h2>Ranked storage</h2><div class="button-row"><button data-ranking="directories">Directories</button><button data-ranking="extensions">Extensions</button><button data-ranking="largest">Largest files</button></div><div id="rankings" class="rankings"></div></article>
+    </section>
+
+    <section id="view-history" class="view" hidden>
+      <div class="heading-row"><div><div class="eyebrow">THE VERSIONS BEHIND YOUR FILES</div><h1>Git history storage</h1><p class="lede small">History often occupies more space than the files you can see.</p></div><button id="analyzeHistory" class="primary">Analyze historical blobs</button></div>
+      <article class="card"><h2>History is preserved</h2><p>Deleting a file, or committing its deletion, usually keeps its content in earlier commits. This application never deletes Git metadata, runs garbage collection, expires reflogs, rewrites history, or pushes changes.</p><p class="muted">Pack totals measure stored pack and index files. Logical blob size measures uncompressed content. Per-object compressed representations share delta bases and do not sum to pack-file storage. Unreachable objects, reflogs, alternates and remote history limit what can be concluded.</p></article>
+      <div id="gitStorage" class="card"><p>Scan to inspect packs, loose objects and Git-reported totals.</p></div>
+      <div id="historyResults" class="card"><p>Deeper analysis is optional and cancellable. Results are cached against refs, reflogs and storage metadata in this session. No objects are labeled disposable.</p></div>
+    </section>
+
+    <section id="view-audit" class="view" hidden>
+      <div class="heading-row"><div><div class="eyebrow">EVIDENCE BEFORE ACTION</div><h1>Audit candidates</h1><p class="muted">Recommendations carry uncertainty. Nothing is selected automatically.</p></div><button id="hashDuplicates">Verify duplicate content</button></div>
+      <div class="card"><h2>Preserve useful work</h2><p>Tests, teaching materials, source documents, datasets, archives, backups and generated runtime inputs are kept by default. A matching name or missing reference is never proof of uselessness.</p><div class="button-row"><button id="inspectSafe">Inspect all Safe to remove files</button><button id="reviewSelection">Review selection</button></div><div id="auditCoverage" class="muted"></div></div>
+      <div id="auditExplorer"></div>
+      <details class="card"><summary>Pre-existing deletions — zero additional recoverable bytes</summary><div id="existingDeletions" class="details-body"></div></details>
+    </section>
+
+    <section id="view-review" class="view" hidden>
+      <div class="heading-row"><div><div class="eyebrow">EXACT FILES. EXPLICIT APPROVAL.</div><h1>Review selection</h1><p class="muted">Inspect the evidence, authorize this repository, then approve an exact plan.</p></div><button id="clearSelection">Clear selection</button></div>
+      <div id="selectionSummary" class="card"></div><div id="selectionList" class="card"></div>
+      <div class="card"><h2>Deletion permission</h2><p id="writeDescription">This repository is read-only.</p><div class="button-row"><button id="authorizeWrite">Authorize write access</button><button id="revokeWrite">Revoke write access</button><button id="createPlan" class="primary">Create verified deletion plan</button></div><p class="muted">Permanent deletion is the only behavior implemented. There is no recycle bin or quarantine. Git cannot recover untracked or ignored files. Plans are limited to 1,000 files per batch.</p></div>
+      <div id="receiptResult" class="card" hidden></div>
+    </section>
+
+    <section id="view-compare" class="view" hidden>
+      <div class="eyebrow">KEEP THE EVIDENCE</div><h1>Compare & export</h1><p class="lede small">Complete records, including files you chose to keep.</p>
+      <article class="card"><h2>Export the current audit</h2><div class="button-row"><button data-export="json">Download JSON</button><button data-export="csv">Download CSV</button><button data-export="html">Download readable HTML</button></div><p class="muted">Exports include file-by-file classifications, references, uncertainty and pre-existing deletions. JSON/HTML retain all scan metadata; CSV contains every file and candidate field. Local evidence is saved under this application’s runtime directory using unique names.</p></article>
+      <article class="card"><h2>Compare with a historical snapshot</h2><label>Import audit JSON (historical evidence only; maximum 256 MiB for helper import)<input type="file" id="importSnapshot" accept=".json,application/json"></label><div class="button-row"><button id="compareSnapshots">Compare snapshots</button></div><p class="muted">Imported classifications never authorize deletion. Different repositories are explicitly labeled. Rerun the scan for current facts.</p><div id="comparison"></div></article>
+      <article class="card"><h2>Measurement limits</h2><p>MB = 1,000,000 bytes. MiB = 1,048,576 bytes. Logical sizes count file lengths, including hard-link directory entries. Where available, allocated working bytes count each inode once. Sparse files, compression, cloud placeholders and shared links can make these numbers differ from physical disk use. A logical reduction is not a promise of freed disk space.</p></article>
+    </section>
+
+    <footer>Repository Atlas <span>Local by design · Review before removal</span></footer>
+  </main>
+</div>
+
+<template id="explorerTemplate"><article class="card explorer"><div class="section-title"><h2>Explore working files</h2><span class="resultCount"></span></div><div class="filters"><label class="search-label">Search paths<input class="search" type="search" placeholder="Find a file or folder"></label><label>Git status<select class="statusFilter"><option value="">All statuses</option><option value="tracked">Tracked</option><option value="staged">Staged changes</option><option value="unstaged">Unstaged changes</option><option value="untracked">Untracked</option><option value="ignored">Ignored</option><option value="hidden">Hidden</option></select></label><label>Classification<select class="classFilter"><option value="">All classifications</option><option>Safe to remove</option><option>Needs review</option><option>Keep</option></select></label><label>Purpose<select class="categoryFilter"><option value="">All categories</option></select></label><label>Min bytes<input type="number" class="minSize" min="0" placeholder="0"></label><label>Max bytes<input type="number" class="maxSize" min="0" placeholder="No limit"></label></div><nav class="breadcrumbs" aria-label="Directory breadcrumbs"></nav><div class="treemap" aria-label="Working-file treemap"></div><details><summary>Accessible directory breakdown</summary><div class="directoryTable"></div></details><div class="table-wrap"><table><caption class="sr-only">Files in the current directory and all descendants</caption><thead><tr><th scope="col">Select</th><th scope="col"><button class="sort" data-sort="path">File path</button></th><th scope="col"><button class="sort" data-sort="size">Logical size</button></th><th scope="col"><button class="sort" data-sort="git_status">Git</button></th><th scope="col"><button class="sort" data-sort="classification">Classification</button></th></tr></thead><tbody></tbody></table></div><div class="pagination"><button class="previous">Previous</button><span class="pageLabel"></span><button class="next">Next</button></div></article></template>
+<dialog id="detailDialog" aria-labelledby="detailTitle"><div class="dialog-heading"><h2 id="detailTitle">File details</h2><button id="closeDetail" aria-label="Close file details">Close</button></div><div id="detailBody"></div></dialog>
+<dialog id="actionDialog" aria-labelledby="actionTitle"><div class="dialog-heading"><h2 id="actionTitle"></h2><button id="closeAction">Cancel</button></div><div id="actionBody"></div><div id="actionButtons" class="button-row"></div></dialog>
+<script src="assets/navigation.js" defer></script></body></html>

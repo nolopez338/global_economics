@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link type="image/svg+xml" sizes="any" rel="icon" href="../../../assets/svg/icon_calendar.svg">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Class Instructions</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --navy: #0c192b;
+      --surface: #13253a;
+      --text: #f5f2e9;
+      --muted: #b9c7d6;
+      --teal: #91dfce;
+      --coral: #f1aaa3;
+      --amber: #f3d18b;
+      --space: clamp(1rem, 2.4vh, 1.75rem);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--navy); color: var(--text);
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    .container { min-height: 100vh; min-height: 100dvh; padding: var(--space); background: var(--navy); }
+    /* Fullscreen removes document scrolling; keep the shell scrollable only
+       when small screens or enlarged text need more than the viewport. */
+    .container:fullscreen { overflow: auto; }
+    .card { width: 100%; max-width: 1720px; min-width: 0; margin: auto;
+      display: grid; gap: var(--space); overflow-wrap: anywhere; }
+    .page-header { display: grid; grid-template-columns: minmax(0, 1fr) minmax(18rem, auto);
+      gap: 1.5rem; align-items: center; }
+    .eyebrow { margin: 0 0 .5rem; color: var(--muted);
+      font-size: clamp(1rem, 1.7vh, 1.25rem); font-weight: 650; letter-spacing: .08em; }
+    h1 { margin: 0; font-size: clamp(2.4rem, 5.4vh, 4rem);
+      line-height: 1.08; letter-spacing: -.035em; font-weight: 750; }
+    .header-tools { display: grid; justify-items: end; align-content: start; gap: .4rem;
+      min-height: clamp(7.5rem, 16vh, 10rem); }
+    .class-timer { min-width: 18rem; text-align: right; }
+    .timer-heading { display: flex; align-items: center; justify-content: flex-end; gap: .75rem; }
+    .timer-label { margin: 0; color: var(--muted); font-size: 1rem; font-weight: 600; }
+    /* Reserve both dimensions for the 2× painted digits, including h:mm:ss. */
+    .timer-value { margin: .3rem 0 0; min-height: 1.9em;
+      font-size: min(clamp(1.75rem, 3.8vh, 2.75rem), calc((100vw - 2 * var(--space)) / 8.5)); line-height: 1.1;
+      font-weight: 700; font-variant-numeric: tabular-nums; }
+    .timer-digits { display: inline-block; line-height: .8; vertical-align: top;
+      white-space: nowrap; pointer-events: none; transform: scale(2); transform-origin: right top; }
+    .timer-value[data-urgency="green"] { color: #91df9a; }
+    .timer-value[data-urgency="yellow"] { color: #ffe082; }
+    .timer-value[data-urgency="red"] { color: #ff8a80; }
+    .timer-value.is-urgent { animation: countdown-shake .4s ease-in-out infinite; }
+    @keyframes countdown-shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-1px); }
+      75% { transform: translateX(1px); }
+    }
+    @media (prefers-reduced-motion: reduce) { .timer-value.is-urgent { animation: none; } }
+    [hidden] { display: none !important; }
+    button { font: inherit; cursor: pointer; }
+    button:focus-visible, [role="tabpanel"]:focus-visible { outline: 3px solid var(--amber); outline-offset: 4px; }
+    .fullscreen-toggle { display: inline-flex; align-items: center; justify-content: center;
+      flex: 0 0 auto; width: 2.75rem; height: 2.75rem; border: 1px solid #41566d;
+      border-radius: .5rem; background: transparent; color: var(--muted); }
+    .fullscreen-toggle svg { width: 1.4rem; height: 1.4rem; }
+    .fullscreen-toggle:hover { background: var(--surface); color: var(--text); }
+    .fullscreen-message { max-width: 20rem; margin: 0; color: var(--amber); font-size: 1rem; }
+    .main-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; }
+    .main-tabs button { min-height: 3.5rem; padding: .7rem 1rem; border: 1px solid #41566d;
+      border-bottom: 4px solid #41566d; border-radius: .65rem; background: var(--surface);
+      color: var(--muted); font-size: clamp(1.2rem, 2.7vh, 1.8rem); font-weight: 700; }
+    .main-tabs button:hover { color: var(--text); border-color: var(--teal); }
+    .main-tabs [aria-selected="true"] { background: #203d49; color: var(--teal); border-color: var(--teal); }
+    .panel { display: grid; align-content: center; gap: var(--space); min-width: 0; }
+    h2 { margin: 0 0 .65em; font-size: clamp(1.6rem, 3.4vh, 2.3rem); line-height: 1.2; letter-spacing: -.02em; }
+    h3 { margin: 0 0 .6em; font-size: clamp(1.45rem, 3.1vh, 2.1rem); line-height: 1.2; }
+    p { margin: 0; }
+    .instructions, .begin-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space); }
+    .desk-column, .begin-card, .monitor-step { padding: clamp(1.1rem, 2.6vh, 2rem); border: 1px solid #32495d;
+      border-radius: 1rem; background: var(--surface); box-shadow: 0 6px 20px #00000012; }
+    .allowed h2 { color: var(--teal); }
+    .not-allowed { background: #1c283a; }
+    .not-allowed h2 { color: var(--coral); }
+    .materials { list-style: none; margin: 0; padding: 0; display: grid; gap: clamp(.6rem, 1.7vh, 1.2rem); }
+    .allowed .materials { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    li, .begin-card p, .monitor-step p { font-size: clamp(1.35rem, 3vh, 2rem); line-height: 1.35; font-weight: 500; }
+    .instruction-item { display: flex; align-items: center; gap: .65rem; min-width: 0; }
+    .instruction-item > span { min-width: 0; }
+    .instruction-icon { width: 40px; height: 40px; flex: 0 0 40px; object-fit: contain; }
+    .section-note { color: var(--amber); font-size: clamp(1.15rem, 2.5vh, 1.65rem); font-weight: 700; line-height: 1.35; }
+    .begin-card h3 { display: flex; align-items: center; gap: .75rem; color: var(--amber); }
+    mark { padding: 0 .12em; border-radius: .2em; background: #f3d18b24; color: var(--amber);
+      -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+    .monitor-sequence { list-style: none; padding: 0; margin: 0; display: grid;
+      grid-template-columns: 1.2fr 1fr 1.1fr; gap: var(--space); }
+    .step-number { display: inline-flex; width: 2.2rem; height: 2.2rem; align-items: center; justify-content: center;
+      margin-bottom: .7rem; border-radius: 50%; background: #91dfce20; color: var(--teal); font-weight: 750; }
+    .monitor-step .step-time { margin-bottom: .6rem; font-size: clamp(1rem, 2.1vh, 1.4rem); color: var(--amber); font-weight: 650; }
+    .monitor-step p + p { margin-top: .7em; }
+    .monitor-step .seat-reminder { font-size: clamp(1.15rem, 2.5vh, 1.65rem); color: var(--muted); }
+    .shared-reminder { padding: .8rem 1.1rem; border-left: 4px solid var(--amber); border-radius: .5rem;
+      background: #292d34; color: var(--amber); font-size: clamp(1.2rem, 2.6vh, 1.8rem); line-height: 1.35; }
+    .monitor-workspace { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+      gap: var(--space); align-items: start; }
+    .seating-card { padding: .85rem; border: 1px solid #32495d; border-radius: 1rem; background: var(--surface); }
+    .seating-card h2 { margin-bottom: .4rem; font-size: clamp(1.5rem, 3vh, 2rem); }
+    .seating-help { color: var(--muted); font-size: clamp(1rem, 2vh, 1.3rem); line-height: 1.4; }
+    .seating-options { margin-top: .3rem; color: var(--muted); font-size: .95rem; line-height: 1.4; }
+    .seat-legend { display: flex; align-items: center; gap: .5rem; margin: .45rem 0;
+      color: var(--teal); font-size: 1rem; }
+    .legend-swatch { width: 1rem; height: 1rem; border: 2px solid var(--teal); border-radius: .25rem; background: #203d49; }
+    .classroom-seats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+      column-gap: clamp(.5rem, 1.5vw, 1.5rem); row-gap: .3rem; }
+    /* Share seat tracks so wrapped names never stagger the other columns. */
+    .classroom-row { display: grid; grid-row: span 6; grid-template-rows: subgrid; min-width: 0; text-align: center; }
+    .row-label { margin: 0; font-size: clamp(1rem, 2.3vh, 1.5rem); }
+    /* The thick backrest is at the top; every seat faces the board below. */
+    .classroom-seat { display: block; min-height: clamp(1.4rem, 3vh, 2.2rem); margin: 0 .25rem;
+      border: 1px solid #63788c; border-top: 5px solid #63788c; border-radius: .6rem .6rem .3rem .3rem;
+      background: #253b50; }
+    .monitor-position { display: grid; grid-template-rows: 1fr auto; gap: .25rem; }
+    .monitor-seat { width: calc(100% - .5rem); min-height: 4.5rem; padding: .35rem;
+      border-color: var(--teal); background: #203d49; color: var(--text); }
+    .monitor-seat:hover { background: #2a5058; }
+    .monitor-seat-label { display: block; color: var(--teal); font-size: .85rem; font-weight: 700; }
+    .monitor-name { display: block; margin-top: .2rem; font-size: clamp(1.05rem, 2.5vh, 1.65rem);
+      font-weight: 750; line-height: 1.2; overflow-wrap: anywhere; }
+    .edit-monitor { min-height: 2.75rem; padding: .25rem; border: 1px solid #63788c;
+      border-radius: .4rem; background: transparent; color: var(--teal); font-size: 1rem; }
+    .edit-monitor:hover { background: #203d49; }
+    .classroom-board { margin-top: .6rem; padding: .35rem; border: 2px solid var(--muted);
+      border-radius: .4rem; background: #253b50; text-align: center; font-size: 1.25rem;
+      font-weight: 750; letter-spacing: .15em; }
+    .monitor-details { display: grid; gap: .75rem; min-width: 0; }
+    .monitor-details .monitor-sequence { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+    .monitor-details .monitor-step:first-child { grid-column: 1 / -1; }
+    .monitor-details .monitor-step { padding: .85rem; }
+    .monitor-details .step-number { float: left; width: 1.7rem; height: 1.7rem; margin: 0 .5rem .3rem 0; font-size: 1rem; }
+    .monitor-details .step-time { margin-bottom: .4rem; font-size: clamp(1rem, 1.9vh, 1.25rem); }
+    .monitor-details h3 { clear: both; margin-bottom: .4rem; font-size: clamp(1.2rem, 2.5vh, 1.65rem); }
+    .monitor-details .monitor-step p, .monitor-details .shared-reminder {
+      font-size: clamp(1.05rem, 2.2vh, 1.5rem); line-height: 1.3; }
+    .monitor-editor { width: min(28rem, calc(100% - 2rem)); max-height: calc(100% - 2rem); padding: 1.5rem;
+      border: 1px solid var(--teal); border-radius: 1rem; background: var(--surface); color: var(--text); }
+    .monitor-editor::backdrop { background: #0009; }
+    .monitor-editor form { display: grid; gap: 1rem; }
+    .monitor-editor h2 { margin: 0; font-size: 1.5rem; }
+    .monitor-editor label, .monitor-editor p { font-size: 1rem; line-height: 1.4; }
+    .monitor-editor input { width: 100%; min-width: 0; padding: .75rem; border: 1px solid #63788c;
+      border-radius: .5rem; background: var(--navy); color: var(--text); font: inherit; font-size: 1.2rem; }
+    .monitor-editor input:focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; }
+    .editor-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+    .editor-actions button { min-height: 2.75rem; padding: .5rem .75rem; border: 1px solid #63788c;
+      border-radius: .5rem; background: var(--navy); color: var(--text); }
+    .editor-actions button[type="submit"] { background: var(--teal); color: var(--navy); font-weight: 700; }
+    /* The shell fills a projection viewport; intrinsic minimums still permit
+       document scrolling with enlarged text. No panel clips or scrolls content. */
+    @media (min-width: 64rem) and (min-height: 40rem) {
+      .card { min-height: calc(100vh - 2 * var(--space)); min-height: calc(100dvh - 2 * var(--space));
+        grid-template-rows: auto auto 1fr; }
+    }
+    @media (max-width: 63.99rem) {
+      .instructions, .begin-grid, .monitor-sequence { grid-template-columns: 1fr; }
+      .monitor-workspace { grid-template-columns: 1fr; }
+      .page-header { align-items: center; }
+      h1 { font-size: clamp(2rem, 5vw, 3rem); }
+    }
+    @media (max-width: 40rem) {
+      .page-header { grid-template-columns: 1fr; gap: 1rem; }
+      .header-tools { min-height: 7.5rem; }
+      .class-timer { min-width: 0; width: 100%; }
+      .main-tabs { gap: .4rem; }
+      .main-tabs button { padding: .6rem .35rem; font-size: 1rem; }
+      .allowed .materials { grid-template-columns: 1fr; }
+      .monitor-details .monitor-sequence { grid-template-columns: 1fr; }
+      .seating-card { padding: .75rem; }
+    }
+  </style>
+  <link rel="stylesheet" href="../../assets/css/instructions-navigation.css">
+</head>
+<body>
+  <main id="exam-page" class="container">
+    <div class="card">
+      <header class="page-header">
+        <div>
+          <a class="back-link" href="../instructions.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M19 12H5m7-7-7 7 7 7" /></svg><span>All instructions</span></a>
+          <p class="eyebrow">Ready for class</p>
+          <h1>Class Instructions</h1>
+        </div>
+        <div class="header-tools">
+          <div class="class-timer" aria-label="School day countdown">
+            <div class="timer-heading">
+              <button id="fullscreen-toggle" class="fullscreen-toggle" type="button"
+                aria-label="Enter fullscreen" title="Enter fullscreen" aria-pressed="false" hidden>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                  <path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5" />
+                </svg>
+              </button>
+              <p id="timer-label" class="timer-label">Checking school calendar…</p>
+            </div>
+            <p id="timer-value" class="timer-value" role="timer" aria-live="off" hidden><span class="timer-digits"></span></p>
+          </div>
+          <p id="fullscreen-message" class="fullscreen-message" role="status" hidden></p>
+        </div>
+      </header>
+
+      <nav aria-label="Class instructions">
+        <div class="main-tabs" role="tablist" aria-label="Class instructions">
+          <button id="tab-begin" type="button" role="tab" aria-selected="true" aria-controls="panel-begin" tabindex="0">Before We Begin</button>
+          <button id="tab-rules" type="button" role="tab" aria-selected="false" aria-controls="panel-rules" tabindex="-1">Classroom Rules</button>
+          <button id="tab-monitors" type="button" role="tab" aria-selected="false" aria-controls="panel-monitors" tabindex="-1">Row Monitors</button>
+        </div>
+      </nav>
+
+      <section id="panel-begin" class="panel" role="tabpanel" aria-labelledby="tab-begin" tabindex="0">
+        <div>
+          <h2>Before we begin</h2>
+          <p class="section-note">READ THE INSTRUCTIONS CAREFULLY.</p>
+        </div>
+        <div class="begin-grid">
+          <section class="begin-card">
+            <h3><img class="instruction-icon" src="../../assets/svg/exam-half-class.svg" width="40" height="40" alt="">Attendance</h3>
+            <p>In order to begin, at least <mark>half of the class</mark> must be in the room.</p>
+          </section>
+          <section class="begin-card">
+            <h3><img class="instruction-icon" src="../../assets/svg/exam-seated-students.svg" width="40" height="40" alt="">Take your seat</h3>
+            <p>All students present <mark>must be seated</mark> and follow the Classroom Rules about what is allowed and not allowed on their desks.</p>
+          </section>
+        </div>
+      </section>
+
+      <section id="panel-rules" class="panel" role="tabpanel" aria-labelledby="tab-rules" tabindex="0" hidden>
+        <div class="instructions">
+          <section class="desk-column allowed" aria-labelledby="allowed-heading">
+            <h2 id="allowed-heading">Allowed on your desk and in the classroom</h2>
+            <ul class="materials">
+              <li><div class="instruction-item"><img class="instruction-icon" src="../../assets/svg/exam-pencil-case.svg" width="40" height="40" alt=""><span>Pencil case</span></div></li>
+              <li><div class="instruction-item"><img class="instruction-icon" src="../../assets/svg/exam-calculator.svg" width="40" height="40" alt=""><span>Calculator</span></div></li>
+              <li><div class="instruction-item"><img class="instruction-icon" src="../../assets/svg/exam-notebook.svg" width="40" height="40" alt=""><span>Notebook</span></div></li>
+              <li><div class="instruction-item"><img class="instruction-icon" src="../../assets/svg/class-backpack.svg" width="40" height="40" alt=""><span>Backpack</span></div></li>
+              <li><div class="instruction-item"><img class="instruction-icon" src="../../assets/svg/class-loose-papers.svg" width="40" height="40" alt=""><span>Loose papers</span></div></li>
+              <li><div class="instruction-item"><img class="instruction-icon" src="../../assets/svg/class-guide.svg" width="40" height="40" alt=""><span>Activity guide</span></div></li>
+            </ul>
+          </section>
+          <section class="desk-column not-allowed" aria-labelledby="not-allowed-heading">
+            <h2 id="not-allowed-heading">Not allowed on your desk or in the classroom</h2>
+            <ul class="materials">
+              <li><div class="instruction-item"><img class="instruction-icon" src="../../assets/svg/class-food.svg" width="40" height="40" alt=""><span>Food</span></div></li>
+              <li><div class="instruction-item"><img class="instruction-icon" src="../../assets/svg/class-cellphone.svg" width="40" height="40" alt=""><span>Cellphones</span></div></li>
+              <li><div class="instruction-item"><img class="instruction-icon" src="../../assets/svg/class-card-games.svg" width="40" height="40" alt=""><span>Card games</span></div></li>
+            </ul>
+          </section>
+        </div>
+      </section>
+
+      <section id="panel-monitors" class="panel" role="tabpanel" aria-labelledby="tab-monitors" tabindex="0" hidden>
+        <div class="monitor-workspace">
+          <section class="seating-card" aria-labelledby="seating-heading">
+            <h2 id="seating-heading">Today’s row monitors</h2>
+            <p class="seating-help" id="seating-help">Double-click a highlighted seat to assign today’s row monitor.</p>
+            <p class="seating-options">Touch: Assign / edit. Keyboard: Enter / Space. Reload clears names.</p>
+            <p class="seat-legend"><span class="legend-swatch" aria-hidden="true"></span>Monitor seat · farthest from the board</p>
+            <div class="classroom-seats" aria-label="20 seats in four rows, facing the board below">
+              <div class="classroom-row" role="group" aria-labelledby="row-1-label">
+                <h3 class="row-label" id="row-1-label">Row 1</h3>
+                <div class="monitor-position">
+                  <button type="button" class="classroom-seat monitor-seat" data-row="1" aria-label="Row 1 monitor: unassigned" aria-haspopup="dialog" aria-controls="monitor-editor" aria-describedby="seating-help"><span class="monitor-seat-label">Monitor</span><span class="monitor-name">—</span></button>
+                  <button type="button" class="edit-monitor" data-row="1" aria-label="Assign or edit Row 1 monitor">Assign / edit</button>
+                </div>
+                <span class="classroom-seat" aria-hidden="true"></span>
+                <span class="classroom-seat" aria-hidden="true"></span>
+                <span class="classroom-seat" aria-hidden="true"></span>
+                <span class="classroom-seat" aria-hidden="true"></span>
+              </div>
+              <div class="classroom-row" role="group" aria-labelledby="row-2-label">
+                <h3 class="row-label" id="row-2-label">Row 2</h3>
+                <div class="monitor-position">
+                  <button type="button" class="classroom-seat monitor-seat" data-row="2" aria-label="Row 2 monitor: unassigned" aria-haspopup="dialog" aria-controls="monitor-editor" aria-describedby="seating-help"><span class="monitor-seat-label">Monitor</span><span class="monitor-name">—</span></button>
+                  <button type="button" class="edit-monitor" data-row="2" aria-label="Assign or edit Row 2 monitor">Assign / edit</button>
+                </div>
+                <span class="classroom-seat" aria-hidden="true"></span>
+                <span class="classroom-seat" aria-hidden="true"></span>
+                <span class="classroom-seat" aria-hidden="true"></span>
+                <span class="classroom-seat" aria-hidden="true"></span>
+              </div>
+              <div class="classroom-row" role="group" aria-labelledby="row-3-label">
+                <h3 class="row-label" id="row-3-label">Row 3</h3>
+                <div class="monitor-position">
+                  <button type="button" class="classroom-seat monitor-seat" data-row="3" aria-label="Row 3 monitor: unassigned" aria-haspopup="dialog" aria-controls="monitor-editor" aria-describedby="seating-help"><span class="monitor-seat-label">Monitor</span><span class="monitor-name">—</span></button>
+                  <button type="button" class="edit-monitor" data-row="3" aria-label="Assign or edit Row 3 monitor">Assign / edit</button>
+                </div>
+                <span class="classroom-seat" aria-hidden="true"></span>
+                <span class="classroom-seat" aria-hidden="true"></span>
+                <span class="classroom-seat" aria-hidden="true"></span>
+                <span class="classroom-seat" aria-hidden="true"></span>
+              </div>
+              <div class="classroom-row" role="group" aria-labelledby="row-4-label">
+                <h3 class="row-label" id="row-4-label">Row 4</h3>
+                <div class="monitor-position">
+                  <button type="button" class="classroom-seat monitor-seat" data-row="4" aria-label="Row 4 monitor: unassigned" aria-haspopup="dialog" aria-controls="monitor-editor" aria-describedby="seating-help"><span class="monitor-seat-label">Monitor</span><span class="monitor-name">—</span></button>
+                  <button type="button" class="edit-monitor" data-row="4" aria-label="Assign or edit Row 4 monitor">Assign / edit</button>
+                </div>
+                <span class="classroom-seat" aria-hidden="true"></span>
+                <span class="classroom-seat" aria-hidden="true"></span>
+                <span class="classroom-seat" aria-hidden="true"></span>
+                <span class="classroom-seat" aria-hidden="true"></span>
+              </div>
+            </div>
+            <p class="classroom-board">BOARD</p>
+          </section>
+          <div class="monitor-details">
+            <ol class="monitor-sequence" aria-label="Row monitor routine">
+              <li class="monitor-step">
+                <span class="step-number" aria-hidden="true">1</span>
+                <p class="step-time">At the start of every class</p>
+                <h3>Identify today’s monitor</h3>
+                <p>One monitor per occupied row: the student in the <mark>last occupied seat</mark>, farthest from the board when facing it.</p>
+                <p class="seat-reminder">Check today’s seating every class. This responsibility follows the seat; it is not permanent or random.</p>
+              </li>
+              <li class="monitor-step">
+                <span class="step-number" aria-hidden="true">2</span>
+                <p class="step-time">Before class ends</p>
+                <h3>Check alignment</h3>
+                <p>As monitor, check that <mark>every desk and chair</mark> in your row is neatly aligned.</p>
+              </li>
+              <li class="monitor-step">
+                <span class="step-number" aria-hidden="true">3</span>
+                <p class="step-time">Before class ends</p>
+                <h3>Check cleanliness</h3>
+                <p>Check the whole row, including the floor <mark>around and under</mark> every desk.</p>
+                <p>No litter remains anywhere along the row.</p>
+              </li>
+            </ol>
+            <p class="shared-reminder">Everyone tidies their own space. The row monitor checks the whole row.</p>
+          </div>
+        </div>
+      </section>
+    </div>
+    <dialog id="monitor-editor" class="monitor-editor" aria-labelledby="monitor-editor-heading" aria-describedby="monitor-editor-help">
+      <form id="monitor-editor-form">
+        <h2 id="monitor-editor-heading">Row 1 monitor</h2>
+        <label for="monitor-name-input">Monitor’s name</label>
+        <input id="monitor-name-input" type="text" maxlength="40" autocomplete="off" autofocus>
+        <p id="monitor-editor-help">Enter saves; Escape cancels. Leave blank or use Clear name to remove the name.</p>
+        <div class="editor-actions">
+          <button type="submit">Save</button>
+          <button id="clear-monitor" type="button">Clear name</button>
+          <button id="cancel-monitor" type="button">Cancel</button>
+        </div>
+      </form>
+    </dialog>
+  </main>
+  <script src="../../assets/js/databases/year-calendar-data.js"></script>
+  <script src="../../assets/js/school-day-timer.js"></script>
+  <script src="../../assets/js/exam-instructions.js"></script>
+  <script src="../../assets/js/class-instructions.js"></script>
+</body>
+</html>
