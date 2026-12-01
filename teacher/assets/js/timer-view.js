@@ -180,26 +180,12 @@
   } else {
     fullscreenToggle.hidden = true;
   }
-  // Keep the existing teacher theme preference, but own all timer UI handling.
-  const themeToggle = page.querySelector("#dark-mode-toggle");
-  const themeKey = "scheduleTeacherTheme";
-  function applyTimerTheme(dark) {
-    page.dataset.theme = dark ? "dark" : "light";
-    themeToggle.checked = dark;
+  // Adapter only: the shared controller owns state, persistence, and input.
+  function syncTimerTheme(event) {
+    page.dataset.theme = event?.detail.theme || window.TeacherTheme.getTheme();
   }
-  try {
-    applyTimerTheme(localStorage.getItem(themeKey) === "dark");
-  } catch {
-    applyTimerTheme(false);
-  }
-  themeToggle.addEventListener("change", () => {
-    applyTimerTheme(themeToggle.checked);
-    try {
-      localStorage.setItem(themeKey, themeToggle.checked ? "dark" : "light");
-    } catch {
-      // The timer remains usable when browser storage is unavailable.
-    }
-  });
+  document.addEventListener("teacher-theme-change", syncTimerTheme);
+  syncTimerTheme();
 
   renderSchedule();
   update();

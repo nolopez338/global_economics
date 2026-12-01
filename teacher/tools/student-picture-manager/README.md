@@ -1,21 +1,12 @@
-# Student picture manager
+# Compatibility route
 
-Canonical interface: [`index.html`](index.html).
+This former application is now part of [Student portraits Manager](../student-portraits/manager/index.html).
+Its `index.html` redirects directly there, retaining query strings and fragments;
+an ordinary fallback link works without JavaScript. Use the
+[gallery and name practice](../student-portraits/index.html) as the main entry point.
 
-Review PNG filenames and synchronize file_names.txt. Select the project folder containing grade10Pictures/ and its filename list; editing requires explicit browser filesystem permission. Read-only fallback accepts selected PNGs and a TXT list and downloads a reconciled text file.
-
-Chrome/Edge on HTTPS or localhost commonly expose directory access. Existing collision checks and confirmation prompts remain.
-
-Serve the repository root with `python -m http.server 8000 --bind 127.0.0.1`
-and open `http://127.0.0.1:8000/teacher/tools/student-picture-manager/index.html`.
-The return bar links to [Tools](../index.html) and the teacher schedule.
-For isolated extraction, use the return URL carried by the launch link, switch
-to the original Tools tab, or follow the local return-help instructions.
-
-Verification from the repository root:
-
-```powershell
-node teacher/tools/tests/hub.browser.cjs
-```
-
-Cross-tool browser checks use only synthetic data; see [Tools setup](../README.md).
+See [the feature documentation](../student-portraits/README.md) for native rename
+requirements, read-only fallback, local serving, and verification. Superseded
+application code has been removed. The former picture-manager developer batch
+path remains a delegating compatibility launcher; its historical list now lives
+only in `student-portraits/developer/`.

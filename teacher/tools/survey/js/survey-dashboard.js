@@ -60,9 +60,9 @@
   function makeSvg(host,title,caption,height,width=900){
     const lines=wrap(caption),top=48+lines.length*16;
     const svg=sv('svg',{viewBox:`0 0 ${width} ${height+top}`,role:'group','aria-label':`${title}. ${caption}`,xmlns:'http://www.w3.org/2000/svg'});
-    svg.append(sv('title',{},title),sv('desc',{},caption),sv('rect',{width:'100%',height:'100%',fill:'#fff'}));
-    svg.append(sv('text',{x:18,y:25,style:'font-size:16px;font-weight:700;fill:#203c52'},title));
-    lines.forEach((line,i)=>svg.append(sv('text',{x:18,y:45+i*16,style:'font-size:11px;fill:#536476'},line)));
+    svg.append(sv('title',{},title),sv('desc',{},caption),sv('rect',{width:'100%',height:'100%',fill:'var(--teacher-surface, #fff)'}));
+    svg.append(sv('text',{x:18,y:25,style:'font-size:16px;font-weight:700;fill:var(--teacher-ink, #203c52)'},title));
+    lines.forEach((line,i)=>svg.append(sv('text',{x:18,y:45+i*16,style:'font-size:11px;fill:var(--teacher-muted, #536476)'},line)));
     const g=sv('g',{transform:`translate(0,${top})`});svg.append(g);host.replaceChildren(svg);return {svg,g,top};
   }
   function tooltip(node,text){node.append(sv('title',{},text));}

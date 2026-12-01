@@ -1,0 +1,23 @@
+---
+name: math-summary-diagrams-slides
+description: Analyze, author, integrate and validate native Beamer overview/summary process-map pairs and combined task maps from source-grounded instructional frames. Use when a qualifying multi-frame process or task map needs authoring or substantive adaptation; skip metadata-only and unrelated text edits.
+---
+
+# Mathematical Summary Diagrams for Slides
+
+Own map analysis, design, authoring, integration mechanics and map-specific validation. The caller retains source selection, instructional scope, teaching sequence, required processes and map placements, document integration and final verification. Invocation means reading this SKILL.md and following its workflow within the current task, without a separate agent or a circular call back to the parent.
+
+## Input and workflow
+
+1. Accept source paths/boundaries, selected tasks/subtasks and the caller's process inventory; logical instructional-frame IDs and source locations; substantive text, mathematics, graphs, tables and interpretations; known-at-entry versus unrevealed content; semantic mapping/renderer, palette and highlight setting; destination, Beamer dimensions, overlays and portability constraints.
+2. Read [process analysis and construction](references/process-maps.md). Audit every source-grounded coherent explanation, derivation, calculation or method spanning at least two logical instructional frames, including qualifying subtasks. Overlay pages do not count as separate frames; opening legends and unrelated adjacent frames do not establish a process. Return scope/coverage gaps to the caller rather than inventing content or silently omitting a qualifying process.
+3. Integrate an opening overview immediately before each qualifying process and matching closing summary immediately after its last instructional frame. Avoid duplicate pairs for equivalent process/subtask coverage. After the final subtask summary of a task with several subtasks, add one complete combined task map on one frame, retaining all instructional-frame miniatures including single-frame subtasks. Exclude map frames from their own maps. Miniatures must preserve substantive representations; titles alone do not suffice.
+4. Design from dependencies, distinguishing teaching order from prerequisites, parallel cases, branches and joins. Use shared inline content fragments and one geometry definition per pair with identical positions, dimensions, IDs and connections. Opening maps reserve the full topology with known information and stable placeholders; closing maps use completed instructional content without replaying overlays. Audit all earlier captions, labels, graphs and tables for answer leaks.
+5. Inline the [native helper fragment](assets/beamer_process_maps.tex) into the standalone deck. Follow the construction guide for geometry, routing, padding and overflow. Each combined-map subtask has a padded rounded background with fill opacity exactly `0.20`; borders, text, content and arrows stay opaque. Tiny text or local scaling is permitted only inside miniature content. Navigation labels, step IDs, headings, connector labels and overall structure remain readable at presentation distance; this exception never applies to instruction, legends or printable practice diagrams.
+6. Follow [map validation](references/validation.md), fix problems and return the handoff. Load this companion only for diagram work; metadata-only or unrelated text edits do not regenerate maps. Required maps remain mandatory during full authoring or substantive adaptation of qualifying content.
+
+## Output and ownership handoff
+
+Return portable integrated native maps and inline definitions, the source/process/logical-frame coverage table, insertion points, shared geometry and content definitions, dependency/group inventories, opening concealment and closing completion states, validation evidence and limitations. Preserve stable overlays, normal logical frame numbering, established colors, semantic mapping and the delivered highlight setting. The caller verifies placements and performs final deck-wide source, mathematical, semantic and visual review.
+
+Reuse supplied role macros. [math-legend-highlight](../math-legend-highlight/SKILL.md) retains legend/mapping design and [math-practice-highlights](../math-practice-highlights/SKILL.md) retains semantic application and renderer/toggle validation. Consult them only for unresolved work in their scope; never expand source scope or restart completed handoffs. Keep native content and structure understandable in grayscale and with highlights disabled.

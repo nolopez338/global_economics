@@ -73,7 +73,7 @@ export class BoundsOverlay {
   project(camera){
     if(!this.box||!this.mode)return;
     camera.updateMatrixWorld(true);
-    const w=this.workspace.clientWidth,h=this.workspace.clientHeight,text=this.box.size.map(this.format),key=[this.revision,this.state,w,h,this.workspace.dataset.mode,this.workspace.querySelector('#movement-bar')?.hidden,this.workspace.querySelector('#placement-bar')?.hidden,...camera.matrixWorld.elements,...camera.projectionMatrix.elements,...text].join(',');
+    const w=this.workspace.clientWidth,h=this.workspace.clientHeight,text=this.box.size.map(this.format),key=[this.revision,this.state,w,h,this.workspace.dataset.mode,this.workspace.querySelector('#placement-bar')?.hidden,...camera.matrixWorld.elements,...camera.projectionMatrix.elements,...text].join(',');
     if(key===this.projectionKey)return;this.projectionKey=key;
     const corners=boxCorners(this.box),project=p=>projectBoundsPoint(p,camera,w,h);
     const projected=corners.map(project),valid=projected.filter(Boolean);
@@ -97,7 +97,7 @@ export class BoundsOverlay {
       node.title=this.mode===2?`Approximate oriented bounds · ${this.state==='refining'?'containing preview, refining':this.state==='unavailable'?'refinement unavailable':this.box.converged===false?'iteration limit reached; no global error guarantee':'target search resolution 0.000573°, no global error guarantee'}`:'World-axis extent';
     }
     const wr=this.workspace.getBoundingClientRect(),obstacles=[];
-    for(const selector of ['.viewport-top','.viewport-bottom','#orientation','#movement-bar','#placement-bar']){
+    for(const selector of ['.viewport-top','.viewport-bottom','#orientation','#placement-bar']){
       const node=this.workspace.querySelector(selector);if(!node||node.hidden)continue;const r=node.getBoundingClientRect();if(r.width&&r.height)obstacles.push({x:r.left-wr.left-4,y:r.top-wr.top-4,w:r.width+8,h:r.height+8});
     }
     const options=anchors.map((anchor,i)=>{

@@ -22,6 +22,33 @@ const root = path.resolve(__dirname, '../..');
     const triggers = ['fullscreen-toggle', 'minimal-toggle', 'page-fullscreen-toggle', 'resize-clock', 'resize-minimal', 'resize-page'];
     const visibleControls = () => page.locator('button:visible, a:visible, input:visible').evaluateAll(nodes => nodes.map(node => node.id));
     const settled = () => page.waitForFunction(() => !document.querySelector('#presentation-exit').disabled);
+    async function compactLayout(timer = false) {
+      const layout = await page.evaluate(timer => {
+        const main = document.querySelector('.class-view');
+        const circle = document.querySelector(timer ? '#timer-visual' : '#block-visual');
+        const remaining = circle.querySelector('.minimal-remaining');
+        const box = node => {
+          const { x, y, width, height, right, bottom } = node.getBoundingClientRect();
+          return { x, y, width, height, right, bottom };
+        };
+        return { main: box(main), circle: box(circle), remaining: box(remaining),
+          exit: box(document.querySelector('#presentation-exit')), width: innerWidth, height: innerHeight,
+          position: getComputedStyle(main).position, fontSize: parseFloat(getComputedStyle(remaining).fontSize),
+          scrollWidth: document.documentElement.scrollWidth, scrollHeight: document.documentElement.scrollHeight };
+      }, timer);
+      assert.equal(layout.position, 'fixed');
+      assert(Math.abs(layout.width - layout.main.right - 8) < 1, 'right viewport margin');
+      assert(Math.abs(layout.height - layout.main.bottom - 8) < 1, 'bottom viewport margin');
+      assert(layout.main.width <= 176 && layout.main.height <= 176, 'compact container');
+      assert(layout.circle.width >= 150 && layout.circle.width <= 160, 'readable compact clock');
+      assert(layout.fontSize >= 20, 'readable remaining time');
+      assert(layout.exit.width >= 32 && layout.exit.height >= 32, 'usable return control');
+      for (const child of [layout.circle, layout.remaining, layout.exit]) {
+        assert(child.x >= layout.main.x && child.y >= layout.main.y);
+        assert(child.right <= layout.main.right && child.bottom <= layout.main.bottom);
+      }
+      assert(layout.scrollWidth <= layout.width && layout.scrollHeight <= layout.height, 'no overflow');
+    }
     async function restored(trigger) {
       await page.waitForFunction(() => !document.querySelector('.class-view').classList.contains('presentation-active'));
       assert.equal(await page.locator('#presentation-exit').isVisible(), false);
@@ -45,6 +72,9 @@ const root = path.resolve(__dirname, '../..');
       assert.equal(await page.locator('#presentation-exit').textContent(), '‹');
       assert.equal(await page.locator('#presentation-exit').getAttribute('aria-label'), 'Return to the full page');
       assert.equal(await page.locator('#presentation-exit').evaluate(el => getComputedStyle(el).borderWidth), '0px');
+      if (['minimal-toggle', 'resize-minimal'].includes(trigger)) {
+        await compactLayout(await page.locator('#timer-visual').isVisible());
+      }
     }
     async function icons() {
       for (const id of triggers) {
@@ -91,6 +121,76 @@ const root = path.resolve(__dirname, '../..');
       }
     }
     await page.setViewportSize({ width: 1440, height: 900 });
+    // The same fixed compact box follows viewport resizes without another click,
+    // including ordinary tabs where native resizeTo/moveTo are silently ignored.
+    for (const trigger of ['minimal-toggle', 'resize-minimal']) {
+      await presentation(trigger);
+      for (const [width, height] of [[320, 568], [568, 320], [192, 192], [1440, 900]]) {
+        await page.setViewportSize({ width, height });
+        await compactLayout();
+      }
+      await page.locator('#block-visual').click();
+      await restored(trigger);
+      for (const key of ['Enter', 'Space', 'Escape']) {
+        await presentation(trigger);
+        await page.locator('#block-visual').focus();
+        await page.keyboard.press(key);
+        await restored(trigger);
+      }
+    }
+    // Simulate native restrictions and clamping. Position must use the observed
+    // post-resize outer size, including monitor offsets and unchanged windows.
+    for (const behavior of ['allowed', 'clamped', 'ignored', 'throws', 'unavailable']) {
+      await page.evaluate(behavior => {
+        const properties = ['outerWidth', 'outerHeight', 'screenX', 'screenY', 'resizeTo', 'moveTo'];
+        window.geometryOriginals = Object.fromEntries(properties.map(key => [key, Object.getOwnPropertyDescriptor(window, key)]));
+        window.geometryCalls = [];
+        let width = innerWidth + 16, height = innerHeight + 88, x = 0, y = 0;
+        Object.defineProperties(window, {
+          outerWidth: { configurable: true, get: () => width }, outerHeight: { configurable: true, get: () => height },
+          screenX: { configurable: true, get: () => x }, screenY: { configurable: true, get: () => y }
+        });
+        window.screenOriginals = Object.fromEntries(['availLeft', 'availTop', 'availWidth', 'availHeight'].map(key => [key, Object.getOwnPropertyDescriptor(screen, key)]));
+        for (const [key, value] of Object.entries({ availLeft: -1920, availTop: 40, availWidth: 1920, availHeight: 1040 })) {
+          Object.defineProperty(screen, key, { configurable: true, value });
+        }
+        window.resizeTo = behavior === 'unavailable' ? undefined : (w, h) => {
+          window.geometryCalls.push(['resize', w, h]);
+          if (behavior === 'throws') throw Error('blocked resize');
+          if (behavior === 'allowed') { width = w; height = h; }
+          if (behavior === 'clamped') { width = w + 100; height = h + 60; }
+        };
+        window.moveTo = behavior === 'unavailable' ? undefined : (nextX, nextY) => {
+          window.geometryCalls.push(['move', nextX, nextY, width, height]);
+          if (behavior === 'throws') throw Error('blocked move');
+          if (behavior === 'clamped' || behavior === 'allowed') { x = nextX; y = nextY; }
+        };
+      }, behavior);
+      await presentation('resize-minimal');
+      const calls = await page.evaluate(() => window.geometryCalls);
+      if (behavior !== 'unavailable') {
+        assert.deepEqual(calls[0], ['resize', 208, 280], 'compact content plus browser chrome');
+        const move = calls[1];
+        assert.equal(move[0], 'move');
+        assert.equal(move[1], -move[3] - 8, 'actual width used with negative monitor offset');
+        assert.equal(move[2], 40 + 1040 - move[4] - 8, 'actual height used with monitor offset');
+      } else assert.deepEqual(calls, []);
+      assert.match(await page.locator('#presentation-message').textContent(), behavior === 'allowed'
+        ? /Window fitted and moved to bottom-right/ : /compact clock stays at bottom-right/);
+      await page.keyboard.press('Escape');
+      await restored('resize-minimal');
+      await page.evaluate(() => {
+        for (const [key, descriptor] of Object.entries(window.geometryOriginals)) {
+          if (descriptor) Object.defineProperty(window, key, descriptor); else delete window[key];
+        }
+        for (const [key, descriptor] of Object.entries(window.screenOriginals)) {
+          if (descriptor) Object.defineProperty(screen, key, descriptor); else delete screen[key];
+        }
+        delete window.geometryOriginals;
+        delete window.screenOriginals;
+        delete window.geometryCalls;
+      });
+    }
     // Browser/native exit must work for both fullscreen targets.
     for (const trigger of ['fullscreen-toggle', 'page-fullscreen-toggle']) {
       await presentation(trigger);
@@ -111,6 +211,30 @@ const root = path.resolve(__dirname, '../..');
       assert.equal(await page.locator('#dark-mode-toggle').isChecked(), true);
     }
     await page.screenshot({ path: path.join(screenshots, 'dark-timer.png') });
+    for (const trigger of ['minimal-toggle', 'resize-minimal']) {
+      for (const exit of ['click', 'Enter', 'Space', 'Escape']) {
+        await page.setViewportSize({ width: 1440, height: 900 });
+        await presentation(trigger);
+        const before = await page.locator('#timer-remaining').textContent();
+        await page.clock.runFor(1200);
+        assert.notEqual(await page.locator('#timer-remaining').textContent(), before, 'timer keeps running');
+        for (const [width, height] of [[320, 568], [568, 320], [1440, 900]]) {
+          await page.setViewportSize({ width, height });
+          await compactLayout(true);
+        }
+        if (exit === 'click') await page.locator('#timer-visual').click();
+        else {
+          await page.locator('#timer-visual').focus();
+          await page.keyboard.press(exit);
+        }
+        await restored(trigger);
+        assert.equal(await page.locator('#timer-toggle').getAttribute('aria-pressed'), 'true');
+      }
+    }
+    await presentation('resize-minimal');
+    await page.screenshot({ path: path.join(screenshots, 'minimal-dark-timer.png') });
+    await page.locator('#presentation-exit').click();
+    await restored('resize-minimal');
     // Keep keyboard checks after native fullscreen checks: Chromium may
     // suppress fullscreen reentry after keyboard-driven exits.
     // Every hidden control must also leave the keyboard tab order.
@@ -127,6 +251,15 @@ const root = path.resolve(__dirname, '../..');
       await page.keyboard.press('Escape');
       await restored(trigger);
     }
+    // Completion still alarms in minimal mode, and returning preserves the alarm.
+    await presentation('minimal-toggle');
+    await page.clock.fastForward(8 * 60 * 1000);
+    assert.equal(await page.locator('#timer-remaining').textContent(), '0:00');
+    assert.equal(await page.locator('#timer-visual').evaluate(el => el.classList.contains('timer-alarm')), true);
+    assert.equal(await page.locator('#timer-visual').evaluate(el => getComputedStyle(el).animationName), 'timer-shake');
+    await page.locator('#presentation-exit').click();
+    await restored('minimal-toggle');
+    assert.equal(await page.locator('#timer-visual').evaluate(el => el.classList.contains('timer-alarm')), true);
     await page.clock.setFixedTime(new Date('2026-11-10T11:05:00'));
     await page.waitForFunction(() => [...document.querySelectorAll('.presentation-hour')].every(el => el.textContent === '11'));
     await page.clock.setFixedTime(new Date('2026-11-11T00:05:00'));
@@ -140,7 +273,7 @@ const root = path.resolve(__dirname, '../..');
     await page.locator('#presentation-exit').click();
     await restored('page-fullscreen-toggle');
     assert.deepEqual(errors, []);
-    console.log(`PASS: six presentation controls, both fullscreen targets, return/Escape/focus, live-hour icons, timer/theme, and desktop/mobile layouts. Screenshots: ${screenshots}`);
+    console.log(`PASS: six presentations, fixed compact geometry, viewport resizing, native geometry restrictions/offsets, click/Enter/Space/Escape/focus, active timer/alarm/theme, and desktop/mobile layouts. Screenshots: ${screenshots}`);
   } finally {
     await browser.close();
   }

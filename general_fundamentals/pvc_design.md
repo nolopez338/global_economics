@@ -117,7 +117,7 @@ one edge never moves pieces or automatically breaks other edges.
 
 ### Coordinated parallel-tube resizing
 
-Select two or more tubes with Shift-click or Marquee to reveal **Change selected
+Select two or more tubes with Shift-click or an Interact marquee to reveal **Change selected
 tube lengths**. Its slider and numeric field show a signed adjustment, initially
 zero, in the current mm/cm/m units. Every preview adds the same adjustment to
 each starting cut; 500 and 700 mm become 600 and 800 mm with +100 mm. The shared
@@ -188,29 +188,57 @@ design JSON remains version 1 with no preference fields. Placement rotations
 edit the preview; selection rotations transform the selected pieces and every
 connected companion as one rigid group about the selection centre.
 
-In normal Select mode, left drag pans, right drag orbits and scroll zooms.
-Middle drag can also pan. A four CSS-pixel threshold separates clicks from
-drags; selection is resolved on release, so camera panning over a piece neither
-selects nor moves it. Shift-click toggles pieces; the explicit Marquee tool
-selects piece centres within its rectangle.
+The toolbar has exactly two mutually exclusive modes, **Move** and **Interact**.
+Startup uses Move with no transform gizmo. Left drag in Move pans the camera,
+including over selected pieces or markers. Right drag orbits in both modes,
+even over gizmos and markers and after choosing a camera preset; middle drag
+pans and scroll zooms. Camera navigation
+never modifies piece coordinates. A four CSS-pixel threshold distinguishes
+clicks from drags. Click a piece to select, Shift-click to toggle, and click empty
+space to clear. Double-click has no special behavior or direct piece dragging.
 
-Double-click a piece to select it and enter Piece movement mode. A persistent
-banner identifies this mode, selected pieces are teal, and connected companions
-are amber. Drag a piece to translate the entire highlighted group on a plane
-parallel to the chosen working plane, through that piece's current position.
-The grab-point offset is preserved. Grid snapping rounds the translation delta,
-so enabling the grid does not first relocate an off-grid piece. The configured
-plane offset still controls placement but does not relocate existing pieces.
-Translation gizmos and numeric controls remain available.
+In Move, T toggles translation handles and R toggles rotation rings with a
+nonempty selection. Pressing the other key replaces the current gizmo; the
+only states are none, translate and rotate. Clearing selection resets to none;
+changing a nonempty selection retargets the active gizmo. A left press on a
+freshly hit-tested handle owns the transform; all other left drags pan. Existing
+world pivot, connected-assembly transforms, grid snapping, magnetic ring angles,
+free-port snap previews and one-action undo/redo are preserved. Q/E also rotate
+during gizmo dragging. Selection-specific inspector and port controls remain
+available in Move. G and V no longer switch modes; Ctrl/Cmd+V still pastes.
 
-Compatible free ports show a cyan snap preview; releasing commits the rigid
-alignment and new persistent joint in the same undo action as the drag.
-Movement mode remains active after release. Escape or Select exits; Escape
-during a piece or gizmo drag restores its starting geometry without recording
-an action. Gesture ownership prevents camera, placement, marquee, direct piece
-movement and gizmos from processing the same left drag. Keyboard shortcuts are
-ignored in inputs, selects, textareas and editable text; active gestures accept
-Escape and defer other shortcuts until release.
+Entering Interact always shows joint/free-port overlays; J toggles their visibility
+and hit testing together without changing selection. Visible markers take priority
+over pieces. Joint inspection, detachment and free-port pairing remain available.
+Only a left drag that starts on empty space creates a marquee, shown after the
+threshold. It selects projected piece centres; Shift adds. Left drags starting on
+pieces or markers do nothing, while sub-threshold clicks select the original
+pressed target. Gizmos are hidden and T/R do nothing in Interact.
+
+Mode, active gizmo and overlay visibility are independent state. Mode changes
+preserve selection, reset the gizmo, and cancel any unfinished gesture, restoring
+uncommitted geometry. Escape cancels a gesture or placement first; when idle it
+hides an active gizmo, or clears selection if none is active. Pointer cancellation,
+lost capture and window blur clean up capture and control state. The pointer
+router explicitly delegates to the pinned OrbitControls r170 pointer adapter and
+TransformControls' public pointer methods; vendored code remains unchanged.
+T/R/J are case-insensitive and ignore repeated keydown events. Shortcuts are
+ignored in inputs, selects, textareas, editable text and Help; modifiers preserve
+standard copy/paste/history and prevent tool shortcuts. Placement and active
+gestures retain their shortcut guards. Context menus are suppressed only inside
+the 3D workspace.
+
+Run the focused real-browser interaction suite (requires Playwright and Chrome):
+
+```powershell
+node tests/pvc-interaction.browser.cjs
+```
+
+It serves production sources on an ephemeral localhost port, adds observation
+hooks only to the served test response, and uses an isolated browser context.
+It covers navigation, selection, all gizmo transitions, snapping/history,
+overlay hit testing, marquee, cancellation, keyboard guards and core workflows.
+Screenshots are saved under ignored `tmp/pvc-interaction/`.
 
 A seated final graph does not simulate the assembly path. Dry-fit partial,
 unfixed subassemblies with the braces already in place before closing or fixing

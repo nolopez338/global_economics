@@ -127,6 +127,19 @@
  ylabel={$\ExpectedValue{g_{#1}}$ (\ExpectedValue{USD})},
  yticklabel={$\ifdim\tick pt=0pt\ExpectedValue{0}\else\Money{\pgfmathprintnumber{\tick}}\fi$},
  xticklabel={$\SuccessProb{\pgfmathprintnumber{\tick}}$},clip=false]
+% Draw only the positive region first; keep clipping and opacity local to the fill.
+\ifGTenHighlights
+\begin{scope}
+\clip (rel axis cs:0,0) rectangle (rel axis cs:1,1);
+\ifdim#3pt>#2pt
+ \path[fill=ExpectedValueColor,fill opacity=0.08,draw=none]
+  (axis cs:#4,0) -- (axis cs:1,0) -- (axis cs:1,#3) -- cycle;
+\else
+ \path[fill=ExpectedValueColor,fill opacity=0.08,draw=none]
+  (axis cs:0,0) -- (axis cs:0,#2) -- (axis cs:#4,0) -- cycle;
+\fi
+\end{scope}
+\fi
 \addplot[black,dashed,domain=0:1,samples=2]{0};
 \addplot[CThreeExpectedInk,thick,domain=0:1,samples=2]{#2+(#3-#2)*x};
 \addplot[black,only marks,mark=*,mark size=1.5pt] coordinates {(0,#2)(1,#3)(#4,0)};
@@ -185,10 +198,73 @@ $A_1$: small print batch & \Money{-20} & \Money{60}\\
 $A_2$: large print batch & \Money{-40} & \Money{120}\\
 \bottomrule\end{tabular}\end{center}
 }
-\newcommand{\CThreeModelIntroOne}{%
+% Expanded layout used only by the introductory summary on page 5.
+\newcommand{\CThreeIntroOneSpacedDiagram}{%
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,c3flow/.append style={shorten <=1pt,shorten >=1pt}]
+\node[c3card,anchor=north,text width=7cm,align=center] (ev1) at (4,0) {$\HLMathEvent{E}$: \HLMathEvent{high demand}, $\SuccessProb{P}(\HLMathEvent{E})=\SuccessProb{p}$};
+
+\node[c3card,anchor=north,text width=7cm,align=center] (ev0) at (15,0) {$\HLMathEvent{E^c}$: \HLMathEvent{low demand}, $\FailureProb{P}(\HLMathEvent{E^c})=\FailureProb{1-p}$};
+
+\node[c3card,anchor=north,text width=6cm,align=center] (ind1) at (4,-1.05) {$\Indicator{X(\omega)}=\Indicator{1}$, for $\HLMathEvent{\omega\in E}$};
+
+\node[c3card,anchor=north,text width=6cm,align=center] (ind0) at (15,-1.05) {$\Indicator{X(\omega)}=\Indicator{0}$, for $\HLMathEvent{\omega\in E^c}$};
+
+\draw[c3flow] (ev1) -- (ind1);\draw[c3flow] (ev0) -- (ind0);
+\node[c3card,anchor=north,text width=16.2cm,align=center] (map1) at (9.5,-2.35) {\textbf{\Money{$Y_1$}: small print batch}\par
+$\Money{Y_1(\omega)}=\TransformationFunction{f_1}(\Indicator{X(\omega)})=\Money{f_1(1)}=\Money{60}\ \Money{\mathrm{USD}}$, for $\HLMathEvent{\omega\in E}$\par
+$\Money{Y_1(\omega)}=\TransformationFunction{f_1}(\Indicator{X(\omega)})=\Money{f_1(0)}=\Money{-20}\ \Money{\mathrm{USD}}$, for $\HLMathEvent{\omega\in E^c}$
+};
+
+\draw[c3flow] (ind1.west) -- (.15,-1.45) |- ([yshift=-7mm]map1.north west);
+\draw[c3flow,dashed] (ind0.east) -- (18.85,-1.45) |- ([yshift=-11.5mm]map1.north east);
+\node[c3card,anchor=north,text width=16.2cm,align=center] (map2) at (9.5,-4.55) {\textbf{\Money{$Y_2$}: large print batch}\par
+$\Money{Y_2(\omega)}=\TransformationFunction{f_2}(\Indicator{X(\omega)})=\Money{f_2(1)}=\Money{120}\ \Money{\mathrm{USD}}$, for $\HLMathEvent{\omega\in E}$\par
+$\Money{Y_2(\omega)}=\TransformationFunction{f_2}(\Indicator{X(\omega)})=\Money{f_2(0)}=\Money{-40}\ \Money{\mathrm{USD}}$, for $\HLMathEvent{\omega\in E^c}$
+};
+
+\draw[c3flow] (ind1.west) -- (.15,-1.45) |- ([yshift=-7mm]map2.north west);
+\draw[c3flow,dashed] (ind0.east) -- (18.85,-1.45) |- ([yshift=-11.5mm]map2.north east);
+\node[inner sep=1pt,anchor=north,text width=5.913333333333333cm,align=center] (head0) at (3.0666666666666664,-7.1) {$\Indicator{X}$};
+
+\node[c3card,anchor=north,text width=5.913333333333333cm,align=center] (cdf0) at (3.0666666666666664,-8.2) {$\HLCumulativeProbability{F_{X}(t)}$\par $\begin{cases}\HLCumulativeProbability{0},&t<\Indicator{0},\\\FailureProb{1-p},&\Indicator{0}\leq t<\Indicator{1},\\\HLCumulativeProbability{1},&t\geq \Indicator{1}.\end{cases}$};
+
+\node[c3card,anchor=north,text width=5.913333333333333cm,align=center] (pmf0) at (3.0666666666666664,-10.95) {$\HLProbability{m_{X}}$\par $\begin{array}{ll}\Indicator{0}:&\FailureProb{1-p}\\\Indicator{1}:&\SuccessProb{p}\end{array}$\par \HLProbability{zero elsewhere}};
+
+\node[inner sep=0pt,anchor=north,text width=5.913333333333333cm,align=center] (graph0) at (3.0666666666666664,-13.7) {\CThreeDistributionPair{X}{0}{1}{2/5}{unitless}{\Indicator}};
+
+\node[inner sep=1pt,anchor=north,text width=5.913333333333333cm,align=center] (head1) at (9.4,-7.1) {$\Money{Y_1}$ $\leftarrow\TransformationFunction{f_1}$};
+
+\node[c3card,anchor=north,text width=5.913333333333333cm,align=center] (cdf1) at (9.4,-8.2) {$\HLCumulativeProbability{F_{Y_1}(t)}$\par $\begin{cases}\HLCumulativeProbability{0},&t<\Money{-20},\\\FailureProb{1-p},&\Money{-20}\leq t<\Money{60},\\\HLCumulativeProbability{1},&t\geq \Money{60}.\end{cases}$};
+
+\node[c3card,anchor=north,text width=5.913333333333333cm,align=center] (pmf1) at (9.4,-10.95) {$\HLProbability{m_{Y_1}}$\par $\begin{array}{ll}\Money{-20}:&\FailureProb{1-p}\\\Money{60}:&\SuccessProb{p}\end{array}$\par \HLProbability{zero elsewhere}};
+
+\node[inner sep=0pt,anchor=north,text width=5.913333333333333cm,align=center] (graph1) at (9.4,-13.7) {\CThreeDistributionPair{Y_1}{-20}{60}{2/5}{\Money{USD}}{\Money}};
+
+\draw[c3flow] (cdf0.north) -- ++(0,.35) -| (cdf1.north);
+\draw[c3flow] (pmf0.south) -- ++(0,-.35) -| (pmf1.south);
+% The left return lane stays outside both payoff cards. A white halo
+% separates its crossing with the solid state-input connector.
+\draw[c3flow,preaction={draw=white,line width=2.5pt,-}]
+ (map1.west) -- ++(-.55,0) |- (9.4,-6.65) -- (head1.north);
+\node[inner sep=1pt,anchor=north,text width=5.913333333333333cm,align=center] (head2) at (15.733333333333333,-7.1) {$\Money{Y_2}$ $\leftarrow\TransformationFunction{f_2}$};
+
+\node[c3card,anchor=north,text width=5.913333333333333cm,align=center] (cdf2) at (15.733333333333333,-8.2) {$\HLCumulativeProbability{F_{Y_2}(t)}$\par $\begin{cases}\HLCumulativeProbability{0},&t<\Money{-40},\\\FailureProb{1-p},&\Money{-40}\leq t<\Money{120},\\\HLCumulativeProbability{1},&t\geq \Money{120}.\end{cases}$};
+
+\node[c3card,anchor=north,text width=5.913333333333333cm,align=center] (pmf2) at (15.733333333333333,-10.95) {$\HLProbability{m_{Y_2}}$\par $\begin{array}{ll}\Money{-40}:&\FailureProb{1-p}\\\Money{120}:&\SuccessProb{p}\end{array}$\par \HLProbability{zero elsewhere}};
+
+\node[inner sep=0pt,anchor=north,text width=5.913333333333333cm,align=center] (graph2) at (15.733333333333333,-13.7) {\CThreeDistributionPair{Y_2}{-40}{120}{2/5}{\Money{USD}}{\Money}};
+
+\draw[c3flow] (cdf0.north) -- ++(0,.35) -| (cdf2.north);
+\draw[c3flow] (pmf0.south) -- ++(0,-.35) -| (pmf2.south);
+% Project the distribution heading onto the lower card edge for a clear exit.
+\draw[c3flow] (map2.south -| head2.north) -- (head2.north);
+\end{tikzpicture}\end{center}
+}
+\newcommand{\CThreeModelIntroOne}[1][]{%
 \clearpage\noindent\textbf{Task 1 summary: shared states and induced distributions.}\par\medskip
 \textbf{Numerical illustration: introductory example 1.}\par
 \begingroup\small\setlength{\parskip}{2pt}\tikzset{gten marker/.append style={inner xsep=.4mm,inner ysep=.2mm}}
+\ifstrempty{#1}{%
 \begin{center}\begin{tikzpicture}[x=1cm,y=1cm]
 \node[c3card,anchor=north,text width=7cm,align=center] (ev1) at (4,0) {$\HLMathEvent{E}$: \HLMathEvent{high demand}, $\SuccessProb{P}(\HLMathEvent{E})=\SuccessProb{p}$};
 
@@ -244,6 +320,8 @@ $\Money{Y_2(\omega)}=\TransformationFunction{f_2}(\Indicator{X(\omega)})=\Money{
 \draw[c3flow] (pmf0.south) -- ++(0,-.30) -| (pmf2.south);
 \draw[c3flow] (map2.east) -- (18.1,-5.1) -- (18.1,-5.98) -| (head2.north);
 \end{tikzpicture}\end{center}
+}{#1}
+
 \textbf{Numerical graph illustration:} $\SuccessProb{p_0}=\SuccessProb{\frac{2}{5}}$. All displayed distribution formulas remain symbolic in $\SuccessProb{p}$.
 \par\CThreeGraphReading\par
 For $0<\SuccessProb{p}<1$, $\Indicator{S_X}=\{\Indicator{0},\Indicator{1}\}$; at $\SuccessProb{p}=0$ only $\Indicator{0}$ remains, and at $\SuccessProb{p}=1$ only $\Indicator{1}$ remains. Each monetary support retains $\Money{f_i(0)}$ at $\SuccessProb{p}=0$ and $\Money{f_i(1)}$ at $\SuccessProb{p}=1$.
@@ -1282,7 +1360,7 @@ on its negative value and 0.4 on its positive value. Each CDF is 0 below its
 negative value, 0.6 from that value up to (excluding) its positive value,
 and 1 from its positive value onward.
 For $i=1,2$, $\HLMathEvent{\{Y_i<0\}}=\HLMathEvent{\{X=0\}}=\HLMathEvent{E^c}$ has probability $1-p$, initially 0.6.
-\CThreeModelIntroOne
+\CThreeModelIntroOne[\CThreeIntroOneSpacedDiagram]
 \clearpage
 \CThreeIntroTaskTwo
 \paragraph{Initial expected values.}

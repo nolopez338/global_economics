@@ -42,6 +42,8 @@ Keep helpers local and narrowly scoped: no automatic downloads, document modific
 
 - [PDF rendering comparison](scripts/compare_pdf_rendering.py): compare every page of two PDFs using the same PDFium renderer with zero pixel tolerance. Use for visual-preservation refactors; optional page-count and physical-size assertions, per-page images and JSON reports support inspection. CLI help documents dependencies and limitations. Does not replace content review or manual inspection.
 
+- [PDF navigation inspection](scripts/inspect_pdf_links.py): validate named destinations and internal PDF links; optionally check standard LaTeX aux label/page bindings. Requires Python and pypdf; run `python inspect_pdf_links.py document.pdf --aux document.aux --report report.json`. CLI help documents outputs, failures and limits. External URLs and visible link placement still require separate review; Arabic aux page numbers are compared to physical PDF pages.
+
 ## Delivery
 
 Link the revised `.tex` and verified matching PDF. Summarize the change, checks actually performed, remaining issues or unperformed checks, and any validation assets added or improved. Never call a document fully verified when compilation, relevant consumer checks, or visual inspection could not run. Do not deliver a stale PDF as matching revised source.
