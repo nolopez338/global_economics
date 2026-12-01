@@ -9,7 +9,7 @@ question = r'''% Keep the original content width: the pale frame extends into th
 \NewDocumentCommand{\ResponseQuestion}{m +m}{%
  \par\noindent\makebox[\linewidth][c]{\tikz{%
  \node[fill=black!2,draw=black!10,line width=.3pt,rounded corners=2mm,
- inner xsep=2pt,inner ysep=2pt,outer sep=0pt] {%
+ inner xsep=3pt,inner ysep=2pt,outer sep=0pt] {%
  \begin{minipage}{\linewidth}
  \textbf{Q#1}\par\nobreak
  #2
@@ -20,7 +20,7 @@ cone = r'''\newcommand{\COne}[3]{%
  \ResponseQuestion{#1}{%
  \ResponseTask{(a) Variable, units and support}\ResponseBox{8mm}
  \ResponseTask{(b) Outcomes, probabilities and values}
- \noindent\begin{minipage}[t]{.64\linewidth}\vspace{0pt}
+ \par\nointerlineskip\noindent\begin{minipage}[t]{.64\linewidth}\vspace{0pt}
  \ResponseSub{Mapping table}\COneMappingTable{#2}
  \end{minipage}\hfill
  \begin{minipage}[t]{.34\linewidth}\vspace{0pt}
@@ -60,8 +60,6 @@ for original in sorted(baseline.glob('*.tex')):
     text = text.replace(r'\newcommand{\ResponseSub}', question + r'\newcommand{\ResponseSub}', 1)
     text = text.replace(r'\par\noindent\begin{minipage}[t]{.49\linewidth}',
                         r'\par\nointerlineskip\noindent\begin{minipage}[t]{.49\linewidth}')
-    text = text.replace(r'\ResponseSub{Q#1 (#2): Variable, units and support}',
-                        r'\ResponseTask{(#2) Variable, units and support}')
     start = text.index(r'\newcommand{\COne}[3]')
     end = text.index('% Equal monetary', start)
     text = text[:start] + cone + text[end:]
@@ -77,6 +75,10 @@ for original in sorted(baseline.glob('*.tex')):
     text = text.replace(r' \end{tabularx}\endgroup\par' + '\n}\n\\clearpage',
                         r' \end{tabularx}\endgroup\par' + '\n}}\n\\clearpage')
     text = text.replace(r'\vspace{2mm}', r'\vspace{1mm}')
+    text = text.replace(r'\ResponseStage{Response sheet 1 of 2 --- Derivations}',
+                        r'\ResponseStage{Response sheet 1 of 2 --- Derivations}\vspace{1mm}')
+    text = text.replace(r'Thresholds are on the question pages.\par',
+                        r'Thresholds are on the question pages.\par\vspace{1mm}')
     with (source_dir / original.name).open('w', encoding='utf-8', newline='\r\n') as output:
         output.write(text)
     print(original.name)
