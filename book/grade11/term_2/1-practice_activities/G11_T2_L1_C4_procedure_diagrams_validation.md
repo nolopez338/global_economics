@@ -1,99 +1,78 @@
-# C4 compact mathematical maps: verification record
+# C4 decision procedure maps: verification record
 
-Updated 2026-11-30 for `G11_T2_L1_C4_practice.tex`.
+Updated 2026-11-30 for `G11_T2_L1_C4_practice.tex` and its matching 40-page PDF.
 
-## Changed files and deployment boundary
+## Scope and deployment
 
-- `G11_T2_L1_C4_practice.tex`: 48 fixed-height panels replaced by 24 complete compact-card maps, covering the introductory, symbolic and existing worked-solution summaries. Added 13 interval plots and local navigation clearance.
-- `G11_T2_L1_C4_practice.pdf`: matching, inspected 53-page PDF with the original highlights-enabled setting.
-- `G11_T2_L1_C4_procedure_diagrams.tex`: document-specific, byte-identical snapshot of the current canonical version 2.0 library.
-- This verification record.
+Read the full activity, the diagram skill, its design/API guide and validation reference, and both local library snapshots. Rendered and inspected the specified Grade 10 C3 PDF page 5, “Task 1 summary: shared states and induced distributions,” before revising layouts.
 
-Before migration, the deployed version 1 library, `practice_procedure_diagrams.tex`, was inspected together with its C3 and C4 consumers. Its positive navigation clearance was also inspected. It was left unchanged so this task could not migrate the neighboring C3 document implicitly. Its SHA-256 remains `3c43f34ac658d36d49af64931fb3e9ece1f39abb1f0aa09f3906f05d67e2d172`.
+The activity now inputs the existing C4-specific `G11_T2_L1_C4_procedure_diagrams.tex` version 2 snapshot and the new `G11_T2_L1_C4_decision_maps.tex`. The former remains byte-identical to the canonical skill asset (SHA-256 `6c17bab77d8fc4cb1bb35b8dfde800c4c2c5b230f9a64db284c7242c7a7f3e7b`). The new file owns four family declarations and 21 named PracticeMap renderings; each is invoked once. No fixed-height options, whole-map scaling, tiny type, negative spacing, duplicate declarations or repeated inputs were added.
 
-The C4-only snapshot has SHA-256 `aee876cdfdeb6109bde5e3f1abde5b9eca99338642ad9e8a7458fc65136d59e6`. It retains the canonical namespaced commands, guard, neutral card/connector styles and positive map clearance. An additional 5 mm before C4's symbolic-section return navigation prevents the existing upward-offset arrow box from masking a card border. No shared preamble, highlight registry, renderer, skill asset, or neighboring classroom document was edited by this task. Concurrent unrelated workspace changes were left alone.
+Reviewed repository consumers and local navigation clearance before choosing the C4-only input. The shared version 1 `practice_procedure_diagrams.tex` remains unchanged (SHA-256 `2a848d36ea4b558a3200ba912f87b885c1592973c08f09e4187f2d74a5e4f3b5`). Neighboring activities, shared preambles, semantic registry and renderer were not changed. No library API change or compatibility migration was needed.
 
-## Design and reasoning inventory
+## Procedure and dependency inventory
 
-The visual calibration was the named Grade 10 reference PDF, page 5, “Task 1 summary: shared states and induced distributions.” Every C4 map now uses white, individually framed, naturally sized cards, thin gray outlines, nearby headings and normal 11-point document mathematics. There are no fixed-height stage panels, oversized header bands, whole-map scaling, tiny-font repairs or negative-spacing patches.
+| Family | Stages and dependencies |
+| --- | --- |
+| Construction and economic cost | Shared study/cost inputs branch into collection cost and SE/margin. Margin branches into interval/width and exponential penalty. Collection bypasses the statistical outputs; only collection and penalty combine at total cost. The general summaries show actual winning-row substitutions and retain the complete option domain and table comparison. Freight retains its two confidence levels. |
+| Inverse reconstruction and screening | Exact endpoints separately determine midpoint and half-width. Half-width plus stated cutoff and known population SD recover historical count. Midpoint and reconstructed margin check that report's endpoints; count alone supplies eligibility. Reports keep their identities and separate unknowns. The advanced composite passes eligible C and D to separate cost calculations, then compares totals. |
+| Sample-SD recovery and width | Exact construction endpoints give half-width. Supplied count/cutoff also feed recovery of the sample SD used. A separate branch doubles the half-width for full width. Largest SD and widest interval are compared separately, without a spurious join or claim to know population SD. |
+| Rounded-report robustness | The provisional exact-endpoint inversion is diagnostic and has no arrow to an invented historical count. Archived integer cases undergo independent forward construction and endpoint rounding. Compatible counts and unrounded construction margins continue into costs; each rule screens counts before selection. Compare the selected identity across compatible cases to test robustness. The alternative center demonstrates non-identification of the mean. |
 
-| Family | Preserved identities and dependencies | Renderings |
-| --- | --- | --- |
-| Forward construction | Knowns/confidence; confidence selects cutoff while population SD and count determine SE; cutoff and SE join at margin; endpoints/width; interpretation/check. Two-confidence comparisons share response data once and route those inputs around the cutoff cards into the uncertainty calculations. | 9 |
-| Recover sample size | This report's knowns → midpoint/half-width → recover sample size → reconstruct endpoints → interpretation/check. Independent reports occupy separate columns. | 6 |
-| Recover population SD | This report's knowns → midpoint/half-width → recover population SD → reconstruct endpoints → interpretation/check. This remains the stated known-population-SD construction, not a sample-SD estimate. | 6 |
-| Rounded-report extension | Shared reporting precision branches into a provisional exact assumption and candidate forward tests; candidates produce rounded endpoints and compatibility conclusions. The alternative-center check has its own input route. No arrow claims that provisional inversion uniquely recovers a historical record. | 3 |
+Shared quantities are stated once per rendering; side corridors explicitly bypass unrelated cards. Arrows mean transfer of required inputs, construction/check, combination of costs or comparison as explained locally. Rounding uses a separately explained `mapsto` symbol. Cards are white with neutral thin gray borders and content-driven heights. Established highlight roles and the enabled delivery toggle are retained; relations, operators and line breaks stay outside role wrappers.
 
-The introductory courier interval plot and twelve forward-comparison plots show actual response values, filled endpoints and a center tick, with labeled units. Each pair of sample-size budgets uses common axes within its context, making confidence and sample-size effects comparable. Graphs complement the written calculations; they do not replace them.
+## Coverage and exact insertion anchors
 
-## Exact integration anchors
+Five detailed introductory maps follow their relevant reasoning: construction/cost after example 1; inverse recovery after example 2's known-SD calculation; sample-SD/width after its alternative-construction explanation; then the source-grounded rounded-report compatibility and robustness pair. Four symbolic maps follow the written procedure in “Notation Reference and Practice Procedure” and link to the corresponding detailed explanations.
 
-All original labels remain. New `diag:c4-map-01` through `diag:c4-map-24` label the complete maps. Introductory explanations remain before the diagrams; symbolic maps follow the written relationships and practice procedure. All eleven original worked-solution blocks retain actual-value summaries after their reasoning and before their return navigation.
+All nine general worked solutions have actual-value summaries after their reasoning and before the original `secInicio` call. Both advanced worked solutions do too: one composite reconstruction/screening/cost map, and one compatibility/decision pair. The rounded pair splits only at the meaningful compatibility-to-decision boundary, repeating outgoing/incoming counts in observations and margins in thousand COP per courier. The symbolic sample map starts on page 10 with highlights disabled and page 11 with highlights enabled; each remains intact.
 
-| Map anchor | Location / procedure | PDF page |
-| --- | --- | --- |
-| `diag:c4-map-01` | Introductory courier forward construction | 3 |
-| `diag:c4-map-02` | Introductory warehouse population SD recovery | 4 |
-| `diag:c4-map-03` | Introductory warehouse reverse count check | 5 |
-| `diag:c4-map-04` | Introductory rounded warehouse extension | 6 |
-| `diag:c4-map-05` | Symbolic forward construction | 9 |
-| `diag:c4-map-06` | Symbolic sample-size recovery | 9 |
-| `diag:c4-map-07` | Symbolic population SD recovery | 10 |
-| `diag:c4-map-08` | Symbolic rounded-report checks | 10 |
-| `diag:c4-map-09` | `sol:c4-1-a`, courier n = 64, two confidence cases | 15 |
-| `diag:c4-map-10` | `sol:c4-1-a`, courier n = 256, two confidence cases | 16 |
-| `diag:c4-map-11` | `sol:c4-1-b`, two independent count recoveries | 19 |
-| `diag:c4-map-12` | `sol:c4-1-c`, two independent SD recoveries | 22 |
-| `diag:c4-map-13` | `sol:c4-2-a`, warehouse n = 36, two confidence cases | 27 |
-| `diag:c4-map-14` | `sol:c4-2-a`, warehouse n = 144, two confidence cases | 28 |
-| `diag:c4-map-15` | `sol:c4-2-b`, two independent count recoveries | 31 |
-| `diag:c4-map-16` | `sol:c4-2-c`, two independent SD recoveries | 34 |
-| `diag:c4-map-17` | `sol:c4-3-a`, freight n = 81, two confidence cases | 39 |
-| `diag:c4-map-18` | `sol:c4-3-a`, freight n = 324, two confidence cases | 40 |
-| `diag:c4-map-19` | `sol:c4-3-b`, two independent count recoveries | 43 |
-| `diag:c4-map-20` | `sol:c4-3-c`, two independent SD recoveries | 46 |
-| `diag:c4-map-21` | `sol:c4-advanced-1`, audit A count recovery | 49 |
-| `diag:c4-map-22` | `sol:c4-advanced-1`, audit B SD recovery | 49 |
-| `diag:c4-map-23` | `sol:c4-advanced-1`, audit B at 99%, width comparison | 50 |
-| `diag:c4-map-24` | `sol:c4-advanced-2`, rounded courier candidates | 53 |
+| Anchor | Enabled PDF page |
+| --- | --- |
+| `diag:intro-cost` | 3 |
+| `diag:intro-inverse` | 4 |
+| `diag:intro-sample` | 5 |
+| `diag:intro-rounded` | 6 |
+| `diag:intro-rounded-decision` | 7 |
+| `diag:symbolic-cost` | 10 |
+| `diag:symbolic-inverse` | 10 |
+| `diag:symbolic-sample` | 11 |
+| `diag:symbolic-rounded` | 11 |
+| `map:CfourCourierCost` | 15 |
+| `map:CfourCourierInverse` | 17 |
+| `map:CfourCourierSample` | 19 |
+| `map:CfourWarehouseCost` | 22 |
+| `map:CfourWarehouseInverse` | 24 |
+| `map:CfourWarehouseSample` | 26 |
+| `map:CfourFreightCost` | 29 |
+| `map:CfourFreightInverse` | 31 |
+| `map:CfourFreightSample` | 33 |
+| `diag:advanced-screen` | 36 |
+| `diag:advanced-rounded-compat` | 39 |
+| `diag:advanced-rounded-decision` | 40 |
 
-Relevant retained explanation anchors are `diag:intro-forward`, `diag:intro-n`, `diag:intro-sd` and `diag:intro-rounded`. The written procedure remains at `sec:notation-and-procedure`; `diag:symbolic-families` and `diag:symbolic-rounded` retain their explanatory roles. Symbolic map headings link back to the detailed introduction. Worked-summary blocks link to their detailed method and symbolic procedure.
+The existing explanation/section anchors `ex:intro-one`, `ex:intro-two`, `sec:introduction` and `sec:notation-and-procedure` remain. Each general summary's `map:Cfour...` anchor directly follows its corresponding `sol:c4-1-a` through `sol:c4-3-c` reasoning. The advanced anchors directly follow `sol:c4-advanced-1` and `sol:c4-advanced-2` reasoning. New symbolic/detailed links resolve to the anchors above.
 
-## Mathematical and source checks
+## Mathematical and preservation checks
 
-- Compared every original diagram mathematical statement and every original highlight macro/role/value against its replacement map. All remain; repeated genuinely shared inputs may appear once. Existing substitutions, intermediate results, units, interpretations and checks remain.
-- Verified unchanged task bodies and point allocations in all eight `QuestionsTasks` blocks, unchanged return-navigation calls and all 32 original labels. There are 56 unique source labels after adding the 24 map anchors.
-- Independently recalculated all 12 general forward cases, 16 inverse/reverse endpoint checks, six rounded candidate records and the advanced width comparison. The source audit also verifies all 13 plot endpoint coordinates against the independently calculated bounds and response scales.
-- Rechecked the provisional rounded inversions 67.650625 and 61.4656, both nonunique-count examples, the alternative-center examples, the distinction between historical recovery and planned minimum sample size, and the advanced width 7.728 USD per pallet.
-- Preserved the original criterion wording, model assumptions, language, metadata, semantic palette and enabled highlight switch. No new solutions were added to question bodies or independent/assessed exercises.
-- `git diff --check` passes for the revised source.
+The task-specific audit verifies all 11 prompt macro bodies unchanged, all 26 original labels preserved, and identical original section commands and return-navigation calls. All displayed mathematical derivations and every tabular/tabularx/longtable source remain unchanged. Only diagram definitions/calls, obsolete diagram explanations and necessary integration prose/anchors changed. The original student statements remain unsolved; answers appear only in the existing instructional/worked scope.
 
-Task-specific migration, arithmetic and source-audit material is under `tmp/c4-card-migration/`. It is not a new general-purpose validator or a student deliverable.
+Independently recalculated all 20 general forward options and their cost minima, 12 historical count recoveries and reconstructed margins, 12 sample-SD recoveries and widths, four advanced exact-report cost cases, and three rounded-report construction/cost cases. Checked both A rounding tests, the alternative center, provisional count 61.4656, and screening under both thresholds. Winning general totals remain 1,609,941.68 COP, 704.11 USD and 820.93 USD; the advanced exact-report choice remains eligible C at 721.09 USD. Rounded A remains undetermined under n >= 62 and robustly preferred under n >= 60. Freight uses the unrounded margin 3.70125 in its cost substitution while retaining the source's displayed table entries and bounds.
 
-## Builds, variants and navigation
+## Builds, navigation and rendered checks
 
-Built from the activity directory using pdfLaTeX through latexmk, with isolated output directories:
+Built with the established pdfLaTeX/latexmk toolchain from the activity directory, with isolated output directories under `tmp/c4-dependency-update/`. Both enabled and disabled editions converged with settled references and 40 Letter pages. Final logs contain no LaTeX warnings, missing glyphs, undefined references, overfull/underfull boxes, obsolete-height diagnostics or library width warnings. The disabled source differs only by activating the existing highlight-off switch.
 
-```powershell
-latexmk -pdf -interaction=nonstopmode -halt-on-error -outdir=<isolated-build-directory> G11_T2_L1_C4_practice.tex
-```
+The existing PDF link inspector verifies 95 named destinations, 116 internal links and all aux label/page bindings in each edition, with no errors. The original navigation patterns, notation/example links, new method links and contents remain present. `git diff --check` passes for the edited delivery sources.
 
-Both complete editions converged with settled references and contain 53 US Letter pages. Final logs contain no warnings, errors, undefined references, duplicate destinations, missing characters, overfull/underfull boxes, or obsolete procedure-height diagnostics. The isolated disabled source differs only by activating the existing `GTenHighlightsfalse` switch.
+Rendered every page at 105 dpi using the existing PDF review renderer, including complete enabled, disabled and grayscale editions. Inspected every diagram at normal reading size in all three modes: pages 3–7, 10–11, 15, 17, 19, 22, 24, 26, 29, 31, 33, 36, 39–40. Also reviewed the complete enabled contact sheets for document pagination. Checked card padding, formula wrapping, component highlights, unit capitalization, parallel alignment, side-corridor clearance, arrowheads, page boundaries and return navigation.
 
-In each edition, inspected all 120 named destinations and 258 internal link annotations. All 56 source labels resolve to their recorded pages, including all 24 diagram anchors. Contents, problem lists, question-to-solution links, introductory/notation links, new method links and return navigation remain valid.
+Repairs included removing a trailing sentence that created a nearly empty page; grouping headings/explanations with maps; explicit bypasses for known inputs; preserving exact SE rather than substituting a rounded intermediate; and moving the arrow-meaning paragraph before the symbolic maps to protect footer/navigation clearance. The final pagination repair changed only pages 9 and 11 in all three rendered editions; those six final images were inspected again. Other final pages are pixel-identical at the review resolution to the already inspected versions. No remaining clipping, connector collision, unreadable diagram label or pagination defect was identified.
 
-## Visual review and repairs
+Source/math audit, builds, link reports, reference image, all renders and the pagination comparison are retained under `tmp/c4-dependency-update/`. Existing reusable validation tools were reused without changes; the scripts here are specific to this activity.
 
-Used the complete-update skill's existing PDF review renderer at 105 dpi to render every page of the enabled and disabled editions and an enabled grayscale rendering. Visually inspected all 53 enabled pages, and every diagram-bearing page at normal reading size in all three settings: pages 3, 4, 5, 6, 9, 10, 15, 16, 19, 22, 27, 28, 31, 34, 39, 40, 43, 46, 49, 50 and 53.
+## Delivery and limitations
 
-Review covered card padding, mathematical wrapping, highlight extent, comparable-column alignment, complete connector paths and arrowheads, side-corridor clearance, graph scales/ticks/units, page boundaries, headings and navigation. Repaired equation wraps, graph-slot overflows, orphaned symbolic/advanced headings and the symbolic return-arrow border overlap.
+The source, new map definitions, existing local version 2 support snapshot and matching enabled PDF are beside one another. No unresolved mathematical, reference or rendered-layout issue was identified in scope. Physical printer output was not tested. Connector routing and pagination remain explicitly authored and visually reviewed; no automatic obstacle-avoidance claim is made.
 
-After the heading repairs, the existing rendering-comparison helper confirmed that only pages 9, 10, 49 and 50 changed in either edition; those pages were inspected again in all three modes. After the final navigation-clearance repair, comparison confirmed that only page 10 changed; its final enabled, disabled and grayscale renders were inspected again. All other final pages retain the previously inspected pixels at the same resolution. No clipping, overlap, obstructed connector, missing text or unreadable affected element remained in the inspected output.
-
-The existing reusable render/comparison helpers were reused without modification. No general-purpose validation asset was created or changed.
-
-## Delivery and limits
-
-The delivered PDF's SHA-256 is `8ca429e6b8e107e9628167475db04549adef98315d46caff351fc6ae973e7518`; it matches the final inspected enabled build. Review images, isolated variants, final logs and task-specific audit JSON remain under `tmp/c4-card-migration/`.
-
-No unresolved mathematical, navigation or layout issue was identified within this update. Physical printer output was not tested. Connector routing remains explicitly authored and visually checked; the library does not promise automatic obstacle avoidance or page breaking.
+Delivered PDF SHA-256: `f2a574ba74a90ad61f6800758839d591cb2a3a99e01238cf1aa1c922cd3ee431`.

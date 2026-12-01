@@ -180,7 +180,7 @@
       table($('secondary-table'),['Questionnaire ID','Class',`${xm.label} (${xm.unit})`,`${ym.label} (${ym.unit})`],pairs.map(p=>[p.row.questionnaire_id,p.row.class_label,fmt(p.x),fmt(p.y)]),'Pairwise-complete scatterplot observations');
     }
   }
-  function relatedFields(){const m=meta(),q=Number($('rank-question').value);return [...new Set([m.field,...m.dependencies,...model.questionFields(q)])];}
+  function relatedFields(){const m=meta(),q=Number($('rank-question').value);return [...new Set([m.field,...m.dependencies,...model.questionFields(q),...($('survey-dataset')?[`q${q}`]:[])])];}
   function statusText(row){const field=meta().field,ss=C.sourceStatuses(model,row,field);return ss.length?ss.map(s=>`${s.field}: ${s.final_status} (${s.transformation_method||s.original_condition||'no method supplied'})`).join('; '):'No answer-level status recorded';}
   function issueText(row){return relatedFields().flatMap(f=>(model.issues.get(model.key(row.questionnaire_id,f))||[]).map(i=>`${i.Field}: ${i.Issue}; recorded ${txt(i['Recorded value'])}; ${i.Handling}`)).join(' | ')||'None recorded for these fields';}
   function detailData(rows,exporting=false){
@@ -215,6 +215,13 @@
   }
   function image(host){const original=$(host).querySelector('svg');if(!original)return;const svg=original.cloneNode(true);svg.querySelectorAll('text').forEach(n=>{n.style.fontFamily='system-ui, sans-serif';if(!n.style.fontSize)n.style.fontSize='12px';if(!n.style.fill)n.style.fill='#35485b';});svg.querySelectorAll('.chosen').forEach(n=>{n.setAttribute('fill','#dfaa53');n.setAttribute('stroke','#142e48');n.setAttribute('stroke-width','3');});download(new Blob([new XMLSerializer().serializeToString(svg)],{type:'image/svg+xml;charset=utf-8'}),`survey-${host}.svg`);}
   function verify(){
+    if(document.getElementById('survey-dataset')) {
+      const counts=model.classes.map(cl=>`${cl}: ${model.rows.filter(r=>r.class_label===cl).length}`).join('; ');
+      $('verification').textContent=`Embedded source: ${model.rows.length} unique questionnaires. Classes: ${counts}. No Audit worksheet supplied. `+model.warnings.join(' ');
+      const n=model.rows.filter(r=>C.value(model,r,'q11_height_cm',null)===null).length;
+      $('height-benchmark').textContent=`Height: ${n} unavailable of ${model.rows.length} questionnaires. This describes the source, not an exclusion rule.`;
+      return;
+    }
     const expected={'10A':17,'10B':22,'10C':22,'10D':19,'10E':22,'11A':20,'11B':19,'11C':20,'11D':23,'11E':22};
     const failures=[];if(model.rows.length!==206)failures.push(`records ${model.rows.length}, benchmark 206`);
     for(const [cl,n]of Object.entries(expected)){const actual=model.rows.filter(r=>r.class_label===cl).length;if(actual!==n)failures.push(`${cl}: ${actual}, benchmark ${n}`);}
@@ -224,9 +231,17 @@
   }
   async function load(buffer,name,token){
     try{
-      if(!window.XLSX)throw new Error('The local SheetJS dependency did not load. Restore teacher/assets/vendor/sheetjs/xlsx.full.min.js and reload the page.');
-      const wb=XLSX.read(buffer,{type:'array',cellDates:true,nodim:true,cellHTML:false});
-      const next=C.parseWorkbook(wb,XLSX);if(token!==requestVersion)return;model=next;sourceName=name;selection=null;
+      let next;
+      if(buffer && buffer.sheets) {
+        next=C.parseTables(buffer.sheets,{optionalAudit:true});
+        if(next.headers.includes('gender')) next.meta.push({field:'gender',label:'Gender',unit:'category',kind:'categorical',dependencies:['gender'],classification:'Stored source category',description:'Values as recorded in the source workbook.'});
+      }
+      else {
+        if(!window.XLSX)throw new Error('The local SheetJS dependency did not load. Restore teacher/assets/vendor/sheetjs/xlsx.full.min.js and reload the page.');
+        const wb=XLSX.read(buffer,{type:'array',cellDates:true,nodim:true,cellHTML:false});
+        next=C.parseWorkbook(wb,XLSX);
+      }
+      if(token!==requestVersion)return;model=next;sourceName=name;selection=null;
       const ref=model.config.find(r=>r.Setting==='Survey reference date').Value;
       reference=ref instanceof Date?ref.toLocaleDateString('en-US',{timeZone:'UTC',year:'numeric',month:'long',day:'numeric'}):txt(ref);
       $('source').textContent='Source: '+sourceName;$('reference').textContent='Reference date: '+reference;
@@ -240,11 +255,11 @@
       $('show-identities').checked=false;verify();table($('config-table'),['Setting','Value','Meaning'],model.config.map(r=>[r.Setting,txt(r.Value),r.Meaning]),'Workbook derivation configuration');
       $('dashboard').hidden=false;state.grades=new Set(model.grades);state.classes=new Set(model.classes);state.quality=new Set(model.statuses);state.ranges=[];state.categories=[];
       checks($('grade-options'),model.grades,'grades');checks($('class-options'),model.classes,'classes');checks($('quality-options'),model.statuses,'quality');resetChart();
-      $('load-status').classList.remove('error');$('load-status').textContent=`Ready · ${model.rows.length} questionnaires · ${model.headers.length} source columns · processed locally in your browser.`;
+      $('load-status').classList.remove('error');$('load-status').textContent=`Ready · ${model.rows.length} questionnaires · ${buffer?.sheet_mapping?.['Clean answers']?.columns.length ?? model.headers.length} source columns · processed locally in your browser.`;
     }catch(e){if(token!==requestVersion)return;loadingError(e);}
   }
-  function loadingError(e){$('load-status').classList.add('error');$('load-status').textContent=`Could not load workbook: ${e.message} Choose a compatible local XLSX file above to retry.${model?' The previous successfully loaded workbook remains displayed.':''}`;$('reference').textContent=model?'Reference date: '+reference:'Reference date: unavailable until a workbook is loaded';}
-  $('workbook-file').addEventListener('change',async e=>{const file=e.target.files[0];if(!file)return;const token=++requestVersion;$('load-status').textContent='Reading local file…';try{await load(await file.arrayBuffer(),file.name,token);}catch(e){if(token===requestVersion)loadingError(e);}});
+  function loadingError(e){$('load-status').classList.add('error');$('load-status').textContent=$('survey-dataset')?`Could not initialize embedded survey: ${e.message}`:`Could not load workbook: ${e.message} Choose a compatible local XLSX file above to retry.${model?' The previous successfully loaded workbook remains displayed.':''}`;$('reference').textContent=model?'Reference date: '+reference:'Reference date: unavailable until a workbook is loaded';}
+  $('workbook-file')?.addEventListener('change',async e=>{const file=e.target.files[0];if(!file)return;const token=++requestVersion;$('load-status').textContent='Reading local file…';try{await load(await file.arrayBuffer(),file.name,token);}catch(e){if(token===requestVersion)loadingError(e);}});
   $('variable-search').oninput=()=>model&&populateVariables();$('variable').onchange=()=>resetChart();$('reset-chart').onclick=()=>resetChart();$('clear-filters').onclick=()=>resetFilters();
   document.querySelectorAll('[data-select]').forEach(b=>b.onclick=()=>{if(!model)return;const [key,action]=b.dataset.select.split(':'),values=key==='quality'?model.statuses:model[key];state[key]=new Set(action==='all'?values:[]);checks($(key==='grades'?'grade-options':key==='classes'?'class-options':'quality-options'),values,key);refresh();});
   $('add-range').onclick=()=>{if(!model)return;const min=C.numeric($('range-min').value),max=C.numeric($('range-max').value);if(min===null&&max===null)return;if(min!==null&&max!==null&&min>max){$('range-min').setCustomValidity('Minimum must not exceed maximum.');$('range-min').reportValidity();return;}$('range-min').setCustomValidity('');const field=$('range-field').value;state.ranges=state.ranges.filter(r=>r.field!==field);state.ranges.push({field,min,max});refresh();};$('range-min').oninput=()=>$('range-min').setCustomValidity('');
@@ -260,6 +275,14 @@
   async function autoLoad(){
     const token=++requestVersion;
     if(!C){loadingError(new Error('The dashboard analysis script failed to load. Check the local survey-core.js path and reload.'));return;}
+    const embedded=$('survey-dataset');
+    if(embedded) {
+      try {
+        const data=JSON.parse(embedded.textContent,(_,v)=>v && typeof v==='object' && Object.keys(v).length===1 && v.$date ? new Date(v.$date+'T00:00:00Z') : v);
+        await load(data,data.source,token);
+      } catch(e) { $('load-status').classList.add('error'); $('load-status').textContent='Could not initialize embedded survey: '+e.message; }
+      return;
+    }
     if(!window.XLSX){loadingError(new Error('The local SheetJS dependency failed to load. Restore teacher/assets/vendor/sheetjs/xlsx.full.min.js and reload.'));return;}
     if(location.protocol==='file:'){loadingError(new Error('Automatic loading is unavailable on file://. Use the local file picker, or serve the repository root over HTTP.'));return;}
     const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),20000);

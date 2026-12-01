@@ -1,0 +1,365 @@
+% C4 dependency maps. Values come from this activity's worked reasoning.
+% Library snapshot is deliberately local to C4; shared v1 stays unchanged.
+\PPDeclareFamily{c4cost}{
+ \PPStage{inputs}{Study and cost inputs}
+ \PPStage{collection}{\GTenHLSecond{Collection} \GTenHLSecond{cost}}
+ \PPStage{uncertainty}{\HLStandardError{Standard} \HLStandardError{error} and \HLMarginOfError{margin}}
+ \PPStage{bounds}{Interval and \HLIntervalWidth{width}}
+ \PPStage{penalty}{\GTenHLThird{Uncertainty} \GTenHLThird{penalty}}
+ \PPStage{total}{Combine costs and compare}}
+\PPDeclareFamily{c4inverse}{
+ \PPStage{inputs}{Exact report and known \HLPopulationSD{population} \HLPopulationSD{SD}}
+ \PPStage{recover}{\HLSampleMean{Midpoint}, \HLMarginOfError{margin} and \HLObservationCount{historical} \HLObservationCount{count}}
+ \PPStage{check}{Reconstruct this report}
+ \PPStage{screen}{Screen by count}}
+\PPDeclareFamily{c4sample}{
+ \PPStage{inputs}{Approximate construction; exact reported \HLIntervalBounds{endpoints}}
+ \PPStage{margin}{Read the \HLMarginOfError{half-width}}
+ \PPStage{sample}{Recover the \HLSampleSD{sample} \HLSampleSD{SD} used}
+ \PPStage{width}{Read the \HLIntervalWidth{full} \HLIntervalWidth{width}}
+ \PPStage{compare}{Compare like quantities}}
+\PPDeclareFamily{c4rounded}{
+ \PPStage{inputs}{Rounded report and archived possibilities}
+ \PPStage{provisional}{Provisional exact-endpoint inversion}
+ \PPStage{candidates}{Forward compatibility tests}
+ \PPStage{boundary}{Compatible construction quantities}
+ \PPStage{costs}{Costs from \HLMarginOfError{construction} \HLMarginOfError{margins}}
+ \PPStage{screen}{Screen first, then compare}
+ \PPStage{robust}{Decision robustness}}
+\newcommand{\CfourIntroCost}{%
+\par\noindent\begin{minipage}{\linewidth}\phantomsection\label{diag:intro-cost}
+\textbf{Construction and economic cost: introductory example 1}\par
+Arrows carry the inputs used by each calculation. The \HLMarginOfError{margin} feeds both \HLIntervalBounds{bounds} and \GTenHLThird{penalty}; \GTenHLSecond{collection} \GTenHLSecond{cost} bypasses the interval. Only the two monetary costs join at $\GTenHLValue{T}$.
+\begin{PracticeMap}[mode=detailed]{c4cost}
+\PPRow{\PPStageCard{inputs}{inputs}{$\HLSampleMean{\bar x}=\HLSampleMean{420}$; known $\HLPopulationSD{\sigma}=\HLPopulationSD{50}$ thousand COP per courier.\\$\HLObservationCount{n}=\HLObservationCount{100}$ couriers; $\HLConfidence{C}=\HLConfidence{95\%}$ selects $\HLCriticalValue{z^*}=\HLCriticalValue{1.96}$.\\$\GTenHLSecond{a}=\GTenHLSecond{4{,}000}$ COP per observation; $\GTenHLThird{b}=\GTenHLThird{400{,}000}$ COP; $\HLMarginOfError{E_0}=\HLMarginOfError{10}$ thousand COP per courier.}}
+\PPRow{\PPStageCard{collection}{collection}{$\GTenHLSecond{a}\HLObservationCount{n}=\GTenHLSecond{4{,}000}(\HLObservationCount{100})$\\$=\GTenHLSecond{400{,}000}$ COP}\PPStageCard{uncertainty}{uncertainty}{$\HLStandardError{\mathrm{SE}}=\HLPopulationSD{50}/\sqrt{\HLObservationCount{100}}=\HLStandardError{5}$\\$\HLMarginOfError{E}=\HLCriticalValue{1.96}(\HLStandardError{5})=\HLMarginOfError{9.8}$\\Both in thousand COP per courier.}}
+\PPRow{\PPStageCard{bounds}{bounds}{$[\HLIntervalBounds{L},\HLIntervalBounds{U}]=[\HLSampleMean{420}-\HLMarginOfError{9.8},\HLSampleMean{420}+\HLMarginOfError{9.8}]$\\$=[\HLIntervalBounds{410.2},\HLIntervalBounds{429.8}]$\\$\HLIntervalWidth{W}=2(\HLMarginOfError{9.8})=\HLIntervalWidth{19.6}$\\Thousand COP per courier.}\PPStageCard{penalty}{penalty}{$\HLMarginOfError{E}/\HLMarginOfError{E_0}=\HLMarginOfError{9.8}/\HLMarginOfError{10}=\HLModelControl{0.98}$ (unitless)\\$\GTenHLThird{P}=\GTenHLThird{400{,}000}(e^{\HLModelControl{0.98}}-1)$\\$\approx\GTenHLThird{665{,}782.50}$ COP}}
+\PPRow{\PPStageCard{total}{total}{$\GTenHLValue{T}=\GTenHLSecond{400{,}000}+\GTenHLThird{665{,}782.50}\approx\GTenHLValue{1{,}065{,}782.50}$ COP.\\For a list of options, repeat per $(\HLObservationCount{n},\HLConfidence{C})$ and choose the least unrounded $\GTenHLValue{T}$. The interval estimates mean earnings.}}
+\PPConnect{inputs}{collection}{}
+\PPConnect{inputs}{uncertainty}{}
+\PPConnect{uncertainty}{bounds}{}
+\PPConnect{uncertainty}{penalty}{}
+\PPRoute[ppd/from anchor=west,ppd/to anchor=west]{collection}{total}{-- (2mm,0 |- \PPNode{collection}.west) |-}{}
+\PPConnect{penalty}{total}{}
+\end{PracticeMap}\end{minipage}\par\addvspace{3mm}}
+
+\newcommand{\CfourIntroInverse}{%
+\par\noindent\begin{minipage}{\linewidth}\phantomsection\label{diag:intro-inverse}
+\textbf{Inverse reconstruction and eligibility: introductory example 2}\par
+The \HLIntervalBounds{endpoints} separately determine center and \HLMarginOfError{half-width}. Only the \HLMarginOfError{half-width}, stated \HLCriticalValue{cutoff} and known \HLPopulationSD{population} \HLPopulationSD{SD} recover $\HLObservationCount{n}$. Arrows into the endpoint check combine center with the recovered construction; the count alone feeds eligibility.
+\begin{PracticeMap}[mode=detailed]{c4inverse}
+\PPRow{\PPStageCard{inputs}{inputs}{$[\HLIntervalBounds{48.355},\HLIntervalBounds{51.645}]$ USD per pallet; $\HLConfidence{C}=\HLConfidence{90\%}$; $\HLCriticalValue{z^*}=\HLCriticalValue{1.645}$.\\Known $\HLPopulationSD{\sigma}=\HLPopulationSD{10}$ USD per pallet. Rule: $\HLObservationCount{n}\geq\HLObservationCount{80}$.}}
+\PPRow{\PPCard{center}{$\HLSampleMean{\bar x}=(\HLIntervalBounds{48.355}+\HLIntervalBounds{51.645})/2=\HLSampleMean{50}$\\USD per pallet.}\PPCard{margin}{$\HLMarginOfError{E}=(\HLIntervalBounds{51.645}-\HLIntervalBounds{48.355})/2$\\$=\HLMarginOfError{1.645}$ USD per pallet.}}
+\PPRow{\PPStageCard{recover}{count}{$\HLObservationCount{n}=(\HLCriticalValue{1.645}(\HLPopulationSD{10})/\HLMarginOfError{1.645})^2=\HLObservationCount{100}$ observations.\\The response units cancel; recover the historical integer, without a ceiling.}}
+\PPRow{\PPStageCard{check}{check}{$\HLSampleMean{50}\pm\HLCriticalValue{1.645}(\HLPopulationSD{10})/\sqrt{\HLObservationCount{100}}=\HLSampleMean{50}\pm\HLMarginOfError{1.645}$\\$=[\HLIntervalBounds{48.355},\HLIntervalBounds{51.645}]$ USD per pallet.}\PPStageCard{screen}{screen}{$\HLObservationCount{100}\geq\HLObservationCount{80}$: eligible.\\The mean does not enter the rule.}}
+\PPConnect{inputs}{center}{}
+\PPConnect{inputs}{margin}{}
+\PPRoute[ppd/from anchor=east,ppd/to anchor=east]{inputs}{count}{-- (\linewidth-2mm,0 |- \PPNode{inputs}.east) |-}{}
+\PPConnect{margin}{count}{}
+\PPRoute[ppd/from anchor=west,ppd/to anchor=west]{center}{check}{-- (2mm,0 |- \PPNode{center}.west) |-}{}
+\PPConnect{count}{check}{}
+\PPConnect{count}{screen}{}
+\end{PracticeMap}\end{minipage}\par\addvspace{3mm}}
+
+\newcommand{\CfourIntroSample}{%
+\par\noindent\begin{minipage}{\linewidth}\phantomsection\label{diag:intro-sample}
+\textbf{\HLSampleSD{Sample-SD} recovery and \HLIntervalWidth{width}: alternative reading of example 2}\par
+The arrows branch at the \HLMarginOfError{half-width}: supplied $\HLObservationCount{n}$ and $\HLCriticalValue{z^*}$ are needed for $\HLSampleSD{s}$, whereas doubling $\HLMarginOfError{E}$ gives \HLIntervalWidth{width}. These outputs are compared separately across reports. The recovered $\HLSampleSD{s}$ is not a known \HLPopulationSD{population} \HLPopulationSD{SD}.
+\begin{PracticeMap}[mode=detailed]{c4sample}
+\PPRow{\PPStageCard{inputs}{inputs}{Alternative approximate construction: $[\HLIntervalBounds{48.355},\HLIntervalBounds{51.645}]$ USD per pallet,\\$\HLObservationCount{n}=\HLObservationCount{100}$, $\HLCriticalValue{z^*}=\HLCriticalValue{1.645}$; sample $\HLSampleSD{s}$ was used, population $\HLPopulationSD{\sigma}$ is unknown.}}
+\PPRow{\PPStageCard{margin}{margin}{$\HLMarginOfError{E}=(\HLIntervalBounds{51.645}-\HLIntervalBounds{48.355})/2=\HLMarginOfError{1.645}$ USD per pallet.}}
+\PPRow{\PPStageCard{sample}{sample}{$\HLSampleSD{s}\approx\HLMarginOfError{1.645}\sqrt{\HLObservationCount{100}}/\HLCriticalValue{1.645}$\\$=\HLSampleSD{10}$ USD per pallet.}\PPStageCard{width}{width}{$\HLIntervalWidth{W}=\HLIntervalBounds{51.645}-\HLIntervalBounds{48.355}$\\$=2(\HLMarginOfError{1.645})=\HLIntervalWidth{3.29}$ USD per pallet.}}
+\PPRow{\PPCard{sdresult}{Recovered \HLSampleSD{sample} \HLSampleSD{spread}: \HLSampleSD{10} USD per pallet. It estimates \HLPopulationSD{population} \HLPopulationSD{variability}.}\PPCard{wresult}{\HLIntervalWidth{Interval} \HLIntervalWidth{width}: \HLIntervalWidth{3.29} USD per pallet. It also depends on $\HLObservationCount{n}$ and $\HLCriticalValue{z^*}$.}}
+\PPConnect{inputs}{margin}{}
+\PPRoute[ppd/from anchor=west,ppd/to anchor=west]{inputs}{sample}{-- (2mm,0 |- \PPNode{inputs}.west) |-}{}
+\PPConnect{margin}{sample}{}
+\PPConnect{margin}{width}{}
+\PPConnect{sample}{sdresult}{}
+\PPConnect{width}{wresult}{}
+\end{PracticeMap}\end{minipage}\par\addvspace{3mm}}
+
+\newcommand{\CfourIntroRounded}{%
+\par\noindent\begin{minipage}{\linewidth}\phantomsection\label{diag:intro-rounded}
+\textbf{Rounded-report extension, Part 1 of 2: compatibility}\par
+The rounded courier report used later provides a contrast with exact \HLIntervalBounds{endpoints}. A branch tests the exact-endpoint assumption; it supplies no recovered count to the candidate tests. The other branch uses only the archived possibilities. Here $\mapsto$ means rounding, not equality. Compatible \HLMarginOfError{construction} \HLMarginOfError{margins}, rather than displayed \HLMarginOfError{half-widths}, feed costs. Screening each count must precede selecting a report. The later \hyperref[sol:c4-advanced-2]{worked robustness comparison} applies both rules to these same possibilities.
+\begin{PracticeMap}[mode=detailed]{c4rounded}
+\PPRow{\PPStageCard{inputs}{inputs}{A: rounded $[\HLIntervalBounds{390},\HLIntervalBounds{430}]$ thousand COP per courier; rounding unit 1 thousand COP.\\Known $\HLPopulationSD{\sigma}=\HLPopulationSD{80}$; $\HLCriticalValue{z^*}=\HLCriticalValue{1.96}$; archived $\HLObservationCount{n}\in\{\HLObservationCount{60},\HLObservationCount{64}\}$; test $\HLSampleMean{\bar x}=\HLSampleMean{410}$.}}
+\PPRow{\PPStageCard{provisional}{provisional}{If displayed \HLIntervalBounds{endpoints} were exact:\\$\HLMarginOfError{E_r}=(\HLIntervalBounds{430}-\HLIntervalBounds{390})/2=\HLMarginOfError{20}$;\\$\HLObservationCount{n_r}=(\HLModelControl{156.8}/\HLMarginOfError{20})^2=\HLObservationCount{61.4656}$.\\Noninteger: no \HLObservationCount{historical} \HLObservationCount{count} recovered.}}
+\PPRow{\PPStageCard{candidates}{candidates}{$\HLObservationCount{n}=\HLObservationCount{60}$: $\HLMarginOfError{E}=\HLModelControl{156.8}/\sqrt{\HLObservationCount{60}}\approx\HLMarginOfError{20.24279}$;\\$[\HLIntervalBounds{389.75721},\HLIntervalBounds{430.24279}]\mapsto[\HLIntervalBounds{390},\HLIntervalBounds{430}]$.\\$\HLObservationCount{n}=\HLObservationCount{64}$: $\HLMarginOfError{E}=\HLModelControl{156.8}/\HLModelControl{8}=\HLMarginOfError{19.6}$;\\$[\HLIntervalBounds{390.4},\HLIntervalBounds{429.6}]\mapsto[\HLIntervalBounds{390},\HLIntervalBounds{430}]$.\\All \HLIntervalBounds{endpoints} and \HLMarginOfError{margins}: thousand COP per courier.}}
+\PPRow{\PPStageCard{boundary}{boundary}{Both $(\HLObservationCount{n},\HLMarginOfError{E})=(\HLObservationCount{60},\HLMarginOfError{20.24279}\ldots)$ and $(\HLObservationCount{64},\HLMarginOfError{19.6})$ are compatible.\\Carry counts in observations and \HLMarginOfError{construction} \HLMarginOfError{margins} in thousand COP per courier.\\The mean is not identified: with $\HLObservationCount{n}=\HLObservationCount{64}$, $\HLSampleMean{\bar x}=\HLSampleMean{410.05}$ gives\\$[\HLIntervalBounds{390.45},\HLIntervalBounds{429.65}]\mapsto[\HLIntervalBounds{390},\HLIntervalBounds{430}]$ too.}}
+\PPConnect{inputs}{provisional}{}
+\PPRoute[ppd/from anchor=west,ppd/to anchor=west]{inputs}{candidates}{-- (2mm,0 |- \PPNode{inputs}.west) |-}{}
+\PPConnect{candidates}{boundary}{}
+\end{PracticeMap}\end{minipage}\par\addvspace{3mm}}
+
+\newcommand{\CfourSymbolicCost}{%
+\par\noindent\begin{minipage}{\linewidth}\phantomsection\label{diag:symbolic-cost}
+\textbf{Symbolic construction and cost (\hyperref[diag:intro-cost]{detailed example})}\par
+
+\begin{PracticeMap}[mode=symbolic]{c4cost}
+\PPRow{\PPStageCard{inputs}{inputs}{For each listed $(\HLObservationCount{n},\HLConfidence{C})$: $\HLSampleMean{\bar x}$, known $\HLPopulationSD{\sigma}$; $\HLConfidence{C}=1-\HLTailArea{\alpha}$ selects $\HLCriticalValue{z^*}$.\\Response units for $\HLSampleMean{\bar x},\HLPopulationSD{\sigma},\HLMarginOfError{E},\HLMarginOfError{E_0}$; currency for $\GTenHLThird{b},\GTenHLValue{T}$; currency per observation for $\GTenHLSecond{a}$.}}
+\PPRow{\PPStageCard{collection}{collection}{$\GTenHLSecond{A}=\GTenHLSecond{a}\HLObservationCount{n}$ (currency)}\PPStageCard{uncertainty}{uncertainty}{$\HLStandardError{\mathrm{SE}}=\HLPopulationSD{\sigma}/\sqrt {\HLObservationCount{n}}$\\$\HLMarginOfError{E}=\HLCriticalValue{z^*}\HLStandardError{\mathrm{SE}}$ (response units)}}
+\PPRow{\PPStageCard{bounds}{bounds}{$[\HLIntervalBounds{L},\HLIntervalBounds{U}]=[\HLSampleMean{\bar x}-\HLMarginOfError{E},\HLSampleMean{\bar x}+\HLMarginOfError{E}]$\\$\HLIntervalWidth{W}=2\HLMarginOfError{E}$ (response units)}\PPStageCard{penalty}{penalty}{$\GTenHLThird{P}=\GTenHLThird{b}(e^{\HLMarginOfError{E}/\HLMarginOfError{E_0}}-1)$\\$\HLMarginOfError{E}/\HLMarginOfError{E_0}$ unitless; $\GTenHLThird{P}$ in currency.}}
+\PPRow{\PPStageCard{total}{total}{$\GTenHLValue{T}=\GTenHLSecond{A}+\GTenHLThird{P}$; compare unrounded totals only among allowed options.\\If eligibility is required, screen before selecting the least $\GTenHLValue{T}$.}}
+\PPConnect{inputs}{collection}{}
+\PPConnect{inputs}{uncertainty}{}
+\PPConnect{uncertainty}{bounds}{}
+\PPConnect{uncertainty}{penalty}{}
+\PPRoute[ppd/from anchor=west,ppd/to anchor=west]{collection}{total}{-- (2mm,0 |- \PPNode{collection}.west) |-}{}
+\PPConnect{penalty}{total}{}
+\end{PracticeMap}\end{minipage}\par\addvspace{3mm}}
+
+\newcommand{\CfourSymbolicInverse}{%
+\par\noindent\begin{minipage}{\linewidth}\phantomsection\label{diag:symbolic-inverse}
+\textbf{Symbolic inverse and screening (\hyperref[diag:intro-inverse]{detailed example})}\par
+
+\begin{PracticeMap}[mode=symbolic]{c4inverse}
+\PPRow{\PPStageCard{inputs}{inputs}{Each exact $[\HLIntervalBounds{L},\HLIntervalBounds{U}]$ separately; stated $\HLCriticalValue{z^*}$; known $\HLPopulationSD{\sigma}$.}}
+\PPRow{\PPCard{center}{$\HLSampleMean{\bar x}=(\HLIntervalBounds{L}+\HLIntervalBounds{U})/2$}\PPCard{margin}{$\HLMarginOfError{E}=(\HLIntervalBounds{U}-\HLIntervalBounds{L})/2$}}
+\PPRow{\PPStageCard{recover}{count}{$\HLObservationCount{n}=(\HLCriticalValue{z^*}\HLPopulationSD{\sigma}/\HLMarginOfError{E})^2$ observations; check historical integrality without upward rounding.}}
+\PPRow{\PPStageCard{check}{check}{$\HLSampleMean{\bar x}\pm \HLCriticalValue{z^*}\HLPopulationSD{\sigma}/\sqrt {\HLObservationCount{n}}=[\HLIntervalBounds{L},\HLIntervalBounds{U}]$\\Center, SD and \HLIntervalBounds{bounds} share response units.}\PPStageCard{screen}{screen}{Apply the stated rule to $\HLObservationCount{n}$.\\Retain every eligible report; mean is irrelevant.}}
+\PPConnect{inputs}{center}{}
+\PPConnect{inputs}{margin}{}
+\PPRoute[ppd/from anchor=east,ppd/to anchor=east]{inputs}{count}{-- (\linewidth-2mm,0 |- \PPNode{inputs}.east) |-}{}
+\PPConnect{margin}{count}{}
+\PPRoute[ppd/from anchor=west,ppd/to anchor=west]{center}{check}{-- (2mm,0 |- \PPNode{center}.west) |-}{}
+\PPConnect{count}{check}{}
+\PPConnect{count}{screen}{}
+\end{PracticeMap}\end{minipage}\par\addvspace{3mm}}
+
+\newcommand{\CfourSymbolicSample}{%
+\par\noindent\begin{minipage}{\linewidth}\phantomsection\label{diag:symbolic-sample}
+\textbf{Symbolic \HLSampleSD{sample-SD} and \HLIntervalWidth{width} (\hyperref[diag:intro-sample]{detailed example})}\par
+
+\begin{PracticeMap}[mode=symbolic]{c4sample}
+\PPRow{\PPStageCard{inputs}{inputs}{Approximate normal construction: exact $[\HLIntervalBounds{L},\HLIntervalBounds{U}]$ relative to stated $\HLCriticalValue{z^*}$, supplied $\HLObservationCount{n}$ and the sample $\HLSampleSD{s}$ used.}}
+\PPRow{\PPStageCard{margin}{margin}{$\HLMarginOfError{E}=(\HLIntervalBounds{U}-\HLIntervalBounds{L})/2$ (response units).}}
+\PPRow{\PPStageCard{sample}{sample}{$\HLSampleSD{s}\approx \HLMarginOfError{E}\sqrt {\HLObservationCount{n}}/\HLCriticalValue{z^*}$\\Recover \HLSampleSD{sample} \HLSampleSD{spread}; not true population $\HLPopulationSD{\sigma}$.}\PPStageCard{width}{width}{$\HLIntervalWidth{W}=\HLIntervalBounds{U}-\HLIntervalBounds{L}=2\HLMarginOfError{E}$\\Equivalently $\HLIntervalWidth{W}=2\HLCriticalValue{z^*}\HLSampleSD{s}/\sqrt {\HLObservationCount{n}}$.}}
+\PPRow{\PPCard{smax}{Compare $\HLSampleSD{s}$ across named reports.}\PPCard{wmax}{Compare $\HLIntervalWidth{W}$ across named reports.}}
+\PPConnect{inputs}{margin}{}
+\PPRoute[ppd/from anchor=west,ppd/to anchor=west]{inputs}{sample}{-- (2mm,0 |- \PPNode{inputs}.west) |-}{}
+\PPConnect{margin}{sample}{}
+\PPConnect{margin}{width}{}
+\PPConnect{sample}{smax}{}
+\PPConnect{width}{wmax}{}
+\end{PracticeMap}\end{minipage}\par\addvspace{3mm}}
+
+\newcommand{\CfourSymbolicRounded}{%
+\par\noindent\begin{minipage}{\linewidth}\phantomsection\label{diag:symbolic-rounded}
+\textbf{Symbolic rounded-report test (\hyperref[diag:intro-rounded]{detailed example})}\par
+
+\begin{PracticeMap}[mode=symbolic]{c4rounded}
+\PPRow{\PPStageCard{inputs}{inputs}{Rounded $[\HLIntervalBounds{L_r},\HLIntervalBounds{U_r}]$; rounding unit $\HLModelControl{h}$; known $\HLPopulationSD{\sigma}$ and $\HLCriticalValue{z^*}$; archived integer counts.}}
+\PPRow{\PPStageCard{provisional}{provisional}{$\HLMarginOfError{E_r}=(\HLIntervalBounds{U_r}-\HLIntervalBounds{L_r})/2$\\$\HLObservationCount{n_r}=(\HLCriticalValue{z^*}\HLPopulationSD{\sigma}/\HLMarginOfError{E_r})^2$\\Diagnostic only; no historical ceiling.}}
+\PPRow{\PPStageCard{candidates}{candidates}{For each archived $\HLObservationCount{n_i}$ and possible center $\HLSampleMean{\bar x_i}$:\\$\HLMarginOfError{E_i}=\HLCriticalValue{z^*}\HLPopulationSD{\sigma}/\sqrt{\HLObservationCount{n_i}}$; $[\HLSampleMean{\bar x_i}-\HLMarginOfError{E_i},\HLSampleMean{\bar x_i}+\HLMarginOfError{E_i}]$.\\Round both \HLIntervalBounds{endpoints} to unit $\HLModelControl{h}$ and match the report.}}
+\PPRow{\PPStageCard{boundary}{boundary}{Retain compatible $(\HLObservationCount{n_i},\HLMarginOfError{E_i})$ and possible centers.\\Carry $\HLObservationCount{n_i}$ (observations) and $\HLMarginOfError{E_i}$ (response units) into cost and screening; the rounded \HLMarginOfError{half-width} is not $\HLMarginOfError{E_i}$.}}
+\PPConnect{inputs}{provisional}{}
+\PPRoute[ppd/from anchor=west,ppd/to anchor=west]{inputs}{candidates}{-- (2mm,0 |- \PPNode{inputs}.west) |-}{}
+\PPConnect{candidates}{boundary}{}
+\PPRow{\PPStageCard{robust}{decision}{For each compatible case, use its $\HLMarginOfError{E_i}$ to calculate $\GTenHLValue{T_i}=\GTenHLSecond{a}\HLObservationCount{n_i}+\GTenHLThird{b}(e^{\HLMarginOfError{E_i}/\HLMarginOfError{E_0}}-\GTenHLSecond{1})$.\\Apply the \HLObservationCount{count} \HLObservationCount{rule} first, then choose the least eligible $\GTenHLValue{T_i}$.\\A choice is robust only if it is the same for every compatible case.}}
+\PPConnect{boundary}{decision}{}
+\end{PracticeMap}\end{minipage}\par\addvspace{3mm}}
+
+\newcommand{\CfourCourierCost}{%
+\par\noindent\begin{minipage}{\linewidth}\phantomsection\label{map:CfourCourierCost}
+\textbf{Courier: construction and cost summary (\hyperref[diag:symbolic-cost]{method})}\par
+
+\begin{PracticeMap}[mode=compact]{c4cost}
+\PPRow{\PPStageCard{inputs}{inputs}{$\HLSampleMean{\bar x}=\HLSampleMean{410}$; known $\HLPopulationSD{\sigma}=\HLPopulationSD{80}$ (thousand COP per courier).\\$\HLObservationCount{n}\in\{\HLObservationCount{64},\HLObservationCount{100},\HLObservationCount{144},\HLObservationCount{196},\HLObservationCount{256}\}$ observations; $\HLConfidence{C}=\HLConfidence{95\%}$; $\HLCriticalValue{z^*}=\HLCriticalValue{1.96}$.\\$\GTenHLSecond{a}=\GTenHLSecond{4000}$ COP/observation; $\GTenHLThird{b}=\GTenHLThird{400000}$ COP; $\HLMarginOfError{E_0}=\HLMarginOfError{10}$ thousand COP per courier.}}
+\PPRow{\PPStageCard{collection}{collection}{Winning row: $\HLObservationCount{n}=\HLObservationCount{196}$;\\$\GTenHLSecond{a}\HLObservationCount{n}=\GTenHLSecond{4000}(\HLObservationCount{196})=\GTenHLSecond{784{,}000.00}$ COP.}\PPStageCard{uncertainty}{uncertainty}{$\HLStandardError{\mathrm{SE}}=\HLPopulationSD{80}/\sqrt{\HLObservationCount{196}}=\HLStandardError{40}/\HLStandardError{7}$;\\$\HLMarginOfError{E}=\HLCriticalValue{1.96}(\HLPopulationSD{80})/\sqrt{\HLObservationCount{196}}$\\$=\HLMarginOfError{11.2}$. Thousand COP per courier.}}
+\PPRow{\PPStageCard{bounds}{bounds}{$\HLSampleMean{\bar x}\pm \HLMarginOfError{E}=\HLSampleMean{410}\pm \HLMarginOfError{11.2}$;\\$[\HLIntervalBounds{398.8},\HLIntervalBounds{421.2}]$; $\HLIntervalWidth{W}=\HLIntervalWidth{22.4}$.\\Thousand COP per courier; displayed \HLIntervalBounds{bounds}.}\PPStageCard{penalty}{penalty}{$\GTenHLThird{P}=\GTenHLThird{400000}(e^{\HLMarginOfError{11.2}/\HLMarginOfError{10}}-1)$\\$\approx \GTenHLThird{825{,}941.68}$ COP.}}
+\PPRow{\PPStageCard{total}{total}{$\GTenHLValue{T}=\GTenHLSecond{784{,}000.00}+\GTenHLThird{825{,}941.68}\approx \GTenHLValue{1{,}609{,}941.68}$ COP.\\Choose $\HLObservationCount{n}=\HLObservationCount{196}$ at $\HLConfidence{C}=\HLConfidence{95\%}$; next cheapest costs \GTenHLValue{43{,}594.47} COP more.\\Repeat for all table row IDs; compare unrounded totals.}}
+\PPConnect{inputs}{collection}{}
+\PPConnect{inputs}{uncertainty}{}
+\PPConnect{uncertainty}{bounds}{}
+\PPConnect{uncertainty}{penalty}{}
+\PPRoute[ppd/from anchor=west,ppd/to anchor=west]{collection}{total}{-- (2mm,0 |- \PPNode{collection}.west) |-}{}
+\PPConnect{penalty}{total}{}
+\end{PracticeMap}\end{minipage}\par\addvspace{3mm}}
+
+\newcommand{\CfourWarehouseCost}{%
+\par\noindent\begin{minipage}{\linewidth}\phantomsection\label{map:CfourWarehouseCost}
+\textbf{Warehouse: construction and cost summary (\hyperref[diag:symbolic-cost]{method})}\par
+
+\begin{PracticeMap}[mode=compact]{c4cost}
+\PPRow{\PPStageCard{inputs}{inputs}{$\HLSampleMean{\bar x}=\HLSampleMean{74}$; known $\HLPopulationSD{\sigma}=\HLPopulationSD{12}$ (USD per pallet).\\$\HLObservationCount{n}\in\{\HLObservationCount{36},\HLObservationCount{64},\HLObservationCount{100},\HLObservationCount{144},\HLObservationCount{196}\}$ observations; $\HLConfidence{C}=\HLConfidence{95\%}$; $\HLCriticalValue{z^*}=\HLCriticalValue{1.96}$.\\$\GTenHLSecond{a}=\GTenHLSecond{2}$ USD/observation; $\GTenHLThird{b}=\GTenHLThird{250}$ USD; $\HLMarginOfError{E_0}=\HLMarginOfError{2}$ USD per pallet.}}
+\PPRow{\PPStageCard{collection}{collection}{Winning row: $\HLObservationCount{n}=\HLObservationCount{144}$;\\$\GTenHLSecond{a}\HLObservationCount{n}=\GTenHLSecond{2}(\HLObservationCount{144})=\GTenHLSecond{288.00}$ USD.}\PPStageCard{uncertainty}{uncertainty}{$\HLStandardError{\mathrm{SE}}=\HLPopulationSD{12}/\sqrt{\HLObservationCount{144}}=\HLStandardError{1}$;\\$\HLMarginOfError{E}=\HLCriticalValue{1.96}(\HLPopulationSD{12})/\sqrt{\HLObservationCount{144}}$\\$=\HLMarginOfError{1.96}$. USD per pallet.}}
+\PPRow{\PPStageCard{bounds}{bounds}{$\HLSampleMean{\bar x}\pm \HLMarginOfError{E}=\HLSampleMean{74}\pm \HLMarginOfError{1.96}$;\\$[\HLIntervalBounds{72.04},\HLIntervalBounds{75.96}]$; $\HLIntervalWidth{W}=\HLIntervalWidth{3.92}$.\\USD per pallet; displayed \HLIntervalBounds{bounds}.}\PPStageCard{penalty}{penalty}{$\GTenHLThird{P}=\GTenHLThird{250}(e^{\HLMarginOfError{1.96}/\HLMarginOfError{2}}-1)$\\$\approx \GTenHLThird{416.11}$ USD.}}
+\PPRow{\PPStageCard{total}{total}{$\GTenHLValue{T}=\GTenHLSecond{288.00}+\GTenHLThird{416.11}\approx \GTenHLValue{704.11}$ USD.\\Choose $\HLObservationCount{n}=\HLObservationCount{144}$ at $\HLConfidence{C}=\HLConfidence{95\%}$; next cheapest costs \GTenHLValue{16.98} USD more.\\Repeat for all table row IDs; compare unrounded totals.}}
+\PPConnect{inputs}{collection}{}
+\PPConnect{inputs}{uncertainty}{}
+\PPConnect{uncertainty}{bounds}{}
+\PPConnect{uncertainty}{penalty}{}
+\PPRoute[ppd/from anchor=west,ppd/to anchor=west]{collection}{total}{-- (2mm,0 |- \PPNode{collection}.west) |-}{}
+\PPConnect{penalty}{total}{}
+\end{PracticeMap}\end{minipage}\par\addvspace{3mm}}
+
+\newcommand{\CfourFreightCost}{%
+\par\noindent\begin{minipage}{\linewidth}\phantomsection\label{map:CfourFreightCost}
+\textbf{Freight: construction and cost summary (\hyperref[diag:symbolic-cost]{method})}\par
+
+\begin{PracticeMap}[mode=compact,row gap=3mm]{c4cost}
+\PPRow{\PPStageCard{inputs}{inputs}{$\HLSampleMean{\bar x}=\HLSampleMean{120}$; known $\HLPopulationSD{\sigma}=\HLPopulationSD{27}$ (USD per shipment).\\$\HLObservationCount{n}\in\{\HLObservationCount{81},\HLObservationCount{144},\HLObservationCount{225},\HLObservationCount{324},\HLObservationCount{441}\}$ observations; $\HLConfidence{C}\in\{\HLConfidence{90\%},\HLConfidence{95\%}\}$; $\HLCriticalValue{z^*}\in\{\HLCriticalValue{1.645},\HLCriticalValue{1.96}\}$, respectively.\\$\GTenHLSecond{a}=\GTenHLSecond{2}$ USD/observation; $\GTenHLThird{b}=\GTenHLThird{350}$ USD; $\HLMarginOfError{E_0}=\HLMarginOfError{4}$ USD per shipment.}}
+\PPRow{\PPStageCard{collection}{collection}{Winning row: $\HLObservationCount{n}=\HLObservationCount{144}$;\\$\GTenHLSecond{a}\HLObservationCount{n}=\GTenHLSecond{2}(\HLObservationCount{144})=\GTenHLSecond{288.00}$ USD.}\PPStageCard{uncertainty}{uncertainty}{$\HLStandardError{\mathrm{SE}}=\HLPopulationSD{27}/\sqrt{\HLObservationCount{144}}=\HLStandardError{2.25}$;\\$\HLMarginOfError{E}=\HLCriticalValue{1.645}(\HLPopulationSD{27})/\sqrt{\HLObservationCount{144}}$\\$=\HLMarginOfError{3.70125}$. USD per shipment.}}
+\PPRow{\PPStageCard{bounds}{bounds}{$\HLSampleMean{\bar x}\pm \HLMarginOfError{E}=\HLSampleMean{120}\pm \HLMarginOfError{3.70125}$;\\$[\HLIntervalBounds{116.2987},\HLIntervalBounds{123.7013}]$; $\HLIntervalWidth{W}=\HLIntervalWidth{7.4025}$.\\USD per shipment; displayed \HLIntervalBounds{bounds}.}\PPStageCard{penalty}{penalty}{$\GTenHLThird{P}=\GTenHLThird{350}(e^{\HLMarginOfError{3.70125}/\HLMarginOfError{4}}-1)$\\$\approx \GTenHLThird{532.93}$ USD.}}
+\PPRow{\PPStageCard{total}{total}{$\GTenHLValue{T}=\GTenHLSecond{288.00}+\GTenHLThird{532.93}\approx \GTenHLValue{820.93}$ USD.\\Choose $\HLObservationCount{n}=\HLObservationCount{144}$ at $\HLConfidence{C}=\HLConfidence{90\%}$; next cheapest costs \GTenHLValue{12.83} USD more.\\Repeat for all table row IDs; compare unrounded totals. At fixed $\HLObservationCount{n}$, 95\% increases $\HLMarginOfError{E}$ and $\GTenHLThird{P}$, while $\GTenHLSecond{a}\HLObservationCount{n}$ stays fixed.}}
+\PPConnect{inputs}{collection}{}
+\PPConnect{inputs}{uncertainty}{}
+\PPConnect{uncertainty}{bounds}{}
+\PPConnect{uncertainty}{penalty}{}
+\PPRoute[ppd/from anchor=west,ppd/to anchor=west]{collection}{total}{-- (2mm,0 |- \PPNode{collection}.west) |-}{}
+\PPConnect{penalty}{total}{}
+\end{PracticeMap}\end{minipage}\par\addvspace{3mm}}
+
+\newcommand{\CfourCourierInverse}{%
+\par\noindent\begin{minipage}{\linewidth}\phantomsection\label{map:CfourCourierInverse}
+\textbf{Courier: separate report reconstructions (\hyperref[diag:symbolic-inverse]{method})}\par
+
+\begin{PracticeMap}[mode=compact]{c4inverse}
+\PPRow{\PPStageCard{inputs}{inputs}{Known $\HLPopulationSD{\sigma}=\HLPopulationSD{80}$; report \HLCriticalValue{cutoffs} 1--4: $\HLCriticalValue{1.645}$, $\HLCriticalValue{1.96}$, $\HLCriticalValue{2.326}$, $\HLCriticalValue{2.576}$.\\Means, SD, \HLMarginOfError{margins} and \HLIntervalBounds{endpoints}: thousand COP per courier. Counts: observations.\\Per report: $\HLSampleMean{\bar x}=(\HLIntervalBounds{L}+\HLIntervalBounds{U})/2$, $\HLMarginOfError{E}=(\HLIntervalBounds{U}-\HLIntervalBounds{L})/2$, $\HLObservationCount{n}=(\HLCriticalValue{z^*}\HLPopulationSD{\sigma}/\HLMarginOfError{E})^2$.}}
+\PPRow{\PPStageCard{recover}{left}{\textbf{Report 1}: $[\HLIntervalBounds{393.55},\HLIntervalBounds{426.45}]$.\\$\HLSampleMean{\bar x}=(\HLIntervalBounds{393.55}+\HLIntervalBounds{426.45})/2=\HLSampleMean{410}$;\\$\HLMarginOfError{E}=(\HLIntervalBounds{426.45}-\HLIntervalBounds{393.55})/2=\HLMarginOfError{16.45}$;\\$\HLObservationCount{n}=(\HLModelControl{131.6}/\HLMarginOfError{16.45})^2=\HLObservationCount{64}$.\\Check: $\HLSampleMean{410}\pm \HLMarginOfError{16.45}=[\HLIntervalBounds{393.55},\HLIntervalBounds{426.45}]$.\par\medskip \textbf{Report 2}: $[\HLIntervalBounds{409.32},\HLIntervalBounds{440.68}]$.\\$\HLSampleMean{\bar x}=(\HLIntervalBounds{409.32}+\HLIntervalBounds{440.68})/2=\HLSampleMean{425}$;\\$\HLMarginOfError{E}=(\HLIntervalBounds{440.68}-\HLIntervalBounds{409.32})/2=\HLMarginOfError{15.68}$;\\$\HLObservationCount{n}=(\HLModelControl{156.8}/\HLMarginOfError{15.68})^2=\HLObservationCount{100}$.\\Check: $\HLSampleMean{425}\pm \HLMarginOfError{15.68}=[\HLIntervalBounds{409.32},\HLIntervalBounds{440.68}]$.}\PPStageCard{recover}{right}{\textbf{Report 3}: $[\HLIntervalBounds{418.37},\HLIntervalBounds{441.63}]$.\\$\HLSampleMean{\bar x}=(\HLIntervalBounds{418.37}+\HLIntervalBounds{441.63})/2=\HLSampleMean{430}$;\\$\HLMarginOfError{E}=(\HLIntervalBounds{441.63}-\HLIntervalBounds{418.37})/2=\HLMarginOfError{11.63}$;\\$\HLObservationCount{n}=(\HLModelControl{186.08}/\HLMarginOfError{11.63})^2=\HLObservationCount{256}$.\\Check: $\HLSampleMean{430}\pm \HLMarginOfError{11.63}=[\HLIntervalBounds{418.37},\HLIntervalBounds{441.63}]$.\par\medskip \textbf{Report 4}: $[\HLIntervalBounds{404.696},\HLIntervalBounds{425.304}]$.\\$\HLSampleMean{\bar x}=(\HLIntervalBounds{404.696}+\HLIntervalBounds{425.304})/2=\HLSampleMean{415}$;\\$\HLMarginOfError{E}=(\HLIntervalBounds{425.304}-\HLIntervalBounds{404.696})/2=\HLMarginOfError{10.304}$;\\$\HLObservationCount{n}=(\HLModelControl{206.08}/\HLMarginOfError{10.304})^2=\HLObservationCount{400}$.\\Check: $\HLSampleMean{415}\pm \HLMarginOfError{10.304}=[\HLIntervalBounds{404.696},\HLIntervalBounds{425.304}]$.}}
+\PPRow{\PPStageCard{screen}{screen}{Rule $\HLObservationCount{n}\geq\HLObservationCount{120}$: reports 1 and 2 fail; reports 3 and 4 qualify.\\Arrows collect separate count tests, not shared unknowns. \HLSampleMean{Midpoints} check \HLIntervalBounds{endpoints} only.}}
+\PPConnect{inputs}{left}{}
+\PPConnect{inputs}{right}{}
+\PPConnect{left}{screen}{}
+\PPConnect{right}{screen}{}
+\end{PracticeMap}\end{minipage}\par\addvspace{3mm}}
+
+\newcommand{\CfourWarehouseInverse}{%
+\par\noindent\begin{minipage}{\linewidth}\phantomsection\label{map:CfourWarehouseInverse}
+\textbf{Warehouse: separate report reconstructions (\hyperref[diag:symbolic-inverse]{method})}\par
+
+\begin{PracticeMap}[mode=compact]{c4inverse}
+\PPRow{\PPStageCard{inputs}{inputs}{Known $\HLPopulationSD{\sigma}=\HLPopulationSD{12}$; report \HLCriticalValue{cutoffs} 1--4: $\HLCriticalValue{1.645}$, $\HLCriticalValue{1.96}$, $\HLCriticalValue{2.326}$, $\HLCriticalValue{2.576}$.\\Means, SD, \HLMarginOfError{margins} and \HLIntervalBounds{endpoints}: USD per pallet. Counts: observations.\\Per report: $\HLSampleMean{\bar x}=(\HLIntervalBounds{L}+\HLIntervalBounds{U})/2$, $\HLMarginOfError{E}=(\HLIntervalBounds{U}-\HLIntervalBounds{L})/2$, $\HLObservationCount{n}=(\HLCriticalValue{z^*}\HLPopulationSD{\sigma}/\HLMarginOfError{E})^2$.}}
+\PPRow{\PPStageCard{recover}{left}{\textbf{Report 1}: $[\HLIntervalBounds{68.71},\HLIntervalBounds{75.29}]$.\\$\HLSampleMean{\bar x}=(\HLIntervalBounds{68.71}+\HLIntervalBounds{75.29})/2=\HLSampleMean{72}$;\\$\HLMarginOfError{E}=(\HLIntervalBounds{75.29}-\HLIntervalBounds{68.71})/2=\HLMarginOfError{3.29}$;\\$\HLObservationCount{n}=(\HLModelControl{19.74}/\HLMarginOfError{3.29})^2=\HLObservationCount{36}$.\\Check: $\HLSampleMean{72}\pm \HLMarginOfError{3.29}=[\HLIntervalBounds{68.71},\HLIntervalBounds{75.29}]$.\par\medskip \textbf{Report 2}: $[\HLIntervalBounds{72.06},\HLIntervalBounds{77.94}]$.\\$\HLSampleMean{\bar x}=(\HLIntervalBounds{72.06}+\HLIntervalBounds{77.94})/2=\HLSampleMean{75}$;\\$\HLMarginOfError{E}=(\HLIntervalBounds{77.94}-\HLIntervalBounds{72.06})/2=\HLMarginOfError{2.94}$;\\$\HLObservationCount{n}=(\HLModelControl{23.52}/\HLMarginOfError{2.94})^2=\HLObservationCount{64}$.\\Check: $\HLSampleMean{75}\pm \HLMarginOfError{2.94}=[\HLIntervalBounds{72.06},\HLIntervalBounds{77.94}]$.}\PPStageCard{recover}{right}{\textbf{Report 3}: $[\HLIntervalBounds{71.674},\HLIntervalBounds{76.326}]$.\\$\HLSampleMean{\bar x}=(\HLIntervalBounds{71.674}+\HLIntervalBounds{76.326})/2=\HLSampleMean{74}$;\\$\HLMarginOfError{E}=(\HLIntervalBounds{76.326}-\HLIntervalBounds{71.674})/2=\HLMarginOfError{2.326}$;\\$\HLObservationCount{n}=(\HLModelControl{27.912}/\HLMarginOfError{2.326})^2=\HLObservationCount{144}$.\\Check: $\HLSampleMean{74}\pm \HLMarginOfError{2.326}=[\HLIntervalBounds{71.674},\HLIntervalBounds{76.326}]$.\par\medskip \textbf{Report 4}: $[\HLIntervalBounds{71.712},\HLIntervalBounds{74.288}]$.\\$\HLSampleMean{\bar x}=(\HLIntervalBounds{71.712}+\HLIntervalBounds{74.288})/2=\HLSampleMean{73}$;\\$\HLMarginOfError{E}=(\HLIntervalBounds{74.288}-\HLIntervalBounds{71.712})/2=\HLMarginOfError{1.288}$;\\$\HLObservationCount{n}=(\HLModelControl{30.912}/\HLMarginOfError{1.288})^2=\HLObservationCount{576}$.\\Check: $\HLSampleMean{73}\pm \HLMarginOfError{1.288}=[\HLIntervalBounds{71.712},\HLIntervalBounds{74.288}]$.}}
+\PPRow{\PPStageCard{screen}{screen}{Rule $\HLObservationCount{n}\geq\HLObservationCount{100}$: reports 1 and 2 fail; reports 3 and 4 qualify.\\Arrows collect separate count tests, not shared unknowns. \HLSampleMean{Midpoints} check \HLIntervalBounds{endpoints} only.}}
+\PPConnect{inputs}{left}{}
+\PPConnect{inputs}{right}{}
+\PPConnect{left}{screen}{}
+\PPConnect{right}{screen}{}
+\end{PracticeMap}\end{minipage}\par\addvspace{3mm}}
+
+\newcommand{\CfourFreightInverse}{%
+\par\noindent\begin{minipage}{\linewidth}\phantomsection\label{map:CfourFreightInverse}
+\textbf{Freight: separate report reconstructions (\hyperref[diag:symbolic-inverse]{method})}\par
+
+\begin{PracticeMap}[mode=compact]{c4inverse}
+\PPRow{\PPStageCard{inputs}{inputs}{Known $\HLPopulationSD{\sigma}=\HLPopulationSD{27}$; report \HLCriticalValue{cutoffs} 1--4: $\HLCriticalValue{1.645}$, $\HLCriticalValue{1.96}$, $\HLCriticalValue{2.326}$, $\HLCriticalValue{2.576}$.\\Means, SD, \HLMarginOfError{margins} and \HLIntervalBounds{endpoints}: USD per shipment. Counts: observations.\\Per report: $\HLSampleMean{\bar x}=(\HLIntervalBounds{L}+\HLIntervalBounds{U})/2$, $\HLMarginOfError{E}=(\HLIntervalBounds{U}-\HLIntervalBounds{L})/2$, $\HLObservationCount{n}=(\HLCriticalValue{z^*}\HLPopulationSD{\sigma}/\HLMarginOfError{E})^2$.}}
+\PPRow{\PPStageCard{recover}{left}{\textbf{Report 1}: $[\HLIntervalBounds{110.5975},\HLIntervalBounds{125.4025}]$.\\$\HLSampleMean{\bar x}=(\HLIntervalBounds{110.5975}+\HLIntervalBounds{125.4025})/2=\HLSampleMean{118}$;\\$\HLMarginOfError{E}=(\HLIntervalBounds{125.4025}-\HLIntervalBounds{110.5975})/2=\HLMarginOfError{7.4025}$;\\$\HLObservationCount{n}=(\HLModelControl{44.415}/\HLMarginOfError{7.4025})^2=\HLObservationCount{36}$.\\Check: $\HLSampleMean{118}\pm \HLMarginOfError{7.4025}=[\HLIntervalBounds{110.5975},\HLIntervalBounds{125.4025}]$.\par\medskip \textbf{Report 2}: $[\HLIntervalBounds{116.12},\HLIntervalBounds{127.88}]$.\\$\HLSampleMean{\bar x}=(\HLIntervalBounds{116.12}+\HLIntervalBounds{127.88})/2=\HLSampleMean{122}$;\\$\HLMarginOfError{E}=(\HLIntervalBounds{127.88}-\HLIntervalBounds{116.12})/2=\HLMarginOfError{5.88}$;\\$\HLObservationCount{n}=(\HLModelControl{52.92}/\HLMarginOfError{5.88})^2=\HLObservationCount{81}$.\\Check: $\HLSampleMean{122}\pm \HLMarginOfError{5.88}=[\HLIntervalBounds{116.12},\HLIntervalBounds{127.88}]$.}\PPStageCard{recover}{right}{\textbf{Report 3}: $[\HLIntervalBounds{114.7665},\HLIntervalBounds{125.2335}]$.\\$\HLSampleMean{\bar x}=(\HLIntervalBounds{114.7665}+\HLIntervalBounds{125.2335})/2=\HLSampleMean{120}$;\\$\HLMarginOfError{E}=(\HLIntervalBounds{125.2335}-\HLIntervalBounds{114.7665})/2=\HLMarginOfError{5.2335}$;\\$\HLObservationCount{n}=(\HLModelControl{62.802}/\HLMarginOfError{5.2335})^2=\HLObservationCount{144}$.\\Check: $\HLSampleMean{120}\pm \HLMarginOfError{5.2335}=[\HLIntervalBounds{114.7665},\HLIntervalBounds{125.2335}]$.\par\medskip \textbf{Report 4}: $[\HLIntervalBounds{115.136},\HLIntervalBounds{122.864}]$.\\$\HLSampleMean{\bar x}=(\HLIntervalBounds{115.136}+\HLIntervalBounds{122.864})/2=\HLSampleMean{119}$;\\$\HLMarginOfError{E}=(\HLIntervalBounds{122.864}-\HLIntervalBounds{115.136})/2=\HLMarginOfError{3.864}$;\\$\HLObservationCount{n}=(\HLModelControl{69.552}/\HLMarginOfError{3.864})^2=\HLObservationCount{324}$.\\Check: $\HLSampleMean{119}\pm \HLMarginOfError{3.864}=[\HLIntervalBounds{115.136},\HLIntervalBounds{122.864}]$.}}
+\PPRow{\PPStageCard{screen}{screen}{Rule $\HLObservationCount{n}\geq\HLObservationCount{100}$: reports 1 and 2 fail; reports 3 and 4 qualify.\\Arrows collect separate count tests, not shared unknowns. \HLSampleMean{Midpoints} check \HLIntervalBounds{endpoints} only.}}
+\PPConnect{inputs}{left}{}
+\PPConnect{inputs}{right}{}
+\PPConnect{left}{screen}{}
+\PPConnect{right}{screen}{}
+\end{PracticeMap}\end{minipage}\par\addvspace{3mm}}
+
+\newcommand{\CfourCourierSample}{%
+\par\noindent\begin{minipage}{\linewidth}\phantomsection\label{map:CfourCourierSample}
+\textbf{Courier: \HLSampleSD{sample} \HLSampleSD{spread} and \HLIntervalWidth{width} (\hyperref[diag:symbolic-sample]{method})}\par
+Arrows separate the two comparisons. C has more observations and a lower \HLCriticalValue{cutoff} than B; its higher \HLSampleSD{sample} \HLSampleSD{SD} therefore need not produce the \HLIntervalWidth{widest} \HLIntervalWidth{interval}.
+\begin{PracticeMap}[mode=compact]{c4sample}
+\PPRow{\PPStageCard{inputs}{inputs}{Independent approximate reports A--D; $\HLSampleMean{\bar x}=\HLSampleMean{410}$.\\$\HLObservationCount{n}=(\HLObservationCount{100},\HLObservationCount{100},\HLObservationCount{400},\HLObservationCount{400})$; $\HLCriticalValue{z^*}=(\HLCriticalValue{1.645},\HLCriticalValue{1.96},\HLCriticalValue{1.645},\HLCriticalValue{1.96})$ in A--D order.\\\HLIntervalBounds{Endpoints} are exact for the \HLSampleSD{sample-SD} construction; all response quantities in thousand COP per courier.}}
+\PPRow{\PPStageCard{margin}{margin}{A: $\HLMarginOfError{E}=(\HLIntervalBounds{423.16}-\HLIntervalBounds{396.84})/2=\HLMarginOfError{13.16}$\\B: $\HLMarginOfError{E}=(\HLIntervalBounds{423.72}-\HLIntervalBounds{396.28})/2=\HLMarginOfError{13.72}$\\C: $\HLMarginOfError{E}=(\HLIntervalBounds{419.87}-\HLIntervalBounds{400.13})/2=\HLMarginOfError{9.87}$\\D: $\HLMarginOfError{E}=(\HLIntervalBounds{418.82}-\HLIntervalBounds{401.18})/2=\HLMarginOfError{8.82}$\\Thousand COP per courier.}}
+\PPRow{\PPStageCard{sample}{sample}{A: $\HLSampleSD{s}\approx \HLMarginOfError{13.16}\sqrt{\HLObservationCount{100}}/\HLCriticalValue{1.645}$\\$=\HLSampleSD{80}$.\\B: $\HLSampleSD{s}\approx \HLMarginOfError{13.72}\sqrt{\HLObservationCount{100}}/\HLCriticalValue{1.96}$\\$=\HLSampleSD{70}$.\\C: $\HLSampleSD{s}\approx \HLMarginOfError{9.87}\sqrt{\HLObservationCount{400}}/\HLCriticalValue{1.645}$\\$=\HLSampleSD{120}$.\\D: $\HLSampleSD{s}\approx \HLMarginOfError{8.82}\sqrt{\HLObservationCount{400}}/\HLCriticalValue{1.96}$\\$=\HLSampleSD{90}$.}\PPStageCard{width}{width}{A: $\HLIntervalWidth{W}=2(\HLMarginOfError{13.16})=\HLIntervalWidth{26.32}$.\\B: $\HLIntervalWidth{W}=2(\HLMarginOfError{13.72})=\HLIntervalWidth{27.44}$.\\C: $\HLIntervalWidth{W}=2(\HLMarginOfError{9.87})=\HLIntervalWidth{19.74}$.\\D: $\HLIntervalWidth{W}=2(\HLMarginOfError{8.82})=\HLIntervalWidth{17.64}$.\\$\HLIntervalWidth{W}=2\HLCriticalValue{z^*}\HLSampleSD{s}/\sqrt {\HLObservationCount{n}}$.}}
+\PPRow{\PPCard{smax}{Largest $\HLSampleSD{s}$: C, $\HLSampleSD{120}$ thousand COP per courier.}\PPCard{wmax}{\HLIntervalWidth{Widest}: B, $\HLIntervalWidth{27.44}$ thousand COP per courier.}}
+\PPConnect{inputs}{margin}{}
+\PPRoute[ppd/from anchor=west,ppd/to anchor=west]{inputs}{sample}{-- (2mm,0 |- \PPNode{inputs}.west) |-}{}
+\PPConnect{margin}{sample}{}
+\PPConnect{margin}{width}{}
+\PPConnect{sample}{smax}{}
+\PPConnect{width}{wmax}{}
+\end{PracticeMap}\end{minipage}\par\addvspace{3mm}}
+
+\newcommand{\CfourWarehouseSample}{%
+\par\noindent\begin{minipage}{\linewidth}\phantomsection\label{map:CfourWarehouseSample}
+\textbf{Warehouse: \HLSampleSD{sample} \HLSampleSD{spread} and \HLIntervalWidth{width} (\hyperref[diag:symbolic-sample]{method})}\par
+Arrows separate the two comparisons. C has more observations and a lower \HLCriticalValue{cutoff} than B; its higher \HLSampleSD{sample} \HLSampleSD{SD} therefore need not produce the \HLIntervalWidth{widest} \HLIntervalWidth{interval}.
+\begin{PracticeMap}[mode=compact]{c4sample}
+\PPRow{\PPStageCard{inputs}{inputs}{Independent approximate reports A--D; $\HLSampleMean{\bar x}=\HLSampleMean{74}$.\\$\HLObservationCount{n}=(\HLObservationCount{36},\HLObservationCount{36},\HLObservationCount{144},\HLObservationCount{144})$; $\HLCriticalValue{z^*}=(\HLCriticalValue{1.645},\HLCriticalValue{1.96},\HLCriticalValue{1.645},\HLCriticalValue{1.96})$ in A--D order.\\\HLIntervalBounds{Endpoints} are exact for the \HLSampleSD{sample-SD} construction; all response quantities in USD per pallet.}}
+\PPRow{\PPStageCard{margin}{margin}{A: $\HLMarginOfError{E}=(\HLIntervalBounds{77.29}-\HLIntervalBounds{70.71})/2=\HLMarginOfError{3.29}$\\B: $\HLMarginOfError{E}=(\HLIntervalBounds{77.43}-\HLIntervalBounds{70.57})/2=\HLMarginOfError{3.43}$\\C: $\HLMarginOfError{E}=(\HLIntervalBounds{76.87875}-\HLIntervalBounds{71.12125})/2=\HLMarginOfError{2.87875}$\\D: $\HLMarginOfError{E}=(\HLIntervalBounds{76.45}-\HLIntervalBounds{71.55})/2=\HLMarginOfError{2.45}$\\USD per pallet.}}
+\PPRow{\PPStageCard{sample}{sample}{A: $\HLSampleSD{s}\approx \HLMarginOfError{3.29}\sqrt{\HLObservationCount{36}}/\HLCriticalValue{1.645}$\\$=\HLSampleSD{12}$.\\B: $\HLSampleSD{s}\approx \HLMarginOfError{3.43}\sqrt{\HLObservationCount{36}}/\HLCriticalValue{1.96}$\\$=\HLSampleSD{10.5}$.\\C: $\HLSampleSD{s}\approx \HLMarginOfError{2.87875}\sqrt{\HLObservationCount{144}}/\HLCriticalValue{1.645}$\\$=\HLSampleSD{21}$.\\D: $\HLSampleSD{s}\approx \HLMarginOfError{2.45}\sqrt{\HLObservationCount{144}}/\HLCriticalValue{1.96}$\\$=\HLSampleSD{15}$.}\PPStageCard{width}{width}{A: $\HLIntervalWidth{W}=2(\HLMarginOfError{3.29})=\HLIntervalWidth{6.58}$.\\B: $\HLIntervalWidth{W}=2(\HLMarginOfError{3.43})=\HLIntervalWidth{6.86}$.\\C: $\HLIntervalWidth{W}=2(\HLMarginOfError{2.87875})=\HLIntervalWidth{5.7575}$.\\D: $\HLIntervalWidth{W}=2(\HLMarginOfError{2.45})=\HLIntervalWidth{4.9}$.\\$\HLIntervalWidth{W}=2\HLCriticalValue{z^*}\HLSampleSD{s}/\sqrt {\HLObservationCount{n}}$.}}
+\PPRow{\PPCard{smax}{Largest $\HLSampleSD{s}$: C, $\HLSampleSD{21}$ USD per pallet.}\PPCard{wmax}{\HLIntervalWidth{Widest}: B, $\HLIntervalWidth{6.86}$ USD per pallet.}}
+\PPConnect{inputs}{margin}{}
+\PPRoute[ppd/from anchor=west,ppd/to anchor=west]{inputs}{sample}{-- (2mm,0 |- \PPNode{inputs}.west) |-}{}
+\PPConnect{margin}{sample}{}
+\PPConnect{margin}{width}{}
+\PPConnect{sample}{smax}{}
+\PPConnect{width}{wmax}{}
+\end{PracticeMap}\end{minipage}\par\addvspace{3mm}}
+
+\newcommand{\CfourFreightSample}{%
+\par\noindent\begin{minipage}{\linewidth}\phantomsection\label{map:CfourFreightSample}
+\textbf{Freight: \HLSampleSD{sample} \HLSampleSD{spread} and \HLIntervalWidth{width} (\hyperref[diag:symbolic-sample]{method})}\par
+Arrows separate the two comparisons. C has more observations and a lower \HLCriticalValue{cutoff} than B; its higher \HLSampleSD{sample} \HLSampleSD{SD} therefore need not produce the \HLIntervalWidth{widest} \HLIntervalWidth{interval}.
+\begin{PracticeMap}[mode=compact]{c4sample}
+\PPRow{\PPStageCard{inputs}{inputs}{Independent approximate reports A--D; $\HLSampleMean{\bar x}=\HLSampleMean{120}$.\\$\HLObservationCount{n}=(\HLObservationCount{81},\HLObservationCount{81},\HLObservationCount{324},\HLObservationCount{324})$; $\HLCriticalValue{z^*}=(\HLCriticalValue{1.645},\HLCriticalValue{1.96},\HLCriticalValue{1.645},\HLCriticalValue{1.96})$ in A--D order.\\\HLIntervalBounds{Endpoints} are exact for the \HLSampleSD{sample-SD} construction; all response quantities in USD per shipment.}}
+\PPRow{\PPStageCard{margin}{margin}{A: $\HLMarginOfError{E}=(\HLIntervalBounds{124.935}-\HLIntervalBounds{115.065})/2=\HLMarginOfError{4.935}$\\B: $\HLMarginOfError{E}=(\HLIntervalBounds{125.39}-\HLIntervalBounds{114.61})/2=\HLMarginOfError{5.39}$\\C: $\HLMarginOfError{E}=(\HLIntervalBounds{124.1125}-\HLIntervalBounds{115.8875})/2=\HLMarginOfError{4.1125}$\\D: $\HLMarginOfError{E}=(\HLIntervalBounds{123.92}-\HLIntervalBounds{116.08})/2=\HLMarginOfError{3.92}$\\USD per shipment.}}
+\PPRow{\PPStageCard{sample}{sample}{A: $\HLSampleSD{s}\approx \HLMarginOfError{4.935}\sqrt{\HLObservationCount{81}}/\HLCriticalValue{1.645}$\\$=\HLSampleSD{27}$.\\B: $\HLSampleSD{s}\approx \HLMarginOfError{5.39}\sqrt{\HLObservationCount{81}}/\HLCriticalValue{1.96}$\\$=\HLSampleSD{24.75}$.\\C: $\HLSampleSD{s}\approx \HLMarginOfError{4.1125}\sqrt{\HLObservationCount{324}}/\HLCriticalValue{1.645}$\\$=\HLSampleSD{45}$.\\D: $\HLSampleSD{s}\approx \HLMarginOfError{3.92}\sqrt{\HLObservationCount{324}}/\HLCriticalValue{1.96}$\\$=\HLSampleSD{36}$.}\PPStageCard{width}{width}{A: $\HLIntervalWidth{W}=2(\HLMarginOfError{4.935})=\HLIntervalWidth{9.87}$.\\B: $\HLIntervalWidth{W}=2(\HLMarginOfError{5.39})=\HLIntervalWidth{10.78}$.\\C: $\HLIntervalWidth{W}=2(\HLMarginOfError{4.1125})=\HLIntervalWidth{8.225}$.\\D: $\HLIntervalWidth{W}=2(\HLMarginOfError{3.92})=\HLIntervalWidth{7.84}$.\\$\HLIntervalWidth{W}=2\HLCriticalValue{z^*}\HLSampleSD{s}/\sqrt {\HLObservationCount{n}}$.}}
+\PPRow{\PPCard{smax}{Largest $\HLSampleSD{s}$: C, $\HLSampleSD{45}$ USD per shipment.}\PPCard{wmax}{\HLIntervalWidth{Widest}: B, $\HLIntervalWidth{10.78}$ USD per shipment.}}
+\PPConnect{inputs}{margin}{}
+\PPRoute[ppd/from anchor=west,ppd/to anchor=west]{inputs}{sample}{-- (2mm,0 |- \PPNode{inputs}.west) |-}{}
+\PPConnect{margin}{sample}{}
+\PPConnect{margin}{width}{}
+\PPConnect{sample}{smax}{}
+\PPConnect{width}{wmax}{}
+\end{PracticeMap}\end{minipage}\par\addvspace{3mm}}
+
+\newcommand{\CfourAdvancedScreen}{%
+\par\noindent\begin{minipage}{\linewidth}\phantomsection\label{diag:advanced-screen}
+\textbf{Advanced exact reports: reconstruct, screen, then cost}\par
+This composite links \hyperref[diag:intro-inverse]{inverse recovery} to \hyperref[diag:intro-cost]{cost comparison}. The screening arrows pass only eligible reports into the selection; the last join compares their separate totals.
+\begin{PracticeMap}[mode=compact]{c4inverse}
+\PPRow{\PPStageCard{inputs}{inputs}{A--D exact \HLIntervalBounds{endpoints} in USD per pallet; known $\HLPopulationSD{\sigma}=\HLPopulationSD{12}$; $\HLCriticalValue{z^*}=\HLCriticalValue{1.96}$.\\$\GTenHLSecond{a}=\GTenHLSecond{2}$ USD/observation; $\GTenHLThird{b}=\GTenHLThird{250}$ USD; $\HLMarginOfError{E_0}=\HLMarginOfError{2}$ USD per pallet.}}
+\PPRow{\PPStageCard{recover}{recovery}{$\HLSampleMean{\bar x}=(\HLIntervalBounds{L}+\HLIntervalBounds{U})/2$: A--D $\HLSampleMean{72},\HLSampleMean{74},\HLSampleMean{75},\HLSampleMean{73}$.\\$\HLMarginOfError{E}=(\HLIntervalBounds{U}-\HLIntervalBounds{L})/2$: A--D $\HLMarginOfError{2.94},\HLMarginOfError{1.96},\HLMarginOfError{1.68},\HLMarginOfError{1.47}$ USD per pallet.\\$\HLObservationCount{n}=(\HLModelControl{23.52}/\HLMarginOfError{E})^2$: A--D $\HLObservationCount{64},\HLObservationCount{144},\HLObservationCount{196},\HLObservationCount{256}$ observations.}}
+\PPRow{\PPStageCard{check}{check}{A: $\HLSampleMean{72}\pm\HLMarginOfError{2.94}=[\HLIntervalBounds{69.06},\HLIntervalBounds{74.94}]$; B: $\HLSampleMean{74}\pm\HLMarginOfError{1.96}=[\HLIntervalBounds{72.04},\HLIntervalBounds{75.96}]$.\\C: $\HLSampleMean{75}\pm\HLMarginOfError{1.68}=[\HLIntervalBounds{73.32},\HLIntervalBounds{76.68}]$; D: $\HLSampleMean{73}\pm\HLMarginOfError{1.47}=[\HLIntervalBounds{71.53},\HLIntervalBounds{74.47}]$.\\These are separate endpoint checks, all in USD per pallet.}}
+\PPRow{\PPStageCard{screen}{screen}{$\HLObservationCount{n}\geq\HLObservationCount{180}$: retain C ($\HLObservationCount{196}$), D ($\HLObservationCount{256}$); exclude A and B.}}
+\PPRow{\PPCard{costC}{\textbf{Eligible C}: $\GTenHLSecond{a}\HLObservationCount{n}=\GTenHLSecond{2}(\HLObservationCount{196})=\GTenHLSecond{392}$ USD.\\$\GTenHLThird{P}=\GTenHLThird{250}(e^{\HLMarginOfError{1.68}/\HLMarginOfError{2}}-1)\approx\GTenHLThird{329.09}$ USD.\\$\GTenHLValue{T_C}\approx\GTenHLValue{721.09}$ USD.}\PPCard{costD}{\textbf{Eligible D}: $\GTenHLSecond{a}\HLObservationCount{n}=\GTenHLSecond{2}(\HLObservationCount{256})=\GTenHLSecond{512}$ USD.\\$\GTenHLThird{P}=\GTenHLThird{250}(e^{\HLMarginOfError{1.47}/\HLMarginOfError{2}}-1)\approx\GTenHLThird{271.37}$ USD.\\$\GTenHLValue{T_D}\approx\GTenHLValue{783.37}$ USD.}}
+\PPRow{\PPCard{choice}{Choose eligible C; D costs \GTenHLValue{62.28} USD more.\\B costs \GTenHLValue{704.11} USD but fails the rule. The unfiltered ranking cannot select it.}}
+\PPConnect{inputs}{recovery}{}
+\PPConnect{recovery}{check}{}
+\PPRoute[ppd/from anchor=east,ppd/to anchor=east]{recovery}{screen}{-- (\linewidth-2mm,0 |- \PPNode{recovery}.east) |-}{}
+\PPConnect{screen}{costC}{}
+\PPConnect{screen}{costD}{}
+\PPConnect{costC}{choice}{}
+\PPConnect{costD}{choice}{}
+\end{PracticeMap}\end{minipage}\par\addvspace{3mm}}
+
+\newcommand{\CfourAdvancedRoundedCompatibility}{%
+\par\noindent\begin{minipage}{\linewidth}\phantomsection\label{diag:advanced-rounded-compat}
+\textbf{Rounded-report summary, Part 1 of 2: compatibility}\par
+Continues with the compatible A cases $(\HLObservationCount{n},\HLMarginOfError{E})=(\HLObservationCount{60},\HLMarginOfError{20.24279}\ldots)$ and $(\HLObservationCount{64},\HLMarginOfError{19.6})$, in observations and thousand COP per courier. See the \hyperref[diag:intro-rounded]{detailed introduction}.
+\begin{PracticeMap}[mode=compact]{c4rounded}
+\PPRow{\PPStageCard{inputs}{inputs}{A: rounded $[\HLIntervalBounds{390},\HLIntervalBounds{430}]$ thousand COP per courier; rounding unit 1 thousand COP.\\Known $\HLPopulationSD{\sigma}=\HLPopulationSD{80}$; $\HLCriticalValue{z^*}=\HLCriticalValue{1.96}$; archived $\HLObservationCount{n}\in\{\HLObservationCount{60},\HLObservationCount{64}\}$; test $\HLSampleMean{\bar x}=\HLSampleMean{410}$.}}
+\PPRow{\PPStageCard{provisional}{provisional}{If displayed \HLIntervalBounds{endpoints} were exact:\\$\HLMarginOfError{E_r}=(\HLIntervalBounds{430}-\HLIntervalBounds{390})/2=\HLMarginOfError{20}$;\\$\HLObservationCount{n_r}=(\HLModelControl{156.8}/\HLMarginOfError{20})^2=\HLObservationCount{61.4656}$.\\Noninteger: no \HLObservationCount{historical} \HLObservationCount{count} recovered.}}
+\PPRow{\PPStageCard{candidates}{candidates}{$\HLObservationCount{n}=\HLObservationCount{60}$: $\HLMarginOfError{E}=\HLModelControl{156.8}/\sqrt{\HLObservationCount{60}}\approx\HLMarginOfError{20.24279}$;\\$[\HLIntervalBounds{389.75721},\HLIntervalBounds{430.24279}]\mapsto[\HLIntervalBounds{390},\HLIntervalBounds{430}]$.\\$\HLObservationCount{n}=\HLObservationCount{64}$: $\HLMarginOfError{E}=\HLModelControl{156.8}/\HLModelControl{8}=\HLMarginOfError{19.6}$;\\$[\HLIntervalBounds{390.4},\HLIntervalBounds{429.6}]\mapsto[\HLIntervalBounds{390},\HLIntervalBounds{430}]$.\\All \HLIntervalBounds{endpoints} and \HLMarginOfError{margins}: thousand COP per courier.}}
+\PPRow{\PPStageCard{boundary}{boundary}{Both $(\HLObservationCount{n},\HLMarginOfError{E})=(\HLObservationCount{60},\HLMarginOfError{20.24279}\ldots)$ and $(\HLObservationCount{64},\HLMarginOfError{19.6})$ are compatible.\\Carry counts in observations and \HLMarginOfError{construction} \HLMarginOfError{margins} in thousand COP per courier.\\The mean is not identified: with $\HLObservationCount{n}=\HLObservationCount{64}$, $\HLSampleMean{\bar x}=\HLSampleMean{410.05}$ gives\\$[\HLIntervalBounds{390.45},\HLIntervalBounds{429.65}]\mapsto[\HLIntervalBounds{390},\HLIntervalBounds{430}]$ too.}}
+\PPConnect{inputs}{provisional}{}
+\PPRoute[ppd/from anchor=west,ppd/to anchor=west]{inputs}{candidates}{-- (2mm,0 |- \PPNode{inputs}.west) |-}{}
+\PPConnect{candidates}{boundary}{}
+\end{PracticeMap}\end{minipage}\par\addvspace{3mm}}
+
+\newcommand{\CfourAdvancedRoundedDecision}{%
+\par\noindent\begin{minipage}{\linewidth}\phantomsection\label{diag:advanced-rounded-decision}
+\textbf{Rounded-report summary, Part 2 of 2: cost and robustness}\par
+Continues from Part 1 with the same \HLMarginOfError{construction} \HLMarginOfError{margins} and counts. Each rule screens counts before selecting the cheapest eligible report. Comparing the selected identity across compatible cases establishes robustness; $\lceil\HLObservationCount{61.4656}\rceil$ cannot recover a \HLObservationCount{historical} \HLObservationCount{count}.
+\begin{PracticeMap}[mode=compact]{c4rounded}
+\PPRow{\PPStageCard{boundary}{boundary}{From Part 1: A has $(\HLObservationCount{n},\HLMarginOfError{E})=(\HLObservationCount{60},\HLMarginOfError{20.24279}\ldots)$ or $(\HLObservationCount{64},\HLMarginOfError{19.6})$.\\Counts: observations; \HLMarginOfError{margins}: thousand COP per courier.\\B: $\HLObservationCount{n}=\HLObservationCount{100}$, $\HLSampleMean{\bar x}=\HLSampleMean{410}$, $\HLConfidence{C}=\HLConfidence{99\%}$, $\HLCriticalValue{z^*}=\HLCriticalValue{2.576}$; known $\HLPopulationSD{\sigma}=\HLPopulationSD{80}$.\\$\GTenHLSecond{a}=\GTenHLSecond{4{,}000}$ COP/observation; $\GTenHLThird{b}=\GTenHLThird{400{,}000}$ COP; $\HLMarginOfError{E_0}=\HLMarginOfError{10}$ thousand COP per courier.}}
+\PPRow{\PPStageCard{costs}{costs}{\HLMarginOfError{Construction} \HLMarginOfError{margins}, not rounded \HLMarginOfError{half-widths}, enter $\GTenHLThird{P}=\GTenHLThird{400{,}000}(e^{\HLMarginOfError{E}/\HLMarginOfError{10}}-1)$.\\A60: $\GTenHLSecond{a}\HLObservationCount{n}=\GTenHLSecond{240{,}000}$, $\GTenHLThird{P}\approx\GTenHLThird{2{,}628{,}261.11}$, $\GTenHLValue{T}\approx\GTenHLValue{2{,}868{,}261.11}$ COP.\\A64: $\GTenHLSecond{a}\HLObservationCount{n}=\GTenHLSecond{256{,}000}$, $\GTenHLThird{P}\approx\GTenHLThird{2{,}439{,}730.83}$, $\GTenHLValue{T}\approx\GTenHLValue{2{,}695{,}730.83}$ COP.\\B: $\HLMarginOfError{E}=\HLCriticalValue{2.576}(\HLPopulationSD{80})/\HLModelControl{10}=\HLMarginOfError{20.608}$ thousand COP per courier;\\$[\HLIntervalBounds{L},\HLIntervalBounds{U}]=[\HLIntervalBounds{389.392},\HLIntervalBounds{430.608}]$ thousand COP per courier;\\$\GTenHLSecond{a}\HLObservationCount{n}=\GTenHLSecond{400{,}000}$, $\GTenHLThird{P}\approx\GTenHLThird{2{,}740{,}899.64}$, $\GTenHLValue{T}\approx\GTenHLValue{3{,}140{,}899.64}$ COP.}}
+\PPRow{\PPStageCard{screen}{rule62}{\textbf{Rule $\HLObservationCount{n}\geq\HLObservationCount{62}$}: A60 fails, B qualifies: choose B.\\A64 and B qualify: choose cheaper A.\\Published precision does not determine the choice.}\PPStageCard{robust}{rule60}{\textbf{Rule $\HLObservationCount{n}\geq\HLObservationCount{60}$}: A60, A64 and B qualify.\\A costs less than B in either compatible case: choose A.\\The choice is robust under this rule.}}
+\PPConnect{boundary}{costs}{}
+\PPConnect{costs}{rule62}{}
+\PPConnect{costs}{rule60}{}
+\end{PracticeMap}\end{minipage}\par\addvspace{3mm}}
+
+\newcommand{\CfourIntroRoundedDecision}{%
+\par\noindent\begin{minipage}{\linewidth}\phantomsection\label{diag:intro-rounded-decision}
+\textbf{Rounded-report extension, Part 2 of 2: cost and robustness}\par
+Continues from the compatible A cases above: $(\HLObservationCount{60},\HLMarginOfError{20.24279}\ldots)$ and $(\HLObservationCount{64},\HLMarginOfError{19.6})$ in observations and thousand COP per courier. Costs are in COP. Each downward branch applies a different \HLObservationCount{count} \HLObservationCount{rule} before comparing costs. A choice is robust when the selected report is the same for both compatible counts. For an unknown rounded report, this is a test over all supplied possibilities, not a rounding-up rule.
+\begin{PracticeMap}[mode=detailed]{c4rounded}
+\PPRow{\PPStageCard{boundary}{boundary}{From Part 1: A has $(\HLObservationCount{n},\HLMarginOfError{E})=(\HLObservationCount{60},\HLMarginOfError{20.24279}\ldots)$ or $(\HLObservationCount{64},\HLMarginOfError{19.6})$.\\Counts: observations; \HLMarginOfError{margins}: thousand COP per courier.\\B: $\HLObservationCount{n}=\HLObservationCount{100}$, $\HLSampleMean{\bar x}=\HLSampleMean{410}$, $\HLConfidence{C}=\HLConfidence{99\%}$, $\HLCriticalValue{z^*}=\HLCriticalValue{2.576}$; known $\HLPopulationSD{\sigma}=\HLPopulationSD{80}$.\\$\GTenHLSecond{a}=\GTenHLSecond{4{,}000}$ COP/observation; $\GTenHLThird{b}=\GTenHLThird{400{,}000}$ COP; $\HLMarginOfError{E_0}=\HLMarginOfError{10}$ thousand COP per courier.}}
+\PPRow{\PPStageCard{costs}{costs}{\HLMarginOfError{Construction} \HLMarginOfError{margins}, not rounded \HLMarginOfError{half-widths}, enter $\GTenHLThird{P}=\GTenHLThird{400{,}000}(e^{\HLMarginOfError{E}/\HLMarginOfError{10}}-1)$.\\A60: $\GTenHLSecond{a}\HLObservationCount{n}=\GTenHLSecond{240{,}000}$, $\GTenHLThird{P}\approx\GTenHLThird{2{,}628{,}261.11}$, $\GTenHLValue{T}\approx\GTenHLValue{2{,}868{,}261.11}$ COP.\\A64: $\GTenHLSecond{a}\HLObservationCount{n}=\GTenHLSecond{256{,}000}$, $\GTenHLThird{P}\approx\GTenHLThird{2{,}439{,}730.83}$, $\GTenHLValue{T}\approx\GTenHLValue{2{,}695{,}730.83}$ COP.\\B: $\HLMarginOfError{E}=\HLCriticalValue{2.576}(\HLPopulationSD{80})/\HLModelControl{10}=\HLMarginOfError{20.608}$ thousand COP per courier;\\$[\HLIntervalBounds{L},\HLIntervalBounds{U}]=[\HLIntervalBounds{389.392},\HLIntervalBounds{430.608}]$ thousand COP per courier;\\$\GTenHLSecond{a}\HLObservationCount{n}=\GTenHLSecond{400{,}000}$, $\GTenHLThird{P}\approx\GTenHLThird{2{,}740{,}899.64}$, $\GTenHLValue{T}\approx\GTenHLValue{3{,}140{,}899.64}$ COP.}}
+\PPRow{\PPStageCard{screen}{rule62}{\textbf{Rule $\HLObservationCount{n}\geq\HLObservationCount{62}$}: A60 fails, B qualifies: choose B.\\A64 and B qualify: choose cheaper A.\\Published precision does not determine the choice.}\PPStageCard{robust}{rule60}{\textbf{Rule $\HLObservationCount{n}\geq\HLObservationCount{60}$}: A60, A64 and B qualify.\\A costs less than B in either compatible case: choose A.\\The choice is robust under this rule.}}
+\PPConnect{boundary}{costs}{}
+\PPConnect{costs}{rule62}{}
+\PPConnect{costs}{rule60}{}
+\end{PracticeMap}\end{minipage}\par\addvspace{3mm}}

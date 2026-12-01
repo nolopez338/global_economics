@@ -45,8 +45,8 @@
     if (new Set(headers.filter(Boolean)).size !== headers.filter(Boolean).length) throw new Error(`${name}: duplicate column headers.`);
     return {headers, rows:rows.slice(index+1).filter(r => r.some(v=>!blank(v))).map(r => Object.fromEntries(headers.filter(Boolean).map(h=>[h,r[headers.indexOf(h)] ?? null])))};
   }
-  function parseWorkbook(wb, XLSX) {
-    const specs = {
+  function worksheetSpecs() {
+    return {
       'Clean answers':['questionnaire_id','grade','group_section',...Object.keys(originals)],
       'Answer status':['questionnaire_id','answer_column','original_condition','final_status','transformation_method'],
       'Audit':['questionnaire_id','field','original_value','result','reason','source_reference'],
@@ -55,11 +55,25 @@
       'Derived issues':['Questionnaire ID','Field','Issue','Recorded value','Handling'],
       'Data dictionary':['Column','Answer / option','Data type','Unit / encoding','Allowed values / meaning']
     };
+  }
+  function parseTables(source, options={}) {
+    const sheets={};
+    for(const [name,headers] of Object.entries(worksheetSpecs())) {
+      if(name==='Audit' && options.optionalAudit && !source[name]) { sheets[name]={headers,rows:[]}; continue; }
+      if(!source[name])throw new Error('Required worksheet missing: '+name);
+      sheets[name]=table(source[name],headers,name);
+    }
+    return modelFromTables(sheets);
+  }
+  function parseWorkbook(wb, XLSX) {
     const sheets = {};
-    for (const [name, headers] of Object.entries(specs)) {
+    for (const [name, headers] of Object.entries(worksheetSpecs())) {
       if (!wb.Sheets[name]) throw new Error(`Required worksheet missing: ${name}`);
       sheets[name] = table(sheetRows(wb.Sheets[name],XLSX),headers,name);
     }
+    return modelFromTables(sheets);
+  }
+  function modelFromTables(sheets) {
     const rows = sheets['Clean answers'].rows, headers=sheets['Clean answers'].headers;
     const ids = new Set();
     rows.forEach(r=>{ if(blank(r.questionnaire_id) || ids.has(String(r.questionnaire_id))) throw new Error('Questionnaire IDs must be nonblank and unique.'); r.questionnaire_id=String(r.questionnaire_id); ids.add(r.questionnaire_id); r.class_label=`${r.grade}${r.group_section}`; });
@@ -185,5 +199,5 @@
     });
     return {data,denom,states,eligible};
   }
-  return {blank,numeric,title,originals,topic,sheetRows,parseWorkbook,sourceStatuses,qualityPass,value,filterRows,quantile,stats,binEdges,binIndex,histogram,ranking,rankingSeries,unavailable};
+  return {blank,numeric,title,originals,topic,sheetRows,parseWorkbook,parseTables,sourceStatuses,qualityPass,value,filterRows,quantile,stats,binEdges,binIndex,histogram,ranking,rankingSeries,unavailable};
 });
