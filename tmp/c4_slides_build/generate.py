@@ -364,6 +364,10 @@ byid['B7']['question']='Give the complete outdoor PMF and CDF in ascending USD o
 byid['B8']['question']='Give the complete indoor PMF and CDF in ascending USD order.'
 for id in ['B7','B8']:
  byid[id]['body']=byid[id]['body'].replace(r'\Mon{$Y_1=-24+24X$}',r'$\Mon{Y_1}=\Mon{-24}+\Mon{24}\Cnt X$').replace(r'\Mon{$Y_2=54-27X$}',r'$\Mon{Y_2}=\Mon{54}-\Mon{27}\Cnt X$')
+ byid[id]['body']=byid[id]['body'].replace(r'}\n\Show{3}{',r'}\n\Show{3}{')
+byid['B7']['body']=byid['B7']['body'].replace('increases with the count. The mass stays attached to its payoff.}',r'increases with the count.\par}')
+byid['B7']['body']=byid['B7']['body'].replace(r'Below \Mon{USD $-24$}, the CDF is \Cum0; at or above \Mon{USD 48}, it is \Cum1. All other real PMF values have mass \Prb0.',r'Below \Mon{USD $-24$}: CDF \Cum0. At or above \Mon{USD 48}: CDF \Cum1. Other PMF values: \Prb0.')
+byid['B8']['body']=byid['B8']['body'].replace(r'use \Cnt{$k=3,2,1,0$}.}',r'use \Cnt{$k=3,2,1,0$}.\par}')
 byid['B10']['question']='Give complete distributions at the parameter endpoints.'
 byid['B10']['body']=byid['B10']['body'].replace('These definitions avoid $0^0$.','Avoid $0^0$.').replace('Use the count or USD value $c$ from the table; the earlier PMF/CDF forms still apply.','Use each count or USD value $c$ in the table. The earlier forms still apply.')
 byid['C1']['body']=byid['C1']['body'].replace('The interval includes one or two meets going ahead during the week; counts \\Cnt0 and \\Cnt3 are excluded.','One or two meets go ahead in the week; exclude \\Cnt0 and \\Cnt3.')
@@ -456,12 +460,18 @@ for gi,(name,ids) in enumerate(groups):
  maptex+=r'\begin{scope}[on background layer]\node[ge process group,inner sep=1.8mm,fit='+''.join('('+i+')('+i+'-heading)' for i in ids)+'] (all'+name+') {};\\end{scope}\n'
  maptex+=r'\node[ge process heading,anchor=west] at (4.1,'+str(y+.18)+') {'+name+'};\n' if gi!=1 else ''
 # Within-band dependencies, arrows overlaid in free lower corridor for bypasses.
-for a,b in [('A1','A2'),('A2','A3'),('B1','B2'),('B1','B3'),('B3','B4'),('B4','B5'),('B3','B6'),('B6','B7'),('B6','B8'),('B8','B9'),('B6','B10'),('D1','D2'),('D1','D3')]:
+for a,b in [('A1','A2'),('A2','A3'),('B1','B2'),('B1','B3'),('B4','B5'),('B6','B7'),('B6','B8'),('B8','B9'),('B6','B10'),('D1','D2'),('D1','D3')]:
  xa,ya=allcoords[a]; xb,yb=allcoords[b]
  if xb-xa<1.4: maptex+=edge(a,b)
  else: maptex+=r'\draw[ge process arrow] ('+a+'.south) -- ++(0,-.26) -| ('+b+'.south);\n'
 # Cross-task dependencies use the clear far-left corridor, enter west box edges.
 maptex+=r'''
+% Both mass branches are prerequisites of the initial CDF/payoff tables.
+\coordinate (allmassjoin) at (3.1,-1.83);
+\draw[draw=GETeal,thick] (B2.south) -- (1.29,-1.83) -- (allmassjoin);
+\draw[draw=GETeal,thick] (B3.south) -- (2.58,-1.83) -- (allmassjoin);
+\draw[ge process arrow] (allmassjoin) -- (5.16,-1.83) -- (B5.south);
+\draw[ge process arrow] (allmassjoin) -- (6.45,-1.83) -- (B6.south);
 % Group-level prerequisites use exterior corridors, avoiding node headings.
 \draw[ge process arrow] (allModel.west) -- (-.95,0) |- (allDistributions.west);
 \draw[ge process arrow] (allDistributions.west) -- (-1.13,-1.45) |- (allEvents.west);
@@ -485,13 +495,13 @@ comments=r'''
 % Classroom: book/grade10/term_2/2-class_activities/G10_T2_L1_C4_classroom_activity.tex
 % Selected: Worked example 1, Outdoor bicycle repairs or indoor maintenance lessons,
 % statement 222-232; Tasks 1-4 and solutions 233-341. Exclude 349-end.
-% Prerequisites: classroom 124-207; practice 1-109 (semantic wrappers/override),
-% criterion 120; no variable-p expected-profit/break-even teaching is imported.
+% Prerequisites: classroom 124-207; practice 1-127 (semantic wrappers/override),
+% criterion 134; no variable-p expected-profit/break-even teaching is imported.
 % LIVE LEGEND: G10-T2-C4-coordinated, registry highlights_g10_t2.tex:2783-2787.
 % Eleven registered members: variable,support,second,p,q,size,mass,cum,cutoff,ops,assume.
 % Shared renderer: highlights_compat_ttwo.tex:552-574, inherited concept fields
 % and aliases in highlights_g10_t2.tex, highlights_roles.tex/highlights_palette.tex.
-% Practice-local renderer override 92-105 REPLACES the shared row selection.
+% Practice-local renderer override 110-121 REPLACES the shared row selection.
 % Authoritative rendered inventory: trial events; indicator/count; fixed trial count;
 % success/failure; money/rule; probability mass; cumulative probability; expectation;
 % break-even probability. All nine rows copied, not the obsolete eleven-row view.
@@ -593,6 +603,19 @@ for f in frames:
  body+='% '+f['id']+': '+f['source']+'\n'
  body+='\\begin{frame}[t,label='+f['id']+']{'+f['title']+'}\n'+f['body']+'\n\\end{frame}\n'
 body+='\\end{document}\n'
-OUT.write_text(preamble+roles+helper+legend+content+maptex+metadata+comments+source_map+body,encoding='utf-8')
+deck=preamble+roles+helper+legend+content+maptex+metadata+comments+source_map+body
+# Keep relations and binary operators outside all short semantic markers.
+def math_text_atoms(m):
+ role,expr=m.groups()
+ parts=re.split(r'(\\leq|\\geq|=|<|>)',expr)
+ return '$'+''.join(part if i%2 else '\\'+role+'{'+part.strip()+'}' for i,part in enumerate(parts))+'$'
+deck=re.sub(r'\\(Cnt|Suc|Fail|Prb|Mon|Exp|Num)\{\$([^$]+)\$\}',math_text_atoms,deck)
+def separate_sum(m):
+ return '+'.join('\\Cum{'+x+'}' for x in m[1].split('+'))
+deck=re.sub(r'\\Cum\{(q_\d(?:\+q_\d)+)\}',separate_sum,deck)
+deck=deck.replace(r'\Prb{(8+12+6+1)/27}',r'(\Prb8+\Prb{12}+\Prb6+\Prb1)/\Prb{27}')
+deck=deck.replace(r'\Prb{\tfrac{12+6}{27}}',r'\tfrac{\Prb{12}+\Prb6}{\Prb{27}}')
+deck=deck.replace('A: model and rules. B: complete distributions. C: events and losses. D: initial expectations.','A: Model. B: Distributions. C: Events. D: Expectations.')
+OUT.write_text(deck,encoding='utf-8')
 (WORK/'inventory.json').write_text(json.dumps({'frames':frames,'steps':steps,'legend_rows':rows,'source_hashes':{str(p.relative_to(ROOT)):hashlib.sha256(p.read_bytes()).hexdigest() for p in [practice,classroom]}},indent=2))
 print(f'Wrote {OUT}; {len(frames)} frames; {len(steps)} instructional nodes; 9 legend rows.')

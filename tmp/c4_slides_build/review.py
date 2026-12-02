@@ -4,7 +4,7 @@ import pypdfium2 as pdfium
 from PIL import Image,ImageDraw,ImageOps
 base=Path(__file__).parent
 variant=sys.argv[1] if len(sys.argv)>1 else 'enabled'
-pdf=base/('portable/build/lesson.pdf' if variant=='enabled' else 'disabled/build/lesson.pdf')
+pdf=base/({'enabled':'final-enabled','gray':'final-gray','disabled':'final-disabled'}[variant]+'/build/lesson.pdf')
 nav=pdf.with_suffix('.nav').read_text()
 ranges=[tuple(map(int,m)) for m in re.findall(r'\\beamer@framepages\s*\{(\d+)\}\{(\d+)\}',nav)]
 inv=json.loads((base/'inventory.json').read_text())
