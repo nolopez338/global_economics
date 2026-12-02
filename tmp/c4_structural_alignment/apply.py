@@ -165,5 +165,19 @@ for i, match in enumerate(all_displays):
 assert (len(definition_edits), definition_blocks) == (26, 70)
 for start, end, replacement in reversed(definition_edits):
     text = text[:start] + replacement + text[end:]
+
+# The enabled three-plan map fills its page. Keep its existing return arrows
+# with the preceding written solution rather than alone on the next page.
+old_nav = r'''% BEGIN C4 DIAGRAM INSERTION
+\CFourRestaurantModel
+% END C4 DIAGRAM INSERTION
+\secInicio[prob:fees][sec:t2-c4-advanced]'''
+new_nav = r'''\secInicio[prob:fees][sec:t2-c4-advanced]
+% BEGIN C4 DIAGRAM INSERTION
+\CFourRestaurantModel
+% END C4 DIAGRAM INSERTION'''
+if old_nav in text:
+    assert text.count(old_nav)==1
+    text=text.replace(old_nav,new_nav)
 target.write_text(text, encoding='utf-8', newline='\n')
 print(f'Aligned {groups} binomial listings ({pairs} preserved pairs), {len(edits)} expectation/sign groups, {count_events} count-event derivations, {len(definition_edits)} distribution-definition listings ({definition_blocks} displays).')

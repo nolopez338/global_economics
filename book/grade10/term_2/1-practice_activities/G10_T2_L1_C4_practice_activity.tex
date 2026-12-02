@@ -69,6 +69,41 @@
 \par\noindent\begin{minipage}[t]{.48\linewidth}\vspace{0pt}#1\end{minipage}\hfill
 \begin{minipage}[t]{.48\linewidth}\vspace{0pt}#2\end{minipage}\par}
 
+
+% Coordinate only the displays in one coherent listing. Each block retains its
+% own substitution grid; the listing remains breakable between display blocks.
+\newlength{\CalculationLeftWidth}
+\newlength{\CalculationGroupWidth}
+\newsavebox{\CalculationBox}
+\newcommand{\MeasureCalculationText}[1]{}
+\newcommand{\TypesetCalculationText}[1]{#1}
+\newcommand{\CalculationLHS}[1]{%
+  \makebox[\CalculationLeftWidth][r]{$\displaystyle#1$}}
+\NewDocumentCommand{\MeasureCalculationBlock}{O{0} +m}{%
+  \sbox{\CalculationBox}{$\displaystyle#2$}%
+  \ifdim\wd\CalculationBox>\CalculationGroupWidth
+    \setlength{\CalculationGroupWidth}{\wd\CalculationBox}%
+  \fi}
+\NewDocumentCommand{\TypesetCalculationBlock}{O{0} +m}{%
+  \ifnum#1>0\Needspace{#1\baselineskip}\fi
+  \sbox{\CalculationBox}{$\displaystyle#2$}%
+  \[\makebox[\CalculationGroupWidth][l]{\usebox{\CalculationBox}}\]}
+\NewDocumentEnvironment{CalculationListing}{m +b}{%
+  \begingroup
+  \settowidth{\CalculationLeftWidth}{$\displaystyle#1$}%
+  \setlength{\CalculationGroupWidth}{0pt}%
+  \let\CalculationBlock\MeasureCalculationBlock
+  \let\CalculationText\MeasureCalculationText
+  #2%
+  \ifdim\CalculationGroupWidth>\linewidth
+    \PackageWarning{C4-local-alignment}{Calculation listing exceeds local linewidth}%
+  \fi
+  \let\CalculationBlock\TypesetCalculationBlock
+  \let\CalculationText\TypesetCalculationText
+  #2%
+  \endgroup
+}{}
+
 % Document-local extension: shared registry and other consumers remain unchanged.
 \newcommand{\TrialCount}[1]{\HLObservationCount{#1}}
 \newcommand{\Count}[1]{\GTenHLValue{#1}}
@@ -193,31 +228,28 @@ Thus $\TransformationFunction{f_2(}\Count{0}\TransformationFunction{)}=\Money{-4
 For this problem, define the general family
 \[\HLProbability{q_{k}(}\SuccessProb{p}\HLProbability{)}=\HLProbability{P_p(}\Count{X}=\Count{k}\HLProbability{)}=\binom{4}{k}\SuccessProb{p}^{k}\FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{4-k},\quad \Count{k}=0,\ldots,4.\]
 The subscript on $P_{\SuccessProb{p}}$ identifies the probability setting. A semicolon followed by $\SuccessProb{p_0}$ on a PMF or CDF marks its evaluation at the supplied initial probability. The initial setting is $\SuccessProb{p_0}=\SuccessProb{\frac{2}{5}}$; $\HLProbability{q_{k}(}\SuccessProb{p_0}\HLProbability{)}$ is its numerical evaluation. These masses are developed once and reused for every alternative.
-\Needspace{6\baselineskip}
-\[\begin{array}{@{}>{\displaystyle}l*{14}{@{\;}>{\displaystyle}c}@{}}
-\HLProbability{q_{0}(}\SuccessProb{p}\HLProbability{)} & = & \binom{4}{0} & \SuccessProb{p}^{0} & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{4-0} & = & 1 &  & \SuccessProb{p}^{0} &  & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{4} & = & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{4}, &  & \\
-\HLProbability{q_{0}(}\SuccessProb{p_0}\HLProbability{)} & = & 1 & \left(\SuccessProb{\frac{2}{5}}\right)^{0} & \left(\FailureProb{\frac{3}{5}}\right)^{4} & = & 1 & \cdot & \SuccessProb{1} & \cdot & \FailureProb{\frac{81}{625}} & = & \HLProbability{\frac{81}{625}} & \approx &  \HLProbability{0.1296}
-\end{array}\]
-\Needspace{6\baselineskip}
-\[\begin{array}{@{}>{\displaystyle}l*{14}{@{\;}>{\displaystyle}c}@{}}
-\HLProbability{q_{1}(}\SuccessProb{p}\HLProbability{)} & = & \binom{4}{1} & \SuccessProb{p}^{1} & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{4-1} & = & 4 &  & \SuccessProb{p}^{1} &  & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{3} & = & 4\SuccessProb{p}\FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{3}, &  & \\
-\HLProbability{q_{1}(}\SuccessProb{p_0}\HLProbability{)} & = & 4 & \left(\SuccessProb{\frac{2}{5}}\right)^{1} & \left(\FailureProb{\frac{3}{5}}\right)^{3} & = & 4 & \cdot & \SuccessProb{\frac{2}{5}} & \cdot & \FailureProb{\frac{27}{125}} & = & \HLProbability{\frac{216}{625}} & \approx &  \HLProbability{0.3456}
-\end{array}\]
-\Needspace{6\baselineskip}
-\[\begin{array}{@{}>{\displaystyle}l*{14}{@{\;}>{\displaystyle}c}@{}}
-\HLProbability{q_{2}(}\SuccessProb{p}\HLProbability{)} & = & \binom{4}{2} & \SuccessProb{p}^{2} & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{4-2} & = & 6 &  & \SuccessProb{p}^{2} &  & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{2} & = & 6\SuccessProb{p}^{2}\FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{2}, &  & \\
-\HLProbability{q_{2}(}\SuccessProb{p_0}\HLProbability{)} & = & 6 & \left(\SuccessProb{\frac{2}{5}}\right)^{2} & \left(\FailureProb{\frac{3}{5}}\right)^{2} & = & 6 & \cdot & \SuccessProb{\frac{4}{25}} & \cdot & \FailureProb{\frac{9}{25}} & = & \HLProbability{\frac{216}{625}} & \approx &  \HLProbability{0.3456}
-\end{array}\]
-\Needspace{6\baselineskip}
-\[\begin{array}{@{}>{\displaystyle}l*{14}{@{\;}>{\displaystyle}c}@{}}
-\HLProbability{q_{3}(}\SuccessProb{p}\HLProbability{)} & = & \binom{4}{3} & \SuccessProb{p}^{3} & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{4-3} & = & 4 &  & \SuccessProb{p}^{3} &  & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{1} & = & 4\SuccessProb{p}^{3}\FailureProb{(1}-\SuccessProb{p}\FailureProb{)}, &  & \\
-\HLProbability{q_{3}(}\SuccessProb{p_0}\HLProbability{)} & = & 4 & \left(\SuccessProb{\frac{2}{5}}\right)^{3} & \left(\FailureProb{\frac{3}{5}}\right)^{1} & = & 4 & \cdot & \SuccessProb{\frac{8}{125}} & \cdot & \FailureProb{\frac{3}{5}} & = & \HLProbability{\frac{96}{625}} & \approx &  \HLProbability{0.1536}
-\end{array}\]
-\Needspace{6\baselineskip}
-\[\begin{array}{@{}>{\displaystyle}l*{14}{@{\;}>{\displaystyle}c}@{}}
-\HLProbability{q_{4}(}\SuccessProb{p}\HLProbability{)} & = & \binom{4}{4} & \SuccessProb{p}^{4} & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{4-4} & = & 1 &  & \SuccessProb{p}^{4} &  & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{0} & = & \SuccessProb{p}^{4}, &  & \\
-\HLProbability{q_{4}(}\SuccessProb{p_0}\HLProbability{)} & = & 1 & \left(\SuccessProb{\frac{2}{5}}\right)^{4} & \left(\FailureProb{\frac{3}{5}}\right)^{0} & = & 1 & \cdot & \SuccessProb{\frac{16}{625}} & \cdot & \FailureProb{1} & = & \HLProbability{\frac{16}{625}} & \approx &  \HLProbability{0.0256}
-\end{array}\]
+\begin{CalculationListing}{\HLProbability{q_{4}(}\SuccessProb{p_0}\HLProbability{)}}
+\CalculationBlock[6]{\begin{array}{@{}>{\displaystyle}l*{14}{@{\;}>{\displaystyle}c}@{}}
+\CalculationLHS{\HLProbability{q_{0}(}\SuccessProb{p}\HLProbability{)}} & = & \binom{4}{0} & \SuccessProb{p}^{0} & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{4-0} & = & 1 &  & \SuccessProb{p}^{0} &  & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{4} & = & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{4}, &  & \\
+\CalculationLHS{\HLProbability{q_{0}(}\SuccessProb{p_0}\HLProbability{)}} & = & 1 & \left(\SuccessProb{\frac{2}{5}}\right)^{0} & \left(\FailureProb{\frac{3}{5}}\right)^{4} & = & 1 & \cdot & \SuccessProb{1} & \cdot & \FailureProb{\frac{81}{625}} & = & \HLProbability{\frac{81}{625}} & \approx &  \HLProbability{0.1296}
+\end{array}}
+\CalculationBlock[6]{\begin{array}{@{}>{\displaystyle}l*{14}{@{\;}>{\displaystyle}c}@{}}
+\CalculationLHS{\HLProbability{q_{1}(}\SuccessProb{p}\HLProbability{)}} & = & \binom{4}{1} & \SuccessProb{p}^{1} & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{4-1} & = & 4 &  & \SuccessProb{p}^{1} &  & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{3} & = & 4\SuccessProb{p}\FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{3}, &  & \\
+\CalculationLHS{\HLProbability{q_{1}(}\SuccessProb{p_0}\HLProbability{)}} & = & 4 & \left(\SuccessProb{\frac{2}{5}}\right)^{1} & \left(\FailureProb{\frac{3}{5}}\right)^{3} & = & 4 & \cdot & \SuccessProb{\frac{2}{5}} & \cdot & \FailureProb{\frac{27}{125}} & = & \HLProbability{\frac{216}{625}} & \approx &  \HLProbability{0.3456}
+\end{array}}
+\CalculationBlock[6]{\begin{array}{@{}>{\displaystyle}l*{14}{@{\;}>{\displaystyle}c}@{}}
+\CalculationLHS{\HLProbability{q_{2}(}\SuccessProb{p}\HLProbability{)}} & = & \binom{4}{2} & \SuccessProb{p}^{2} & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{4-2} & = & 6 &  & \SuccessProb{p}^{2} &  & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{2} & = & 6\SuccessProb{p}^{2}\FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{2}, &  & \\
+\CalculationLHS{\HLProbability{q_{2}(}\SuccessProb{p_0}\HLProbability{)}} & = & 6 & \left(\SuccessProb{\frac{2}{5}}\right)^{2} & \left(\FailureProb{\frac{3}{5}}\right)^{2} & = & 6 & \cdot & \SuccessProb{\frac{4}{25}} & \cdot & \FailureProb{\frac{9}{25}} & = & \HLProbability{\frac{216}{625}} & \approx &  \HLProbability{0.3456}
+\end{array}}
+\CalculationBlock[6]{\begin{array}{@{}>{\displaystyle}l*{14}{@{\;}>{\displaystyle}c}@{}}
+\CalculationLHS{\HLProbability{q_{3}(}\SuccessProb{p}\HLProbability{)}} & = & \binom{4}{3} & \SuccessProb{p}^{3} & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{4-3} & = & 4 &  & \SuccessProb{p}^{3} &  & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{1} & = & 4\SuccessProb{p}^{3}\FailureProb{(1}-\SuccessProb{p}\FailureProb{)}, &  & \\
+\CalculationLHS{\HLProbability{q_{3}(}\SuccessProb{p_0}\HLProbability{)}} & = & 4 & \left(\SuccessProb{\frac{2}{5}}\right)^{3} & \left(\FailureProb{\frac{3}{5}}\right)^{1} & = & 4 & \cdot & \SuccessProb{\frac{8}{125}} & \cdot & \FailureProb{\frac{3}{5}} & = & \HLProbability{\frac{96}{625}} & \approx &  \HLProbability{0.1536}
+\end{array}}
+\CalculationBlock[6]{\begin{array}{@{}>{\displaystyle}l*{14}{@{\;}>{\displaystyle}c}@{}}
+\CalculationLHS{\HLProbability{q_{4}(}\SuccessProb{p}\HLProbability{)}} & = & \binom{4}{4} & \SuccessProb{p}^{4} & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{4-4} & = & 1 &  & \SuccessProb{p}^{4} &  & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{0} & = & \SuccessProb{p}^{4}, &  & \\
+\CalculationLHS{\HLProbability{q_{4}(}\SuccessProb{p_0}\HLProbability{)}} & = & 1 & \left(\SuccessProb{\frac{2}{5}}\right)^{4} & \left(\FailureProb{\frac{3}{5}}\right)^{0} & = & 1 & \cdot & \SuccessProb{\frac{16}{625}} & \cdot & \FailureProb{1} & = & \HLProbability{\frac{16}{625}} & \approx &  \HLProbability{0.0256}
+\end{array}}
+\end{CalculationListing}
 \Needspace{5\baselineskip}
 \textbf{Exact normalization (before rounding).}
 \[\begin{array}{@{}>{\displaystyle}c*{10}{@{\;}>{\displaystyle}c}@{}}
@@ -226,15 +258,13 @@ The subscript on $P_{\SuccessProb{p}}$ identifies the probability setting. A sem
 \end{array}\]
 \clearpage\textbf{General distributions for varying the trial probability.}
 In the following general formulas only, the shorthand $\HLProbability{q_k}$ means $\HLProbability{q_{k}(}\SuccessProb{p}\HLProbability{)}$. It does not mean a fixed initial numerical mass.
-\[
-\Count{S_X}=\{x\in\mathbb R:\HLProbability{P(}\Count{X}=x\HLProbability{)}>0\}=
-\begin{cases}\{0,\ldots,4\},&0<\SuccessProb{p}<\SuccessProb{1},\\\{0\},&\SuccessProb{p}=\SuccessProb{0},\\\{4\},&\SuccessProb{p}=\SuccessProb{1}.\end{cases}
-\]
-\[
-\HLProbability{m_X(}\Count{x}\HLProbability{)}=\begin{cases}\HLProbability{q_x},&x\in\{0,\ldots,4\},\\0,&\text{otherwise},\end{cases}
+\begin{CalculationListing}{\begin{array}{@{}>{\displaystyle}r@{}}\Count{S_X}\\\HLProbability{m_X(}\Count{x}\HLProbability{)}\end{array}}
+\CalculationBlock{\begin{aligned}\CalculationLHS{\Count{S_X}}&=\{x\in\mathbb R:\HLProbability{P(}\Count{X}=x\HLProbability{)}>0\}=
+\begin{cases}\{0,\ldots,4\},&0<\SuccessProb{p}<\SuccessProb{1},\\\{0\},&\SuccessProb{p}=\SuccessProb{0},\\\{4\},&\SuccessProb{p}=\SuccessProb{1}.\end{cases}\end{aligned}}
+\CalculationBlock{\begin{aligned}\CalculationLHS{\HLProbability{m_X(}\Count{x}\HLProbability{)}}&=\begin{cases}\HLProbability{q_x},&x\in\{0,\ldots,4\},\\0,&\text{otherwise},\end{cases}
 \qquad
-\HLCumulativeProbability{F_X(}\Count{t}\HLCumulativeProbability{)}=\begin{cases}0,&t<0,\\\displaystyle\sum_{j=0}^{\lfloor t\rfloor}\HLProbability{q_j},&0\leq t<4,\\1,&t\geq 4.\end{cases}
-\]
+\HLCumulativeProbability{F_X(}\Count{t}\HLCumulativeProbability{)}=\begin{cases}0,&t<0,\\\displaystyle\sum_{j=0}^{\lfloor t\rfloor}\HLProbability{q_j},&0\leq t<4,\\1,&t\geq 4.\end{cases}\end{aligned}}
+\end{CalculationListing}
 The PMF is zero at noninteger counts too. At $\SuccessProb{p}=\SuccessProb{0}$ use $\HLProbability{q_0}=1$, all others zero;
 at $\SuccessProb{p}=\SuccessProb{1}$ use $\HLProbability{q_{4}}=1$, all others zero (equivalently take endpoint limits).
 The sum $\sum_{k=0}^4\HLProbability{q_k}=(\SuccessProb{p}+\FailureProb{(1}-\SuccessProb{p}\FailureProb{)})^4=1$ checks normalization.
@@ -243,28 +273,32 @@ Each affine rule is one-to-one, so its mass at $\TransformationFunction{f_i(}\Co
 \Needspace{16\baselineskip}
 \textbf{$\Money{Y_1}$: small print batch.}
 For $0<\SuccessProb{p}<\SuccessProb{1}$, the support in ascending USD order is
-\[\Money{S_{Y_1}}=\{-20,0,20,40,60\}.\]
+\begin{CalculationListing}{\begin{array}{@{}>{\displaystyle}r@{}}\Money{S_{Y_1}}\\\HLProbability{m_{Y_1}(}\Money{y}\HLProbability{)}\\\HLCumulativeProbability{F_{Y_1}(}\Money{t}\HLCumulativeProbability{)}\end{array}}
+\CalculationBlock{\begin{aligned}\CalculationLHS{\Money{S_{Y_1}}}&=\{-20,0,20,40,60\}.\end{aligned}}
+\CalculationText{
 This is $\{y:\HLProbability{P(}\Money{Y_1}=y\HLProbability{)}>0\}$. At $\SuccessProb{p}=\SuccessProb{0}$ only $-20$ remains; at $\SuccessProb{p}=\SuccessProb{1}$ only $60$ remains.
-\[
-\HLProbability{m_{Y_1}(}\Money{y}\HLProbability{)}=\begin{cases}\HLProbability{q_k},&y=-20+20k,\quad k=0,\ldots,4,\\0,&\text{otherwise}.\end{cases}
-\]
+}
+\CalculationBlock{\begin{aligned}\CalculationLHS{\HLProbability{m_{Y_1}(}\Money{y}\HLProbability{)}}&=\begin{cases}\HLProbability{q_k},&y=-20+20k,\quad k=0,\ldots,4,\\0,&\text{otherwise}.\end{cases}\end{aligned}}
+\CalculationText{
 Since $-20+20\Count{X}\leq t$ means $\Count{X}\leq \lfloor(t-(-20))/20\rfloor$,
-\[
-\HLCumulativeProbability{F_{Y_1}(}\Money{t}\HLCumulativeProbability{)}=\begin{cases}0,&t<-20,\\\displaystyle \sum_{j=0}^{\lfloor(t-(-20))/20\rfloor}\HLProbability{q_j},&-20\leq t<60,\\1,&t\geq 60.\end{cases}
-\]
+}
+\CalculationBlock{\begin{aligned}\CalculationLHS{\HLCumulativeProbability{F_{Y_1}(}\Money{t}\HLCumulativeProbability{)}}&=\begin{cases}0,&t<-20,\\\displaystyle \sum_{j=0}^{\lfloor(t-(-20))/20\rfloor}\HLProbability{q_j},&-20\leq t<60,\\1,&t\geq 60.\end{cases}\end{aligned}}
+\end{CalculationListing}
 For example, initially $\HLCumulativeProbability{F_{Y_1;p_0}(}\Money{0}\HLCumulativeProbability{)}=\HLProbability{q_0(}\SuccessProb{p_0}\HLProbability{)}+\HLProbability{q_1(}\SuccessProb{p_0}\HLProbability{)}$; the jump includes its threshold.
 \Needspace{16\baselineskip}
 \textbf{$\Money{Y_2}$: large print batch.}
 For $0<\SuccessProb{p}<\SuccessProb{1}$, the support in ascending USD order is
-\[\Money{S_{Y_2}}=\{-40,0,40,80,120\}.\]
+\begin{CalculationListing}{\begin{array}{@{}>{\displaystyle}r@{}}\Money{S_{Y_2}}\\\HLProbability{m_{Y_2}(}\Money{y}\HLProbability{)}\\\HLCumulativeProbability{F_{Y_2}(}\Money{t}\HLCumulativeProbability{)}\end{array}}
+\CalculationBlock{\begin{aligned}\CalculationLHS{\Money{S_{Y_2}}}&=\{-40,0,40,80,120\}.\end{aligned}}
+\CalculationText{
 This is $\{y:\HLProbability{P(}\Money{Y_2}=y\HLProbability{)}>0\}$. At $\SuccessProb{p}=\SuccessProb{0}$ only $-40$ remains; at $\SuccessProb{p}=\SuccessProb{1}$ only $120$ remains.
-\[
-\HLProbability{m_{Y_2}(}\Money{y}\HLProbability{)}=\begin{cases}\HLProbability{q_k},&y=-40+40k,\quad k=0,\ldots,4,\\0,&\text{otherwise}.\end{cases}
-\]
+}
+\CalculationBlock{\begin{aligned}\CalculationLHS{\HLProbability{m_{Y_2}(}\Money{y}\HLProbability{)}}&=\begin{cases}\HLProbability{q_k},&y=-40+40k,\quad k=0,\ldots,4,\\0,&\text{otherwise}.\end{cases}\end{aligned}}
+\CalculationText{
 Since $-40+40\Count{X}\leq t$ means $\Count{X}\leq \lfloor(t-(-40))/40\rfloor$,
-\[
-\HLCumulativeProbability{F_{Y_2}(}\Money{t}\HLCumulativeProbability{)}=\begin{cases}0,&t<-40,\\\displaystyle \sum_{j=0}^{\lfloor(t-(-40))/40\rfloor}\HLProbability{q_j},&-40\leq t<120,\\1,&t\geq 120.\end{cases}
-\]
+}
+\CalculationBlock{\begin{aligned}\CalculationLHS{\HLCumulativeProbability{F_{Y_2}(}\Money{t}\HLCumulativeProbability{)}}&=\begin{cases}0,&t<-40,\\\displaystyle \sum_{j=0}^{\lfloor(t-(-40))/40\rfloor}\HLProbability{q_j},&-40\leq t<120,\\1,&t\geq 120.\end{cases}\end{aligned}}
+\end{CalculationListing}
 For example, $\HLCumulativeProbability{F_{Y_2}(}\Money{0}\HLCumulativeProbability{)}=\HLProbability{q_0}+\HLProbability{q_1}$; the jump includes its threshold.
 For the numerical constructions below, every mass is written explicitly as $\HLProbability{q_{k}(}\SuccessProb{p_0}\HLProbability{)}$. In later initial event, loss and expectation calculations, $\HLProbability{q_k}$ abbreviates $\HLProbability{q_{k}(}\SuccessProb{p_0}\HLProbability{)}$; when varying $\SuccessProb{p}$, it again means $\HLProbability{q_{k}(}\SuccessProb{p}\HLProbability{)}$.
 \Needspace{26\baselineskip}
@@ -408,31 +442,17 @@ Since $\sum \HLProbability{q_k}=1$ and $\sum \Count{k}\HLProbability{q_k}= \Tria
 \]
 \PracticeColumnPair{
 \textbf{$\Money{Y_1}$: small print batch.}
-\[
-\begin{aligned}\ExpectedValue{\mathbb E[}\Money{Y_1}\ExpectedValue{]}&=\Money{-20}+(\Money{20})(\TrialCount{4})\SuccessProb{p}\\
-&=\Money{-20}+\Money{80}\SuccessProb{p}\quad\text{USD},\\
-\ExpectedValue{\mathbb E[}\Money{Y_1}\ExpectedValue{]}=0&\iff \Money{80}\SuccessProb{p}=\Money{20} \iff \SuccessProb{p_1^*}=\SuccessProb{\frac{1}{4}}.\end{aligned}
-\]
-\[
-\begin{aligned}\ExpectedValue{\mathbb E[}\Money{Y_1}\ExpectedValue{]}>0&\iff \Money{80}\SuccessProb{p}>\Money{20} \iff \SuccessProb{p}>\SuccessProb{\frac{1}{4}}\\
-&\iff \SuccessProb{p}\in \left(\SuccessProb{\frac{1}{4}},\SuccessProb{1}\right],\\
-\ExpectedValue{\mathbb E[}\Money{Y_1}\ExpectedValue{]}<0&\iff \Money{80}\SuccessProb{p}<\Money{20} \iff \SuccessProb{p}<\SuccessProb{\frac{1}{4}}\\
-&\iff \SuccessProb{p}\in \left[\SuccessProb{0},\SuccessProb{\frac{1}{4}}\right).\end{aligned}
-\]
+\begin{CalculationListing}{\ExpectedValue{\mathbb E[}\Money{Y_1}\ExpectedValue{]}>0}
+\CalculationBlock{\begin{aligned}\CalculationLHS{\ExpectedValue{\mathbb E[}\Money{Y_1}\ExpectedValue{]}}&=\Money{-20}+(\Money{20})(\TrialCount{4})\SuccessProb{p}\\\CalculationLHS{}&=\Money{-20}+\Money{80}\SuccessProb{p}\quad\text{USD},\\\CalculationLHS{\ExpectedValue{\mathbb E[}\Money{Y_1}\ExpectedValue{]}=0}&\iff \Money{80}\SuccessProb{p}=\Money{20} \iff \SuccessProb{p_1^*}=\SuccessProb{\frac{1}{4}}.\end{aligned}}
+\CalculationBlock{\begin{aligned}\CalculationLHS{\ExpectedValue{\mathbb E[}\Money{Y_1}\ExpectedValue{]}>0}&\iff \Money{80}\SuccessProb{p}>\Money{20} \iff \SuccessProb{p}>\SuccessProb{\frac{1}{4}}\\\CalculationLHS{}&\iff \SuccessProb{p}\in \left(\SuccessProb{\frac{1}{4}},\SuccessProb{1}\right],\\\CalculationLHS{\ExpectedValue{\mathbb E[}\Money{Y_1}\ExpectedValue{]}<0}&\iff \Money{80}\SuccessProb{p}<\Money{20} \iff \SuccessProb{p}<\SuccessProb{\frac{1}{4}}\\\CalculationLHS{}&\iff \SuccessProb{p}\in \left[\SuccessProb{0},\SuccessProb{\frac{1}{4}}\right).\end{aligned}}
+\end{CalculationListing}
 At $\SuccessProb{p}=\SuccessProb{\frac{1}{4}}$, the expectation is zero: break-even.
 }{
 \textbf{$\Money{Y_2}$: large print batch.}
-\[
-\begin{aligned}\ExpectedValue{\mathbb E[}\Money{Y_2}\ExpectedValue{]}&=\Money{-40}+(\Money{40})(\TrialCount{4})\SuccessProb{p}\\
-&=\Money{-40}+\Money{160}\SuccessProb{p}\quad\text{USD},\\
-\ExpectedValue{\mathbb E[}\Money{Y_2}\ExpectedValue{]}=0&\iff \Money{160}\SuccessProb{p}=\Money{40} \iff \SuccessProb{p_2^*}=\SuccessProb{\frac{1}{4}}.\end{aligned}
-\]
-\[
-\begin{aligned}\ExpectedValue{\mathbb E[}\Money{Y_2}\ExpectedValue{]}>0&\iff \Money{160}\SuccessProb{p}>\Money{40} \iff \SuccessProb{p}>\SuccessProb{\frac{1}{4}}\\
-&\iff \SuccessProb{p}\in \left(\SuccessProb{\frac{1}{4}},\SuccessProb{1}\right],\\
-\ExpectedValue{\mathbb E[}\Money{Y_2}\ExpectedValue{]}<0&\iff \Money{160}\SuccessProb{p}<\Money{40} \iff \SuccessProb{p}<\SuccessProb{\frac{1}{4}}\\
-&\iff \SuccessProb{p}\in \left[\SuccessProb{0},\SuccessProb{\frac{1}{4}}\right).\end{aligned}
-\]
+\begin{CalculationListing}{\ExpectedValue{\mathbb E[}\Money{Y_2}\ExpectedValue{]}>0}
+\CalculationBlock{\begin{aligned}\CalculationLHS{\ExpectedValue{\mathbb E[}\Money{Y_2}\ExpectedValue{]}}&=\Money{-40}+(\Money{40})(\TrialCount{4})\SuccessProb{p}\\\CalculationLHS{}&=\Money{-40}+\Money{160}\SuccessProb{p}\quad\text{USD},\\\CalculationLHS{\ExpectedValue{\mathbb E[}\Money{Y_2}\ExpectedValue{]}=0}&\iff \Money{160}\SuccessProb{p}=\Money{40} \iff \SuccessProb{p_2^*}=\SuccessProb{\frac{1}{4}}.\end{aligned}}
+\CalculationBlock{\begin{aligned}\CalculationLHS{\ExpectedValue{\mathbb E[}\Money{Y_2}\ExpectedValue{]}>0}&\iff \Money{160}\SuccessProb{p}>\Money{40} \iff \SuccessProb{p}>\SuccessProb{\frac{1}{4}}\\\CalculationLHS{}&\iff \SuccessProb{p}\in \left(\SuccessProb{\frac{1}{4}},\SuccessProb{1}\right],\\\CalculationLHS{\ExpectedValue{\mathbb E[}\Money{Y_2}\ExpectedValue{]}<0}&\iff \Money{160}\SuccessProb{p}<\Money{40} \iff \SuccessProb{p}<\SuccessProb{\frac{1}{4}}\\\CalculationLHS{}&\iff \SuccessProb{p}\in \left[\SuccessProb{0},\SuccessProb{\frac{1}{4}}\right).\end{aligned}}
+\end{CalculationListing}
 At $\SuccessProb{p}=\SuccessProb{\frac{1}{4}}$, the expectation is zero: break-even.
 }
 Positive expectation means expected net gain; negative means expected net loss. Equality concerns average money, not the probability of success or loss.
@@ -510,40 +530,36 @@ Thus $\TransformationFunction{f_2(}\Count{0}\TransformationFunction{)}=\Money{60
 For this problem, define the general family
 \[\HLProbability{q_{k}(}\SuccessProb{p}\HLProbability{)}=\HLProbability{P_p(}\Count{X}=\Count{k}\HLProbability{)}=\binom{3}{k}\SuccessProb{p}^{k}\FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{3-k},\quad \Count{k}=0,\ldots,3.\]
 The subscript on $P_{\SuccessProb{p}}$ identifies the probability setting. A semicolon followed by $\SuccessProb{p_0}$ on a PMF or CDF marks its evaluation at the supplied initial probability. The initial setting is $\SuccessProb{p_0}=\SuccessProb{\frac{1}{10}}$; $\HLProbability{q_{k}(}\SuccessProb{p_0}\HLProbability{)}$ is its numerical evaluation. These masses are developed once and reused for every alternative.
-\Needspace{6\baselineskip}
-\[\begin{array}{@{}>{\displaystyle}l*{14}{@{\;}>{\displaystyle}c}@{}}
-\HLProbability{q_{0}(}\SuccessProb{p}\HLProbability{)} & = & \binom{3}{0} & \SuccessProb{p}^{0} & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{3-0} & = & 1 &  & \SuccessProb{p}^{0} &  & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{3} & = & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{3}, &  & \\
-\HLProbability{q_{0}(}\SuccessProb{p_0}\HLProbability{)} & = & 1 & \left(\SuccessProb{\frac{1}{10}}\right)^{0} & \left(\FailureProb{\frac{9}{10}}\right)^{3} & = & 1 & \cdot & \SuccessProb{1} & \cdot & \FailureProb{\frac{729}{1000}} & = & \HLProbability{\frac{729}{1000}} & \approx &  \HLProbability{0.7290}
-\end{array}\]
-\Needspace{6\baselineskip}
-\[\begin{array}{@{}>{\displaystyle}l*{14}{@{\;}>{\displaystyle}c}@{}}
-\HLProbability{q_{1}(}\SuccessProb{p}\HLProbability{)} & = & \binom{3}{1} & \SuccessProb{p}^{1} & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{3-1} & = & 3 &  & \SuccessProb{p}^{1} &  & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{2} & = & 3\SuccessProb{p}\FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{2}, &  & \\
-\HLProbability{q_{1}(}\SuccessProb{p_0}\HLProbability{)} & = & 3 & \left(\SuccessProb{\frac{1}{10}}\right)^{1} & \left(\FailureProb{\frac{9}{10}}\right)^{2} & = & 3 & \cdot & \SuccessProb{\frac{1}{10}} & \cdot & \FailureProb{\frac{81}{100}} & = & \HLProbability{\frac{243}{1000}} & \approx &  \HLProbability{0.2430}
-\end{array}\]
-\Needspace{6\baselineskip}
-\[\begin{array}{@{}>{\displaystyle}l*{14}{@{\;}>{\displaystyle}c}@{}}
-\HLProbability{q_{2}(}\SuccessProb{p}\HLProbability{)} & = & \binom{3}{2} & \SuccessProb{p}^{2} & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{3-2} & = & 3 &  & \SuccessProb{p}^{2} &  & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{1} & = & 3\SuccessProb{p}^{2}\FailureProb{(1}-\SuccessProb{p}\FailureProb{)}, &  & \\
-\HLProbability{q_{2}(}\SuccessProb{p_0}\HLProbability{)} & = & 3 & \left(\SuccessProb{\frac{1}{10}}\right)^{2} & \left(\FailureProb{\frac{9}{10}}\right)^{1} & = & 3 & \cdot & \SuccessProb{\frac{1}{100}} & \cdot & \FailureProb{\frac{9}{10}} & = & \HLProbability{\frac{27}{1000}} & \approx &  \HLProbability{0.0270}
-\end{array}\]
-\Needspace{6\baselineskip}
-\[\begin{array}{@{}>{\displaystyle}l*{14}{@{\;}>{\displaystyle}c}@{}}
-\HLProbability{q_{3}(}\SuccessProb{p}\HLProbability{)} & = & \binom{3}{3} & \SuccessProb{p}^{3} & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{3-3} & = & 1 &  & \SuccessProb{p}^{3} &  & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{0} & = & \SuccessProb{p}^{3}, &  & \\
-\HLProbability{q_{3}(}\SuccessProb{p_0}\HLProbability{)} & = & 1 & \left(\SuccessProb{\frac{1}{10}}\right)^{3} & \left(\FailureProb{\frac{9}{10}}\right)^{0} & = & 1 & \cdot & \SuccessProb{\frac{1}{1000}} & \cdot & \FailureProb{1} & = & \HLProbability{\frac{1}{1000}} & \approx &  \HLProbability{0.0010}
-\end{array}\]
+\begin{CalculationListing}{\HLProbability{q_{3}(}\SuccessProb{p_0}\HLProbability{)}}
+\CalculationBlock[6]{\begin{array}{@{}>{\displaystyle}l*{14}{@{\;}>{\displaystyle}c}@{}}
+\CalculationLHS{\HLProbability{q_{0}(}\SuccessProb{p}\HLProbability{)}} & = & \binom{3}{0} & \SuccessProb{p}^{0} & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{3-0} & = & 1 &  & \SuccessProb{p}^{0} &  & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{3} & = & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{3}, &  & \\
+\CalculationLHS{\HLProbability{q_{0}(}\SuccessProb{p_0}\HLProbability{)}} & = & 1 & \left(\SuccessProb{\frac{1}{10}}\right)^{0} & \left(\FailureProb{\frac{9}{10}}\right)^{3} & = & 1 & \cdot & \SuccessProb{1} & \cdot & \FailureProb{\frac{729}{1000}} & = & \HLProbability{\frac{729}{1000}} & \approx &  \HLProbability{0.7290}
+\end{array}}
+\CalculationBlock[6]{\begin{array}{@{}>{\displaystyle}l*{14}{@{\;}>{\displaystyle}c}@{}}
+\CalculationLHS{\HLProbability{q_{1}(}\SuccessProb{p}\HLProbability{)}} & = & \binom{3}{1} & \SuccessProb{p}^{1} & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{3-1} & = & 3 &  & \SuccessProb{p}^{1} &  & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{2} & = & 3\SuccessProb{p}\FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{2}, &  & \\
+\CalculationLHS{\HLProbability{q_{1}(}\SuccessProb{p_0}\HLProbability{)}} & = & 3 & \left(\SuccessProb{\frac{1}{10}}\right)^{1} & \left(\FailureProb{\frac{9}{10}}\right)^{2} & = & 3 & \cdot & \SuccessProb{\frac{1}{10}} & \cdot & \FailureProb{\frac{81}{100}} & = & \HLProbability{\frac{243}{1000}} & \approx &  \HLProbability{0.2430}
+\end{array}}
+\CalculationBlock[6]{\begin{array}{@{}>{\displaystyle}l*{14}{@{\;}>{\displaystyle}c}@{}}
+\CalculationLHS{\HLProbability{q_{2}(}\SuccessProb{p}\HLProbability{)}} & = & \binom{3}{2} & \SuccessProb{p}^{2} & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{3-2} & = & 3 &  & \SuccessProb{p}^{2} &  & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{1} & = & 3\SuccessProb{p}^{2}\FailureProb{(1}-\SuccessProb{p}\FailureProb{)}, &  & \\
+\CalculationLHS{\HLProbability{q_{2}(}\SuccessProb{p_0}\HLProbability{)}} & = & 3 & \left(\SuccessProb{\frac{1}{10}}\right)^{2} & \left(\FailureProb{\frac{9}{10}}\right)^{1} & = & 3 & \cdot & \SuccessProb{\frac{1}{100}} & \cdot & \FailureProb{\frac{9}{10}} & = & \HLProbability{\frac{27}{1000}} & \approx &  \HLProbability{0.0270}
+\end{array}}
+\CalculationBlock[6]{\begin{array}{@{}>{\displaystyle}l*{14}{@{\;}>{\displaystyle}c}@{}}
+\CalculationLHS{\HLProbability{q_{3}(}\SuccessProb{p}\HLProbability{)}} & = & \binom{3}{3} & \SuccessProb{p}^{3} & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{3-3} & = & 1 &  & \SuccessProb{p}^{3} &  & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{0} & = & \SuccessProb{p}^{3}, &  & \\
+\CalculationLHS{\HLProbability{q_{3}(}\SuccessProb{p_0}\HLProbability{)}} & = & 1 & \left(\SuccessProb{\frac{1}{10}}\right)^{3} & \left(\FailureProb{\frac{9}{10}}\right)^{0} & = & 1 & \cdot & \SuccessProb{\frac{1}{1000}} & \cdot & \FailureProb{1} & = & \HLProbability{\frac{1}{1000}} & \approx &  \HLProbability{0.0010}
+\end{array}}
+\end{CalculationListing}
 \Needspace{5\baselineskip}
 \textbf{Exact normalization (before rounding).}
 \[\HLProbability{q_{0}(}\SuccessProb{p_0}\HLProbability{)}+\HLProbability{q_{1}(}\SuccessProb{p_0}\HLProbability{)}+\HLProbability{q_{2}(}\SuccessProb{p_0}\HLProbability{)}+\HLProbability{q_{3}(}\SuccessProb{p_0}\HLProbability{)}=1.\qquad \HLProbability{\frac{729}{1000}}+\HLProbability{\frac{243}{1000}}+\HLProbability{\frac{27}{1000}}+\HLProbability{\frac{1}{1000}}=\HLProbability{1}.\]
 \clearpage\textbf{General distributions for varying the trial probability.}
 In the following general formulas only, the shorthand $\HLProbability{q_k}$ means $\HLProbability{q_{k}(}\SuccessProb{p}\HLProbability{)}$. It does not mean a fixed initial numerical mass.
-\[
-\Count{S_X}=\{x\in\mathbb R:\HLProbability{P(}\Count{X}=x\HLProbability{)}>0\}=
-\begin{cases}\{0,\ldots,3\},&0<\SuccessProb{p}<\SuccessProb{1},\\\{0\},&\SuccessProb{p}=\SuccessProb{0},\\\{3\},&\SuccessProb{p}=\SuccessProb{1}.\end{cases}
-\]
-\[
-\HLProbability{m_X(}\Count{x}\HLProbability{)}=\begin{cases}\HLProbability{q_x},&x\in\{0,\ldots,3\},\\0,&\text{otherwise},\end{cases}
+\begin{CalculationListing}{\begin{array}{@{}>{\displaystyle}r@{}}\Count{S_X}\\\HLProbability{m_X(}\Count{x}\HLProbability{)}\end{array}}
+\CalculationBlock{\begin{aligned}\CalculationLHS{\Count{S_X}}&=\{x\in\mathbb R:\HLProbability{P(}\Count{X}=x\HLProbability{)}>0\}=
+\begin{cases}\{0,\ldots,3\},&0<\SuccessProb{p}<\SuccessProb{1},\\\{0\},&\SuccessProb{p}=\SuccessProb{0},\\\{3\},&\SuccessProb{p}=\SuccessProb{1}.\end{cases}\end{aligned}}
+\CalculationBlock{\begin{aligned}\CalculationLHS{\HLProbability{m_X(}\Count{x}\HLProbability{)}}&=\begin{cases}\HLProbability{q_x},&x\in\{0,\ldots,3\},\\0,&\text{otherwise},\end{cases}
 \qquad
-\HLCumulativeProbability{F_X(}\Count{t}\HLCumulativeProbability{)}=\begin{cases}0,&t<0,\\\displaystyle\sum_{j=0}^{\lfloor t\rfloor}\HLProbability{q_j},&0\leq t<3,\\1,&t\geq 3.\end{cases}
-\]
+\HLCumulativeProbability{F_X(}\Count{t}\HLCumulativeProbability{)}=\begin{cases}0,&t<0,\\\displaystyle\sum_{j=0}^{\lfloor t\rfloor}\HLProbability{q_j},&0\leq t<3,\\1,&t\geq 3.\end{cases}\end{aligned}}
+\end{CalculationListing}
 The PMF is zero at noninteger counts too. At $\SuccessProb{p}=\SuccessProb{0}$ use $\HLProbability{q_0}=1$, all others zero;
 at $\SuccessProb{p}=\SuccessProb{1}$ use $\HLProbability{q_{3}}=1$, all others zero (equivalently take endpoint limits).
 The sum $\sum_{k=0}^3\HLProbability{q_k}=(\SuccessProb{p}+\FailureProb{(1}-\SuccessProb{p}\FailureProb{)})^3=1$ checks normalization.
@@ -552,28 +568,32 @@ Each affine rule is one-to-one, so its mass at $\TransformationFunction{f_i(}\Co
 \Needspace{16\baselineskip}
 \textbf{$\Money{Y_1}$: home internet alone.}
 For $0<\SuccessProb{p}<\SuccessProb{1}$, the support in ascending USD order is
-\[\Money{S_{Y_1}}=\{-20,20,60,100\}.\]
+\begin{CalculationListing}{\begin{array}{@{}>{\displaystyle}r@{}}\Money{S_{Y_1}}\\\HLProbability{m_{Y_1}(}\Money{y}\HLProbability{)}\\\HLCumulativeProbability{F_{Y_1}(}\Money{t}\HLCumulativeProbability{)}\end{array}}
+\CalculationBlock{\begin{aligned}\CalculationLHS{\Money{S_{Y_1}}}&=\{-20,20,60,100\}.\end{aligned}}
+\CalculationText{
 This is $\{y:\HLProbability{P(}\Money{Y_1}=y\HLProbability{)}>0\}$. At $\SuccessProb{p}=\SuccessProb{0}$ only $100$ remains; at $\SuccessProb{p}=\SuccessProb{1}$ only $-20$ remains.
-\[
-\HLProbability{m_{Y_1}(}\Money{y}\HLProbability{)}=\begin{cases}\HLProbability{q_k},&y=100-40k,\quad k=0,\ldots,3,\\0,&\text{otherwise}.\end{cases}
-\]
+}
+\CalculationBlock{\begin{aligned}\CalculationLHS{\HLProbability{m_{Y_1}(}\Money{y}\HLProbability{)}}&=\begin{cases}\HLProbability{q_k},&y=100-40k,\quad k=0,\ldots,3,\\0,&\text{otherwise}.\end{cases}\end{aligned}}
+\CalculationText{
 Since $100-40\Count{X}\leq t$ means $\Count{X}\geq \lceil(100-t)/40\rceil$,
-\[
-\HLCumulativeProbability{F_{Y_1}(}\Money{t}\HLCumulativeProbability{)}=\begin{cases}0,&t<-20,\\\displaystyle \sum_{j=\lceil(100-t)/40\rceil}^{3}\HLProbability{q_j},&-20\leq t<100,\\1,&t\geq 100.\end{cases}
-\]
+}
+\CalculationBlock{\begin{aligned}\CalculationLHS{\HLCumulativeProbability{F_{Y_1}(}\Money{t}\HLCumulativeProbability{)}}&=\begin{cases}0,&t<-20,\\\displaystyle \sum_{j=\lceil(100-t)/40\rceil}^{3}\HLProbability{q_j},&-20\leq t<100,\\1,&t\geq 100.\end{cases}\end{aligned}}
+\end{CalculationListing}
 For example, $\HLCumulativeProbability{F_{Y_1}(}\Money{20}\HLCumulativeProbability{)}=\HLProbability{q_3}+\HLProbability{q_{2}}$; the jump includes its threshold.
 \Needspace{16\baselineskip}
 \textbf{$\Money{Y_2}$: mobile-data backup.}
 For $0<\SuccessProb{p}<\SuccessProb{1}$, the support in ascending USD order is
-\[\Money{S_{Y_2}}=\{-15,10,35,60\}.\]
+\begin{CalculationListing}{\begin{array}{@{}>{\displaystyle}r@{}}\Money{S_{Y_2}}\\\HLProbability{m_{Y_2}(}\Money{y}\HLProbability{)}\\\HLCumulativeProbability{F_{Y_2}(}\Money{t}\HLCumulativeProbability{)}\end{array}}
+\CalculationBlock{\begin{aligned}\CalculationLHS{\Money{S_{Y_2}}}&=\{-15,10,35,60\}.\end{aligned}}
+\CalculationText{
 This is $\{y:\HLProbability{P(}\Money{Y_2}=y\HLProbability{)}>0\}$. At $\SuccessProb{p}=\SuccessProb{0}$ only $60$ remains; at $\SuccessProb{p}=\SuccessProb{1}$ only $-15$ remains.
-\[
-\HLProbability{m_{Y_2}(}\Money{y}\HLProbability{)}=\begin{cases}\HLProbability{q_k},&y=60-25k,\quad k=0,\ldots,3,\\0,&\text{otherwise}.\end{cases}
-\]
+}
+\CalculationBlock{\begin{aligned}\CalculationLHS{\HLProbability{m_{Y_2}(}\Money{y}\HLProbability{)}}&=\begin{cases}\HLProbability{q_k},&y=60-25k,\quad k=0,\ldots,3,\\0,&\text{otherwise}.\end{cases}\end{aligned}}
+\CalculationText{
 Since $60-25\Count{X}\leq t$ means $\Count{X}\geq \lceil(60-t)/25\rceil$,
-\[
-\HLCumulativeProbability{F_{Y_2}(}\Money{t}\HLCumulativeProbability{)}=\begin{cases}0,&t<-15,\\\displaystyle \sum_{j=\lceil(60-t)/25\rceil}^{3}\HLProbability{q_j},&-15\leq t<60,\\1,&t\geq 60.\end{cases}
-\]
+}
+\CalculationBlock{\begin{aligned}\CalculationLHS{\HLCumulativeProbability{F_{Y_2}(}\Money{t}\HLCumulativeProbability{)}}&=\begin{cases}0,&t<-15,\\\displaystyle \sum_{j=\lceil(60-t)/25\rceil}^{3}\HLProbability{q_j},&-15\leq t<60,\\1,&t\geq 60.\end{cases}\end{aligned}}
+\end{CalculationListing}
 For example, $\HLCumulativeProbability{F_{Y_2}(}\Money{10}\HLCumulativeProbability{)}=\HLProbability{q_3}+\HLProbability{q_{2}}$; the jump includes its threshold.
 For the numerical constructions below, every mass is written explicitly as $\HLProbability{q_{k}(}\SuccessProb{p_0}\HLProbability{)}$. In later initial event, loss and expectation calculations, $\HLProbability{q_k}$ abbreviates $\HLProbability{q_{k}(}\SuccessProb{p_0}\HLProbability{)}$; when varying $\SuccessProb{p}$, it again means $\HLProbability{q_{k}(}\SuccessProb{p}\HLProbability{)}$.
 \Needspace{24\baselineskip}
@@ -646,8 +666,8 @@ The initial probabilities do not apply to every $\SuccessProb{p}$; use the gener
 \clearpage\paragraph{3. Initial probabilities and loss events.}
 Reuse the developed initial masses $\HLProbability{q_{k}(}\SuccessProb{p_0}\HLProbability{)}$ (abbreviated $\HLProbability{q_k}$ in this paragraph). The PMF tables above give each actual mass directly; all unlisted values have probability zero.
 \textbf{Requested count event (C4).} The endpoints in $\Count{X}\geq 1$ are explicit. Using the binomial formula,
-\[\begin{gathered}\HLProbability{P(}\Count{X}\geq \Count{1}\HLProbability{)}=1-\HLCumulativeProbability{F_X(}\Count{0}\HLCumulativeProbability{)}=1-\sum_{j=0}^{0}\binom{3}j(\frac{1}{10})^j(\frac{9}{10})^{3-j}.\\
-\HLProbability{P(}\Count{X}\geq \Count{1}\HLProbability{)}=\HLProbability{q_{1}}+\HLProbability{q_{2}}+\HLProbability{q_{3}}=\HLProbability{\frac{271}{1000}}\approx\HLProbability{0.2710}.\end{gathered}\]
+\[\begin{aligned}\HLProbability{P(}\Count{X}\geq \Count{1}\HLProbability{)}&=1-\HLCumulativeProbability{F_X(}\Count{0}\HLCumulativeProbability{)}=1-\sum_{j=0}^{0}\binom{3}j(\frac{1}{10})^j(\frac{9}{10})^{3-j}.\\
+\HLProbability{P(}\Count{X}\geq \Count{1}\HLProbability{)}&=\HLProbability{q_{1}}+\HLProbability{q_{2}}+\HLProbability{q_{3}}=\HLProbability{\frac{271}{1000}}\approx\HLProbability{0.2710}.\end{aligned}\]
 The complement ends at 0, not 1.
 This is the probability of the stated count of disrupted sessions over one day, with no monetary units.
 \PracticeColumnPair{
@@ -712,33 +732,17 @@ Since $\sum \HLProbability{q_k}=1$ and $\sum \Count{k}\HLProbability{q_k}= \Tria
 \]
 \PracticeColumnPair{
 \textbf{$\Money{Y_1}$: home internet alone.}
-\[
-\begin{aligned}\ExpectedValue{\mathbb E[}\Money{Y_1}\ExpectedValue{]}&=\Money{100}+(\Money{-40})(\TrialCount{3})\SuccessProb{p}\\
-&=\Money{100}-\Money{120}\SuccessProb{p}\quad\text{USD},\\
-\ExpectedValue{\mathbb E[}\Money{Y_1}\ExpectedValue{]}=0&\iff \Money{-120}\SuccessProb{p}=\Money{-100}\\
-&\iff \SuccessProb{p_1^*}=\SuccessProb{\frac{5}{6}}.\end{aligned}
-\]
-\[
-\begin{aligned}\ExpectedValue{\mathbb E[}\Money{Y_1}\ExpectedValue{]}>0&\iff \Money{-120}\SuccessProb{p}>\Money{-100}\\
-&\iff \SuccessProb{p}<\SuccessProb{\frac{5}{6}} \iff \SuccessProb{p}\in \left[\SuccessProb{0},\SuccessProb{\frac{5}{6}}\right),\\
-\ExpectedValue{\mathbb E[}\Money{Y_1}\ExpectedValue{]}<0&\iff \Money{-120}\SuccessProb{p}<\Money{-100}\\
-&\iff \SuccessProb{p}>\SuccessProb{\frac{5}{6}} \iff \SuccessProb{p}\in \left(\SuccessProb{\frac{5}{6}},\SuccessProb{1}\right].\end{aligned}
-\]
+\begin{CalculationListing}{\ExpectedValue{\mathbb E[}\Money{Y_1}\ExpectedValue{]}>0}
+\CalculationBlock{\begin{aligned}\CalculationLHS{\ExpectedValue{\mathbb E[}\Money{Y_1}\ExpectedValue{]}}&=\Money{100}+(\Money{-40})(\TrialCount{3})\SuccessProb{p}\\\CalculationLHS{}&=\Money{100}-\Money{120}\SuccessProb{p}\quad\text{USD},\\\CalculationLHS{\ExpectedValue{\mathbb E[}\Money{Y_1}\ExpectedValue{]}=0}&\iff \Money{-120}\SuccessProb{p}=\Money{-100}\\\CalculationLHS{}&\iff \SuccessProb{p_1^*}=\SuccessProb{\frac{5}{6}}.\end{aligned}}
+\CalculationBlock{\begin{aligned}\CalculationLHS{\ExpectedValue{\mathbb E[}\Money{Y_1}\ExpectedValue{]}>0}&\iff \Money{-120}\SuccessProb{p}>\Money{-100}\\\CalculationLHS{}&\iff \SuccessProb{p}<\SuccessProb{\frac{5}{6}} \iff \SuccessProb{p}\in \left[\SuccessProb{0},\SuccessProb{\frac{5}{6}}\right),\\\CalculationLHS{\ExpectedValue{\mathbb E[}\Money{Y_1}\ExpectedValue{]}<0}&\iff \Money{-120}\SuccessProb{p}<\Money{-100}\\\CalculationLHS{}&\iff \SuccessProb{p}>\SuccessProb{\frac{5}{6}} \iff \SuccessProb{p}\in \left(\SuccessProb{\frac{5}{6}},\SuccessProb{1}\right].\end{aligned}}
+\end{CalculationListing}
 Dividing by the negative slope reverses both inequalities. At $\SuccessProb{p}=\SuccessProb{\frac{5}{6}}$, the expectation is zero: break-even.
 }{
 \textbf{$\Money{Y_2}$: mobile-data backup.}
-\[
-\begin{aligned}\ExpectedValue{\mathbb E[}\Money{Y_2}\ExpectedValue{]}&=\Money{60}+(\Money{-25})(\TrialCount{3})\SuccessProb{p}\\
-&=\Money{60}-\Money{75}\SuccessProb{p}\quad\text{USD},\\
-\ExpectedValue{\mathbb E[}\Money{Y_2}\ExpectedValue{]}=0&\iff \Money{-75}\SuccessProb{p}=\Money{-60}\\
-&\iff \SuccessProb{p_2^*}=\SuccessProb{\frac{4}{5}}.\end{aligned}
-\]
-\[
-\begin{aligned}\ExpectedValue{\mathbb E[}\Money{Y_2}\ExpectedValue{]}>0&\iff \Money{-75}\SuccessProb{p}>\Money{-60}\\
-&\iff \SuccessProb{p}<\SuccessProb{\frac{4}{5}} \iff \SuccessProb{p}\in \left[\SuccessProb{0},\SuccessProb{\frac{4}{5}}\right),\\
-\ExpectedValue{\mathbb E[}\Money{Y_2}\ExpectedValue{]}<0&\iff \Money{-75}\SuccessProb{p}<\Money{-60}\\
-&\iff \SuccessProb{p}>\SuccessProb{\frac{4}{5}} \iff \SuccessProb{p}\in \left(\SuccessProb{\frac{4}{5}},\SuccessProb{1}\right].\end{aligned}
-\]
+\begin{CalculationListing}{\ExpectedValue{\mathbb E[}\Money{Y_2}\ExpectedValue{]}>0}
+\CalculationBlock{\begin{aligned}\CalculationLHS{\ExpectedValue{\mathbb E[}\Money{Y_2}\ExpectedValue{]}}&=\Money{60}+(\Money{-25})(\TrialCount{3})\SuccessProb{p}\\\CalculationLHS{}&=\Money{60}-\Money{75}\SuccessProb{p}\quad\text{USD},\\\CalculationLHS{\ExpectedValue{\mathbb E[}\Money{Y_2}\ExpectedValue{]}=0}&\iff \Money{-75}\SuccessProb{p}=\Money{-60}\\\CalculationLHS{}&\iff \SuccessProb{p_2^*}=\SuccessProb{\frac{4}{5}}.\end{aligned}}
+\CalculationBlock{\begin{aligned}\CalculationLHS{\ExpectedValue{\mathbb E[}\Money{Y_2}\ExpectedValue{]}>0}&\iff \Money{-75}\SuccessProb{p}>\Money{-60}\\\CalculationLHS{}&\iff \SuccessProb{p}<\SuccessProb{\frac{4}{5}} \iff \SuccessProb{p}\in \left[\SuccessProb{0},\SuccessProb{\frac{4}{5}}\right),\\\CalculationLHS{\ExpectedValue{\mathbb E[}\Money{Y_2}\ExpectedValue{]}<0}&\iff \Money{-75}\SuccessProb{p}<\Money{-60}\\\CalculationLHS{}&\iff \SuccessProb{p}>\SuccessProb{\frac{4}{5}} \iff \SuccessProb{p}\in \left(\SuccessProb{\frac{4}{5}},\SuccessProb{1}\right].\end{aligned}}
+\end{CalculationListing}
 Dividing by the negative slope reverses both inequalities. At $\SuccessProb{p}=\SuccessProb{\frac{4}{5}}$, the expectation is zero: break-even.
 }
 Positive expectation means expected net gain; negative means expected net loss. Equality concerns average money, not the probability of success or loss.
@@ -900,31 +904,28 @@ Thus $\TransformationFunction{f_2(}\Count{0}\TransformationFunction{)}=\Money{-2
 For this problem, define the general family
 \[\HLProbability{q_{k}(}\SuccessProb{p}\HLProbability{)}=\HLProbability{P_p(}\Count{X}=\Count{k}\HLProbability{)}=\binom{4}{k}\SuccessProb{p}^{k}\FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{4-k},\quad \Count{k}=0,\ldots,4.\]
 The subscript on $P_{\SuccessProb{p}}$ identifies the probability setting. A semicolon followed by $\SuccessProb{p_0}$ on a PMF or CDF marks its evaluation at the supplied initial probability. The initial setting is $\SuccessProb{p_0}=\SuccessProb{\frac{2}{5}}$; $\HLProbability{q_{k}(}\SuccessProb{p_0}\HLProbability{)}$ is its numerical evaluation. These masses are developed once and reused for every alternative.
-\Needspace{6\baselineskip}
-\[\begin{array}{@{}>{\displaystyle}l*{14}{@{\;}>{\displaystyle}c}@{}}
-\HLProbability{q_{0}(}\SuccessProb{p}\HLProbability{)} & = & \binom{4}{0} & \SuccessProb{p}^{0} & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{4-0} & = & 1 &  & \SuccessProb{p}^{0} &  & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{4} & = & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{4}, &  & \\
-\HLProbability{q_{0}(}\SuccessProb{p_0}\HLProbability{)} & = & 1 & \left(\SuccessProb{\frac{2}{5}}\right)^{0} & \left(\FailureProb{\frac{3}{5}}\right)^{4} & = & 1 & \cdot & \SuccessProb{1} & \cdot & \FailureProb{\frac{81}{625}} & = & \HLProbability{\frac{81}{625}} & \approx &  \HLProbability{0.1296}
-\end{array}\]
-\Needspace{6\baselineskip}
-\[\begin{array}{@{}>{\displaystyle}l*{14}{@{\;}>{\displaystyle}c}@{}}
-\HLProbability{q_{1}(}\SuccessProb{p}\HLProbability{)} & = & \binom{4}{1} & \SuccessProb{p}^{1} & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{4-1} & = & 4 &  & \SuccessProb{p}^{1} &  & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{3} & = & 4\SuccessProb{p}\FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{3}, &  & \\
-\HLProbability{q_{1}(}\SuccessProb{p_0}\HLProbability{)} & = & 4 & \left(\SuccessProb{\frac{2}{5}}\right)^{1} & \left(\FailureProb{\frac{3}{5}}\right)^{3} & = & 4 & \cdot & \SuccessProb{\frac{2}{5}} & \cdot & \FailureProb{\frac{27}{125}} & = & \HLProbability{\frac{216}{625}} & \approx &  \HLProbability{0.3456}
-\end{array}\]
-\Needspace{6\baselineskip}
-\[\begin{array}{@{}>{\displaystyle}l*{14}{@{\;}>{\displaystyle}c}@{}}
-\HLProbability{q_{2}(}\SuccessProb{p}\HLProbability{)} & = & \binom{4}{2} & \SuccessProb{p}^{2} & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{4-2} & = & 6 &  & \SuccessProb{p}^{2} &  & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{2} & = & 6\SuccessProb{p}^{2}\FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{2}, &  & \\
-\HLProbability{q_{2}(}\SuccessProb{p_0}\HLProbability{)} & = & 6 & \left(\SuccessProb{\frac{2}{5}}\right)^{2} & \left(\FailureProb{\frac{3}{5}}\right)^{2} & = & 6 & \cdot & \SuccessProb{\frac{4}{25}} & \cdot & \FailureProb{\frac{9}{25}} & = & \HLProbability{\frac{216}{625}} & \approx &  \HLProbability{0.3456}
-\end{array}\]
-\Needspace{6\baselineskip}
-\[\begin{array}{@{}>{\displaystyle}l*{14}{@{\;}>{\displaystyle}c}@{}}
-\HLProbability{q_{3}(}\SuccessProb{p}\HLProbability{)} & = & \binom{4}{3} & \SuccessProb{p}^{3} & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{4-3} & = & 4 &  & \SuccessProb{p}^{3} &  & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{1} & = & 4\SuccessProb{p}^{3}\FailureProb{(1}-\SuccessProb{p}\FailureProb{)}, &  & \\
-\HLProbability{q_{3}(}\SuccessProb{p_0}\HLProbability{)} & = & 4 & \left(\SuccessProb{\frac{2}{5}}\right)^{3} & \left(\FailureProb{\frac{3}{5}}\right)^{1} & = & 4 & \cdot & \SuccessProb{\frac{8}{125}} & \cdot & \FailureProb{\frac{3}{5}} & = & \HLProbability{\frac{96}{625}} & \approx &  \HLProbability{0.1536}
-\end{array}\]
-\Needspace{6\baselineskip}
-\[\begin{array}{@{}>{\displaystyle}l*{14}{@{\;}>{\displaystyle}c}@{}}
-\HLProbability{q_{4}(}\SuccessProb{p}\HLProbability{)} & = & \binom{4}{4} & \SuccessProb{p}^{4} & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{4-4} & = & 1 &  & \SuccessProb{p}^{4} &  & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{0} & = & \SuccessProb{p}^{4}, &  & \\
-\HLProbability{q_{4}(}\SuccessProb{p_0}\HLProbability{)} & = & 1 & \left(\SuccessProb{\frac{2}{5}}\right)^{4} & \left(\FailureProb{\frac{3}{5}}\right)^{0} & = & 1 & \cdot & \SuccessProb{\frac{16}{625}} & \cdot & \FailureProb{1} & = & \HLProbability{\frac{16}{625}} & \approx &  \HLProbability{0.0256}
-\end{array}\]
+\begin{CalculationListing}{\HLProbability{q_{4}(}\SuccessProb{p_0}\HLProbability{)}}
+\CalculationBlock[6]{\begin{array}{@{}>{\displaystyle}l*{14}{@{\;}>{\displaystyle}c}@{}}
+\CalculationLHS{\HLProbability{q_{0}(}\SuccessProb{p}\HLProbability{)}} & = & \binom{4}{0} & \SuccessProb{p}^{0} & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{4-0} & = & 1 &  & \SuccessProb{p}^{0} &  & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{4} & = & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{4}, &  & \\
+\CalculationLHS{\HLProbability{q_{0}(}\SuccessProb{p_0}\HLProbability{)}} & = & 1 & \left(\SuccessProb{\frac{2}{5}}\right)^{0} & \left(\FailureProb{\frac{3}{5}}\right)^{4} & = & 1 & \cdot & \SuccessProb{1} & \cdot & \FailureProb{\frac{81}{625}} & = & \HLProbability{\frac{81}{625}} & \approx &  \HLProbability{0.1296}
+\end{array}}
+\CalculationBlock[6]{\begin{array}{@{}>{\displaystyle}l*{14}{@{\;}>{\displaystyle}c}@{}}
+\CalculationLHS{\HLProbability{q_{1}(}\SuccessProb{p}\HLProbability{)}} & = & \binom{4}{1} & \SuccessProb{p}^{1} & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{4-1} & = & 4 &  & \SuccessProb{p}^{1} &  & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{3} & = & 4\SuccessProb{p}\FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{3}, &  & \\
+\CalculationLHS{\HLProbability{q_{1}(}\SuccessProb{p_0}\HLProbability{)}} & = & 4 & \left(\SuccessProb{\frac{2}{5}}\right)^{1} & \left(\FailureProb{\frac{3}{5}}\right)^{3} & = & 4 & \cdot & \SuccessProb{\frac{2}{5}} & \cdot & \FailureProb{\frac{27}{125}} & = & \HLProbability{\frac{216}{625}} & \approx &  \HLProbability{0.3456}
+\end{array}}
+\CalculationBlock[6]{\begin{array}{@{}>{\displaystyle}l*{14}{@{\;}>{\displaystyle}c}@{}}
+\CalculationLHS{\HLProbability{q_{2}(}\SuccessProb{p}\HLProbability{)}} & = & \binom{4}{2} & \SuccessProb{p}^{2} & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{4-2} & = & 6 &  & \SuccessProb{p}^{2} &  & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{2} & = & 6\SuccessProb{p}^{2}\FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{2}, &  & \\
+\CalculationLHS{\HLProbability{q_{2}(}\SuccessProb{p_0}\HLProbability{)}} & = & 6 & \left(\SuccessProb{\frac{2}{5}}\right)^{2} & \left(\FailureProb{\frac{3}{5}}\right)^{2} & = & 6 & \cdot & \SuccessProb{\frac{4}{25}} & \cdot & \FailureProb{\frac{9}{25}} & = & \HLProbability{\frac{216}{625}} & \approx &  \HLProbability{0.3456}
+\end{array}}
+\CalculationBlock[6]{\begin{array}{@{}>{\displaystyle}l*{14}{@{\;}>{\displaystyle}c}@{}}
+\CalculationLHS{\HLProbability{q_{3}(}\SuccessProb{p}\HLProbability{)}} & = & \binom{4}{3} & \SuccessProb{p}^{3} & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{4-3} & = & 4 &  & \SuccessProb{p}^{3} &  & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{1} & = & 4\SuccessProb{p}^{3}\FailureProb{(1}-\SuccessProb{p}\FailureProb{)}, &  & \\
+\CalculationLHS{\HLProbability{q_{3}(}\SuccessProb{p_0}\HLProbability{)}} & = & 4 & \left(\SuccessProb{\frac{2}{5}}\right)^{3} & \left(\FailureProb{\frac{3}{5}}\right)^{1} & = & 4 & \cdot & \SuccessProb{\frac{8}{125}} & \cdot & \FailureProb{\frac{3}{5}} & = & \HLProbability{\frac{96}{625}} & \approx &  \HLProbability{0.1536}
+\end{array}}
+\CalculationBlock[6]{\begin{array}{@{}>{\displaystyle}l*{14}{@{\;}>{\displaystyle}c}@{}}
+\CalculationLHS{\HLProbability{q_{4}(}\SuccessProb{p}\HLProbability{)}} & = & \binom{4}{4} & \SuccessProb{p}^{4} & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{4-4} & = & 1 &  & \SuccessProb{p}^{4} &  & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{0} & = & \SuccessProb{p}^{4}, &  & \\
+\CalculationLHS{\HLProbability{q_{4}(}\SuccessProb{p_0}\HLProbability{)}} & = & 1 & \left(\SuccessProb{\frac{2}{5}}\right)^{4} & \left(\FailureProb{\frac{3}{5}}\right)^{0} & = & 1 & \cdot & \SuccessProb{\frac{16}{625}} & \cdot & \FailureProb{1} & = & \HLProbability{\frac{16}{625}} & \approx &  \HLProbability{0.0256}
+\end{array}}
+\end{CalculationListing}
 \Needspace{5\baselineskip}
 \textbf{Exact normalization (before rounding).}
 \[\begin{array}{@{}>{\displaystyle}c*{10}{@{\;}>{\displaystyle}c}@{}}
@@ -933,15 +934,13 @@ The subscript on $P_{\SuccessProb{p}}$ identifies the probability setting. A sem
 \end{array}\]
 \clearpage\textbf{General distributions for varying the trial probability.}
 In the following general formulas only, the shorthand $\HLProbability{q_k}$ means $\HLProbability{q_{k}(}\SuccessProb{p}\HLProbability{)}$. It does not mean a fixed initial numerical mass.
-\[
-\Count{S_X}=\{x\in\mathbb R:\HLProbability{P(}\Count{X}=x\HLProbability{)}>0\}=
-\begin{cases}\{0,\ldots,4\},&0<\SuccessProb{p}<\SuccessProb{1},\\\{0\},&\SuccessProb{p}=\SuccessProb{0},\\\{4\},&\SuccessProb{p}=\SuccessProb{1}.\end{cases}
-\]
-\[
-\HLProbability{m_X(}\Count{x}\HLProbability{)}=\begin{cases}\HLProbability{q_x},&x\in\{0,\ldots,4\},\\0,&\text{otherwise},\end{cases}
+\begin{CalculationListing}{\begin{array}{@{}>{\displaystyle}r@{}}\Count{S_X}\\\HLProbability{m_X(}\Count{x}\HLProbability{)}\end{array}}
+\CalculationBlock{\begin{aligned}\CalculationLHS{\Count{S_X}}&=\{x\in\mathbb R:\HLProbability{P(}\Count{X}=x\HLProbability{)}>0\}=
+\begin{cases}\{0,\ldots,4\},&0<\SuccessProb{p}<\SuccessProb{1},\\\{0\},&\SuccessProb{p}=\SuccessProb{0},\\\{4\},&\SuccessProb{p}=\SuccessProb{1}.\end{cases}\end{aligned}}
+\CalculationBlock{\begin{aligned}\CalculationLHS{\HLProbability{m_X(}\Count{x}\HLProbability{)}}&=\begin{cases}\HLProbability{q_x},&x\in\{0,\ldots,4\},\\0,&\text{otherwise},\end{cases}
 \qquad
-\HLCumulativeProbability{F_X(}\Count{t}\HLCumulativeProbability{)}=\begin{cases}0,&t<0,\\\displaystyle\sum_{j=0}^{\lfloor t\rfloor}\HLProbability{q_j},&0\leq t<4,\\1,&t\geq 4.\end{cases}
-\]
+\HLCumulativeProbability{F_X(}\Count{t}\HLCumulativeProbability{)}=\begin{cases}0,&t<0,\\\displaystyle\sum_{j=0}^{\lfloor t\rfloor}\HLProbability{q_j},&0\leq t<4,\\1,&t\geq 4.\end{cases}\end{aligned}}
+\end{CalculationListing}
 The PMF is zero at noninteger counts too. At $\SuccessProb{p}=\SuccessProb{0}$ use $\HLProbability{q_0}=1$, all others zero;
 at $\SuccessProb{p}=\SuccessProb{1}$ use $\HLProbability{q_{4}}=1$, all others zero (equivalently take endpoint limits).
 The sum $\sum_{k=0}^4\HLProbability{q_k}=(\SuccessProb{p}+\FailureProb{(1}-\SuccessProb{p}\FailureProb{)})^4=1$ checks normalization.
@@ -950,28 +949,32 @@ Each affine rule is one-to-one, so its mass at $\TransformationFunction{f_i(}\Co
 \Needspace{16\baselineskip}
 \textbf{$\Money{Y_1}$: basic sticker pack.}
 For $0<\SuccessProb{p}<\SuccessProb{1}$, the support in ascending USD order is
-\[\Money{S_{Y_1}}=\{-40,-10,20,50,80\}.\]
+\begin{CalculationListing}{\begin{array}{@{}>{\displaystyle}r@{}}\Money{S_{Y_1}}\\\HLProbability{m_{Y_1}(}\Money{y}\HLProbability{)}\\\HLCumulativeProbability{F_{Y_1}(}\Money{t}\HLCumulativeProbability{)}\end{array}}
+\CalculationBlock{\begin{aligned}\CalculationLHS{\Money{S_{Y_1}}}&=\{-40,-10,20,50,80\}.\end{aligned}}
+\CalculationText{
 This is $\{y:\HLProbability{P(}\Money{Y_1}=y\HLProbability{)}>0\}$. At $\SuccessProb{p}=\SuccessProb{0}$ only $-40$ remains; at $\SuccessProb{p}=\SuccessProb{1}$ only $80$ remains.
-\[
-\HLProbability{m_{Y_1}(}\Money{y}\HLProbability{)}=\begin{cases}\HLProbability{q_k},&y=-40+30k,\quad k=0,\ldots,4,\\0,&\text{otherwise}.\end{cases}
-\]
+}
+\CalculationBlock{\begin{aligned}\CalculationLHS{\HLProbability{m_{Y_1}(}\Money{y}\HLProbability{)}}&=\begin{cases}\HLProbability{q_k},&y=-40+30k,\quad k=0,\ldots,4,\\0,&\text{otherwise}.\end{cases}\end{aligned}}
+\CalculationText{
 Since $-40+30\Count{X}\leq t$ means $\Count{X}\leq \lfloor(t-(-40))/30\rfloor$,
-\[
-\HLCumulativeProbability{F_{Y_1}(}\Money{t}\HLCumulativeProbability{)}=\begin{cases}0,&t<-40,\\\displaystyle \sum_{j=0}^{\lfloor(t-(-40))/30\rfloor}\HLProbability{q_j},&-40\leq t<80,\\1,&t\geq 80.\end{cases}
-\]
+}
+\CalculationBlock{\begin{aligned}\CalculationLHS{\HLCumulativeProbability{F_{Y_1}(}\Money{t}\HLCumulativeProbability{)}}&=\begin{cases}0,&t<-40,\\\displaystyle \sum_{j=0}^{\lfloor(t-(-40))/30\rfloor}\HLProbability{q_j},&-40\leq t<80,\\1,&t\geq 80.\end{cases}\end{aligned}}
+\end{CalculationListing}
 For example, $\HLCumulativeProbability{F_{Y_1}(}\Money{-10}\HLCumulativeProbability{)}=\HLProbability{q_0}+\HLProbability{q_1}$; the jump includes its threshold.
 \Needspace{16\baselineskip}
 \textbf{$\Money{Y_2}$: premium sticker pack.}
 For $0<\SuccessProb{p}<\SuccessProb{1}$, the support in ascending USD order is
-\[\Money{S_{Y_2}}=\{-20,30,80,130,180\}.\]
+\begin{CalculationListing}{\begin{array}{@{}>{\displaystyle}r@{}}\Money{S_{Y_2}}\\\HLProbability{m_{Y_2}(}\Money{y}\HLProbability{)}\\\HLCumulativeProbability{F_{Y_2}(}\Money{t}\HLCumulativeProbability{)}\end{array}}
+\CalculationBlock{\begin{aligned}\CalculationLHS{\Money{S_{Y_2}}}&=\{-20,30,80,130,180\}.\end{aligned}}
+\CalculationText{
 This is $\{y:\HLProbability{P(}\Money{Y_2}=y\HLProbability{)}>0\}$. At $\SuccessProb{p}=\SuccessProb{0}$ only $-20$ remains; at $\SuccessProb{p}=\SuccessProb{1}$ only $180$ remains.
-\[
-\HLProbability{m_{Y_2}(}\Money{y}\HLProbability{)}=\begin{cases}\HLProbability{q_k},&y=-20+50k,\quad k=0,\ldots,4,\\0,&\text{otherwise}.\end{cases}
-\]
+}
+\CalculationBlock{\begin{aligned}\CalculationLHS{\HLProbability{m_{Y_2}(}\Money{y}\HLProbability{)}}&=\begin{cases}\HLProbability{q_k},&y=-20+50k,\quad k=0,\ldots,4,\\0,&\text{otherwise}.\end{cases}\end{aligned}}
+\CalculationText{
 Since $-20+50\Count{X}\leq t$ means $\Count{X}\leq \lfloor(t-(-20))/50\rfloor$,
-\[
-\HLCumulativeProbability{F_{Y_2}(}\Money{t}\HLCumulativeProbability{)}=\begin{cases}0,&t<-20,\\\displaystyle \sum_{j=0}^{\lfloor(t-(-20))/50\rfloor}\HLProbability{q_j},&-20\leq t<180,\\1,&t\geq 180.\end{cases}
-\]
+}
+\CalculationBlock{\begin{aligned}\CalculationLHS{\HLCumulativeProbability{F_{Y_2}(}\Money{t}\HLCumulativeProbability{)}}&=\begin{cases}0,&t<-20,\\\displaystyle \sum_{j=0}^{\lfloor(t-(-20))/50\rfloor}\HLProbability{q_j},&-20\leq t<180,\\1,&t\geq 180.\end{cases}\end{aligned}}
+\end{CalculationListing}
 For example, $\HLCumulativeProbability{F_{Y_2}(}\Money{30}\HLCumulativeProbability{)}=\HLProbability{q_0}+\HLProbability{q_1}$; the jump includes its threshold.
 For the numerical constructions below, every mass is written explicitly as $\HLProbability{q_{k}(}\SuccessProb{p_0}\HLProbability{)}$. In later initial event, loss and expectation calculations, $\HLProbability{q_k}$ abbreviates $\HLProbability{q_{k}(}\SuccessProb{p_0}\HLProbability{)}$; when varying $\SuccessProb{p}$, it again means $\HLProbability{q_{k}(}\SuccessProb{p}\HLProbability{)}$.
 \Needspace{26\baselineskip}
@@ -1114,31 +1117,17 @@ Since $\sum \HLProbability{q_k}=1$ and $\sum \Count{k}\HLProbability{q_k}= \Tria
 \]
 \PracticeColumnPair{
 \textbf{$\Money{Y_1}$: basic sticker pack.}
-\[
-\begin{aligned}\ExpectedValue{\mathbb E[}\Money{Y_1}\ExpectedValue{]}&=\Money{-40}+(\Money{30})(\TrialCount{4})\SuccessProb{p}\\
-&=\Money{-40}+\Money{120}\SuccessProb{p}\quad\text{USD},\\
-\ExpectedValue{\mathbb E[}\Money{Y_1}\ExpectedValue{]}=0&\iff \Money{120}\SuccessProb{p}=\Money{40} \iff \SuccessProb{p_1^*}=\SuccessProb{\frac{1}{3}}.\end{aligned}
-\]
-\[
-\begin{aligned}\ExpectedValue{\mathbb E[}\Money{Y_1}\ExpectedValue{]}>0&\iff \Money{120}\SuccessProb{p}>\Money{40} \iff \SuccessProb{p}>\SuccessProb{\frac{1}{3}}\\
-&\iff \SuccessProb{p}\in \left(\SuccessProb{\frac{1}{3}},\SuccessProb{1}\right],\\
-\ExpectedValue{\mathbb E[}\Money{Y_1}\ExpectedValue{]}<0&\iff \Money{120}\SuccessProb{p}<\Money{40} \iff \SuccessProb{p}<\SuccessProb{\frac{1}{3}}\\
-&\iff \SuccessProb{p}\in \left[\SuccessProb{0},\SuccessProb{\frac{1}{3}}\right).\end{aligned}
-\]
+\begin{CalculationListing}{\ExpectedValue{\mathbb E[}\Money{Y_1}\ExpectedValue{]}>0}
+\CalculationBlock{\begin{aligned}\CalculationLHS{\ExpectedValue{\mathbb E[}\Money{Y_1}\ExpectedValue{]}}&=\Money{-40}+(\Money{30})(\TrialCount{4})\SuccessProb{p}\\\CalculationLHS{}&=\Money{-40}+\Money{120}\SuccessProb{p}\quad\text{USD},\\\CalculationLHS{\ExpectedValue{\mathbb E[}\Money{Y_1}\ExpectedValue{]}=0}&\iff \Money{120}\SuccessProb{p}=\Money{40} \iff \SuccessProb{p_1^*}=\SuccessProb{\frac{1}{3}}.\end{aligned}}
+\CalculationBlock{\begin{aligned}\CalculationLHS{\ExpectedValue{\mathbb E[}\Money{Y_1}\ExpectedValue{]}>0}&\iff \Money{120}\SuccessProb{p}>\Money{40} \iff \SuccessProb{p}>\SuccessProb{\frac{1}{3}}\\\CalculationLHS{}&\iff \SuccessProb{p}\in \left(\SuccessProb{\frac{1}{3}},\SuccessProb{1}\right],\\\CalculationLHS{\ExpectedValue{\mathbb E[}\Money{Y_1}\ExpectedValue{]}<0}&\iff \Money{120}\SuccessProb{p}<\Money{40} \iff \SuccessProb{p}<\SuccessProb{\frac{1}{3}}\\\CalculationLHS{}&\iff \SuccessProb{p}\in \left[\SuccessProb{0},\SuccessProb{\frac{1}{3}}\right).\end{aligned}}
+\end{CalculationListing}
 At $\SuccessProb{p}=\SuccessProb{\frac{1}{3}}$, the expectation is zero: break-even.
 }{
 \textbf{$\Money{Y_2}$: premium sticker pack.}
-\[
-\begin{aligned}\ExpectedValue{\mathbb E[}\Money{Y_2}\ExpectedValue{]}&=\Money{-20}+(\Money{50})(\TrialCount{4})\SuccessProb{p}\\
-&=\Money{-20}+\Money{200}\SuccessProb{p}\quad\text{USD},\\
-\ExpectedValue{\mathbb E[}\Money{Y_2}\ExpectedValue{]}=0&\iff \Money{200}\SuccessProb{p}=\Money{20} \iff \SuccessProb{p_2^*}=\SuccessProb{\frac{1}{10}}.\end{aligned}
-\]
-\[
-\begin{aligned}\ExpectedValue{\mathbb E[}\Money{Y_2}\ExpectedValue{]}>0&\iff \Money{200}\SuccessProb{p}>\Money{20} \iff \SuccessProb{p}>\SuccessProb{\frac{1}{10}}\\
-&\iff \SuccessProb{p}\in \left(\SuccessProb{\frac{1}{10}},\SuccessProb{1}\right],\\
-\ExpectedValue{\mathbb E[}\Money{Y_2}\ExpectedValue{]}<0&\iff \Money{200}\SuccessProb{p}<\Money{20} \iff \SuccessProb{p}<\SuccessProb{\frac{1}{10}}\\
-&\iff \SuccessProb{p}\in \left[\SuccessProb{0},\SuccessProb{\frac{1}{10}}\right).\end{aligned}
-\]
+\begin{CalculationListing}{\ExpectedValue{\mathbb E[}\Money{Y_2}\ExpectedValue{]}>0}
+\CalculationBlock{\begin{aligned}\CalculationLHS{\ExpectedValue{\mathbb E[}\Money{Y_2}\ExpectedValue{]}}&=\Money{-20}+(\Money{50})(\TrialCount{4})\SuccessProb{p}\\\CalculationLHS{}&=\Money{-20}+\Money{200}\SuccessProb{p}\quad\text{USD},\\\CalculationLHS{\ExpectedValue{\mathbb E[}\Money{Y_2}\ExpectedValue{]}=0}&\iff \Money{200}\SuccessProb{p}=\Money{20} \iff \SuccessProb{p_2^*}=\SuccessProb{\frac{1}{10}}.\end{aligned}}
+\CalculationBlock{\begin{aligned}\CalculationLHS{\ExpectedValue{\mathbb E[}\Money{Y_2}\ExpectedValue{]}>0}&\iff \Money{200}\SuccessProb{p}>\Money{20} \iff \SuccessProb{p}>\SuccessProb{\frac{1}{10}}\\\CalculationLHS{}&\iff \SuccessProb{p}\in \left(\SuccessProb{\frac{1}{10}},\SuccessProb{1}\right],\\\CalculationLHS{\ExpectedValue{\mathbb E[}\Money{Y_2}\ExpectedValue{]}<0}&\iff \Money{200}\SuccessProb{p}<\Money{20} \iff \SuccessProb{p}<\SuccessProb{\frac{1}{10}}\\\CalculationLHS{}&\iff \SuccessProb{p}\in \left[\SuccessProb{0},\SuccessProb{\frac{1}{10}}\right).\end{aligned}}
+\end{CalculationListing}
 At $\SuccessProb{p}=\SuccessProb{\frac{1}{10}}$, the expectation is zero: break-even.
 }
 Positive expectation means expected net gain; negative means expected net loss. Equality concerns average money, not the probability of success or loss.
@@ -1215,45 +1204,40 @@ Thus $\TransformationFunction{f_2(}\Count{0}\TransformationFunction{)}=\Money{10
 For this problem, define the general family
 \[\HLProbability{q_{k}(}\SuccessProb{p}\HLProbability{)}=\HLProbability{P_p(}\Count{X}=\Count{k}\HLProbability{)}=\binom{4}{k}\SuccessProb{p}^{k}\FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{4-k},\quad \Count{k}=0,\ldots,4.\]
 The subscript on $P_{\SuccessProb{p}}$ identifies the probability setting. A semicolon followed by $\SuccessProb{p_0}$ on a PMF or CDF marks its evaluation at the supplied initial probability. The initial setting is $\SuccessProb{p_0}=\SuccessProb{\frac{1}{2}}$; $\HLProbability{q_{k}(}\SuccessProb{p_0}\HLProbability{)}$ is its numerical evaluation. These masses are developed once and reused for every alternative.
-\Needspace{6\baselineskip}
-\[\begin{array}{@{}>{\displaystyle}l*{14}{@{\;}>{\displaystyle}c}@{}}
-\HLProbability{q_{0}(}\SuccessProb{p}\HLProbability{)} & = & \binom{4}{0} & \SuccessProb{p}^{0} & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{4-0} & = & 1 &  & \SuccessProb{p}^{0} &  & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{4} & = & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{4}, &  & \\
-\HLProbability{q_{0}(}\SuccessProb{p_0}\HLProbability{)} & = & 1 & \left(\SuccessProb{\frac{1}{2}}\right)^{0} & \left(\FailureProb{\frac{1}{2}}\right)^{4} & = & 1 & \cdot & \SuccessProb{1} & \cdot & \FailureProb{\frac{1}{16}} & = & \HLProbability{\frac{1}{16}} & \approx &  \HLProbability{0.0625}
-\end{array}\]
-\Needspace{6\baselineskip}
-\[\begin{array}{@{}>{\displaystyle}l*{14}{@{\;}>{\displaystyle}c}@{}}
-\HLProbability{q_{1}(}\SuccessProb{p}\HLProbability{)} & = & \binom{4}{1} & \SuccessProb{p}^{1} & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{4-1} & = & 4 &  & \SuccessProb{p}^{1} &  & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{3} & = & 4\SuccessProb{p}\FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{3}, &  & \\
-\HLProbability{q_{1}(}\SuccessProb{p_0}\HLProbability{)} & = & 4 & \left(\SuccessProb{\frac{1}{2}}\right)^{1} & \left(\FailureProb{\frac{1}{2}}\right)^{3} & = & 4 & \cdot & \SuccessProb{\frac{1}{2}} & \cdot & \FailureProb{\frac{1}{8}} & = & \HLProbability{\frac{1}{4}} & \approx &  \HLProbability{0.2500}
-\end{array}\]
-\Needspace{6\baselineskip}
-\[\begin{array}{@{}>{\displaystyle}l*{14}{@{\;}>{\displaystyle}c}@{}}
-\HLProbability{q_{2}(}\SuccessProb{p}\HLProbability{)} & = & \binom{4}{2} & \SuccessProb{p}^{2} & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{4-2} & = & 6 &  & \SuccessProb{p}^{2} &  & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{2} & = & 6\SuccessProb{p}^{2}\FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{2}, &  & \\
-\HLProbability{q_{2}(}\SuccessProb{p_0}\HLProbability{)} & = & 6 & \left(\SuccessProb{\frac{1}{2}}\right)^{2} & \left(\FailureProb{\frac{1}{2}}\right)^{2} & = & 6 & \cdot & \SuccessProb{\frac{1}{4}} & \cdot & \FailureProb{\frac{1}{4}} & = & \HLProbability{\frac{3}{8}} & \approx &  \HLProbability{0.3750}
-\end{array}\]
-\Needspace{6\baselineskip}
-\[\begin{array}{@{}>{\displaystyle}l*{14}{@{\;}>{\displaystyle}c}@{}}
-\HLProbability{q_{3}(}\SuccessProb{p}\HLProbability{)} & = & \binom{4}{3} & \SuccessProb{p}^{3} & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{4-3} & = & 4 &  & \SuccessProb{p}^{3} &  & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{1} & = & 4\SuccessProb{p}^{3}\FailureProb{(1}-\SuccessProb{p}\FailureProb{)}, &  & \\
-\HLProbability{q_{3}(}\SuccessProb{p_0}\HLProbability{)} & = & 4 & \left(\SuccessProb{\frac{1}{2}}\right)^{3} & \left(\FailureProb{\frac{1}{2}}\right)^{1} & = & 4 & \cdot & \SuccessProb{\frac{1}{8}} & \cdot & \FailureProb{\frac{1}{2}} & = & \HLProbability{\frac{1}{4}} & \approx &  \HLProbability{0.2500}
-\end{array}\]
-\Needspace{6\baselineskip}
-\[\begin{array}{@{}>{\displaystyle}l*{14}{@{\;}>{\displaystyle}c}@{}}
-\HLProbability{q_{4}(}\SuccessProb{p}\HLProbability{)} & = & \binom{4}{4} & \SuccessProb{p}^{4} & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{4-4} & = & 1 &  & \SuccessProb{p}^{4} &  & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{0} & = & \SuccessProb{p}^{4}, &  & \\
-\HLProbability{q_{4}(}\SuccessProb{p_0}\HLProbability{)} & = & 1 & \left(\SuccessProb{\frac{1}{2}}\right)^{4} & \left(\FailureProb{\frac{1}{2}}\right)^{0} & = & 1 & \cdot & \SuccessProb{\frac{1}{16}} & \cdot & \FailureProb{1} & = & \HLProbability{\frac{1}{16}} & \approx &  \HLProbability{0.0625}
-\end{array}\]
+\begin{CalculationListing}{\HLProbability{q_{4}(}\SuccessProb{p_0}\HLProbability{)}}
+\CalculationBlock[6]{\begin{array}{@{}>{\displaystyle}l*{14}{@{\;}>{\displaystyle}c}@{}}
+\CalculationLHS{\HLProbability{q_{0}(}\SuccessProb{p}\HLProbability{)}} & = & \binom{4}{0} & \SuccessProb{p}^{0} & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{4-0} & = & 1 &  & \SuccessProb{p}^{0} &  & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{4} & = & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{4}, &  & \\
+\CalculationLHS{\HLProbability{q_{0}(}\SuccessProb{p_0}\HLProbability{)}} & = & 1 & \left(\SuccessProb{\frac{1}{2}}\right)^{0} & \left(\FailureProb{\frac{1}{2}}\right)^{4} & = & 1 & \cdot & \SuccessProb{1} & \cdot & \FailureProb{\frac{1}{16}} & = & \HLProbability{\frac{1}{16}} & \approx &  \HLProbability{0.0625}
+\end{array}}
+\CalculationBlock[6]{\begin{array}{@{}>{\displaystyle}l*{14}{@{\;}>{\displaystyle}c}@{}}
+\CalculationLHS{\HLProbability{q_{1}(}\SuccessProb{p}\HLProbability{)}} & = & \binom{4}{1} & \SuccessProb{p}^{1} & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{4-1} & = & 4 &  & \SuccessProb{p}^{1} &  & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{3} & = & 4\SuccessProb{p}\FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{3}, &  & \\
+\CalculationLHS{\HLProbability{q_{1}(}\SuccessProb{p_0}\HLProbability{)}} & = & 4 & \left(\SuccessProb{\frac{1}{2}}\right)^{1} & \left(\FailureProb{\frac{1}{2}}\right)^{3} & = & 4 & \cdot & \SuccessProb{\frac{1}{2}} & \cdot & \FailureProb{\frac{1}{8}} & = & \HLProbability{\frac{1}{4}} & \approx &  \HLProbability{0.2500}
+\end{array}}
+\CalculationBlock[6]{\begin{array}{@{}>{\displaystyle}l*{14}{@{\;}>{\displaystyle}c}@{}}
+\CalculationLHS{\HLProbability{q_{2}(}\SuccessProb{p}\HLProbability{)}} & = & \binom{4}{2} & \SuccessProb{p}^{2} & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{4-2} & = & 6 &  & \SuccessProb{p}^{2} &  & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{2} & = & 6\SuccessProb{p}^{2}\FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{2}, &  & \\
+\CalculationLHS{\HLProbability{q_{2}(}\SuccessProb{p_0}\HLProbability{)}} & = & 6 & \left(\SuccessProb{\frac{1}{2}}\right)^{2} & \left(\FailureProb{\frac{1}{2}}\right)^{2} & = & 6 & \cdot & \SuccessProb{\frac{1}{4}} & \cdot & \FailureProb{\frac{1}{4}} & = & \HLProbability{\frac{3}{8}} & \approx &  \HLProbability{0.3750}
+\end{array}}
+\CalculationBlock[6]{\begin{array}{@{}>{\displaystyle}l*{14}{@{\;}>{\displaystyle}c}@{}}
+\CalculationLHS{\HLProbability{q_{3}(}\SuccessProb{p}\HLProbability{)}} & = & \binom{4}{3} & \SuccessProb{p}^{3} & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{4-3} & = & 4 &  & \SuccessProb{p}^{3} &  & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{1} & = & 4\SuccessProb{p}^{3}\FailureProb{(1}-\SuccessProb{p}\FailureProb{)}, &  & \\
+\CalculationLHS{\HLProbability{q_{3}(}\SuccessProb{p_0}\HLProbability{)}} & = & 4 & \left(\SuccessProb{\frac{1}{2}}\right)^{3} & \left(\FailureProb{\frac{1}{2}}\right)^{1} & = & 4 & \cdot & \SuccessProb{\frac{1}{8}} & \cdot & \FailureProb{\frac{1}{2}} & = & \HLProbability{\frac{1}{4}} & \approx &  \HLProbability{0.2500}
+\end{array}}
+\CalculationBlock[6]{\begin{array}{@{}>{\displaystyle}l*{14}{@{\;}>{\displaystyle}c}@{}}
+\CalculationLHS{\HLProbability{q_{4}(}\SuccessProb{p}\HLProbability{)}} & = & \binom{4}{4} & \SuccessProb{p}^{4} & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{4-4} & = & 1 &  & \SuccessProb{p}^{4} &  & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{0} & = & \SuccessProb{p}^{4}, &  & \\
+\CalculationLHS{\HLProbability{q_{4}(}\SuccessProb{p_0}\HLProbability{)}} & = & 1 & \left(\SuccessProb{\frac{1}{2}}\right)^{4} & \left(\FailureProb{\frac{1}{2}}\right)^{0} & = & 1 & \cdot & \SuccessProb{\frac{1}{16}} & \cdot & \FailureProb{1} & = & \HLProbability{\frac{1}{16}} & \approx &  \HLProbability{0.0625}
+\end{array}}
+\end{CalculationListing}
 \Needspace{5\baselineskip}
 \textbf{Exact normalization (before rounding).}
 \[\HLProbability{q_{0}(}\SuccessProb{p_0}\HLProbability{)}+\HLProbability{q_{1}(}\SuccessProb{p_0}\HLProbability{)}+\HLProbability{q_{2}(}\SuccessProb{p_0}\HLProbability{)}+\HLProbability{q_{3}(}\SuccessProb{p_0}\HLProbability{)}+\HLProbability{q_{4}(}\SuccessProb{p_0}\HLProbability{)}=1.\qquad \HLProbability{\frac{1}{16}}+\HLProbability{\frac{1}{4}}+\HLProbability{\frac{3}{8}}+\HLProbability{\frac{1}{4}}+\HLProbability{\frac{1}{16}}=\HLProbability{1}.\]
 \clearpage\textbf{General distributions for varying the trial probability.}
 In the following general formulas only, the shorthand $\HLProbability{q_k}$ means $\HLProbability{q_{k}(}\SuccessProb{p}\HLProbability{)}$. It does not mean a fixed initial numerical mass.
-\[
-\Count{S_X}=\{x\in\mathbb R:\HLProbability{P(}\Count{X}=x\HLProbability{)}>0\}=
-\begin{cases}\{0,\ldots,4\},&0<\SuccessProb{p}<\SuccessProb{1},\\\{0\},&\SuccessProb{p}=\SuccessProb{0},\\\{4\},&\SuccessProb{p}=\SuccessProb{1}.\end{cases}
-\]
-\[
-\HLProbability{m_X(}\Count{x}\HLProbability{)}=\begin{cases}\HLProbability{q_x},&x\in\{0,\ldots,4\},\\0,&\text{otherwise},\end{cases}
+\begin{CalculationListing}{\begin{array}{@{}>{\displaystyle}r@{}}\Count{S_X}\\\HLProbability{m_X(}\Count{x}\HLProbability{)}\end{array}}
+\CalculationBlock{\begin{aligned}\CalculationLHS{\Count{S_X}}&=\{x\in\mathbb R:\HLProbability{P(}\Count{X}=x\HLProbability{)}>0\}=
+\begin{cases}\{0,\ldots,4\},&0<\SuccessProb{p}<\SuccessProb{1},\\\{0\},&\SuccessProb{p}=\SuccessProb{0},\\\{4\},&\SuccessProb{p}=\SuccessProb{1}.\end{cases}\end{aligned}}
+\CalculationBlock{\begin{aligned}\CalculationLHS{\HLProbability{m_X(}\Count{x}\HLProbability{)}}&=\begin{cases}\HLProbability{q_x},&x\in\{0,\ldots,4\},\\0,&\text{otherwise},\end{cases}
 \qquad
-\HLCumulativeProbability{F_X(}\Count{t}\HLCumulativeProbability{)}=\begin{cases}0,&t<0,\\\displaystyle\sum_{j=0}^{\lfloor t\rfloor}\HLProbability{q_j},&0\leq t<4,\\1,&t\geq 4.\end{cases}
-\]
+\HLCumulativeProbability{F_X(}\Count{t}\HLCumulativeProbability{)}=\begin{cases}0,&t<0,\\\displaystyle\sum_{j=0}^{\lfloor t\rfloor}\HLProbability{q_j},&0\leq t<4,\\1,&t\geq 4.\end{cases}\end{aligned}}
+\end{CalculationListing}
 The PMF is zero at noninteger counts too. At $\SuccessProb{p}=\SuccessProb{0}$ use $\HLProbability{q_0}=1$, all others zero;
 at $\SuccessProb{p}=\SuccessProb{1}$ use $\HLProbability{q_{4}}=1$, all others zero (equivalently take endpoint limits).
 The sum $\sum_{k=0}^4\HLProbability{q_k}=(\SuccessProb{p}+\FailureProb{(1}-\SuccessProb{p}\FailureProb{)})^4=1$ checks normalization.
@@ -1262,28 +1246,32 @@ Each affine rule is one-to-one, so its mass at $\TransformationFunction{f_i(}\Co
 \Needspace{16\baselineskip}
 \textbf{$\Money{Y_1}$: portrait sessions.}
 For $0<\SuccessProb{p}<\SuccessProb{1}$, the support in ascending USD order is
-\[\Money{S_{Y_1}}=\{-40,-5,30,65,100\}.\]
+\begin{CalculationListing}{\begin{array}{@{}>{\displaystyle}r@{}}\Money{S_{Y_1}}\\\HLProbability{m_{Y_1}(}\Money{y}\HLProbability{)}\\\HLCumulativeProbability{F_{Y_1}(}\Money{t}\HLCumulativeProbability{)}\end{array}}
+\CalculationBlock{\begin{aligned}\CalculationLHS{\Money{S_{Y_1}}}&=\{-40,-5,30,65,100\}.\end{aligned}}
+\CalculationText{
 This is $\{y:\HLProbability{P(}\Money{Y_1}=y\HLProbability{)}>0\}$. At $\SuccessProb{p}=\SuccessProb{0}$ only $-40$ remains; at $\SuccessProb{p}=\SuccessProb{1}$ only $100$ remains.
-\[
-\HLProbability{m_{Y_1}(}\Money{y}\HLProbability{)}=\begin{cases}\HLProbability{q_k},&y=-40+35k,\quad k=0,\ldots,4,\\0,&\text{otherwise}.\end{cases}
-\]
+}
+\CalculationBlock{\begin{aligned}\CalculationLHS{\HLProbability{m_{Y_1}(}\Money{y}\HLProbability{)}}&=\begin{cases}\HLProbability{q_k},&y=-40+35k,\quad k=0,\ldots,4,\\0,&\text{otherwise}.\end{cases}\end{aligned}}
+\CalculationText{
 Since $-40+35\Count{X}\leq t$ means $\Count{X}\leq \lfloor(t-(-40))/35\rfloor$,
-\[
-\HLCumulativeProbability{F_{Y_1}(}\Money{t}\HLCumulativeProbability{)}=\begin{cases}0,&t<-40,\\\displaystyle \sum_{j=0}^{\lfloor(t-(-40))/35\rfloor}\HLProbability{q_j},&-40\leq t<100,\\1,&t\geq 100.\end{cases}
-\]
+}
+\CalculationBlock{\begin{aligned}\CalculationLHS{\HLCumulativeProbability{F_{Y_1}(}\Money{t}\HLCumulativeProbability{)}}&=\begin{cases}0,&t<-40,\\\displaystyle \sum_{j=0}^{\lfloor(t-(-40))/35\rfloor}\HLProbability{q_j},&-40\leq t<100,\\1,&t\geq 100.\end{cases}\end{aligned}}
+\end{CalculationListing}
 For example, $\HLCumulativeProbability{F_{Y_1}(}\Money{-5}\HLCumulativeProbability{)}=\HLProbability{q_0}+\HLProbability{q_1}$; the jump includes its threshold.
 \Needspace{16\baselineskip}
 \textbf{$\Money{Y_2}$: online CV workshop.}
 For $0<\SuccessProb{p}<\SuccessProb{1}$, the support in ascending USD order is
-\[\Money{S_{Y_2}}=\{-20,10,40,70,100\}.\]
+\begin{CalculationListing}{\begin{array}{@{}>{\displaystyle}r@{}}\Money{S_{Y_2}}\\\HLProbability{m_{Y_2}(}\Money{y}\HLProbability{)}\\\HLCumulativeProbability{F_{Y_2}(}\Money{t}\HLCumulativeProbability{)}\end{array}}
+\CalculationBlock{\begin{aligned}\CalculationLHS{\Money{S_{Y_2}}}&=\{-20,10,40,70,100\}.\end{aligned}}
+\CalculationText{
 This is $\{y:\HLProbability{P(}\Money{Y_2}=y\HLProbability{)}>0\}$. At $\SuccessProb{p}=\SuccessProb{0}$ only $100$ remains; at $\SuccessProb{p}=\SuccessProb{1}$ only $-20$ remains.
-\[
-\HLProbability{m_{Y_2}(}\Money{y}\HLProbability{)}=\begin{cases}\HLProbability{q_k},&y=100-30k,\quad k=0,\ldots,4,\\0,&\text{otherwise}.\end{cases}
-\]
+}
+\CalculationBlock{\begin{aligned}\CalculationLHS{\HLProbability{m_{Y_2}(}\Money{y}\HLProbability{)}}&=\begin{cases}\HLProbability{q_k},&y=100-30k,\quad k=0,\ldots,4,\\0,&\text{otherwise}.\end{cases}\end{aligned}}
+\CalculationText{
 Since $100-30\Count{X}\leq t$ means $\Count{X}\geq \lceil(100-t)/30\rceil$,
-\[
-\HLCumulativeProbability{F_{Y_2}(}\Money{t}\HLCumulativeProbability{)}=\begin{cases}0,&t<-20,\\\displaystyle \sum_{j=\lceil(100-t)/30\rceil}^{4}\HLProbability{q_j},&-20\leq t<100,\\1,&t\geq 100.\end{cases}
-\]
+}
+\CalculationBlock{\begin{aligned}\CalculationLHS{\HLCumulativeProbability{F_{Y_2}(}\Money{t}\HLCumulativeProbability{)}}&=\begin{cases}0,&t<-20,\\\displaystyle \sum_{j=\lceil(100-t)/30\rceil}^{4}\HLProbability{q_j},&-20\leq t<100,\\1,&t\geq 100.\end{cases}\end{aligned}}
+\end{CalculationListing}
 For example, $\HLCumulativeProbability{F_{Y_2}(}\Money{10}\HLCumulativeProbability{)}=\HLProbability{q_4}+\HLProbability{q_{3}}$; the jump includes its threshold.
 For the numerical constructions below, every mass is written explicitly as $\HLProbability{q_{k}(}\SuccessProb{p_0}\HLProbability{)}$. In later initial event, loss and expectation calculations, $\HLProbability{q_k}$ abbreviates $\HLProbability{q_{k}(}\SuccessProb{p_0}\HLProbability{)}$; when varying $\SuccessProb{p}$, it again means $\HLProbability{q_{k}(}\SuccessProb{p}\HLProbability{)}$.
 \Needspace{26\baselineskip}
@@ -1365,8 +1353,8 @@ The initial probabilities do not apply to every $\SuccessProb{p}$; use the gener
 \clearpage\paragraph{3. Initial probabilities and loss events.}
 Reuse the developed initial masses $\HLProbability{q_{k}(}\SuccessProb{p_0}\HLProbability{)}$ (abbreviated $\HLProbability{q_k}$ in this paragraph). The PMF tables above give each actual mass directly; all unlisted values have probability zero.
 \textbf{Requested count event (C4).} The endpoints in $1\leq \Count{X}\leq 3$ are explicit. Using the binomial formula,
-\[\begin{gathered}\HLProbability{P(}1\leq \Count{X}\leq 3\HLProbability{)}=\HLCumulativeProbability{F_X(}\Count{3}\HLCumulativeProbability{)}-\HLCumulativeProbability{F_X(}\Count{0}\HLCumulativeProbability{)}=\sum_{j=1}^{3}\binom{4}j(\frac{1}{2})^j(\frac{1}{2})^{4-j}.\\
-\HLProbability{P(}1\leq \Count{X}\leq 3\HLProbability{)}=\HLProbability{q_{1}}+\HLProbability{q_{2}}+\HLProbability{q_{3}}=\HLProbability{\frac{7}{8}}\approx\HLProbability{0.8750}.\end{gathered}\]
+\[\begin{aligned}\HLProbability{P(}1\leq \Count{X}\leq 3\HLProbability{)}&=\HLCumulativeProbability{F_X(}\Count{3}\HLCumulativeProbability{)}-\HLCumulativeProbability{F_X(}\Count{0}\HLCumulativeProbability{)}=\sum_{j=1}^{3}\binom{4}j(\frac{1}{2})^j(\frac{1}{2})^{4-j}.\\
+\HLProbability{P(}1\leq \Count{X}\leq 3\HLProbability{)}&=\HLProbability{q_{1}}+\HLProbability{q_{2}}+\HLProbability{q_{3}}=\HLProbability{\frac{7}{8}}\approx\HLProbability{0.8750}.\end{aligned}\]
 Both 1 and 3 are included; subtract counts at most 0, not at most 1.
 This is the probability of the stated count of fairs that go ahead over one day, with no monetary units.
 \PracticeColumnPair{
@@ -1429,32 +1417,17 @@ Since $\sum \HLProbability{q_k}=1$ and $\sum \Count{k}\HLProbability{q_k}= \Tria
 \]
 \PracticeColumnPair{
 \textbf{$\Money{Y_1}$: portrait sessions.}
-\[
-\begin{aligned}\ExpectedValue{\mathbb E[}\Money{Y_1}\ExpectedValue{]}&=\Money{-40}+(\Money{35})(\TrialCount{4})\SuccessProb{p}\\
-&=\Money{-40}+\Money{140}\SuccessProb{p}\quad\text{USD},\\
-\ExpectedValue{\mathbb E[}\Money{Y_1}\ExpectedValue{]}=0&\iff \Money{140}\SuccessProb{p}=\Money{40} \iff \SuccessProb{p_1^*}=\SuccessProb{\frac{2}{7}}.\end{aligned}
-\]
-\[
-\begin{aligned}\ExpectedValue{\mathbb E[}\Money{Y_1}\ExpectedValue{]}>0&\iff \Money{140}\SuccessProb{p}>\Money{40} \iff \SuccessProb{p}>\SuccessProb{\frac{2}{7}}\\
-&\iff \SuccessProb{p}\in \left(\SuccessProb{\frac{2}{7}},\SuccessProb{1}\right],\\
-\ExpectedValue{\mathbb E[}\Money{Y_1}\ExpectedValue{]}<0&\iff \Money{140}\SuccessProb{p}<\Money{40} \iff \SuccessProb{p}<\SuccessProb{\frac{2}{7}}\\
-&\iff \SuccessProb{p}\in \left[\SuccessProb{0},\SuccessProb{\frac{2}{7}}\right).\end{aligned}
-\]
+\begin{CalculationListing}{\ExpectedValue{\mathbb E[}\Money{Y_1}\ExpectedValue{]}>0}
+\CalculationBlock{\begin{aligned}\CalculationLHS{\ExpectedValue{\mathbb E[}\Money{Y_1}\ExpectedValue{]}}&=\Money{-40}+(\Money{35})(\TrialCount{4})\SuccessProb{p}\\\CalculationLHS{}&=\Money{-40}+\Money{140}\SuccessProb{p}\quad\text{USD},\\\CalculationLHS{\ExpectedValue{\mathbb E[}\Money{Y_1}\ExpectedValue{]}=0}&\iff \Money{140}\SuccessProb{p}=\Money{40} \iff \SuccessProb{p_1^*}=\SuccessProb{\frac{2}{7}}.\end{aligned}}
+\CalculationBlock{\begin{aligned}\CalculationLHS{\ExpectedValue{\mathbb E[}\Money{Y_1}\ExpectedValue{]}>0}&\iff \Money{140}\SuccessProb{p}>\Money{40} \iff \SuccessProb{p}>\SuccessProb{\frac{2}{7}}\\\CalculationLHS{}&\iff \SuccessProb{p}\in \left(\SuccessProb{\frac{2}{7}},\SuccessProb{1}\right],\\\CalculationLHS{\ExpectedValue{\mathbb E[}\Money{Y_1}\ExpectedValue{]}<0}&\iff \Money{140}\SuccessProb{p}<\Money{40} \iff \SuccessProb{p}<\SuccessProb{\frac{2}{7}}\\\CalculationLHS{}&\iff \SuccessProb{p}\in \left[\SuccessProb{0},\SuccessProb{\frac{2}{7}}\right).\end{aligned}}
+\end{CalculationListing}
 At $\SuccessProb{p}=\SuccessProb{\frac{2}{7}}$, the expectation is zero: break-even.
 }{
 \textbf{$\Money{Y_2}$: online CV workshop.}
-\[
-\begin{aligned}\ExpectedValue{\mathbb E[}\Money{Y_2}\ExpectedValue{]}&=\Money{100}+(\Money{-30})(\TrialCount{4})\SuccessProb{p}\\
-&=\Money{100}-\Money{120}\SuccessProb{p}\quad\text{USD},\\
-\ExpectedValue{\mathbb E[}\Money{Y_2}\ExpectedValue{]}=0&\iff \Money{-120}\SuccessProb{p}=\Money{-100}\\
-&\iff \SuccessProb{p_2^*}=\SuccessProb{\frac{5}{6}}.\end{aligned}
-\]
-\[
-\begin{aligned}\ExpectedValue{\mathbb E[}\Money{Y_2}\ExpectedValue{]}>0&\iff \Money{-120}\SuccessProb{p}>\Money{-100}\\
-&\iff \SuccessProb{p}<\SuccessProb{\frac{5}{6}} \iff \SuccessProb{p}\in \left[\SuccessProb{0},\SuccessProb{\frac{5}{6}}\right),\\
-\ExpectedValue{\mathbb E[}\Money{Y_2}\ExpectedValue{]}<0&\iff \Money{-120}\SuccessProb{p}<\Money{-100}\\
-&\iff \SuccessProb{p}>\SuccessProb{\frac{5}{6}} \iff \SuccessProb{p}\in \left(\SuccessProb{\frac{5}{6}},\SuccessProb{1}\right].\end{aligned}
-\]
+\begin{CalculationListing}{\ExpectedValue{\mathbb E[}\Money{Y_2}\ExpectedValue{]}>0}
+\CalculationBlock{\begin{aligned}\CalculationLHS{\ExpectedValue{\mathbb E[}\Money{Y_2}\ExpectedValue{]}}&=\Money{100}+(\Money{-30})(\TrialCount{4})\SuccessProb{p}\\\CalculationLHS{}&=\Money{100}-\Money{120}\SuccessProb{p}\quad\text{USD},\\\CalculationLHS{\ExpectedValue{\mathbb E[}\Money{Y_2}\ExpectedValue{]}=0}&\iff \Money{-120}\SuccessProb{p}=\Money{-100}\\\CalculationLHS{}&\iff \SuccessProb{p_2^*}=\SuccessProb{\frac{5}{6}}.\end{aligned}}
+\CalculationBlock{\begin{aligned}\CalculationLHS{\ExpectedValue{\mathbb E[}\Money{Y_2}\ExpectedValue{]}>0}&\iff \Money{-120}\SuccessProb{p}>\Money{-100}\\\CalculationLHS{}&\iff \SuccessProb{p}<\SuccessProb{\frac{5}{6}} \iff \SuccessProb{p}\in \left[\SuccessProb{0},\SuccessProb{\frac{5}{6}}\right),\\\CalculationLHS{\ExpectedValue{\mathbb E[}\Money{Y_2}\ExpectedValue{]}<0}&\iff \Money{-120}\SuccessProb{p}<\Money{-100}\\\CalculationLHS{}&\iff \SuccessProb{p}>\SuccessProb{\frac{5}{6}} \iff \SuccessProb{p}\in \left(\SuccessProb{\frac{5}{6}},\SuccessProb{1}\right].\end{aligned}}
+\end{CalculationListing}
 Dividing by the negative slope reverses both inequalities. At $\SuccessProb{p}=\SuccessProb{\frac{5}{6}}$, the expectation is zero: break-even.
 }
 Positive expectation means expected net gain; negative means expected net loss. Equality concerns average money, not the probability of success or loss.
@@ -1531,31 +1504,28 @@ Thus $\TransformationFunction{f_2(}\Count{0}\TransformationFunction{)}=\Money{-6
 For this problem, define the general family
 \[\HLProbability{q_{k}(}\SuccessProb{p}\HLProbability{)}=\HLProbability{P_p(}\Count{X}=\Count{k}\HLProbability{)}=\binom{4}{k}\SuccessProb{p}^{k}\FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{4-k},\quad \Count{k}=0,\ldots,4.\]
 The subscript on $P_{\SuccessProb{p}}$ identifies the probability setting. A semicolon followed by $\SuccessProb{p_0}$ on a PMF or CDF marks its evaluation at the supplied initial probability. The initial setting is $\SuccessProb{p_0}=\SuccessProb{\frac{1}{4}}$; $\HLProbability{q_{k}(}\SuccessProb{p_0}\HLProbability{)}$ is its numerical evaluation. These masses are developed once and reused for every alternative.
-\Needspace{6\baselineskip}
-\[\begin{array}{@{}>{\displaystyle}l*{14}{@{\;}>{\displaystyle}c}@{}}
-\HLProbability{q_{0}(}\SuccessProb{p}\HLProbability{)} & = & \binom{4}{0} & \SuccessProb{p}^{0} & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{4-0} & = & 1 &  & \SuccessProb{p}^{0} &  & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{4} & = & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{4}, &  & \\
-\HLProbability{q_{0}(}\SuccessProb{p_0}\HLProbability{)} & = & 1 & \left(\SuccessProb{\frac{1}{4}}\right)^{0} & \left(\FailureProb{\frac{3}{4}}\right)^{4} & = & 1 & \cdot & \SuccessProb{1} & \cdot & \FailureProb{\frac{81}{256}} & = & \HLProbability{\frac{81}{256}} & \approx &  \HLProbability{0.3164}
-\end{array}\]
-\Needspace{6\baselineskip}
-\[\begin{array}{@{}>{\displaystyle}l*{14}{@{\;}>{\displaystyle}c}@{}}
-\HLProbability{q_{1}(}\SuccessProb{p}\HLProbability{)} & = & \binom{4}{1} & \SuccessProb{p}^{1} & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{4-1} & = & 4 &  & \SuccessProb{p}^{1} &  & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{3} & = & 4\SuccessProb{p}\FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{3}, &  & \\
-\HLProbability{q_{1}(}\SuccessProb{p_0}\HLProbability{)} & = & 4 & \left(\SuccessProb{\frac{1}{4}}\right)^{1} & \left(\FailureProb{\frac{3}{4}}\right)^{3} & = & 4 & \cdot & \SuccessProb{\frac{1}{4}} & \cdot & \FailureProb{\frac{27}{64}} & = & \HLProbability{\frac{27}{64}} & \approx &  \HLProbability{0.4219}
-\end{array}\]
-\Needspace{6\baselineskip}
-\[\begin{array}{@{}>{\displaystyle}l*{14}{@{\;}>{\displaystyle}c}@{}}
-\HLProbability{q_{2}(}\SuccessProb{p}\HLProbability{)} & = & \binom{4}{2} & \SuccessProb{p}^{2} & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{4-2} & = & 6 &  & \SuccessProb{p}^{2} &  & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{2} & = & 6\SuccessProb{p}^{2}\FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{2}, &  & \\
-\HLProbability{q_{2}(}\SuccessProb{p_0}\HLProbability{)} & = & 6 & \left(\SuccessProb{\frac{1}{4}}\right)^{2} & \left(\FailureProb{\frac{3}{4}}\right)^{2} & = & 6 & \cdot & \SuccessProb{\frac{1}{16}} & \cdot & \FailureProb{\frac{9}{16}} & = & \HLProbability{\frac{27}{128}} & \approx &  \HLProbability{0.2109}
-\end{array}\]
-\Needspace{6\baselineskip}
-\[\begin{array}{@{}>{\displaystyle}l*{14}{@{\;}>{\displaystyle}c}@{}}
-\HLProbability{q_{3}(}\SuccessProb{p}\HLProbability{)} & = & \binom{4}{3} & \SuccessProb{p}^{3} & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{4-3} & = & 4 &  & \SuccessProb{p}^{3} &  & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{1} & = & 4\SuccessProb{p}^{3}\FailureProb{(1}-\SuccessProb{p}\FailureProb{)}, &  & \\
-\HLProbability{q_{3}(}\SuccessProb{p_0}\HLProbability{)} & = & 4 & \left(\SuccessProb{\frac{1}{4}}\right)^{3} & \left(\FailureProb{\frac{3}{4}}\right)^{1} & = & 4 & \cdot & \SuccessProb{\frac{1}{64}} & \cdot & \FailureProb{\frac{3}{4}} & = & \HLProbability{\frac{3}{64}} & \approx &  \HLProbability{0.0469}
-\end{array}\]
-\Needspace{6\baselineskip}
-\[\begin{array}{@{}>{\displaystyle}l*{14}{@{\;}>{\displaystyle}c}@{}}
-\HLProbability{q_{4}(}\SuccessProb{p}\HLProbability{)} & = & \binom{4}{4} & \SuccessProb{p}^{4} & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{4-4} & = & 1 &  & \SuccessProb{p}^{4} &  & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{0} & = & \SuccessProb{p}^{4}, &  & \\
-\HLProbability{q_{4}(}\SuccessProb{p_0}\HLProbability{)} & = & 1 & \left(\SuccessProb{\frac{1}{4}}\right)^{4} & \left(\FailureProb{\frac{3}{4}}\right)^{0} & = & 1 & \cdot & \SuccessProb{\frac{1}{256}} & \cdot & \FailureProb{1} & = & \HLProbability{\frac{1}{256}} & \approx &  \HLProbability{0.0039}
-\end{array}\]
+\begin{CalculationListing}{\HLProbability{q_{4}(}\SuccessProb{p_0}\HLProbability{)}}
+\CalculationBlock[6]{\begin{array}{@{}>{\displaystyle}l*{14}{@{\;}>{\displaystyle}c}@{}}
+\CalculationLHS{\HLProbability{q_{0}(}\SuccessProb{p}\HLProbability{)}} & = & \binom{4}{0} & \SuccessProb{p}^{0} & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{4-0} & = & 1 &  & \SuccessProb{p}^{0} &  & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{4} & = & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{4}, &  & \\
+\CalculationLHS{\HLProbability{q_{0}(}\SuccessProb{p_0}\HLProbability{)}} & = & 1 & \left(\SuccessProb{\frac{1}{4}}\right)^{0} & \left(\FailureProb{\frac{3}{4}}\right)^{4} & = & 1 & \cdot & \SuccessProb{1} & \cdot & \FailureProb{\frac{81}{256}} & = & \HLProbability{\frac{81}{256}} & \approx &  \HLProbability{0.3164}
+\end{array}}
+\CalculationBlock[6]{\begin{array}{@{}>{\displaystyle}l*{14}{@{\;}>{\displaystyle}c}@{}}
+\CalculationLHS{\HLProbability{q_{1}(}\SuccessProb{p}\HLProbability{)}} & = & \binom{4}{1} & \SuccessProb{p}^{1} & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{4-1} & = & 4 &  & \SuccessProb{p}^{1} &  & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{3} & = & 4\SuccessProb{p}\FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{3}, &  & \\
+\CalculationLHS{\HLProbability{q_{1}(}\SuccessProb{p_0}\HLProbability{)}} & = & 4 & \left(\SuccessProb{\frac{1}{4}}\right)^{1} & \left(\FailureProb{\frac{3}{4}}\right)^{3} & = & 4 & \cdot & \SuccessProb{\frac{1}{4}} & \cdot & \FailureProb{\frac{27}{64}} & = & \HLProbability{\frac{27}{64}} & \approx &  \HLProbability{0.4219}
+\end{array}}
+\CalculationBlock[6]{\begin{array}{@{}>{\displaystyle}l*{14}{@{\;}>{\displaystyle}c}@{}}
+\CalculationLHS{\HLProbability{q_{2}(}\SuccessProb{p}\HLProbability{)}} & = & \binom{4}{2} & \SuccessProb{p}^{2} & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{4-2} & = & 6 &  & \SuccessProb{p}^{2} &  & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{2} & = & 6\SuccessProb{p}^{2}\FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{2}, &  & \\
+\CalculationLHS{\HLProbability{q_{2}(}\SuccessProb{p_0}\HLProbability{)}} & = & 6 & \left(\SuccessProb{\frac{1}{4}}\right)^{2} & \left(\FailureProb{\frac{3}{4}}\right)^{2} & = & 6 & \cdot & \SuccessProb{\frac{1}{16}} & \cdot & \FailureProb{\frac{9}{16}} & = & \HLProbability{\frac{27}{128}} & \approx &  \HLProbability{0.2109}
+\end{array}}
+\CalculationBlock[6]{\begin{array}{@{}>{\displaystyle}l*{14}{@{\;}>{\displaystyle}c}@{}}
+\CalculationLHS{\HLProbability{q_{3}(}\SuccessProb{p}\HLProbability{)}} & = & \binom{4}{3} & \SuccessProb{p}^{3} & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{4-3} & = & 4 &  & \SuccessProb{p}^{3} &  & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{1} & = & 4\SuccessProb{p}^{3}\FailureProb{(1}-\SuccessProb{p}\FailureProb{)}, &  & \\
+\CalculationLHS{\HLProbability{q_{3}(}\SuccessProb{p_0}\HLProbability{)}} & = & 4 & \left(\SuccessProb{\frac{1}{4}}\right)^{3} & \left(\FailureProb{\frac{3}{4}}\right)^{1} & = & 4 & \cdot & \SuccessProb{\frac{1}{64}} & \cdot & \FailureProb{\frac{3}{4}} & = & \HLProbability{\frac{3}{64}} & \approx &  \HLProbability{0.0469}
+\end{array}}
+\CalculationBlock[6]{\begin{array}{@{}>{\displaystyle}l*{14}{@{\;}>{\displaystyle}c}@{}}
+\CalculationLHS{\HLProbability{q_{4}(}\SuccessProb{p}\HLProbability{)}} & = & \binom{4}{4} & \SuccessProb{p}^{4} & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{4-4} & = & 1 &  & \SuccessProb{p}^{4} &  & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{0} & = & \SuccessProb{p}^{4}, &  & \\
+\CalculationLHS{\HLProbability{q_{4}(}\SuccessProb{p_0}\HLProbability{)}} & = & 1 & \left(\SuccessProb{\frac{1}{4}}\right)^{4} & \left(\FailureProb{\frac{3}{4}}\right)^{0} & = & 1 & \cdot & \SuccessProb{\frac{1}{256}} & \cdot & \FailureProb{1} & = & \HLProbability{\frac{1}{256}} & \approx &  \HLProbability{0.0039}
+\end{array}}
+\end{CalculationListing}
 \Needspace{5\baselineskip}
 \textbf{Exact normalization (before rounding).}
 \[\begin{array}{@{}>{\displaystyle}c*{10}{@{\;}>{\displaystyle}c}@{}}
@@ -1564,15 +1534,13 @@ The subscript on $P_{\SuccessProb{p}}$ identifies the probability setting. A sem
 \end{array}\]
 \clearpage\textbf{General distributions for varying the trial probability.}
 In the following general formulas only, the shorthand $\HLProbability{q_k}$ means $\HLProbability{q_{k}(}\SuccessProb{p}\HLProbability{)}$. It does not mean a fixed initial numerical mass.
-\[
-\Count{S_X}=\{x\in\mathbb R:\HLProbability{P(}\Count{X}=x\HLProbability{)}>0\}=
-\begin{cases}\{0,\ldots,4\},&0<\SuccessProb{p}<\SuccessProb{1},\\\{0\},&\SuccessProb{p}=\SuccessProb{0},\\\{4\},&\SuccessProb{p}=\SuccessProb{1}.\end{cases}
-\]
-\[
-\HLProbability{m_X(}\Count{x}\HLProbability{)}=\begin{cases}\HLProbability{q_x},&x\in\{0,\ldots,4\},\\0,&\text{otherwise},\end{cases}
+\begin{CalculationListing}{\begin{array}{@{}>{\displaystyle}r@{}}\Count{S_X}\\\HLProbability{m_X(}\Count{x}\HLProbability{)}\end{array}}
+\CalculationBlock{\begin{aligned}\CalculationLHS{\Count{S_X}}&=\{x\in\mathbb R:\HLProbability{P(}\Count{X}=x\HLProbability{)}>0\}=
+\begin{cases}\{0,\ldots,4\},&0<\SuccessProb{p}<\SuccessProb{1},\\\{0\},&\SuccessProb{p}=\SuccessProb{0},\\\{4\},&\SuccessProb{p}=\SuccessProb{1}.\end{cases}\end{aligned}}
+\CalculationBlock{\begin{aligned}\CalculationLHS{\HLProbability{m_X(}\Count{x}\HLProbability{)}}&=\begin{cases}\HLProbability{q_x},&x\in\{0,\ldots,4\},\\0,&\text{otherwise},\end{cases}
 \qquad
-\HLCumulativeProbability{F_X(}\Count{t}\HLCumulativeProbability{)}=\begin{cases}0,&t<0,\\\displaystyle\sum_{j=0}^{\lfloor t\rfloor}\HLProbability{q_j},&0\leq t<4,\\1,&t\geq 4.\end{cases}
-\]
+\HLCumulativeProbability{F_X(}\Count{t}\HLCumulativeProbability{)}=\begin{cases}0,&t<0,\\\displaystyle\sum_{j=0}^{\lfloor t\rfloor}\HLProbability{q_j},&0\leq t<4,\\1,&t\geq 4.\end{cases}\end{aligned}}
+\end{CalculationListing}
 The PMF is zero at noninteger counts too. At $\SuccessProb{p}=\SuccessProb{0}$ use $\HLProbability{q_0}=1$, all others zero;
 at $\SuccessProb{p}=\SuccessProb{1}$ use $\HLProbability{q_{4}}=1$, all others zero (equivalently take endpoint limits).
 The sum $\sum_{k=0}^4\HLProbability{q_k}=(\SuccessProb{p}+\FailureProb{(1}-\SuccessProb{p}\FailureProb{)})^4=1$ checks normalization.
@@ -1581,28 +1549,32 @@ Each affine rule is one-to-one, so its mass at $\TransformationFunction{f_i(}\Co
 \Needspace{16\baselineskip}
 \textbf{$\Money{Y_1}$: social-media graphics.}
 For $0<\SuccessProb{p}<\SuccessProb{1}$, the support in ascending USD order is
-\[\Money{S_{Y_1}}=\{-30,0,30,60,90\}.\]
+\begin{CalculationListing}{\begin{array}{@{}>{\displaystyle}r@{}}\Money{S_{Y_1}}\\\HLProbability{m_{Y_1}(}\Money{y}\HLProbability{)}\\\HLCumulativeProbability{F_{Y_1}(}\Money{t}\HLCumulativeProbability{)}\end{array}}
+\CalculationBlock{\begin{aligned}\CalculationLHS{\Money{S_{Y_1}}}&=\{-30,0,30,60,90\}.\end{aligned}}
+\CalculationText{
 This is $\{y:\HLProbability{P(}\Money{Y_1}=y\HLProbability{)}>0\}$. At $\SuccessProb{p}=\SuccessProb{0}$ only $-30$ remains; at $\SuccessProb{p}=\SuccessProb{1}$ only $90$ remains.
-\[
-\HLProbability{m_{Y_1}(}\Money{y}\HLProbability{)}=\begin{cases}\HLProbability{q_k},&y=-30+30k,\quad k=0,\ldots,4,\\0,&\text{otherwise}.\end{cases}
-\]
+}
+\CalculationBlock{\begin{aligned}\CalculationLHS{\HLProbability{m_{Y_1}(}\Money{y}\HLProbability{)}}&=\begin{cases}\HLProbability{q_k},&y=-30+30k,\quad k=0,\ldots,4,\\0,&\text{otherwise}.\end{cases}\end{aligned}}
+\CalculationText{
 Since $-30+30\Count{X}\leq t$ means $\Count{X}\leq \lfloor(t-(-30))/30\rfloor$,
-\[
-\HLCumulativeProbability{F_{Y_1}(}\Money{t}\HLCumulativeProbability{)}=\begin{cases}0,&t<-30,\\\displaystyle \sum_{j=0}^{\lfloor(t-(-30))/30\rfloor}\HLProbability{q_j},&-30\leq t<90,\\1,&t\geq 90.\end{cases}
-\]
+}
+\CalculationBlock{\begin{aligned}\CalculationLHS{\HLCumulativeProbability{F_{Y_1}(}\Money{t}\HLCumulativeProbability{)}}&=\begin{cases}0,&t<-30,\\\displaystyle \sum_{j=0}^{\lfloor(t-(-30))/30\rfloor}\HLProbability{q_j},&-30\leq t<90,\\1,&t\geq 90.\end{cases}\end{aligned}}
+\end{CalculationListing}
 For example, initially $\HLCumulativeProbability{F_{Y_1;p_0}(}\Money{0}\HLCumulativeProbability{)}=\HLProbability{q_0(}\SuccessProb{p_0}\HLProbability{)}+\HLProbability{q_1(}\SuccessProb{p_0}\HLProbability{)}$; the jump includes its threshold.
 \Needspace{16\baselineskip}
 \textbf{$\Money{Y_2}$: short video edits.}
 For $0<\SuccessProb{p}<\SuccessProb{1}$, the support in ascending USD order is
-\[\Money{S_{Y_2}}=\{-60,-30,0,30,60\}.\]
+\begin{CalculationListing}{\begin{array}{@{}>{\displaystyle}r@{}}\Money{S_{Y_2}}\\\HLProbability{m_{Y_2}(}\Money{y}\HLProbability{)}\\\HLCumulativeProbability{F_{Y_2}(}\Money{t}\HLCumulativeProbability{)}\end{array}}
+\CalculationBlock{\begin{aligned}\CalculationLHS{\Money{S_{Y_2}}}&=\{-60,-30,0,30,60\}.\end{aligned}}
+\CalculationText{
 This is $\{y:\HLProbability{P(}\Money{Y_2}=y\HLProbability{)}>0\}$. At $\SuccessProb{p}=\SuccessProb{0}$ only $-60$ remains; at $\SuccessProb{p}=\SuccessProb{1}$ only $60$ remains.
-\[
-\HLProbability{m_{Y_2}(}\Money{y}\HLProbability{)}=\begin{cases}\HLProbability{q_k},&y=-60+30k,\quad k=0,\ldots,4,\\0,&\text{otherwise}.\end{cases}
-\]
+}
+\CalculationBlock{\begin{aligned}\CalculationLHS{\HLProbability{m_{Y_2}(}\Money{y}\HLProbability{)}}&=\begin{cases}\HLProbability{q_k},&y=-60+30k,\quad k=0,\ldots,4,\\0,&\text{otherwise}.\end{cases}\end{aligned}}
+\CalculationText{
 Since $-60+30\Count{X}\leq t$ means $\Count{X}\leq \lfloor(t-(-60))/30\rfloor$,
-\[
-\HLCumulativeProbability{F_{Y_2}(}\Money{t}\HLCumulativeProbability{)}=\begin{cases}0,&t<-60,\\\displaystyle \sum_{j=0}^{\lfloor(t-(-60))/30\rfloor}\HLProbability{q_j},&-60\leq t<60,\\1,&t\geq 60.\end{cases}
-\]
+}
+\CalculationBlock{\begin{aligned}\CalculationLHS{\HLCumulativeProbability{F_{Y_2}(}\Money{t}\HLCumulativeProbability{)}}&=\begin{cases}0,&t<-60,\\\displaystyle \sum_{j=0}^{\lfloor(t-(-60))/30\rfloor}\HLProbability{q_j},&-60\leq t<60,\\1,&t\geq 60.\end{cases}\end{aligned}}
+\end{CalculationListing}
 For example, $\HLCumulativeProbability{F_{Y_2}(}\Money{-30}\HLCumulativeProbability{)}=\HLProbability{q_0}+\HLProbability{q_1}$; the jump includes its threshold.
 For the numerical constructions below, every mass is written explicitly as $\HLProbability{q_{k}(}\SuccessProb{p_0}\HLProbability{)}$. In later initial event, loss and expectation calculations, $\HLProbability{q_k}$ abbreviates $\HLProbability{q_{k}(}\SuccessProb{p_0}\HLProbability{)}$; when varying $\SuccessProb{p}$, it again means $\HLProbability{q_{k}(}\SuccessProb{p}\HLProbability{)}$.
 \Needspace{26\baselineskip}
@@ -1745,31 +1717,17 @@ Since $\sum \HLProbability{q_k}=1$ and $\sum \Count{k}\HLProbability{q_k}= \Tria
 \]
 \PracticeColumnPair{
 \textbf{$\Money{Y_1}$: social-media graphics.}
-\[
-\begin{aligned}\ExpectedValue{\mathbb E[}\Money{Y_1}\ExpectedValue{]}&=\Money{-30}+(\Money{30})(\TrialCount{4})\SuccessProb{p}\\
-&=\Money{-30}+\Money{120}\SuccessProb{p}\quad\text{USD},\\
-\ExpectedValue{\mathbb E[}\Money{Y_1}\ExpectedValue{]}=0&\iff \Money{120}\SuccessProb{p}=\Money{30} \iff \SuccessProb{p_1^*}=\SuccessProb{\frac{1}{4}}.\end{aligned}
-\]
-\[
-\begin{aligned}\ExpectedValue{\mathbb E[}\Money{Y_1}\ExpectedValue{]}>0&\iff \Money{120}\SuccessProb{p}>\Money{30} \iff \SuccessProb{p}>\SuccessProb{\frac{1}{4}}\\
-&\iff \SuccessProb{p}\in \left(\SuccessProb{\frac{1}{4}},\SuccessProb{1}\right],\\
-\ExpectedValue{\mathbb E[}\Money{Y_1}\ExpectedValue{]}<0&\iff \Money{120}\SuccessProb{p}<\Money{30} \iff \SuccessProb{p}<\SuccessProb{\frac{1}{4}}\\
-&\iff \SuccessProb{p}\in \left[\SuccessProb{0},\SuccessProb{\frac{1}{4}}\right).\end{aligned}
-\]
+\begin{CalculationListing}{\ExpectedValue{\mathbb E[}\Money{Y_1}\ExpectedValue{]}>0}
+\CalculationBlock{\begin{aligned}\CalculationLHS{\ExpectedValue{\mathbb E[}\Money{Y_1}\ExpectedValue{]}}&=\Money{-30}+(\Money{30})(\TrialCount{4})\SuccessProb{p}\\\CalculationLHS{}&=\Money{-30}+\Money{120}\SuccessProb{p}\quad\text{USD},\\\CalculationLHS{\ExpectedValue{\mathbb E[}\Money{Y_1}\ExpectedValue{]}=0}&\iff \Money{120}\SuccessProb{p}=\Money{30} \iff \SuccessProb{p_1^*}=\SuccessProb{\frac{1}{4}}.\end{aligned}}
+\CalculationBlock{\begin{aligned}\CalculationLHS{\ExpectedValue{\mathbb E[}\Money{Y_1}\ExpectedValue{]}>0}&\iff \Money{120}\SuccessProb{p}>\Money{30} \iff \SuccessProb{p}>\SuccessProb{\frac{1}{4}}\\\CalculationLHS{}&\iff \SuccessProb{p}\in \left(\SuccessProb{\frac{1}{4}},\SuccessProb{1}\right],\\\CalculationLHS{\ExpectedValue{\mathbb E[}\Money{Y_1}\ExpectedValue{]}<0}&\iff \Money{120}\SuccessProb{p}<\Money{30} \iff \SuccessProb{p}<\SuccessProb{\frac{1}{4}}\\\CalculationLHS{}&\iff \SuccessProb{p}\in \left[\SuccessProb{0},\SuccessProb{\frac{1}{4}}\right).\end{aligned}}
+\end{CalculationListing}
 At $\SuccessProb{p}=\SuccessProb{\frac{1}{4}}$, the expectation is zero: break-even.
 }{
 \textbf{$\Money{Y_2}$: short video edits.}
-\[
-\begin{aligned}\ExpectedValue{\mathbb E[}\Money{Y_2}\ExpectedValue{]}&=\Money{-60}+(\Money{30})(\TrialCount{4})\SuccessProb{p}\\
-&=\Money{-60}+\Money{120}\SuccessProb{p}\quad\text{USD},\\
-\ExpectedValue{\mathbb E[}\Money{Y_2}\ExpectedValue{]}=0&\iff \Money{120}\SuccessProb{p}=\Money{60} \iff \SuccessProb{p_2^*}=\SuccessProb{\frac{1}{2}}.\end{aligned}
-\]
-\[
-\begin{aligned}\ExpectedValue{\mathbb E[}\Money{Y_2}\ExpectedValue{]}>0&\iff \Money{120}\SuccessProb{p}>\Money{60} \iff \SuccessProb{p}>\SuccessProb{\frac{1}{2}}\\
-&\iff \SuccessProb{p}\in \left(\SuccessProb{\frac{1}{2}},\SuccessProb{1}\right],\\
-\ExpectedValue{\mathbb E[}\Money{Y_2}\ExpectedValue{]}<0&\iff \Money{120}\SuccessProb{p}<\Money{60} \iff \SuccessProb{p}<\SuccessProb{\frac{1}{2}}\\
-&\iff \SuccessProb{p}\in \left[\SuccessProb{0},\SuccessProb{\frac{1}{2}}\right).\end{aligned}
-\]
+\begin{CalculationListing}{\ExpectedValue{\mathbb E[}\Money{Y_2}\ExpectedValue{]}>0}
+\CalculationBlock{\begin{aligned}\CalculationLHS{\ExpectedValue{\mathbb E[}\Money{Y_2}\ExpectedValue{]}}&=\Money{-60}+(\Money{30})(\TrialCount{4})\SuccessProb{p}\\\CalculationLHS{}&=\Money{-60}+\Money{120}\SuccessProb{p}\quad\text{USD},\\\CalculationLHS{\ExpectedValue{\mathbb E[}\Money{Y_2}\ExpectedValue{]}=0}&\iff \Money{120}\SuccessProb{p}=\Money{60} \iff \SuccessProb{p_2^*}=\SuccessProb{\frac{1}{2}}.\end{aligned}}
+\CalculationBlock{\begin{aligned}\CalculationLHS{\ExpectedValue{\mathbb E[}\Money{Y_2}\ExpectedValue{]}>0}&\iff \Money{120}\SuccessProb{p}>\Money{60} \iff \SuccessProb{p}>\SuccessProb{\frac{1}{2}}\\\CalculationLHS{}&\iff \SuccessProb{p}\in \left(\SuccessProb{\frac{1}{2}},\SuccessProb{1}\right],\\\CalculationLHS{\ExpectedValue{\mathbb E[}\Money{Y_2}\ExpectedValue{]}<0}&\iff \Money{120}\SuccessProb{p}<\Money{60} \iff \SuccessProb{p}<\SuccessProb{\frac{1}{2}}\\\CalculationLHS{}&\iff \SuccessProb{p}\in \left[\SuccessProb{0},\SuccessProb{\frac{1}{2}}\right).\end{aligned}}
+\end{CalculationListing}
 At $\SuccessProb{p}=\SuccessProb{\frac{1}{2}}$, the expectation is zero: break-even.
 }
 Positive expectation means expected net gain; negative means expected net loss. Equality concerns average money, not the probability of success or loss.
@@ -1846,40 +1804,36 @@ Thus $\TransformationFunction{f_2(}\Count{0}\TransformationFunction{)}=\Money{-1
 For this problem, define the general family
 \[\HLProbability{q_{k}(}\SuccessProb{p}\HLProbability{)}=\HLProbability{P_p(}\Count{X}=\Count{k}\HLProbability{)}=\binom{3}{k}\SuccessProb{p}^{k}\FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{3-k},\quad \Count{k}=0,\ldots,3.\]
 The subscript on $P_{\SuccessProb{p}}$ identifies the probability setting. A semicolon followed by $\SuccessProb{p_0}$ on a PMF or CDF marks its evaluation at the supplied initial probability. The initial setting is $\SuccessProb{p_0}=\SuccessProb{\frac{3}{5}}$; $\HLProbability{q_{k}(}\SuccessProb{p_0}\HLProbability{)}$ is its numerical evaluation. These masses are developed once and reused for every alternative.
-\Needspace{6\baselineskip}
-\[\begin{array}{@{}>{\displaystyle}l*{14}{@{\;}>{\displaystyle}c}@{}}
-\HLProbability{q_{0}(}\SuccessProb{p}\HLProbability{)} & = & \binom{3}{0} & \SuccessProb{p}^{0} & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{3-0} & = & 1 &  & \SuccessProb{p}^{0} &  & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{3} & = & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{3}, &  & \\
-\HLProbability{q_{0}(}\SuccessProb{p_0}\HLProbability{)} & = & 1 & \left(\SuccessProb{\frac{3}{5}}\right)^{0} & \left(\FailureProb{\frac{2}{5}}\right)^{3} & = & 1 & \cdot & \SuccessProb{1} & \cdot & \FailureProb{\frac{8}{125}} & = & \HLProbability{\frac{8}{125}} & \approx &  \HLProbability{0.0640}
-\end{array}\]
-\Needspace{6\baselineskip}
-\[\begin{array}{@{}>{\displaystyle}l*{14}{@{\;}>{\displaystyle}c}@{}}
-\HLProbability{q_{1}(}\SuccessProb{p}\HLProbability{)} & = & \binom{3}{1} & \SuccessProb{p}^{1} & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{3-1} & = & 3 &  & \SuccessProb{p}^{1} &  & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{2} & = & 3\SuccessProb{p}\FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{2}, &  & \\
-\HLProbability{q_{1}(}\SuccessProb{p_0}\HLProbability{)} & = & 3 & \left(\SuccessProb{\frac{3}{5}}\right)^{1} & \left(\FailureProb{\frac{2}{5}}\right)^{2} & = & 3 & \cdot & \SuccessProb{\frac{3}{5}} & \cdot & \FailureProb{\frac{4}{25}} & = & \HLProbability{\frac{36}{125}} & \approx &  \HLProbability{0.2880}
-\end{array}\]
-\Needspace{6\baselineskip}
-\[\begin{array}{@{}>{\displaystyle}l*{14}{@{\;}>{\displaystyle}c}@{}}
-\HLProbability{q_{2}(}\SuccessProb{p}\HLProbability{)} & = & \binom{3}{2} & \SuccessProb{p}^{2} & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{3-2} & = & 3 &  & \SuccessProb{p}^{2} &  & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{1} & = & 3\SuccessProb{p}^{2}\FailureProb{(1}-\SuccessProb{p}\FailureProb{)}, &  & \\
-\HLProbability{q_{2}(}\SuccessProb{p_0}\HLProbability{)} & = & 3 & \left(\SuccessProb{\frac{3}{5}}\right)^{2} & \left(\FailureProb{\frac{2}{5}}\right)^{1} & = & 3 & \cdot & \SuccessProb{\frac{9}{25}} & \cdot & \FailureProb{\frac{2}{5}} & = & \HLProbability{\frac{54}{125}} & \approx &  \HLProbability{0.4320}
-\end{array}\]
-\Needspace{6\baselineskip}
-\[\begin{array}{@{}>{\displaystyle}l*{14}{@{\;}>{\displaystyle}c}@{}}
-\HLProbability{q_{3}(}\SuccessProb{p}\HLProbability{)} & = & \binom{3}{3} & \SuccessProb{p}^{3} & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{3-3} & = & 1 &  & \SuccessProb{p}^{3} &  & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{0} & = & \SuccessProb{p}^{3}, &  & \\
-\HLProbability{q_{3}(}\SuccessProb{p_0}\HLProbability{)} & = & 1 & \left(\SuccessProb{\frac{3}{5}}\right)^{3} & \left(\FailureProb{\frac{2}{5}}\right)^{0} & = & 1 & \cdot & \SuccessProb{\frac{27}{125}} & \cdot & \FailureProb{1} & = & \HLProbability{\frac{27}{125}} & \approx &  \HLProbability{0.2160}
-\end{array}\]
+\begin{CalculationListing}{\HLProbability{q_{3}(}\SuccessProb{p_0}\HLProbability{)}}
+\CalculationBlock[6]{\begin{array}{@{}>{\displaystyle}l*{14}{@{\;}>{\displaystyle}c}@{}}
+\CalculationLHS{\HLProbability{q_{0}(}\SuccessProb{p}\HLProbability{)}} & = & \binom{3}{0} & \SuccessProb{p}^{0} & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{3-0} & = & 1 &  & \SuccessProb{p}^{0} &  & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{3} & = & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{3}, &  & \\
+\CalculationLHS{\HLProbability{q_{0}(}\SuccessProb{p_0}\HLProbability{)}} & = & 1 & \left(\SuccessProb{\frac{3}{5}}\right)^{0} & \left(\FailureProb{\frac{2}{5}}\right)^{3} & = & 1 & \cdot & \SuccessProb{1} & \cdot & \FailureProb{\frac{8}{125}} & = & \HLProbability{\frac{8}{125}} & \approx &  \HLProbability{0.0640}
+\end{array}}
+\CalculationBlock[6]{\begin{array}{@{}>{\displaystyle}l*{14}{@{\;}>{\displaystyle}c}@{}}
+\CalculationLHS{\HLProbability{q_{1}(}\SuccessProb{p}\HLProbability{)}} & = & \binom{3}{1} & \SuccessProb{p}^{1} & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{3-1} & = & 3 &  & \SuccessProb{p}^{1} &  & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{2} & = & 3\SuccessProb{p}\FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{2}, &  & \\
+\CalculationLHS{\HLProbability{q_{1}(}\SuccessProb{p_0}\HLProbability{)}} & = & 3 & \left(\SuccessProb{\frac{3}{5}}\right)^{1} & \left(\FailureProb{\frac{2}{5}}\right)^{2} & = & 3 & \cdot & \SuccessProb{\frac{3}{5}} & \cdot & \FailureProb{\frac{4}{25}} & = & \HLProbability{\frac{36}{125}} & \approx &  \HLProbability{0.2880}
+\end{array}}
+\CalculationBlock[6]{\begin{array}{@{}>{\displaystyle}l*{14}{@{\;}>{\displaystyle}c}@{}}
+\CalculationLHS{\HLProbability{q_{2}(}\SuccessProb{p}\HLProbability{)}} & = & \binom{3}{2} & \SuccessProb{p}^{2} & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{3-2} & = & 3 &  & \SuccessProb{p}^{2} &  & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{1} & = & 3\SuccessProb{p}^{2}\FailureProb{(1}-\SuccessProb{p}\FailureProb{)}, &  & \\
+\CalculationLHS{\HLProbability{q_{2}(}\SuccessProb{p_0}\HLProbability{)}} & = & 3 & \left(\SuccessProb{\frac{3}{5}}\right)^{2} & \left(\FailureProb{\frac{2}{5}}\right)^{1} & = & 3 & \cdot & \SuccessProb{\frac{9}{25}} & \cdot & \FailureProb{\frac{2}{5}} & = & \HLProbability{\frac{54}{125}} & \approx &  \HLProbability{0.4320}
+\end{array}}
+\CalculationBlock[6]{\begin{array}{@{}>{\displaystyle}l*{14}{@{\;}>{\displaystyle}c}@{}}
+\CalculationLHS{\HLProbability{q_{3}(}\SuccessProb{p}\HLProbability{)}} & = & \binom{3}{3} & \SuccessProb{p}^{3} & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{3-3} & = & 1 &  & \SuccessProb{p}^{3} &  & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{0} & = & \SuccessProb{p}^{3}, &  & \\
+\CalculationLHS{\HLProbability{q_{3}(}\SuccessProb{p_0}\HLProbability{)}} & = & 1 & \left(\SuccessProb{\frac{3}{5}}\right)^{3} & \left(\FailureProb{\frac{2}{5}}\right)^{0} & = & 1 & \cdot & \SuccessProb{\frac{27}{125}} & \cdot & \FailureProb{1} & = & \HLProbability{\frac{27}{125}} & \approx &  \HLProbability{0.2160}
+\end{array}}
+\end{CalculationListing}
 \Needspace{5\baselineskip}
 \textbf{Exact normalization (before rounding).}
 \[\HLProbability{q_{0}(}\SuccessProb{p_0}\HLProbability{)}+\HLProbability{q_{1}(}\SuccessProb{p_0}\HLProbability{)}+\HLProbability{q_{2}(}\SuccessProb{p_0}\HLProbability{)}+\HLProbability{q_{3}(}\SuccessProb{p_0}\HLProbability{)}=1.\qquad \HLProbability{\frac{8}{125}}+\HLProbability{\frac{36}{125}}+\HLProbability{\frac{54}{125}}+\HLProbability{\frac{27}{125}}=\HLProbability{1}.\]
 \clearpage\textbf{General distributions for varying the trial probability.}
 In the following general formulas only, the shorthand $\HLProbability{q_k}$ means $\HLProbability{q_{k}(}\SuccessProb{p}\HLProbability{)}$. It does not mean a fixed initial numerical mass.
-\[
-\Count{S_X}=\{x\in\mathbb R:\HLProbability{P(}\Count{X}=x\HLProbability{)}>0\}=
-\begin{cases}\{0,\ldots,3\},&0<\SuccessProb{p}<\SuccessProb{1},\\\{0\},&\SuccessProb{p}=\SuccessProb{0},\\\{3\},&\SuccessProb{p}=\SuccessProb{1}.\end{cases}
-\]
-\[
-\HLProbability{m_X(}\Count{x}\HLProbability{)}=\begin{cases}\HLProbability{q_x},&x\in\{0,\ldots,3\},\\0,&\text{otherwise},\end{cases}
+\begin{CalculationListing}{\begin{array}{@{}>{\displaystyle}r@{}}\Count{S_X}\\\HLProbability{m_X(}\Count{x}\HLProbability{)}\end{array}}
+\CalculationBlock{\begin{aligned}\CalculationLHS{\Count{S_X}}&=\{x\in\mathbb R:\HLProbability{P(}\Count{X}=x\HLProbability{)}>0\}=
+\begin{cases}\{0,\ldots,3\},&0<\SuccessProb{p}<\SuccessProb{1},\\\{0\},&\SuccessProb{p}=\SuccessProb{0},\\\{3\},&\SuccessProb{p}=\SuccessProb{1}.\end{cases}\end{aligned}}
+\CalculationBlock{\begin{aligned}\CalculationLHS{\HLProbability{m_X(}\Count{x}\HLProbability{)}}&=\begin{cases}\HLProbability{q_x},&x\in\{0,\ldots,3\},\\0,&\text{otherwise},\end{cases}
 \qquad
-\HLCumulativeProbability{F_X(}\Count{t}\HLCumulativeProbability{)}=\begin{cases}0,&t<0,\\\displaystyle\sum_{j=0}^{\lfloor t\rfloor}\HLProbability{q_j},&0\leq t<3,\\1,&t\geq 3.\end{cases}
-\]
+\HLCumulativeProbability{F_X(}\Count{t}\HLCumulativeProbability{)}=\begin{cases}0,&t<0,\\\displaystyle\sum_{j=0}^{\lfloor t\rfloor}\HLProbability{q_j},&0\leq t<3,\\1,&t\geq 3.\end{cases}\end{aligned}}
+\end{CalculationListing}
 The PMF is zero at noninteger counts too. At $\SuccessProb{p}=\SuccessProb{0}$ use $\HLProbability{q_0}=1$, all others zero;
 at $\SuccessProb{p}=\SuccessProb{1}$ use $\HLProbability{q_{3}}=1$, all others zero (equivalently take endpoint limits).
 The sum $\sum_{k=0}^3\HLProbability{q_k}=(\SuccessProb{p}+\FailureProb{(1}-\SuccessProb{p}\FailureProb{)})^3=1$ checks normalization.
@@ -1888,28 +1842,32 @@ Each affine rule is one-to-one, so its mass at $\TransformationFunction{f_i(}\Co
 \Needspace{16\baselineskip}
 \textbf{$\Money{Y_1}$: basic photo package.}
 For $0<\SuccessProb{p}<\SuccessProb{1}$, the support in ascending USD order is
-\[\Money{S_{Y_1}}=\{-100,0,100,200\}.\]
+\begin{CalculationListing}{\begin{array}{@{}>{\displaystyle}r@{}}\Money{S_{Y_1}}\\\HLProbability{m_{Y_1}(}\Money{y}\HLProbability{)}\\\HLCumulativeProbability{F_{Y_1}(}\Money{t}\HLCumulativeProbability{)}\end{array}}
+\CalculationBlock{\begin{aligned}\CalculationLHS{\Money{S_{Y_1}}}&=\{-100,0,100,200\}.\end{aligned}}
+\CalculationText{
 This is $\{y:\HLProbability{P(}\Money{Y_1}=y\HLProbability{)}>0\}$. At $\SuccessProb{p}=\SuccessProb{0}$ only $-100$ remains; at $\SuccessProb{p}=\SuccessProb{1}$ only $200$ remains.
-\[
-\HLProbability{m_{Y_1}(}\Money{y}\HLProbability{)}=\begin{cases}\HLProbability{q_k},&y=-100+100k,\quad k=0,\ldots,3,\\0,&\text{otherwise}.\end{cases}
-\]
+}
+\CalculationBlock{\begin{aligned}\CalculationLHS{\HLProbability{m_{Y_1}(}\Money{y}\HLProbability{)}}&=\begin{cases}\HLProbability{q_k},&y=-100+100k,\quad k=0,\ldots,3,\\0,&\text{otherwise}.\end{cases}\end{aligned}}
+\CalculationText{
 Since $-100+100\Count{X}\leq t$ means $\Count{X}\leq \lfloor(t-(-100))/100\rfloor$,
-\[
-\HLCumulativeProbability{F_{Y_1}(}\Money{t}\HLCumulativeProbability{)}=\begin{cases}0,&t<-100,\\\displaystyle \sum_{j=0}^{\lfloor(t-(-100))/100\rfloor}\HLProbability{q_j},&-100\leq t<200,\\1,&t\geq 200.\end{cases}
-\]
+}
+\CalculationBlock{\begin{aligned}\CalculationLHS{\HLCumulativeProbability{F_{Y_1}(}\Money{t}\HLCumulativeProbability{)}}&=\begin{cases}0,&t<-100,\\\displaystyle \sum_{j=0}^{\lfloor(t-(-100))/100\rfloor}\HLProbability{q_j},&-100\leq t<200,\\1,&t\geq 200.\end{cases}\end{aligned}}
+\end{CalculationListing}
 For example, initially $\HLCumulativeProbability{F_{Y_1;p_0}(}\Money{0}\HLCumulativeProbability{)}=\HLProbability{q_0(}\SuccessProb{p_0}\HLProbability{)}+\HLProbability{q_1(}\SuccessProb{p_0}\HLProbability{)}$; the jump includes its threshold.
 \Needspace{16\baselineskip}
 \textbf{$\Money{Y_2}$: edited photo package.}
 For $0<\SuccessProb{p}<\SuccessProb{1}$, the support in ascending USD order is
-\[\Money{S_{Y_2}}=\{-100,100,300,500\}.\]
+\begin{CalculationListing}{\begin{array}{@{}>{\displaystyle}r@{}}\Money{S_{Y_2}}\\\HLProbability{m_{Y_2}(}\Money{y}\HLProbability{)}\\\HLCumulativeProbability{F_{Y_2}(}\Money{t}\HLCumulativeProbability{)}\end{array}}
+\CalculationBlock{\begin{aligned}\CalculationLHS{\Money{S_{Y_2}}}&=\{-100,100,300,500\}.\end{aligned}}
+\CalculationText{
 This is $\{y:\HLProbability{P(}\Money{Y_2}=y\HLProbability{)}>0\}$. At $\SuccessProb{p}=\SuccessProb{0}$ only $-100$ remains; at $\SuccessProb{p}=\SuccessProb{1}$ only $500$ remains.
-\[
-\HLProbability{m_{Y_2}(}\Money{y}\HLProbability{)}=\begin{cases}\HLProbability{q_k},&y=-100+200k,\quad k=0,\ldots,3,\\0,&\text{otherwise}.\end{cases}
-\]
+}
+\CalculationBlock{\begin{aligned}\CalculationLHS{\HLProbability{m_{Y_2}(}\Money{y}\HLProbability{)}}&=\begin{cases}\HLProbability{q_k},&y=-100+200k,\quad k=0,\ldots,3,\\0,&\text{otherwise}.\end{cases}\end{aligned}}
+\CalculationText{
 Since $-100+200\Count{X}\leq t$ means $\Count{X}\leq \lfloor(t-(-100))/200\rfloor$,
-\[
-\HLCumulativeProbability{F_{Y_2}(}\Money{t}\HLCumulativeProbability{)}=\begin{cases}0,&t<-100,\\\displaystyle \sum_{j=0}^{\lfloor(t-(-100))/200\rfloor}\HLProbability{q_j},&-100\leq t<500,\\1,&t\geq 500.\end{cases}
-\]
+}
+\CalculationBlock{\begin{aligned}\CalculationLHS{\HLCumulativeProbability{F_{Y_2}(}\Money{t}\HLCumulativeProbability{)}}&=\begin{cases}0,&t<-100,\\\displaystyle \sum_{j=0}^{\lfloor(t-(-100))/200\rfloor}\HLProbability{q_j},&-100\leq t<500,\\1,&t\geq 500.\end{cases}\end{aligned}}
+\end{CalculationListing}
 For example, $\HLCumulativeProbability{F_{Y_2}(}\Money{100}\HLCumulativeProbability{)}=\HLProbability{q_0}+\HLProbability{q_1}$; the jump includes its threshold.
 For the numerical constructions below, every mass is written explicitly as $\HLProbability{q_{k}(}\SuccessProb{p_0}\HLProbability{)}$. In later initial event, loss and expectation calculations, $\HLProbability{q_k}$ abbreviates $\HLProbability{q_{k}(}\SuccessProb{p_0}\HLProbability{)}$; when varying $\SuccessProb{p}$, it again means $\HLProbability{q_{k}(}\SuccessProb{p}\HLProbability{)}$.
 \Needspace{24\baselineskip}
@@ -2044,31 +2002,17 @@ Since $\sum \HLProbability{q_k}=1$ and $\sum \Count{k}\HLProbability{q_k}= \Tria
 \]
 \PracticeColumnPair{
 \textbf{$\Money{Y_1}$: basic photo package.}
-\[
-\begin{aligned}\ExpectedValue{\mathbb E[}\Money{Y_1}\ExpectedValue{]}&=\Money{-100}+(\Money{100})(\TrialCount{3})\SuccessProb{p}\\
-&=\Money{-100}+\Money{300}\SuccessProb{p}\quad\text{USD},\\
-\ExpectedValue{\mathbb E[}\Money{Y_1}\ExpectedValue{]}=0&\iff \Money{300}\SuccessProb{p}=\Money{1}00 \iff \SuccessProb{p_1^*}=\SuccessProb{\frac{1}{3}}.\end{aligned}
-\]
-\[
-\begin{aligned}\ExpectedValue{\mathbb E[}\Money{Y_1}\ExpectedValue{]}>0&\iff \Money{300}\SuccessProb{p}>\Money{100} \iff \SuccessProb{p}>\SuccessProb{\frac{1}{3}}\\
-&\iff \SuccessProb{p}\in \left(\SuccessProb{\frac{1}{3}},\SuccessProb{1}\right],\\
-\ExpectedValue{\mathbb E[}\Money{Y_1}\ExpectedValue{]}<0&\iff \Money{300}\SuccessProb{p}<\Money{100} \iff \SuccessProb{p}<\SuccessProb{\frac{1}{3}}\\
-&\iff \SuccessProb{p}\in \left[\SuccessProb{0},\SuccessProb{\frac{1}{3}}\right).\end{aligned}
-\]
+\begin{CalculationListing}{\ExpectedValue{\mathbb E[}\Money{Y_1}\ExpectedValue{]}>0}
+\CalculationBlock{\begin{aligned}\CalculationLHS{\ExpectedValue{\mathbb E[}\Money{Y_1}\ExpectedValue{]}}&=\Money{-100}+(\Money{100})(\TrialCount{3})\SuccessProb{p}\\\CalculationLHS{}&=\Money{-100}+\Money{300}\SuccessProb{p}\quad\text{USD},\\\CalculationLHS{\ExpectedValue{\mathbb E[}\Money{Y_1}\ExpectedValue{]}=0}&\iff \Money{300}\SuccessProb{p}=\Money{1}00 \iff \SuccessProb{p_1^*}=\SuccessProb{\frac{1}{3}}.\end{aligned}}
+\CalculationBlock{\begin{aligned}\CalculationLHS{\ExpectedValue{\mathbb E[}\Money{Y_1}\ExpectedValue{]}>0}&\iff \Money{300}\SuccessProb{p}>\Money{100} \iff \SuccessProb{p}>\SuccessProb{\frac{1}{3}}\\\CalculationLHS{}&\iff \SuccessProb{p}\in \left(\SuccessProb{\frac{1}{3}},\SuccessProb{1}\right],\\\CalculationLHS{\ExpectedValue{\mathbb E[}\Money{Y_1}\ExpectedValue{]}<0}&\iff \Money{300}\SuccessProb{p}<\Money{100} \iff \SuccessProb{p}<\SuccessProb{\frac{1}{3}}\\\CalculationLHS{}&\iff \SuccessProb{p}\in \left[\SuccessProb{0},\SuccessProb{\frac{1}{3}}\right).\end{aligned}}
+\end{CalculationListing}
 At $\SuccessProb{p}=\SuccessProb{\frac{1}{3}}$, the expectation is zero: break-even.
 }{
 \textbf{$\Money{Y_2}$: edited photo package.}
-\[
-\begin{aligned}\ExpectedValue{\mathbb E[}\Money{Y_2}\ExpectedValue{]}&=\Money{-100}+(\Money{200})(\TrialCount{3})\SuccessProb{p}\\
-&=\Money{-100}+\Money{600}\SuccessProb{p}\quad\text{USD},\\
-\ExpectedValue{\mathbb E[}\Money{Y_2}\ExpectedValue{]}=0&\iff \Money{600}\SuccessProb{p}=\Money{1}00 \iff \SuccessProb{p_2^*}=\SuccessProb{\frac{1}{6}}.\end{aligned}
-\]
-\[
-\begin{aligned}\ExpectedValue{\mathbb E[}\Money{Y_2}\ExpectedValue{]}>0&\iff \Money{600}\SuccessProb{p}>\Money{100} \iff \SuccessProb{p}>\SuccessProb{\frac{1}{6}}\\
-&\iff \SuccessProb{p}\in \left(\SuccessProb{\frac{1}{6}},\SuccessProb{1}\right],\\
-\ExpectedValue{\mathbb E[}\Money{Y_2}\ExpectedValue{]}<0&\iff \Money{600}\SuccessProb{p}<\Money{100} \iff \SuccessProb{p}<\SuccessProb{\frac{1}{6}}\\
-&\iff \SuccessProb{p}\in \left[\SuccessProb{0},\SuccessProb{\frac{1}{6}}\right).\end{aligned}
-\]
+\begin{CalculationListing}{\ExpectedValue{\mathbb E[}\Money{Y_2}\ExpectedValue{]}>0}
+\CalculationBlock{\begin{aligned}\CalculationLHS{\ExpectedValue{\mathbb E[}\Money{Y_2}\ExpectedValue{]}}&=\Money{-100}+(\Money{200})(\TrialCount{3})\SuccessProb{p}\\\CalculationLHS{}&=\Money{-100}+\Money{600}\SuccessProb{p}\quad\text{USD},\\\CalculationLHS{\ExpectedValue{\mathbb E[}\Money{Y_2}\ExpectedValue{]}=0}&\iff \Money{600}\SuccessProb{p}=\Money{1}00 \iff \SuccessProb{p_2^*}=\SuccessProb{\frac{1}{6}}.\end{aligned}}
+\CalculationBlock{\begin{aligned}\CalculationLHS{\ExpectedValue{\mathbb E[}\Money{Y_2}\ExpectedValue{]}>0}&\iff \Money{600}\SuccessProb{p}>\Money{100} \iff \SuccessProb{p}>\SuccessProb{\frac{1}{6}}\\\CalculationLHS{}&\iff \SuccessProb{p}\in \left(\SuccessProb{\frac{1}{6}},\SuccessProb{1}\right],\\\CalculationLHS{\ExpectedValue{\mathbb E[}\Money{Y_2}\ExpectedValue{]}<0}&\iff \Money{600}\SuccessProb{p}<\Money{100} \iff \SuccessProb{p}<\SuccessProb{\frac{1}{6}}\\\CalculationLHS{}&\iff \SuccessProb{p}\in \left[\SuccessProb{0},\SuccessProb{\frac{1}{6}}\right).\end{aligned}}
+\end{CalculationListing}
 At $\SuccessProb{p}=\SuccessProb{\frac{1}{6}}$, the expectation is zero: break-even.
 }
 Positive expectation means expected net gain; negative means expected net loss. Equality concerns average money, not the probability of success or loss.
@@ -2158,36 +2102,32 @@ Thus $\TransformationFunction{f_3(}\Count{0}\TransformationFunction{)}=\Money{-1
 For this problem, define the general family
 \[\HLProbability{q_{k}(}\SuccessProb{p}\HLProbability{)}=\HLProbability{P_p(}\Count{X}=\Count{k}\HLProbability{)}=\binom{5}{k}\SuccessProb{p}^{k}\FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{5-k},\quad \Count{k}=0,\ldots,5.\]
 The subscript on $P_{\SuccessProb{p}}$ identifies the probability setting. A semicolon followed by $\SuccessProb{p_0}$ on a PMF or CDF marks its evaluation at the supplied initial probability. The initial setting is $\SuccessProb{p_0}=\SuccessProb{\frac{9}{25}}$; $\HLProbability{q_{k}(}\SuccessProb{p_0}\HLProbability{)}$ is its numerical evaluation. These masses are developed once and reused for every alternative.
-\Needspace{6\baselineskip}
-\[\begin{array}{@{}>{\displaystyle}l*{14}{@{\;}>{\displaystyle}c}@{}}
-\HLProbability{q_{0}(}\SuccessProb{p}\HLProbability{)} & = & \binom{5}{0} & \SuccessProb{p}^{0} & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{5-0} & = & 1 &  & \SuccessProb{p}^{0} &  & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{5} & = & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{5}, &  & \\
-\HLProbability{q_{0}(}\SuccessProb{p_0}\HLProbability{)} & = & 1 & \left(\SuccessProb{\frac{9}{25}}\right)^{0} & \left(\FailureProb{\frac{16}{25}}\right)^{5} & = & 1 & \cdot & \SuccessProb{1} & \cdot & \FailureProb{\frac{1048576}{9765625}} & = & \HLProbability{\frac{1048576}{9765625}} & \approx &  \HLProbability{0.1074}
-\end{array}\]
-\Needspace{6\baselineskip}
-\[\begin{array}{@{}>{\displaystyle}l*{14}{@{\;}>{\displaystyle}c}@{}}
-\HLProbability{q_{1}(}\SuccessProb{p}\HLProbability{)} & = & \binom{5}{1} & \SuccessProb{p}^{1} & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{5-1} & = & 5 &  & \SuccessProb{p}^{1} &  & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{4} & = & 5\SuccessProb{p}\FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{4}, &  & \\
-\HLProbability{q_{1}(}\SuccessProb{p_0}\HLProbability{)} & = & 5 & \left(\SuccessProb{\frac{9}{25}}\right)^{1} & \left(\FailureProb{\frac{16}{25}}\right)^{4} & = & 5 & \cdot & \SuccessProb{\frac{9}{25}} & \cdot & \FailureProb{\frac{65536}{390625}} & = & \HLProbability{\frac{589824}{1953125}} & \approx &  \HLProbability{0.3020}
-\end{array}\]
-\Needspace{6\baselineskip}
-\[\begin{array}{@{}>{\displaystyle}l*{14}{@{\;}>{\displaystyle}c}@{}}
-\HLProbability{q_{2}(}\SuccessProb{p}\HLProbability{)} & = & \binom{5}{2} & \SuccessProb{p}^{2} & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{5-2} & = & 10 &  & \SuccessProb{p}^{2} &  & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{3} & = & 10\SuccessProb{p}^{2}\FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{3}, &  & \\
-\HLProbability{q_{2}(}\SuccessProb{p_0}\HLProbability{)} & = & 10 & \left(\SuccessProb{\frac{9}{25}}\right)^{2} & \left(\FailureProb{\frac{16}{25}}\right)^{3} & = & 10 & \cdot & \SuccessProb{\frac{81}{625}} & \cdot & \FailureProb{\frac{4096}{15625}} & = & \HLProbability{\frac{663552}{1953125}} & \approx &  \HLProbability{0.3397}
-\end{array}\]
-\Needspace{6\baselineskip}
-\[\begin{array}{@{}>{\displaystyle}l*{14}{@{\;}>{\displaystyle}c}@{}}
-\HLProbability{q_{3}(}\SuccessProb{p}\HLProbability{)} & = & \binom{5}{3} & \SuccessProb{p}^{3} & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{5-3} & = & 10 &  & \SuccessProb{p}^{3} &  & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{2} & = & 10\SuccessProb{p}^{3}\FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{2}, &  & \\
-\HLProbability{q_{3}(}\SuccessProb{p_0}\HLProbability{)} & = & 10 & \left(\SuccessProb{\frac{9}{25}}\right)^{3} & \left(\FailureProb{\frac{16}{25}}\right)^{2} & = & 10 & \cdot & \SuccessProb{\frac{729}{15625}} & \cdot & \FailureProb{\frac{256}{625}} & = & \HLProbability{\frac{373248}{1953125}} & \approx &  \HLProbability{0.1911}
-\end{array}\]
-\Needspace{6\baselineskip}
-\[\begin{array}{@{}>{\displaystyle}l*{14}{@{\;}>{\displaystyle}c}@{}}
-\HLProbability{q_{4}(}\SuccessProb{p}\HLProbability{)} & = & \binom{5}{4} & \SuccessProb{p}^{4} & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{5-4} & = & 5 &  & \SuccessProb{p}^{4} &  & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{1} & = & 5\SuccessProb{p}^{4}\FailureProb{(1}-\SuccessProb{p}\FailureProb{)}, &  & \\
-\HLProbability{q_{4}(}\SuccessProb{p_0}\HLProbability{)} & = & 5 & \left(\SuccessProb{\frac{9}{25}}\right)^{4} & \left(\FailureProb{\frac{16}{25}}\right)^{1} & = & 5 & \cdot & \SuccessProb{\frac{6561}{390625}} & \cdot & \FailureProb{\frac{16}{25}} & = & \HLProbability{\frac{104976}{1953125}} & \approx &  \HLProbability{0.0537}
-\end{array}\]
-\Needspace{6\baselineskip}
-\[\begin{array}{@{}>{\displaystyle}l*{14}{@{\;}>{\displaystyle}c}@{}}
-\HLProbability{q_{5}(}\SuccessProb{p}\HLProbability{)} & = & \binom{5}{5} & \SuccessProb{p}^{5} & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{5-5} & = & 1 &  & \SuccessProb{p}^{5} &  & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{0} & = & \SuccessProb{p}^{5}, &  & \\
-\HLProbability{q_{5}(}\SuccessProb{p_0}\HLProbability{)} & = & 1 & \left(\SuccessProb{\frac{9}{25}}\right)^{5} & \left(\FailureProb{\frac{16}{25}}\right)^{0} & = & 1 & \cdot & \SuccessProb{\frac{59049}{9765625}} & \cdot & \FailureProb{1} & = & \HLProbability{\frac{59049}{9765625}} & \approx &  \HLProbability{0.0060}
-\end{array}\]
+\begin{CalculationListing}{\HLProbability{q_{5}(}\SuccessProb{p_0}\HLProbability{)}}
+\CalculationBlock[6]{\begin{array}{@{}>{\displaystyle}l*{14}{@{\;}>{\displaystyle}c}@{}}
+\CalculationLHS{\HLProbability{q_{0}(}\SuccessProb{p}\HLProbability{)}} & = & \binom{5}{0} & \SuccessProb{p}^{0} & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{5-0} & = & 1 &  & \SuccessProb{p}^{0} &  & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{5} & = & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{5}, &  & \\
+\CalculationLHS{\HLProbability{q_{0}(}\SuccessProb{p_0}\HLProbability{)}} & = & 1 & \left(\SuccessProb{\frac{9}{25}}\right)^{0} & \left(\FailureProb{\frac{16}{25}}\right)^{5} & = & 1 & \cdot & \SuccessProb{1} & \cdot & \FailureProb{\frac{1048576}{9765625}} & = & \HLProbability{\frac{1048576}{9765625}} & \approx &  \HLProbability{0.1074}
+\end{array}}
+\CalculationBlock[6]{\begin{array}{@{}>{\displaystyle}l*{14}{@{\;}>{\displaystyle}c}@{}}
+\CalculationLHS{\HLProbability{q_{1}(}\SuccessProb{p}\HLProbability{)}} & = & \binom{5}{1} & \SuccessProb{p}^{1} & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{5-1} & = & 5 &  & \SuccessProb{p}^{1} &  & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{4} & = & 5\SuccessProb{p}\FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{4}, &  & \\
+\CalculationLHS{\HLProbability{q_{1}(}\SuccessProb{p_0}\HLProbability{)}} & = & 5 & \left(\SuccessProb{\frac{9}{25}}\right)^{1} & \left(\FailureProb{\frac{16}{25}}\right)^{4} & = & 5 & \cdot & \SuccessProb{\frac{9}{25}} & \cdot & \FailureProb{\frac{65536}{390625}} & = & \HLProbability{\frac{589824}{1953125}} & \approx &  \HLProbability{0.3020}
+\end{array}}
+\CalculationBlock[6]{\begin{array}{@{}>{\displaystyle}l*{14}{@{\;}>{\displaystyle}c}@{}}
+\CalculationLHS{\HLProbability{q_{2}(}\SuccessProb{p}\HLProbability{)}} & = & \binom{5}{2} & \SuccessProb{p}^{2} & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{5-2} & = & 10 &  & \SuccessProb{p}^{2} &  & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{3} & = & 10\SuccessProb{p}^{2}\FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{3}, &  & \\
+\CalculationLHS{\HLProbability{q_{2}(}\SuccessProb{p_0}\HLProbability{)}} & = & 10 & \left(\SuccessProb{\frac{9}{25}}\right)^{2} & \left(\FailureProb{\frac{16}{25}}\right)^{3} & = & 10 & \cdot & \SuccessProb{\frac{81}{625}} & \cdot & \FailureProb{\frac{4096}{15625}} & = & \HLProbability{\frac{663552}{1953125}} & \approx &  \HLProbability{0.3397}
+\end{array}}
+\CalculationBlock[6]{\begin{array}{@{}>{\displaystyle}l*{14}{@{\;}>{\displaystyle}c}@{}}
+\CalculationLHS{\HLProbability{q_{3}(}\SuccessProb{p}\HLProbability{)}} & = & \binom{5}{3} & \SuccessProb{p}^{3} & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{5-3} & = & 10 &  & \SuccessProb{p}^{3} &  & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{2} & = & 10\SuccessProb{p}^{3}\FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{2}, &  & \\
+\CalculationLHS{\HLProbability{q_{3}(}\SuccessProb{p_0}\HLProbability{)}} & = & 10 & \left(\SuccessProb{\frac{9}{25}}\right)^{3} & \left(\FailureProb{\frac{16}{25}}\right)^{2} & = & 10 & \cdot & \SuccessProb{\frac{729}{15625}} & \cdot & \FailureProb{\frac{256}{625}} & = & \HLProbability{\frac{373248}{1953125}} & \approx &  \HLProbability{0.1911}
+\end{array}}
+\CalculationBlock[6]{\begin{array}{@{}>{\displaystyle}l*{14}{@{\;}>{\displaystyle}c}@{}}
+\CalculationLHS{\HLProbability{q_{4}(}\SuccessProb{p}\HLProbability{)}} & = & \binom{5}{4} & \SuccessProb{p}^{4} & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{5-4} & = & 5 &  & \SuccessProb{p}^{4} &  & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{1} & = & 5\SuccessProb{p}^{4}\FailureProb{(1}-\SuccessProb{p}\FailureProb{)}, &  & \\
+\CalculationLHS{\HLProbability{q_{4}(}\SuccessProb{p_0}\HLProbability{)}} & = & 5 & \left(\SuccessProb{\frac{9}{25}}\right)^{4} & \left(\FailureProb{\frac{16}{25}}\right)^{1} & = & 5 & \cdot & \SuccessProb{\frac{6561}{390625}} & \cdot & \FailureProb{\frac{16}{25}} & = & \HLProbability{\frac{104976}{1953125}} & \approx &  \HLProbability{0.0537}
+\end{array}}
+\CalculationBlock[6]{\begin{array}{@{}>{\displaystyle}l*{14}{@{\;}>{\displaystyle}c}@{}}
+\CalculationLHS{\HLProbability{q_{5}(}\SuccessProb{p}\HLProbability{)}} & = & \binom{5}{5} & \SuccessProb{p}^{5} & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{5-5} & = & 1 &  & \SuccessProb{p}^{5} &  & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{0} & = & \SuccessProb{p}^{5}, &  & \\
+\CalculationLHS{\HLProbability{q_{5}(}\SuccessProb{p_0}\HLProbability{)}} & = & 1 & \left(\SuccessProb{\frac{9}{25}}\right)^{5} & \left(\FailureProb{\frac{16}{25}}\right)^{0} & = & 1 & \cdot & \SuccessProb{\frac{59049}{9765625}} & \cdot & \FailureProb{1} & = & \HLProbability{\frac{59049}{9765625}} & \approx &  \HLProbability{0.0060}
+\end{array}}
+\end{CalculationListing}
 \Needspace{5\baselineskip}
 \textbf{Exact normalization (before rounding).}
 \[\begin{array}{@{}>{\displaystyle}c*{12}{@{\;}>{\displaystyle}c}@{}}
@@ -2196,15 +2136,13 @@ The subscript on $P_{\SuccessProb{p}}$ identifies the probability setting. A sem
 \end{array}\]
 \clearpage\textbf{General distributions for varying the trial probability.}
 In the following general formulas only, the shorthand $\HLProbability{q_k}$ means $\HLProbability{q_{k}(}\SuccessProb{p}\HLProbability{)}$. It does not mean a fixed initial numerical mass.
-\[
-\Count{S_X}=\{x\in\mathbb R:\HLProbability{P(}\Count{X}=x\HLProbability{)}>0\}=
-\begin{cases}\{0,\ldots,5\},&0<\SuccessProb{p}<\SuccessProb{1},\\\{0\},&\SuccessProb{p}=\SuccessProb{0},\\\{5\},&\SuccessProb{p}=\SuccessProb{1}.\end{cases}
-\]
-\[
-\HLProbability{m_X(}\Count{x}\HLProbability{)}=\begin{cases}\HLProbability{q_x},&x\in\{0,\ldots,5\},\\0,&\text{otherwise},\end{cases}
+\begin{CalculationListing}{\begin{array}{@{}>{\displaystyle}r@{}}\Count{S_X}\\\HLProbability{m_X(}\Count{x}\HLProbability{)}\end{array}}
+\CalculationBlock{\begin{aligned}\CalculationLHS{\Count{S_X}}&=\{x\in\mathbb R:\HLProbability{P(}\Count{X}=x\HLProbability{)}>0\}=
+\begin{cases}\{0,\ldots,5\},&0<\SuccessProb{p}<\SuccessProb{1},\\\{0\},&\SuccessProb{p}=\SuccessProb{0},\\\{5\},&\SuccessProb{p}=\SuccessProb{1}.\end{cases}\end{aligned}}
+\CalculationBlock{\begin{aligned}\CalculationLHS{\HLProbability{m_X(}\Count{x}\HLProbability{)}}&=\begin{cases}\HLProbability{q_x},&x\in\{0,\ldots,5\},\\0,&\text{otherwise},\end{cases}
 \qquad
-\HLCumulativeProbability{F_X(}\Count{t}\HLCumulativeProbability{)}=\begin{cases}0,&t<0,\\\displaystyle\sum_{j=0}^{\lfloor t\rfloor}\HLProbability{q_j},&0\leq t<5,\\1,&t\geq 5.\end{cases}
-\]
+\HLCumulativeProbability{F_X(}\Count{t}\HLCumulativeProbability{)}=\begin{cases}0,&t<0,\\\displaystyle\sum_{j=0}^{\lfloor t\rfloor}\HLProbability{q_j},&0\leq t<5,\\1,&t\geq 5.\end{cases}\end{aligned}}
+\end{CalculationListing}
 The PMF is zero at noninteger counts too. At $\SuccessProb{p}=\SuccessProb{0}$ use $\HLProbability{q_0}=1$, all others zero;
 at $\SuccessProb{p}=\SuccessProb{1}$ use $\HLProbability{q_{5}}=1$, all others zero (equivalently take endpoint limits).
 The sum $\sum_{k=0}^5\HLProbability{q_k}=(\SuccessProb{p}+\FailureProb{(1}-\SuccessProb{p}\FailureProb{)})^5=1$ checks normalization.
@@ -2213,41 +2151,47 @@ Each affine rule is one-to-one, so its mass at $\TransformationFunction{f_i(}\Co
 \Needspace{16\baselineskip}
 \textbf{$\Money{Y_1}$: simple menu.}
 For $0<\SuccessProb{p}<\SuccessProb{1}$, the support in ascending USD order is
-\[\Money{S_{Y_1}}=\{-80,-44,-8,28,64,100\}.\]
+\begin{CalculationListing}{\begin{array}{@{}>{\displaystyle}r@{}}\Money{S_{Y_1}}\\\HLProbability{m_{Y_1}(}\Money{y}\HLProbability{)}\\\HLCumulativeProbability{F_{Y_1}(}\Money{t}\HLCumulativeProbability{)}\end{array}}
+\CalculationBlock{\begin{aligned}\CalculationLHS{\Money{S_{Y_1}}}&=\{-80,-44,-8,28,64,100\}.\end{aligned}}
+\CalculationText{
 This is $\{y:\HLProbability{P(}\Money{Y_1}=y\HLProbability{)}>0\}$. At $\SuccessProb{p}=\SuccessProb{0}$ only $-80$ remains; at $\SuccessProb{p}=\SuccessProb{1}$ only $100$ remains.
-\[
-\HLProbability{m_{Y_1}(}\Money{y}\HLProbability{)}=\begin{cases}\HLProbability{q_k},&y=-80+36k,\quad k=0,\ldots,5,\\0,&\text{otherwise}.\end{cases}
-\]
+}
+\CalculationBlock{\begin{aligned}\CalculationLHS{\HLProbability{m_{Y_1}(}\Money{y}\HLProbability{)}}&=\begin{cases}\HLProbability{q_k},&y=-80+36k,\quad k=0,\ldots,5,\\0,&\text{otherwise}.\end{cases}\end{aligned}}
+\CalculationText{
 Since $-80+36\Count{X}\leq t$ means $\Count{X}\leq \lfloor(t-(-80))/36\rfloor$,
-\[
-\HLCumulativeProbability{F_{Y_1}(}\Money{t}\HLCumulativeProbability{)}=\begin{cases}0,&t<-80,\\\displaystyle \sum_{j=0}^{\lfloor(t-(-80))/36\rfloor}\HLProbability{q_j},&-80\leq t<100,\\1,&t\geq 100.\end{cases}
-\]
+}
+\CalculationBlock{\begin{aligned}\CalculationLHS{\HLCumulativeProbability{F_{Y_1}(}\Money{t}\HLCumulativeProbability{)}}&=\begin{cases}0,&t<-80,\\\displaystyle \sum_{j=0}^{\lfloor(t-(-80))/36\rfloor}\HLProbability{q_j},&-80\leq t<100,\\1,&t\geq 100.\end{cases}\end{aligned}}
+\end{CalculationListing}
 For example, $\HLCumulativeProbability{F_{Y_1}(}\Money{-44}\HLCumulativeProbability{)}=\HLProbability{q_0}+\HLProbability{q_1}$; the jump includes its threshold.
 \Needspace{16\baselineskip}
 \textbf{$\Money{Y_2}$: budget menu.}
 For $0<\SuccessProb{p}<\SuccessProb{1}$, the support in ascending USD order is
-\[\Money{S_{Y_2}}=\{-20,28,76,124,172,220\}.\]
+\begin{CalculationListing}{\begin{array}{@{}>{\displaystyle}r@{}}\Money{S_{Y_2}}\\\HLProbability{m_{Y_2}(}\Money{y}\HLProbability{)}\\\HLCumulativeProbability{F_{Y_2}(}\Money{t}\HLCumulativeProbability{)}\end{array}}
+\CalculationBlock{\begin{aligned}\CalculationLHS{\Money{S_{Y_2}}}&=\{-20,28,76,124,172,220\}.\end{aligned}}
+\CalculationText{
 This is $\{y:\HLProbability{P(}\Money{Y_2}=y\HLProbability{)}>0\}$. At $\SuccessProb{p}=\SuccessProb{0}$ only $-20$ remains; at $\SuccessProb{p}=\SuccessProb{1}$ only $220$ remains.
-\[
-\HLProbability{m_{Y_2}(}\Money{y}\HLProbability{)}=\begin{cases}\HLProbability{q_k},&y=-20+48k,\quad k=0,\ldots,5,\\0,&\text{otherwise}.\end{cases}
-\]
+}
+\CalculationBlock{\begin{aligned}\CalculationLHS{\HLProbability{m_{Y_2}(}\Money{y}\HLProbability{)}}&=\begin{cases}\HLProbability{q_k},&y=-20+48k,\quad k=0,\ldots,5,\\0,&\text{otherwise}.\end{cases}\end{aligned}}
+\CalculationText{
 Since $-20+48\Count{X}\leq t$ means $\Count{X}\leq \lfloor(t-(-20))/48\rfloor$,
-\[
-\HLCumulativeProbability{F_{Y_2}(}\Money{t}\HLCumulativeProbability{)}=\begin{cases}0,&t<-20,\\\displaystyle \sum_{j=0}^{\lfloor(t-(-20))/48\rfloor}\HLProbability{q_j},&-20\leq t<220,\\1,&t\geq 220.\end{cases}
-\]
+}
+\CalculationBlock{\begin{aligned}\CalculationLHS{\HLCumulativeProbability{F_{Y_2}(}\Money{t}\HLCumulativeProbability{)}}&=\begin{cases}0,&t<-20,\\\displaystyle \sum_{j=0}^{\lfloor(t-(-20))/48\rfloor}\HLProbability{q_j},&-20\leq t<220,\\1,&t\geq 220.\end{cases}\end{aligned}}
+\end{CalculationListing}
 For example, $\HLCumulativeProbability{F_{Y_2}(}\Money{28}\HLCumulativeProbability{)}=\HLProbability{q_0}+\HLProbability{q_1}$; the jump includes its threshold.
 \Needspace{16\baselineskip}
 \textbf{$\Money{Y_3}$: full menu.}
 For $0<\SuccessProb{p}<\SuccessProb{1}$, the support in ascending USD order is
-\[\Money{S_{Y_3}}=\{-100,0,100,200,300,400\}.\]
+\begin{CalculationListing}{\begin{array}{@{}>{\displaystyle}r@{}}\Money{S_{Y_3}}\\\HLProbability{m_{Y_3}(}\Money{y}\HLProbability{)}\\\HLCumulativeProbability{F_{Y_3}(}\Money{t}\HLCumulativeProbability{)}\end{array}}
+\CalculationBlock{\begin{aligned}\CalculationLHS{\Money{S_{Y_3}}}&=\{-100,0,100,200,300,400\}.\end{aligned}}
+\CalculationText{
 This is $\{y:\HLProbability{P(}\Money{Y_3}=y\HLProbability{)}>0\}$. At $\SuccessProb{p}=\SuccessProb{0}$ only $-100$ remains; at $\SuccessProb{p}=\SuccessProb{1}$ only $400$ remains.
-\[
-\HLProbability{m_{Y_3}(}\Money{y}\HLProbability{)}=\begin{cases}\HLProbability{q_k},&y=-100+100k,\quad k=0,\ldots,5,\\0,&\text{otherwise}.\end{cases}
-\]
+}
+\CalculationBlock{\begin{aligned}\CalculationLHS{\HLProbability{m_{Y_3}(}\Money{y}\HLProbability{)}}&=\begin{cases}\HLProbability{q_k},&y=-100+100k,\quad k=0,\ldots,5,\\0,&\text{otherwise}.\end{cases}\end{aligned}}
+\CalculationText{
 Since $-100+100\Count{X}\leq t$ means $\Count{X}\leq \lfloor(t-(-100))/100\rfloor$,
-\[
-\HLCumulativeProbability{F_{Y_3}(}\Money{t}\HLCumulativeProbability{)}=\begin{cases}0,&t<-100,\\\displaystyle \sum_{j=0}^{\lfloor(t-(-100))/100\rfloor}\HLProbability{q_j},&-100\leq t<400,\\1,&t\geq 400.\end{cases}
-\]
+}
+\CalculationBlock{\begin{aligned}\CalculationLHS{\HLCumulativeProbability{F_{Y_3}(}\Money{t}\HLCumulativeProbability{)}}&=\begin{cases}0,&t<-100,\\\displaystyle \sum_{j=0}^{\lfloor(t-(-100))/100\rfloor}\HLProbability{q_j},&-100\leq t<400,\\1,&t\geq 400.\end{cases}\end{aligned}}
+\end{CalculationListing}
 For example, $\HLCumulativeProbability{F_{Y_3}(}\Money{0}\HLCumulativeProbability{)}=\HLProbability{q_0}+\HLProbability{q_1}$; the jump includes its threshold.
 For the numerical constructions below, every mass is written explicitly as $\HLProbability{q_{k}(}\SuccessProb{p_0}\HLProbability{)}$. In later initial event, loss and expectation calculations, $\HLProbability{q_k}$ abbreviates $\HLProbability{q_{k}(}\SuccessProb{p_0}\HLProbability{)}$; when varying $\SuccessProb{p}$, it again means $\HLProbability{q_{k}(}\SuccessProb{p}\HLProbability{)}$.
 \Needspace{34\baselineskip}
@@ -2369,8 +2313,8 @@ The initial probabilities do not apply to every $\SuccessProb{p}$; use the gener
 \clearpage\paragraph{3. Initial probabilities and loss events.}
 Reuse the developed initial masses $\HLProbability{q_{k}(}\SuccessProb{p_0}\HLProbability{)}$ (abbreviated $\HLProbability{q_k}$ in this paragraph). The PMF tables above give each actual mass directly; all unlisted values have probability zero.
 \textbf{Requested count event (C4).} The endpoints in $2\leq \Count{X}\leq 4$ are explicit. Using the binomial formula,
-\[\begin{gathered}\HLProbability{P(}2\leq \Count{X}\leq 4\HLProbability{)}=\HLCumulativeProbability{F_X(}\Count{4}\HLCumulativeProbability{)}-\HLCumulativeProbability{F_X(}\Count{1}\HLCumulativeProbability{)}=\sum_{j=2}^{4}\binom{5}j(\frac{9}{25})^j(\frac{16}{25})^{5-j}.\\
-\HLProbability{P(}2\leq \Count{X}\leq 4\HLProbability{)}=\HLProbability{q_{2}}+\HLProbability{q_{3}}+\HLProbability{q_{4}}=\HLProbability{\frac{1141776}{1953125}}\approx\HLProbability{0.5846}.\end{gathered}\]
+\[\begin{aligned}\HLProbability{P(}2\leq \Count{X}\leq 4\HLProbability{)}&=\HLCumulativeProbability{F_X(}\Count{4}\HLCumulativeProbability{)}-\HLCumulativeProbability{F_X(}\Count{1}\HLCumulativeProbability{)}=\sum_{j=2}^{4}\binom{5}j(\frac{9}{25})^j(\frac{16}{25})^{5-j}.\\
+\HLProbability{P(}2\leq \Count{X}\leq 4\HLProbability{)}&=\HLProbability{q_{2}}+\HLProbability{q_{3}}+\HLProbability{q_{4}}=\HLProbability{\frac{1141776}{1953125}}\approx\HLProbability{0.5846}.\end{aligned}\]
 Both 2 and 4 are included; subtract counts at most 1, not at most 2.
 This is the probability of the stated count of confirmed food orders over one evening, with no monetary units.
 \PracticeColumnPair{
@@ -2409,10 +2353,10 @@ Hence the initial \HLProbability{probability of a net loss} is
 \]
 The loss counts are $\{0\}$. A zero payoff is excluded by the strict inequality.
 \end{minipage}\par
+\secInicio[prob:fees][sec:t2-c4-advanced]
 % BEGIN C4 DIAGRAM INSERTION
 \CFourRestaurantModel
 % END C4 DIAGRAM INSERTION
-\secInicio[prob:fees][sec:t2-c4-advanced]
 \clearpage
 \subsubsection*{Task 2 --- Worked solution}\label{sol:c4-restaurant-decision}
 \paragraph{1. Initial expected values.}
@@ -2453,46 +2397,25 @@ Since $\sum \HLProbability{q_k}=1$ and $\sum \Count{k}\HLProbability{q_k}= \Tria
 \]
 \PracticeColumnPair{
 \textbf{$\Money{Y_1}$: simple menu.}
-\[
-\begin{aligned}\ExpectedValue{\mathbb E[}\Money{Y_1}\ExpectedValue{]}&=\Money{-80}+(\Money{36})(\TrialCount{5})\SuccessProb{p}\\
-&=\Money{-80}+\Money{180}\SuccessProb{p}\quad\text{USD},\\
-\ExpectedValue{\mathbb E[}\Money{Y_1}\ExpectedValue{]}=0&\iff \Money{180}\SuccessProb{p}=\Money{80} \iff \SuccessProb{p_1^*}=\SuccessProb{\frac{4}{9}}.\end{aligned}
-\]
-\[
-\begin{aligned}\ExpectedValue{\mathbb E[}\Money{Y_1}\ExpectedValue{]}>0&\iff \Money{180}\SuccessProb{p}>\Money{80} \iff \SuccessProb{p}>\SuccessProb{\frac{4}{9}}\\
-&\iff \SuccessProb{p}\in \left(\SuccessProb{\frac{4}{9}},\SuccessProb{1}\right],\\
-\ExpectedValue{\mathbb E[}\Money{Y_1}\ExpectedValue{]}<0&\iff \Money{180}\SuccessProb{p}<\Money{80} \iff \SuccessProb{p}<\SuccessProb{\frac{4}{9}}\\
-&\iff \SuccessProb{p}\in \left[\SuccessProb{0},\SuccessProb{\frac{4}{9}}\right).\end{aligned}
-\]
+\begin{CalculationListing}{\ExpectedValue{\mathbb E[}\Money{Y_1}\ExpectedValue{]}>0}
+\CalculationBlock{\begin{aligned}\CalculationLHS{\ExpectedValue{\mathbb E[}\Money{Y_1}\ExpectedValue{]}}&=\Money{-80}+(\Money{36})(\TrialCount{5})\SuccessProb{p}\\\CalculationLHS{}&=\Money{-80}+\Money{180}\SuccessProb{p}\quad\text{USD},\\\CalculationLHS{\ExpectedValue{\mathbb E[}\Money{Y_1}\ExpectedValue{]}=0}&\iff \Money{180}\SuccessProb{p}=\Money{80} \iff \SuccessProb{p_1^*}=\SuccessProb{\frac{4}{9}}.\end{aligned}}
+\CalculationBlock{\begin{aligned}\CalculationLHS{\ExpectedValue{\mathbb E[}\Money{Y_1}\ExpectedValue{]}>0}&\iff \Money{180}\SuccessProb{p}>\Money{80} \iff \SuccessProb{p}>\SuccessProb{\frac{4}{9}}\\\CalculationLHS{}&\iff \SuccessProb{p}\in \left(\SuccessProb{\frac{4}{9}},\SuccessProb{1}\right],\\\CalculationLHS{\ExpectedValue{\mathbb E[}\Money{Y_1}\ExpectedValue{]}<0}&\iff \Money{180}\SuccessProb{p}<\Money{80} \iff \SuccessProb{p}<\SuccessProb{\frac{4}{9}}\\\CalculationLHS{}&\iff \SuccessProb{p}\in \left[\SuccessProb{0},\SuccessProb{\frac{4}{9}}\right).\end{aligned}}
+\end{CalculationListing}
 At $\SuccessProb{p}=\SuccessProb{\frac{4}{9}}$, the expectation is zero: break-even.
 }{
 \textbf{$\Money{Y_2}$: budget menu.}
-\[
-\begin{aligned}\ExpectedValue{\mathbb E[}\Money{Y_2}\ExpectedValue{]}&=\Money{-20}+(\Money{48})(\TrialCount{5})\SuccessProb{p}\\
-&=\Money{-20}+\Money{240}\SuccessProb{p}\quad\text{USD},\\
-\ExpectedValue{\mathbb E[}\Money{Y_2}\ExpectedValue{]}=0&\iff \Money{240}\SuccessProb{p}=\Money{20} \iff \SuccessProb{p_2^*}=\SuccessProb{\frac{1}{12}}.\end{aligned}
-\]
-\[
-\begin{aligned}\ExpectedValue{\mathbb E[}\Money{Y_2}\ExpectedValue{]}>0&\iff \Money{240}\SuccessProb{p}>\Money{20} \iff \SuccessProb{p}>\SuccessProb{\frac{1}{12}}\\
-&\iff \SuccessProb{p}\in \left(\SuccessProb{\frac{1}{12}},\SuccessProb{1}\right],\\
-\ExpectedValue{\mathbb E[}\Money{Y_2}\ExpectedValue{]}<0&\iff \Money{240}\SuccessProb{p}<\Money{20} \iff \SuccessProb{p}<\SuccessProb{\frac{1}{12}}\\
-&\iff \SuccessProb{p}\in \left[\SuccessProb{0},\SuccessProb{\frac{1}{12}}\right).\end{aligned}
-\]
+\begin{CalculationListing}{\ExpectedValue{\mathbb E[}\Money{Y_2}\ExpectedValue{]}>0}
+\CalculationBlock{\begin{aligned}\CalculationLHS{\ExpectedValue{\mathbb E[}\Money{Y_2}\ExpectedValue{]}}&=\Money{-20}+(\Money{48})(\TrialCount{5})\SuccessProb{p}\\\CalculationLHS{}&=\Money{-20}+\Money{240}\SuccessProb{p}\quad\text{USD},\\\CalculationLHS{\ExpectedValue{\mathbb E[}\Money{Y_2}\ExpectedValue{]}=0}&\iff \Money{240}\SuccessProb{p}=\Money{20} \iff \SuccessProb{p_2^*}=\SuccessProb{\frac{1}{12}}.\end{aligned}}
+\CalculationBlock{\begin{aligned}\CalculationLHS{\ExpectedValue{\mathbb E[}\Money{Y_2}\ExpectedValue{]}>0}&\iff \Money{240}\SuccessProb{p}>\Money{20} \iff \SuccessProb{p}>\SuccessProb{\frac{1}{12}}\\\CalculationLHS{}&\iff \SuccessProb{p}\in \left(\SuccessProb{\frac{1}{12}},\SuccessProb{1}\right],\\\CalculationLHS{\ExpectedValue{\mathbb E[}\Money{Y_2}\ExpectedValue{]}<0}&\iff \Money{240}\SuccessProb{p}<\Money{20} \iff \SuccessProb{p}<\SuccessProb{\frac{1}{12}}\\\CalculationLHS{}&\iff \SuccessProb{p}\in \left[\SuccessProb{0},\SuccessProb{\frac{1}{12}}\right).\end{aligned}}
+\end{CalculationListing}
 At $\SuccessProb{p}=\SuccessProb{\frac{1}{12}}$, the expectation is zero: break-even.
 }
 \par\noindent\begin{minipage}[t]{.48\linewidth}\vspace{0pt}
 \textbf{$\Money{Y_3}$: full menu.}
-\[
-\begin{aligned}\ExpectedValue{\mathbb E[}\Money{Y_3}\ExpectedValue{]}&=\Money{-100}+(\Money{100})(\TrialCount{5})\SuccessProb{p}\\
-&=\Money{-100}+\Money{500}\SuccessProb{p}\quad\text{USD},\\
-\ExpectedValue{\mathbb E[}\Money{Y_3}\ExpectedValue{]}=0&\iff \Money{500}\SuccessProb{p}=\Money{1}00 \iff \SuccessProb{p_3^*}=\SuccessProb{\frac{1}{5}}.\end{aligned}
-\]
-\[
-\begin{aligned}\ExpectedValue{\mathbb E[}\Money{Y_3}\ExpectedValue{]}>0&\iff \Money{500}\SuccessProb{p}>\Money{100} \iff \SuccessProb{p}>\SuccessProb{\frac{1}{5}}\\
-&\iff \SuccessProb{p}\in \left(\SuccessProb{\frac{1}{5}},\SuccessProb{1}\right],\\
-\ExpectedValue{\mathbb E[}\Money{Y_3}\ExpectedValue{]}<0&\iff \Money{500}\SuccessProb{p}<\Money{100} \iff \SuccessProb{p}<\SuccessProb{\frac{1}{5}}\\
-&\iff \SuccessProb{p}\in \left[\SuccessProb{0},\SuccessProb{\frac{1}{5}}\right).\end{aligned}
-\]
+\begin{CalculationListing}{\ExpectedValue{\mathbb E[}\Money{Y_3}\ExpectedValue{]}>0}
+\CalculationBlock{\begin{aligned}\CalculationLHS{\ExpectedValue{\mathbb E[}\Money{Y_3}\ExpectedValue{]}}&=\Money{-100}+(\Money{100})(\TrialCount{5})\SuccessProb{p}\\\CalculationLHS{}&=\Money{-100}+\Money{500}\SuccessProb{p}\quad\text{USD},\\\CalculationLHS{\ExpectedValue{\mathbb E[}\Money{Y_3}\ExpectedValue{]}=0}&\iff \Money{500}\SuccessProb{p}=\Money{1}00 \iff \SuccessProb{p_3^*}=\SuccessProb{\frac{1}{5}}.\end{aligned}}
+\CalculationBlock{\begin{aligned}\CalculationLHS{\ExpectedValue{\mathbb E[}\Money{Y_3}\ExpectedValue{]}>0}&\iff \Money{500}\SuccessProb{p}>\Money{100} \iff \SuccessProb{p}>\SuccessProb{\frac{1}{5}}\\\CalculationLHS{}&\iff \SuccessProb{p}\in \left(\SuccessProb{\frac{1}{5}},\SuccessProb{1}\right],\\\CalculationLHS{\ExpectedValue{\mathbb E[}\Money{Y_3}\ExpectedValue{]}<0}&\iff \Money{500}\SuccessProb{p}<\Money{100} \iff \SuccessProb{p}<\SuccessProb{\frac{1}{5}}\\\CalculationLHS{}&\iff \SuccessProb{p}\in \left[\SuccessProb{0},\SuccessProb{\frac{1}{5}}\right).\end{aligned}}
+\end{CalculationListing}
 At $\SuccessProb{p}=\SuccessProb{\frac{1}{5}}$, the expectation is zero: break-even.
 \end{minipage}\par
 Positive expectation means expected net gain; negative means expected net loss. Equality concerns average money, not the probability of success or loss.
@@ -2586,45 +2509,40 @@ Thus $\TransformationFunction{f_3(}\Count{0}\TransformationFunction{)}=\Money{-1
 For this problem, define the general family
 \[\HLProbability{q_{k}(}\SuccessProb{p}\HLProbability{)}=\HLProbability{P_p(}\Count{X}=\Count{k}\HLProbability{)}=\binom{4}{k}\SuccessProb{p}^{k}\FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{4-k},\quad \Count{k}=0,\ldots,4.\]
 The subscript on $P_{\SuccessProb{p}}$ identifies the probability setting. A semicolon followed by $\SuccessProb{p_0}$ on a PMF or CDF marks its evaluation at the supplied initial probability. The initial setting is $\SuccessProb{p_0}=\SuccessProb{\frac{1}{2}}$; $\HLProbability{q_{k}(}\SuccessProb{p_0}\HLProbability{)}$ is its numerical evaluation. These masses are developed once and reused for every alternative.
-\Needspace{6\baselineskip}
-\[\begin{array}{@{}>{\displaystyle}l*{14}{@{\;}>{\displaystyle}c}@{}}
-\HLProbability{q_{0}(}\SuccessProb{p}\HLProbability{)} & = & \binom{4}{0} & \SuccessProb{p}^{0} & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{4-0} & = & 1 &  & \SuccessProb{p}^{0} &  & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{4} & = & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{4}, &  & \\
-\HLProbability{q_{0}(}\SuccessProb{p_0}\HLProbability{)} & = & 1 & \left(\SuccessProb{\frac{1}{2}}\right)^{0} & \left(\FailureProb{\frac{1}{2}}\right)^{4} & = & 1 & \cdot & \SuccessProb{1} & \cdot & \FailureProb{\frac{1}{16}} & = & \HLProbability{\frac{1}{16}} & \approx &  \HLProbability{0.0625}
-\end{array}\]
-\Needspace{6\baselineskip}
-\[\begin{array}{@{}>{\displaystyle}l*{14}{@{\;}>{\displaystyle}c}@{}}
-\HLProbability{q_{1}(}\SuccessProb{p}\HLProbability{)} & = & \binom{4}{1} & \SuccessProb{p}^{1} & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{4-1} & = & 4 &  & \SuccessProb{p}^{1} &  & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{3} & = & 4\SuccessProb{p}\FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{3}, &  & \\
-\HLProbability{q_{1}(}\SuccessProb{p_0}\HLProbability{)} & = & 4 & \left(\SuccessProb{\frac{1}{2}}\right)^{1} & \left(\FailureProb{\frac{1}{2}}\right)^{3} & = & 4 & \cdot & \SuccessProb{\frac{1}{2}} & \cdot & \FailureProb{\frac{1}{8}} & = & \HLProbability{\frac{1}{4}} & \approx &  \HLProbability{0.2500}
-\end{array}\]
-\Needspace{6\baselineskip}
-\[\begin{array}{@{}>{\displaystyle}l*{14}{@{\;}>{\displaystyle}c}@{}}
-\HLProbability{q_{2}(}\SuccessProb{p}\HLProbability{)} & = & \binom{4}{2} & \SuccessProb{p}^{2} & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{4-2} & = & 6 &  & \SuccessProb{p}^{2} &  & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{2} & = & 6\SuccessProb{p}^{2}\FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{2}, &  & \\
-\HLProbability{q_{2}(}\SuccessProb{p_0}\HLProbability{)} & = & 6 & \left(\SuccessProb{\frac{1}{2}}\right)^{2} & \left(\FailureProb{\frac{1}{2}}\right)^{2} & = & 6 & \cdot & \SuccessProb{\frac{1}{4}} & \cdot & \FailureProb{\frac{1}{4}} & = & \HLProbability{\frac{3}{8}} & \approx &  \HLProbability{0.3750}
-\end{array}\]
-\Needspace{6\baselineskip}
-\[\begin{array}{@{}>{\displaystyle}l*{14}{@{\;}>{\displaystyle}c}@{}}
-\HLProbability{q_{3}(}\SuccessProb{p}\HLProbability{)} & = & \binom{4}{3} & \SuccessProb{p}^{3} & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{4-3} & = & 4 &  & \SuccessProb{p}^{3} &  & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{1} & = & 4\SuccessProb{p}^{3}\FailureProb{(1}-\SuccessProb{p}\FailureProb{)}, &  & \\
-\HLProbability{q_{3}(}\SuccessProb{p_0}\HLProbability{)} & = & 4 & \left(\SuccessProb{\frac{1}{2}}\right)^{3} & \left(\FailureProb{\frac{1}{2}}\right)^{1} & = & 4 & \cdot & \SuccessProb{\frac{1}{8}} & \cdot & \FailureProb{\frac{1}{2}} & = & \HLProbability{\frac{1}{4}} & \approx &  \HLProbability{0.2500}
-\end{array}\]
-\Needspace{6\baselineskip}
-\[\begin{array}{@{}>{\displaystyle}l*{14}{@{\;}>{\displaystyle}c}@{}}
-\HLProbability{q_{4}(}\SuccessProb{p}\HLProbability{)} & = & \binom{4}{4} & \SuccessProb{p}^{4} & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{4-4} & = & 1 &  & \SuccessProb{p}^{4} &  & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{0} & = & \SuccessProb{p}^{4}, &  & \\
-\HLProbability{q_{4}(}\SuccessProb{p_0}\HLProbability{)} & = & 1 & \left(\SuccessProb{\frac{1}{2}}\right)^{4} & \left(\FailureProb{\frac{1}{2}}\right)^{0} & = & 1 & \cdot & \SuccessProb{\frac{1}{16}} & \cdot & \FailureProb{1} & = & \HLProbability{\frac{1}{16}} & \approx &  \HLProbability{0.0625}
-\end{array}\]
+\begin{CalculationListing}{\HLProbability{q_{4}(}\SuccessProb{p_0}\HLProbability{)}}
+\CalculationBlock[6]{\begin{array}{@{}>{\displaystyle}l*{14}{@{\;}>{\displaystyle}c}@{}}
+\CalculationLHS{\HLProbability{q_{0}(}\SuccessProb{p}\HLProbability{)}} & = & \binom{4}{0} & \SuccessProb{p}^{0} & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{4-0} & = & 1 &  & \SuccessProb{p}^{0} &  & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{4} & = & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{4}, &  & \\
+\CalculationLHS{\HLProbability{q_{0}(}\SuccessProb{p_0}\HLProbability{)}} & = & 1 & \left(\SuccessProb{\frac{1}{2}}\right)^{0} & \left(\FailureProb{\frac{1}{2}}\right)^{4} & = & 1 & \cdot & \SuccessProb{1} & \cdot & \FailureProb{\frac{1}{16}} & = & \HLProbability{\frac{1}{16}} & \approx &  \HLProbability{0.0625}
+\end{array}}
+\CalculationBlock[6]{\begin{array}{@{}>{\displaystyle}l*{14}{@{\;}>{\displaystyle}c}@{}}
+\CalculationLHS{\HLProbability{q_{1}(}\SuccessProb{p}\HLProbability{)}} & = & \binom{4}{1} & \SuccessProb{p}^{1} & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{4-1} & = & 4 &  & \SuccessProb{p}^{1} &  & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{3} & = & 4\SuccessProb{p}\FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{3}, &  & \\
+\CalculationLHS{\HLProbability{q_{1}(}\SuccessProb{p_0}\HLProbability{)}} & = & 4 & \left(\SuccessProb{\frac{1}{2}}\right)^{1} & \left(\FailureProb{\frac{1}{2}}\right)^{3} & = & 4 & \cdot & \SuccessProb{\frac{1}{2}} & \cdot & \FailureProb{\frac{1}{8}} & = & \HLProbability{\frac{1}{4}} & \approx &  \HLProbability{0.2500}
+\end{array}}
+\CalculationBlock[6]{\begin{array}{@{}>{\displaystyle}l*{14}{@{\;}>{\displaystyle}c}@{}}
+\CalculationLHS{\HLProbability{q_{2}(}\SuccessProb{p}\HLProbability{)}} & = & \binom{4}{2} & \SuccessProb{p}^{2} & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{4-2} & = & 6 &  & \SuccessProb{p}^{2} &  & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{2} & = & 6\SuccessProb{p}^{2}\FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{2}, &  & \\
+\CalculationLHS{\HLProbability{q_{2}(}\SuccessProb{p_0}\HLProbability{)}} & = & 6 & \left(\SuccessProb{\frac{1}{2}}\right)^{2} & \left(\FailureProb{\frac{1}{2}}\right)^{2} & = & 6 & \cdot & \SuccessProb{\frac{1}{4}} & \cdot & \FailureProb{\frac{1}{4}} & = & \HLProbability{\frac{3}{8}} & \approx &  \HLProbability{0.3750}
+\end{array}}
+\CalculationBlock[6]{\begin{array}{@{}>{\displaystyle}l*{14}{@{\;}>{\displaystyle}c}@{}}
+\CalculationLHS{\HLProbability{q_{3}(}\SuccessProb{p}\HLProbability{)}} & = & \binom{4}{3} & \SuccessProb{p}^{3} & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{4-3} & = & 4 &  & \SuccessProb{p}^{3} &  & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{1} & = & 4\SuccessProb{p}^{3}\FailureProb{(1}-\SuccessProb{p}\FailureProb{)}, &  & \\
+\CalculationLHS{\HLProbability{q_{3}(}\SuccessProb{p_0}\HLProbability{)}} & = & 4 & \left(\SuccessProb{\frac{1}{2}}\right)^{3} & \left(\FailureProb{\frac{1}{2}}\right)^{1} & = & 4 & \cdot & \SuccessProb{\frac{1}{8}} & \cdot & \FailureProb{\frac{1}{2}} & = & \HLProbability{\frac{1}{4}} & \approx &  \HLProbability{0.2500}
+\end{array}}
+\CalculationBlock[6]{\begin{array}{@{}>{\displaystyle}l*{14}{@{\;}>{\displaystyle}c}@{}}
+\CalculationLHS{\HLProbability{q_{4}(}\SuccessProb{p}\HLProbability{)}} & = & \binom{4}{4} & \SuccessProb{p}^{4} & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{4-4} & = & 1 &  & \SuccessProb{p}^{4} &  & \FailureProb{(1}-\SuccessProb{p}\FailureProb{)}^{0} & = & \SuccessProb{p}^{4}, &  & \\
+\CalculationLHS{\HLProbability{q_{4}(}\SuccessProb{p_0}\HLProbability{)}} & = & 1 & \left(\SuccessProb{\frac{1}{2}}\right)^{4} & \left(\FailureProb{\frac{1}{2}}\right)^{0} & = & 1 & \cdot & \SuccessProb{\frac{1}{16}} & \cdot & \FailureProb{1} & = & \HLProbability{\frac{1}{16}} & \approx &  \HLProbability{0.0625}
+\end{array}}
+\end{CalculationListing}
 \Needspace{5\baselineskip}
 \textbf{Exact normalization (before rounding).}
 \[\HLProbability{q_{0}(}\SuccessProb{p_0}\HLProbability{)}+\HLProbability{q_{1}(}\SuccessProb{p_0}\HLProbability{)}+\HLProbability{q_{2}(}\SuccessProb{p_0}\HLProbability{)}+\HLProbability{q_{3}(}\SuccessProb{p_0}\HLProbability{)}+\HLProbability{q_{4}(}\SuccessProb{p_0}\HLProbability{)}=1.\qquad \HLProbability{\frac{1}{16}}+\HLProbability{\frac{1}{4}}+\HLProbability{\frac{3}{8}}+\HLProbability{\frac{1}{4}}+\HLProbability{\frac{1}{16}}=\HLProbability{1}.\]
 \clearpage\textbf{General distributions for varying the trial probability.}
 In the following general formulas only, the shorthand $\HLProbability{q_k}$ means $\HLProbability{q_{k}(}\SuccessProb{p}\HLProbability{)}$. It does not mean a fixed initial numerical mass.
-\[
-\Count{S_X}=\{x\in\mathbb R:\HLProbability{P(}\Count{X}=x\HLProbability{)}>0\}=
-\begin{cases}\{0,\ldots,4\},&0<\SuccessProb{p}<\SuccessProb{1},\\\{0\},&\SuccessProb{p}=\SuccessProb{0},\\\{4\},&\SuccessProb{p}=\SuccessProb{1}.\end{cases}
-\]
-\[
-\HLProbability{m_X(}\Count{x}\HLProbability{)}=\begin{cases}\HLProbability{q_x},&x\in\{0,\ldots,4\},\\0,&\text{otherwise},\end{cases}
+\begin{CalculationListing}{\begin{array}{@{}>{\displaystyle}r@{}}\Count{S_X}\\\HLProbability{m_X(}\Count{x}\HLProbability{)}\end{array}}
+\CalculationBlock{\begin{aligned}\CalculationLHS{\Count{S_X}}&=\{x\in\mathbb R:\HLProbability{P(}\Count{X}=x\HLProbability{)}>0\}=
+\begin{cases}\{0,\ldots,4\},&0<\SuccessProb{p}<\SuccessProb{1},\\\{0\},&\SuccessProb{p}=\SuccessProb{0},\\\{4\},&\SuccessProb{p}=\SuccessProb{1}.\end{cases}\end{aligned}}
+\CalculationBlock{\begin{aligned}\CalculationLHS{\HLProbability{m_X(}\Count{x}\HLProbability{)}}&=\begin{cases}\HLProbability{q_x},&x\in\{0,\ldots,4\},\\0,&\text{otherwise},\end{cases}
 \qquad
-\HLCumulativeProbability{F_X(}\Count{t}\HLCumulativeProbability{)}=\begin{cases}0,&t<0,\\\displaystyle\sum_{j=0}^{\lfloor t\rfloor}\HLProbability{q_j},&0\leq t<4,\\1,&t\geq 4.\end{cases}
-\]
+\HLCumulativeProbability{F_X(}\Count{t}\HLCumulativeProbability{)}=\begin{cases}0,&t<0,\\\displaystyle\sum_{j=0}^{\lfloor t\rfloor}\HLProbability{q_j},&0\leq t<4,\\1,&t\geq 4.\end{cases}\end{aligned}}
+\end{CalculationListing}
 The PMF is zero at noninteger counts too. At $\SuccessProb{p}=\SuccessProb{0}$ use $\HLProbability{q_0}=1$, all others zero;
 at $\SuccessProb{p}=\SuccessProb{1}$ use $\HLProbability{q_{4}}=1$, all others zero (equivalently take endpoint limits).
 The sum $\sum_{k=0}^4\HLProbability{q_k}=(\SuccessProb{p}+\FailureProb{(1}-\SuccessProb{p}\FailureProb{)})^4=1$ checks normalization.
@@ -2633,41 +2551,47 @@ Each affine rule is one-to-one, so its mass at $\TransformationFunction{f_i(}\Co
 \Needspace{16\baselineskip}
 \textbf{$\Money{Y_1}$: walking group.}
 For $0<\SuccessProb{p}<\SuccessProb{1}$, the support in ascending USD order is
-\[\Money{S_{Y_1}}=\{-70,-30,10,50,90\}.\]
+\begin{CalculationListing}{\begin{array}{@{}>{\displaystyle}r@{}}\Money{S_{Y_1}}\\\HLProbability{m_{Y_1}(}\Money{y}\HLProbability{)}\\\HLCumulativeProbability{F_{Y_1}(}\Money{t}\HLCumulativeProbability{)}\end{array}}
+\CalculationBlock{\begin{aligned}\CalculationLHS{\Money{S_{Y_1}}}&=\{-70,-30,10,50,90\}.\end{aligned}}
+\CalculationText{
 This is $\{y:\HLProbability{P(}\Money{Y_1}=y\HLProbability{)}>0\}$. At $\SuccessProb{p}=\SuccessProb{0}$ only $-70$ remains; at $\SuccessProb{p}=\SuccessProb{1}$ only $90$ remains.
-\[
-\HLProbability{m_{Y_1}(}\Money{y}\HLProbability{)}=\begin{cases}\HLProbability{q_k},&y=-70+40k,\quad k=0,\ldots,4,\\0,&\text{otherwise}.\end{cases}
-\]
+}
+\CalculationBlock{\begin{aligned}\CalculationLHS{\HLProbability{m_{Y_1}(}\Money{y}\HLProbability{)}}&=\begin{cases}\HLProbability{q_k},&y=-70+40k,\quad k=0,\ldots,4,\\0,&\text{otherwise}.\end{cases}\end{aligned}}
+\CalculationText{
 Since $-70+40\Count{X}\leq t$ means $\Count{X}\leq \lfloor(t-(-70))/40\rfloor$,
-\[
-\HLCumulativeProbability{F_{Y_1}(}\Money{t}\HLCumulativeProbability{)}=\begin{cases}0,&t<-70,\\\displaystyle \sum_{j=0}^{\lfloor(t-(-70))/40\rfloor}\HLProbability{q_j},&-70\leq t<90,\\1,&t\geq 90.\end{cases}
-\]
+}
+\CalculationBlock{\begin{aligned}\CalculationLHS{\HLCumulativeProbability{F_{Y_1}(}\Money{t}\HLCumulativeProbability{)}}&=\begin{cases}0,&t<-70,\\\displaystyle \sum_{j=0}^{\lfloor(t-(-70))/40\rfloor}\HLProbability{q_j},&-70\leq t<90,\\1,&t\geq 90.\end{cases}\end{aligned}}
+\end{CalculationListing}
 For example, $\HLCumulativeProbability{F_{Y_1}(}\Money{-30}\HLCumulativeProbability{)}=\HLProbability{q_0}+\HLProbability{q_1}$; the jump includes its threshold.
 \Needspace{16\baselineskip}
 \textbf{$\Money{Y_2}$: dance sessions.}
 For $0<\SuccessProb{p}<\SuccessProb{1}$, the support in ascending USD order is
-\[\Money{S_{Y_2}}=\{-30,25,80,135,190\}.\]
+\begin{CalculationListing}{\begin{array}{@{}>{\displaystyle}r@{}}\Money{S_{Y_2}}\\\HLProbability{m_{Y_2}(}\Money{y}\HLProbability{)}\\\HLCumulativeProbability{F_{Y_2}(}\Money{t}\HLCumulativeProbability{)}\end{array}}
+\CalculationBlock{\begin{aligned}\CalculationLHS{\Money{S_{Y_2}}}&=\{-30,25,80,135,190\}.\end{aligned}}
+\CalculationText{
 This is $\{y:\HLProbability{P(}\Money{Y_2}=y\HLProbability{)}>0\}$. At $\SuccessProb{p}=\SuccessProb{0}$ only $-30$ remains; at $\SuccessProb{p}=\SuccessProb{1}$ only $190$ remains.
-\[
-\HLProbability{m_{Y_2}(}\Money{y}\HLProbability{)}=\begin{cases}\HLProbability{q_k},&y=-30+55k,\quad k=0,\ldots,4,\\0,&\text{otherwise}.\end{cases}
-\]
+}
+\CalculationBlock{\begin{aligned}\CalculationLHS{\HLProbability{m_{Y_2}(}\Money{y}\HLProbability{)}}&=\begin{cases}\HLProbability{q_k},&y=-30+55k,\quad k=0,\ldots,4,\\0,&\text{otherwise}.\end{cases}\end{aligned}}
+\CalculationText{
 Since $-30+55\Count{X}\leq t$ means $\Count{X}\leq \lfloor(t-(-30))/55\rfloor$,
-\[
-\HLCumulativeProbability{F_{Y_2}(}\Money{t}\HLCumulativeProbability{)}=\begin{cases}0,&t<-30,\\\displaystyle \sum_{j=0}^{\lfloor(t-(-30))/55\rfloor}\HLProbability{q_j},&-30\leq t<190,\\1,&t\geq 190.\end{cases}
-\]
+}
+\CalculationBlock{\begin{aligned}\CalculationLHS{\HLCumulativeProbability{F_{Y_2}(}\Money{t}\HLCumulativeProbability{)}}&=\begin{cases}0,&t<-30,\\\displaystyle \sum_{j=0}^{\lfloor(t-(-30))/55\rfloor}\HLProbability{q_j},&-30\leq t<190,\\1,&t\geq 190.\end{cases}\end{aligned}}
+\end{CalculationListing}
 For example, $\HLCumulativeProbability{F_{Y_2}(}\Money{25}\HLCumulativeProbability{)}=\HLProbability{q_0}+\HLProbability{q_1}$; the jump includes its threshold.
 \Needspace{16\baselineskip}
 \textbf{$\Money{Y_3}$: circuit sessions.}
 For $0<\SuccessProb{p}<\SuccessProb{1}$, the support in ascending USD order is
-\[\Money{S_{Y_3}}=\{-150,-75,0,75,150\}.\]
+\begin{CalculationListing}{\begin{array}{@{}>{\displaystyle}r@{}}\Money{S_{Y_3}}\\\HLProbability{m_{Y_3}(}\Money{y}\HLProbability{)}\\\HLCumulativeProbability{F_{Y_3}(}\Money{t}\HLCumulativeProbability{)}\end{array}}
+\CalculationBlock{\begin{aligned}\CalculationLHS{\Money{S_{Y_3}}}&=\{-150,-75,0,75,150\}.\end{aligned}}
+\CalculationText{
 This is $\{y:\HLProbability{P(}\Money{Y_3}=y\HLProbability{)}>0\}$. At $\SuccessProb{p}=\SuccessProb{0}$ only $-150$ remains; at $\SuccessProb{p}=\SuccessProb{1}$ only $150$ remains.
-\[
-\HLProbability{m_{Y_3}(}\Money{y}\HLProbability{)}=\begin{cases}\HLProbability{q_k},&y=-150+75k,\quad k=0,\ldots,4,\\0,&\text{otherwise}.\end{cases}
-\]
+}
+\CalculationBlock{\begin{aligned}\CalculationLHS{\HLProbability{m_{Y_3}(}\Money{y}\HLProbability{)}}&=\begin{cases}\HLProbability{q_k},&y=-150+75k,\quad k=0,\ldots,4,\\0,&\text{otherwise}.\end{cases}\end{aligned}}
+\CalculationText{
 Since $-150+75\Count{X}\leq t$ means $\Count{X}\leq \lfloor(t-(-150))/75\rfloor$,
-\[
-\HLCumulativeProbability{F_{Y_3}(}\Money{t}\HLCumulativeProbability{)}=\begin{cases}0,&t<-150,\\\displaystyle \sum_{j=0}^{\lfloor(t-(-150))/75\rfloor}\HLProbability{q_j},&-150\leq t<150,\\1,&t\geq 150.\end{cases}
-\]
+}
+\CalculationBlock{\begin{aligned}\CalculationLHS{\HLCumulativeProbability{F_{Y_3}(}\Money{t}\HLCumulativeProbability{)}}&=\begin{cases}0,&t<-150,\\\displaystyle \sum_{j=0}^{\lfloor(t-(-150))/75\rfloor}\HLProbability{q_j},&-150\leq t<150,\\1,&t\geq 150.\end{cases}\end{aligned}}
+\end{CalculationListing}
 For example, $\HLCumulativeProbability{F_{Y_3}(}\Money{-75}\HLCumulativeProbability{)}=\HLProbability{q_0}+\HLProbability{q_1}$; the jump includes its threshold.
 For the numerical constructions below, every mass is written explicitly as $\HLProbability{q_{k}(}\SuccessProb{p_0}\HLProbability{)}$. In later initial event, loss and expectation calculations, $\HLProbability{q_k}$ abbreviates $\HLProbability{q_{k}(}\SuccessProb{p_0}\HLProbability{)}$; when varying $\SuccessProb{p}$, it again means $\HLProbability{q_{k}(}\SuccessProb{p}\HLProbability{)}$.
 \Needspace{26\baselineskip}
@@ -2855,46 +2779,25 @@ Since $\sum \HLProbability{q_k}=1$ and $\sum \Count{k}\HLProbability{q_k}= \Tria
 \]
 \PracticeColumnPair{
 \textbf{$\Money{Y_1}$: walking group.}
-\[
-\begin{aligned}\ExpectedValue{\mathbb E[}\Money{Y_1}\ExpectedValue{]}&=\Money{-70}+(\Money{40})(\TrialCount{4})\SuccessProb{p}\\
-&=\Money{-70}+\Money{160}\SuccessProb{p}\quad\text{USD},\\
-\ExpectedValue{\mathbb E[}\Money{Y_1}\ExpectedValue{]}=0&\iff \Money{160}\SuccessProb{p}=\Money{70} \iff \SuccessProb{p_1^*}=\SuccessProb{\frac{7}{16}}.\end{aligned}
-\]
-\[
-\begin{aligned}\ExpectedValue{\mathbb E[}\Money{Y_1}\ExpectedValue{]}>0&\iff \Money{160}\SuccessProb{p}>\Money{70} \iff \SuccessProb{p}>\SuccessProb{\frac{7}{16}}\\
-&\iff \SuccessProb{p}\in \left(\SuccessProb{\frac{7}{16}},\SuccessProb{1}\right],\\
-\ExpectedValue{\mathbb E[}\Money{Y_1}\ExpectedValue{]}<0&\iff \Money{160}\SuccessProb{p}<\Money{70} \iff \SuccessProb{p}<\SuccessProb{\frac{7}{16}}\\
-&\iff \SuccessProb{p}\in \left[\SuccessProb{0},\SuccessProb{\frac{7}{16}}\right).\end{aligned}
-\]
+\begin{CalculationListing}{\ExpectedValue{\mathbb E[}\Money{Y_1}\ExpectedValue{]}>0}
+\CalculationBlock{\begin{aligned}\CalculationLHS{\ExpectedValue{\mathbb E[}\Money{Y_1}\ExpectedValue{]}}&=\Money{-70}+(\Money{40})(\TrialCount{4})\SuccessProb{p}\\\CalculationLHS{}&=\Money{-70}+\Money{160}\SuccessProb{p}\quad\text{USD},\\\CalculationLHS{\ExpectedValue{\mathbb E[}\Money{Y_1}\ExpectedValue{]}=0}&\iff \Money{160}\SuccessProb{p}=\Money{70} \iff \SuccessProb{p_1^*}=\SuccessProb{\frac{7}{16}}.\end{aligned}}
+\CalculationBlock{\begin{aligned}\CalculationLHS{\ExpectedValue{\mathbb E[}\Money{Y_1}\ExpectedValue{]}>0}&\iff \Money{160}\SuccessProb{p}>\Money{70} \iff \SuccessProb{p}>\SuccessProb{\frac{7}{16}}\\\CalculationLHS{}&\iff \SuccessProb{p}\in \left(\SuccessProb{\frac{7}{16}},\SuccessProb{1}\right],\\\CalculationLHS{\ExpectedValue{\mathbb E[}\Money{Y_1}\ExpectedValue{]}<0}&\iff \Money{160}\SuccessProb{p}<\Money{70} \iff \SuccessProb{p}<\SuccessProb{\frac{7}{16}}\\\CalculationLHS{}&\iff \SuccessProb{p}\in \left[\SuccessProb{0},\SuccessProb{\frac{7}{16}}\right).\end{aligned}}
+\end{CalculationListing}
 At $\SuccessProb{p}=\SuccessProb{\frac{7}{16}}$, the expectation is zero: break-even.
 }{
 \textbf{$\Money{Y_2}$: dance sessions.}
-\[
-\begin{aligned}\ExpectedValue{\mathbb E[}\Money{Y_2}\ExpectedValue{]}&=\Money{-30}+(\Money{55})(\TrialCount{4})\SuccessProb{p}\\
-&=\Money{-30}+\Money{220}\SuccessProb{p}\quad\text{USD},\\
-\ExpectedValue{\mathbb E[}\Money{Y_2}\ExpectedValue{]}=0&\iff \Money{220}\SuccessProb{p}=\Money{30} \iff \SuccessProb{p_2^*}=\SuccessProb{\frac{3}{22}}.\end{aligned}
-\]
-\[
-\begin{aligned}\ExpectedValue{\mathbb E[}\Money{Y_2}\ExpectedValue{]}>0&\iff \Money{220}\SuccessProb{p}>\Money{30} \iff \SuccessProb{p}>\SuccessProb{\frac{3}{22}}\\
-&\iff \SuccessProb{p}\in \left(\SuccessProb{\frac{3}{22}},\SuccessProb{1}\right],\\
-\ExpectedValue{\mathbb E[}\Money{Y_2}\ExpectedValue{]}<0&\iff \Money{220}\SuccessProb{p}<\Money{30} \iff \SuccessProb{p}<\SuccessProb{\frac{3}{22}}\\
-&\iff \SuccessProb{p}\in \left[\SuccessProb{0},\SuccessProb{\frac{3}{22}}\right).\end{aligned}
-\]
+\begin{CalculationListing}{\ExpectedValue{\mathbb E[}\Money{Y_2}\ExpectedValue{]}>0}
+\CalculationBlock{\begin{aligned}\CalculationLHS{\ExpectedValue{\mathbb E[}\Money{Y_2}\ExpectedValue{]}}&=\Money{-30}+(\Money{55})(\TrialCount{4})\SuccessProb{p}\\\CalculationLHS{}&=\Money{-30}+\Money{220}\SuccessProb{p}\quad\text{USD},\\\CalculationLHS{\ExpectedValue{\mathbb E[}\Money{Y_2}\ExpectedValue{]}=0}&\iff \Money{220}\SuccessProb{p}=\Money{30} \iff \SuccessProb{p_2^*}=\SuccessProb{\frac{3}{22}}.\end{aligned}}
+\CalculationBlock{\begin{aligned}\CalculationLHS{\ExpectedValue{\mathbb E[}\Money{Y_2}\ExpectedValue{]}>0}&\iff \Money{220}\SuccessProb{p}>\Money{30} \iff \SuccessProb{p}>\SuccessProb{\frac{3}{22}}\\\CalculationLHS{}&\iff \SuccessProb{p}\in \left(\SuccessProb{\frac{3}{22}},\SuccessProb{1}\right],\\\CalculationLHS{\ExpectedValue{\mathbb E[}\Money{Y_2}\ExpectedValue{]}<0}&\iff \Money{220}\SuccessProb{p}<\Money{30} \iff \SuccessProb{p}<\SuccessProb{\frac{3}{22}}\\\CalculationLHS{}&\iff \SuccessProb{p}\in \left[\SuccessProb{0},\SuccessProb{\frac{3}{22}}\right).\end{aligned}}
+\end{CalculationListing}
 At $\SuccessProb{p}=\SuccessProb{\frac{3}{22}}$, the expectation is zero: break-even.
 }
 \par\noindent\begin{minipage}[t]{.48\linewidth}\vspace{0pt}
 \textbf{$\Money{Y_3}$: circuit sessions.}
-\[
-\begin{aligned}\ExpectedValue{\mathbb E[}\Money{Y_3}\ExpectedValue{]}&=\Money{-150}+(\Money{75})(\TrialCount{4})\SuccessProb{p}\\
-&=\Money{-150}+\Money{300}\SuccessProb{p}\quad\text{USD},\\
-\ExpectedValue{\mathbb E[}\Money{Y_3}\ExpectedValue{]}=0&\iff \Money{300}\SuccessProb{p}=\Money{1}50 \iff \SuccessProb{p_3^*}=\SuccessProb{\frac{1}{2}}.\end{aligned}
-\]
-\[
-\begin{aligned}\ExpectedValue{\mathbb E[}\Money{Y_3}\ExpectedValue{]}>0&\iff \Money{300}\SuccessProb{p}>\Money{150} \iff \SuccessProb{p}>\SuccessProb{\frac{1}{2}}\\
-&\iff \SuccessProb{p}\in \left(\SuccessProb{\frac{1}{2}},\SuccessProb{1}\right],\\
-\ExpectedValue{\mathbb E[}\Money{Y_3}\ExpectedValue{]}<0&\iff \Money{300}\SuccessProb{p}<\Money{150} \iff \SuccessProb{p}<\SuccessProb{\frac{1}{2}}\\
-&\iff \SuccessProb{p}\in \left[\SuccessProb{0},\SuccessProb{\frac{1}{2}}\right).\end{aligned}
-\]
+\begin{CalculationListing}{\ExpectedValue{\mathbb E[}\Money{Y_3}\ExpectedValue{]}>0}
+\CalculationBlock{\begin{aligned}\CalculationLHS{\ExpectedValue{\mathbb E[}\Money{Y_3}\ExpectedValue{]}}&=\Money{-150}+(\Money{75})(\TrialCount{4})\SuccessProb{p}\\\CalculationLHS{}&=\Money{-150}+\Money{300}\SuccessProb{p}\quad\text{USD},\\\CalculationLHS{\ExpectedValue{\mathbb E[}\Money{Y_3}\ExpectedValue{]}=0}&\iff \Money{300}\SuccessProb{p}=\Money{1}50 \iff \SuccessProb{p_3^*}=\SuccessProb{\frac{1}{2}}.\end{aligned}}
+\CalculationBlock{\begin{aligned}\CalculationLHS{\ExpectedValue{\mathbb E[}\Money{Y_3}\ExpectedValue{]}>0}&\iff \Money{300}\SuccessProb{p}>\Money{150} \iff \SuccessProb{p}>\SuccessProb{\frac{1}{2}}\\\CalculationLHS{}&\iff \SuccessProb{p}\in \left(\SuccessProb{\frac{1}{2}},\SuccessProb{1}\right],\\\CalculationLHS{\ExpectedValue{\mathbb E[}\Money{Y_3}\ExpectedValue{]}<0}&\iff \Money{300}\SuccessProb{p}<\Money{150} \iff \SuccessProb{p}<\SuccessProb{\frac{1}{2}}\\\CalculationLHS{}&\iff \SuccessProb{p}\in \left[\SuccessProb{0},\SuccessProb{\frac{1}{2}}\right).\end{aligned}}
+\end{CalculationListing}
 At $\SuccessProb{p}=\SuccessProb{\frac{1}{2}}$, the expectation is zero: break-even.
 \end{minipage}\par
 Positive expectation means expected net gain; negative means expected net loss. Equality concerns average money, not the probability of success or loss.

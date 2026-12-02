@@ -21,6 +21,14 @@ def argument(s, start):
     return s[start+1:i-1], i
 
 restored = new[:new.index('% Coordinate only the displays')] + new[new.index('% Document-local extension:'):]
+# Undo only the placement change of this unchanged navigation command.
+restored=restored.replace(r'''\secInicio[prob:fees][sec:t2-c4-advanced]
+% BEGIN C4 DIAGRAM INSERTION
+\CFourRestaurantModel
+% END C4 DIAGRAM INSERTION''',r'''% BEGIN C4 DIAGRAM INSERTION
+\CFourRestaurantModel
+% END C4 DIAGRAM INSERTION
+\secInicio[prob:fees][sec:t2-c4-advanced]''')
 start = 0
 while True:
     start = restored.find(r'\begin{CalculationListing}', start)
