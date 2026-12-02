@@ -12,6 +12,30 @@ const executablePath=process.env.CHROME_PATH||'C:/Program Files/Google/Chrome/Ap
 const browser=await chromium.launch({headless:true,executablePath});
 const result={fecha:'2026-12-02',vistas:[],errores:[]};
 await fs.mkdir(out,{recursive:true});
+const capturePage=async(page,target)=>{
+ const {width,height}=page.viewportSize();
+ const total=await page.evaluate(()=>document.documentElement.scrollHeight);
+ if(total<16000){await page.screenshot({path:target,fullPage:true});return;}
+ // Evita el límite de textura de Chrome en páginas móviles de gran altura.
+ const tiles=[];
+ for(let y=0;y<total;y+=height){
+  await page.evaluate(top=>scrollTo({top,behavior:'instant'}),y);
+  tiles.push({y:await page.evaluate(()=>scrollY),data:(await page.screenshot()).toString('base64')});
+ }
+ await page.evaluate(()=>scrollTo({top:0,behavior:'instant'}));
+ const canvasPage=await browser.newPage();
+ try{
+  const data=await canvasPage.evaluate(async({width,total,tiles})=>{
+   const canvas=document.createElement('canvas');canvas.width=width;canvas.height=total;
+   const ctx=canvas.getContext('2d');
+   for(const tile of tiles){
+    const img=new Image();img.src='data:image/png;base64,'+tile.data;await img.decode();ctx.drawImage(img,0,tile.y);
+   }
+   return canvas.toDataURL('image/png').split(',')[1];
+  },{width,total,tiles});
+  await fs.writeFile(target,Buffer.from(data,'base64'));
+ }finally{await canvasPage.close();}
+};
 const checkLayout=async(page,name,state)=>{
  const issues=await page.evaluate(()=>{
   const problems=[];
@@ -70,7 +94,7 @@ try {
   if(Object.values(textIssues).some(a=>a.length))result.errores.push(`${name}: ${JSON.stringify(textIssues)}`);
   if(capture){
    await page.evaluate(()=>scrollTo(0,0));
-   await page.screenshot({path:path.join(out,`web-${name}.png`),fullPage:true});
+   await capturePage(page,path.join(out,`web-${name}.png`));
   }
   const hrefs=await page.locator('a[href]').evaluateAll(es=>es.map(e=>e.getAttribute('href')).filter(h=>h&&!h.startsWith('#')&&!/^https?:/.test(h)));
   for(const h of new Set(hrefs)){
