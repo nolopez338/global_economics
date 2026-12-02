@@ -1,0 +1,228 @@
+% Practice procedure diagrams, version 2.0 (canonical skill asset).
+% Portable single-file snapshot: copy beside source; input after preamble.
+% API/migration: references/procedure_diagrams.md. No highlight roles defined.
+\ifdefined\PPDiagramAssetLoaded\endinput\fi
+\let\PPDiagramAssetLoaded\relax
+\RequirePackage{tikz}
+\RequirePackage{xcolor}
+\RequirePackage{amsmath}
+\RequirePackage{xparse}
+\RequirePackage{varwidth}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\makeatletter
+\newcount\PP@serial
+\newcount\PP@count
+\newcount\PP@index
+\newtoks\PP@items
+\newtoks\PP@edges
+\newdimen\PP@width
+\newdimen\PP@rowwidth
+\newdimen\PP@slot
+\newdimen\PP@textwidth
+\newdimen\PP@x
+\newdimen\PP@y
+\newdimen\PP@bottom
+\newdimen\PP@cardbottom
+\newsavebox{\PP@box}
+\pgfkeys{/ppd/.is family,/ppd,
+  mode/.is choice,
+  mode/detailed/.style={row gap=7mm},
+  mode/symbolic/.style={row gap=6mm},
+  mode/compact/.style={row gap=5mm},
+  width/.store in=\PP@mapwidth,
+  column gap/.store in=\PP@gap,
+  row gap/.store in=\PP@rowgap,
+  corridor/.store in=\PP@corridor,
+  padding/.store in=\PP@padding,
+  % v1 keys remain accepted; fixed heights/header bands no longer govern.
+  stage width/.store in=\PP@oldwidth,
+  lane height/.code={\PackageWarning{practice-procedure}{lane height is obsolete; use row gap and wrapping}},
+  heading height/.code={\PackageWarning{practice-procedure}{heading height is obsolete; headings now live inside cards}},
+  annotation gap/.store in=\PP@notegap}
+\pgfkeys{/ppd/row/.is family,/ppd/row,
+  width/.store in=\PP@requestedrowwidth,
+  gap/.store in=\PP@thisrowgap,
+  column gap/.store in=\PP@thiscolgap}
+\pgfkeys{/ppd/card/.is family,/ppd/card,
+  width/.store in=\PP@cardwidth,
+  style/.store in=\PP@cardstyle}
+\NewDocumentCommand{\PPDeclareFamily}{m +m}{%
+  \expandafter\newcommand\csname PP@family@#1\endcsname{#2}}
+\NewDocumentCommand{\PPStage}{m +m}{%
+  \ifcsname PP@stage@#1\endcsname
+    \PackageError{practice-procedure}{Duplicate stage #1}{}\fi
+  \expandafter\def\csname PP@stage@#1\endcsname{#2}}
+\NewDocumentCommand{\PPExtension}{m m m}{\PPStage{#1}{#2\par\normalfont #3}}
+\newcommand{\PP@family}[1]{%
+  \ifcsname PP@family@#1\endcsname\csname PP@family@#1\endcsname
+  \else\PackageError{practice-procedure}{Unknown family #1}{Use PPDeclareFamily.}\fi}
+\newcommand{\PP@heading}[1]{%
+  \ifcsname PP@stage@#1\endcsname\csname PP@stage@#1\endcsname
+  \else\PackageError{practice-procedure}{Unknown stage #1}{}\fi}
+\newcommand{\PP@styles}{\tikzset{
+  ppd/card/.style={draw=gray!65,fill=white,line width=.35pt,
+    rounded corners=2pt,inner sep=\PP@padding,outer sep=.2pt},
+  ppd/plain/.style={draw=none,fill=none,inner sep=\PP@padding,outer sep=.2pt},
+  ppd/sequence/.style={draw=gray!75,line width=.35pt,
+    -{Stealth[length=4pt]},rounded corners=3pt,shorten <=1pt,shorten >=1pt},
+  % Optional distinctions: callers must explain any mathematical meaning.
+  ppd/mapping/.style={dashed},ppd/correspondence/.style={dotted,-},
+  ppd/from anchor/.store in=\PP@from,ppd/to anchor/.store in=\PP@to,
+  ppd/edge label/.style={font=\normalsize,fill=white,inner sep=1pt},
+  ppd/annotation/.style={align=center}}}
+\newcommand{\PP@begin}[2]{%
+  \par\begingroup
+  \pgfqkeys{/ppd}{mode=compact,width=\linewidth,column gap=5mm,
+    corridor=5mm,padding=4pt,stage width=auto,annotation gap=3mm,#1}%
+  \PP@width=\PP@mapwidth\relax
+  \global\advance\PP@serial by 1
+  \edef\PP@prefix{ppd\the\PP@serial-}%
+  \PP@edges={}\PP@y=0pt
+  \PP@family{#2}\PP@styles
+  \noindent\begin{tikzpicture}
+  % Reserve symmetric routing corridors; cards stay inside these bounds.
+  \path (0,0) (\PP@width,0);
+}
+\newcommand{\PP@end}{%
+  \the\PP@edges
+  \end{tikzpicture}\par\endgroup
+  % Positive clearance protects frames from upward-offset return navigation.
+  \addvspace{3mm}}
+\NewDocumentEnvironment{PracticeMap}{O{} m}{\PP@begin{#1}{#2}}{\PP@end}
+% Slots align case columns; individual cards may be narrower.
+% Heights follow content. Rows accept only PPCard/PPLabel/PPGraph entries.
+\NewDocumentCommand{\PPRow}{O{} +m}{%
+  \PP@items={}\PP@count=0
+  \pgfqkeys{/ppd/row}{width=\dimexpr\PP@width-\PP@corridor*2\relax,
+    gap=\PP@rowgap,column gap=\PP@gap,#1}%
+  #2%
+  \ifnum\PP@count<1
+    \PackageError{practice-procedure}{Empty PPRow}{Add cards, labels or graphs.}%
+    \PP@count=1\fi
+  \PP@rowwidth=\PP@requestedrowwidth\relax
+  \pgfmathsetlength{\PP@slot}{(\PP@rowwidth-(\the\PP@count-1)*\PP@thiscolgap)/\the\PP@count}%
+  \ifdim\PP@slot<1pt\PackageError{practice-procedure}{No room for row content}{}\fi
+  \PP@x=\dimexpr(\PP@width-\PP@rowwidth)/2+\PP@slot/2\relax
+  \PP@bottom=\PP@y
+  \the\PP@items
+  \PP@y=\dimexpr\PP@bottom-\PP@thisrowgap\relax
+}
+\long\def\PP@item#1#2#3#4{%
+  \advance\PP@count by 1
+  \PP@items\expandafter{\the\PP@items\PP@render{#1}{#2}{#3}{#4}}}
+\NewDocumentCommand{\PPCard}{O{} m +m}{\PP@item{ppd/card}{#1}{#2}{#3}}
+\NewDocumentCommand{\PPLabel}{O{} m +m}{\PP@item{ppd/plain}{#1}{#2}{#3}}
+\NewDocumentCommand{\PPGraph}{O{} m +m}{\PP@item{ppd/plain}{#1}{#2}{#3}}
+\NewDocumentCommand{\PPStageCard}{O{} m m +m}{%
+  \PPCard[#1]{#3}{{\bfseries\PP@heading{#2}}\par #4}}
+\NewDocumentCommand{\PPWide}{O{} m +m}{\PPRow[#1]{\PPCard{#2}{#3}}}
+\NewDocumentCommand{\PPNote}{m +m}{\PPRow{\PPLabel{#1}{#2}}}
+\long\def\PP@render#1#2#3#4{%
+  \ifcsname PP@node@#3\endcsname
+    \PackageError{practice-procedure}{Duplicate node #3}{Use unique IDs within a map.}\fi
+  \expandafter\def\csname PP@node@#3\endcsname{1}%
+  \pgfqkeys{/ppd/card}{width=\PP@slot,style={},#2}%
+  \def\PP@fit{fit}%
+  \ifx\PP@cardwidth\PP@fit
+    \PP@textwidth=\dimexpr\PP@slot-\PP@padding*2\relax
+  \else
+    \ifdim\PP@cardwidth>\PP@slot
+      \PackageWarning{practice-procedure}{Card #3 exceeds its slot; widen the row or wrap mathematics}\fi
+    \PP@textwidth=\dimexpr\PP@cardwidth-\PP@padding*2\relax
+  \fi
+  \ifdim\PP@textwidth<1pt\PackageError{practice-procedure}{Card #3 has no text width}{}\fi
+  \sbox{\PP@box}{\pgfinterruptpicture
+    \ifx\PP@cardwidth\PP@fit
+      \begin{varwidth}{\PP@textwidth}\normalfont\normalsize\centering
+        \setlength{\parskip}{2pt}#4\end{varwidth}%
+    \else
+      \parbox{\PP@textwidth}{\normalfont\normalsize\centering
+        \setlength{\parskip}{2pt}#4}%
+    \fi\endpgfinterruptpicture}%
+  \node[#1,\PP@cardstyle,anchor=north] (\PP@prefix#3)
+    at (\PP@x,\PP@y) {\usebox{\PP@box}};
+  \pgfextracty{\PP@cardbottom}{\pgfpointanchor{\PP@prefix#3}{south}}%
+  \ifdim\PP@cardbottom<\PP@bottom\PP@bottom=\PP@cardbottom\fi
+  \advance\PP@x by \dimexpr\PP@slot+\PP@thiscolgap\relax
+}
+% Expands in raw TikZ paths; every picture has its own automatic prefix.
+\NewExpandableDocumentCommand{\PPNode}{m}{\PP@prefix#1}
+\long\def\PP@edge#1#2#3#4#5{%
+  \begingroup
+  \def\PP@from{south}\def\PP@to{north}%
+  \ifcsname PP@node@#2\endcsname\else
+    \PackageError{practice-procedure}{Unknown edge source #2}{}\fi
+  \ifcsname PP@node@#3\endcsname\else
+    \PackageError{practice-procedure}{Unknown edge destination #3}{}\fi
+  \if\relax\detokenize{#5}\relax
+    \draw[ppd/sequence,#1] (\PP@prefix#2.\PP@from) #4 (\PP@prefix#3.\PP@to);
+  \else
+    \draw[ppd/sequence,#1] (\PP@prefix#2.\PP@from) #4
+      node[ppd/edge label,midway,right]{#5} (\PP@prefix#3.\PP@to);
+  \fi\endgroup}
+\NewDocumentCommand{\PPConnect}{O{} m m m}{%
+  \PP@edges\expandafter{\the\PP@edges\PP@edge{#1}{#2}{#3}{to}{#4}}}
+% #4 is a TikZ route ending in a path operator, e.g. -- ++(-3mm,0) |-
+% Use PPNode to reference other nodes in the route; no implicit junctions.
+\NewDocumentCommand{\PPRoute}{O{} m m m m}{%
+  \PP@edges\expandafter{\the\PP@edges\PP@edge{#1}{#2}{#3}{#4}{#5}}}
+% Compatibility adapter: stages become rows, numbered cases become columns,
+% shared inputs/joins become wide cards. No fixed heights/header bands.
+\NewDocumentEnvironment{PracticeProcedure}{O{} m m +b}{%
+  \PP@begin{#1}{#2}%
+  \ifnum#3<1\PackageError{practice-procedure}{Use at least one case}{}\fi
+  \def\PP@cases{#3}%
+  #4%
+  \let\PPStage\PP@autorow\let\PPExtension\PP@autoextension
+  \PP@family{#2}%
+  \PP@end
+}{}
+\NewDocumentCommand{\PPCell}{m m +m}{%
+  \ifcsname PP@stage@#1\endcsname\else
+    \PackageError{practice-procedure}{Unknown cell stage #1}{}\fi
+  \def\PP@caseid{#2}\def\PP@sharedid{shared}%
+  \ifx\PP@caseid\PP@sharedid
+    \PP@index=1
+    \loop\ifnum\PP@index<\numexpr\PP@cases+1\relax
+      \ifcsname PP@cell@#1-\the\PP@index\endcsname
+        \PackageError{practice-procedure}{Shared and case cells mixed in #1}{}\fi
+      \advance\PP@index by 1
+    \repeat
+  \else
+    \ifnum#2<1\PackageError{practice-procedure}{Case numbers start at 1}{}\fi
+    \ifnum#2>\PP@cases\PackageError{practice-procedure}{Case #2 exceeds case count}{}\fi
+    \ifcsname PP@cell@#1-shared\endcsname
+      \PackageError{practice-procedure}{Shared and case cells mixed in #1}{}\fi
+  \fi
+  \ifcsname PP@cell@#1-#2\endcsname
+    \PackageError{practice-procedure}{Duplicate cell #1-#2}{}\fi
+  \expandafter\def\csname PP@cell@#1-#2\endcsname{#3}}
+\NewDocumentCommand{\PPShared}{m +m}{\PPCell{#1}{shared}{#2}}
+\NewDocumentCommand{\PPPanel}{m m +m}{%
+  \PPCell{#1}{#2}{#3}\expandafter\def\csname PP@plain@#1-#2\endcsname{1}}
+\NewDocumentCommand{\PPAnnotation}{O{} m +m}{%
+  \expandafter\def\csname PP@annotation@#2\endcsname{\PPRow[gap=\PP@notegap]{%
+    \PPLabel[style={#1}]{#2-note}{#3}}}}
+\long\def\PP@autocell#1#2#3{%
+  \ifcsname PP@plain@#1-#2\endcsname
+    \PPLabel{#1-#2}{{\bfseries #3}\par\csname PP@cell@#1-#2\endcsname}%
+  \else
+    \PPCard{#1-#2}{{\bfseries #3}\par\csname PP@cell@#1-#2\endcsname}%
+  \fi}
+\long\def\PP@autorow#1#2{%
+  \ifcsname PP@cell@#1-shared\endcsname
+    \PPRow{\PP@autocell{#1}{shared}{#2}}%
+  \else
+    \PPRow{\PP@index=1
+      \loop\ifnum\PP@index<\numexpr\PP@cases+1\relax
+        \ifcsname PP@cell@#1-\the\PP@index\endcsname
+          \edef\PP@caseid{\the\PP@index}%
+          \edef\PP@next{\noexpand\PP@autocell{#1}{\PP@caseid}}%
+          \PP@next{#2}%
+        \else\PackageError{practice-procedure}{Missing cell #1-\the\PP@index}{Use PracticeMap for irregular branches.}\fi
+        \advance\PP@index by 1
+      \repeat}%
+  \fi
+  \ifcsname PP@annotation@#1\endcsname\csname PP@annotation@#1\endcsname\fi}
+\long\def\PP@autoextension#1#2#3{\PP@autorow{#1}{#2\par\normalfont #3}}
+\makeatother

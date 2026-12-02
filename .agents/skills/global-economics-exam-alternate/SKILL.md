@@ -19,7 +19,7 @@ Identify existing alternate pairs belonging to this source and inspect them read
 
 ## Allocate unused shared indices
 
-Create the requested number of exam–solution pairs, each with its own unused shared index. Save beside the originals as:
+Create the requested number of exam–solution pairs, each with its own unused shared index. Preserve established family filename conventions; otherwise save beside the originals as:
 
 - `<exam_stem>_<n>.tex`
 - `<exam_stem>_solution_<n>.tex`
@@ -27,6 +27,14 @@ Create the requested number of exam–solution pairs, each with its own unused s
 For each pair, choose the smallest positive integer `n` available for both basenames, excluding indices already allocated to this batch. Either existing member occupies the index, even without its partner. Matching PDFs and other existing build outputs also occupy it; check intended output locations as well as the source directory. For example, index 1 gives `G10_T2_L1_C1C2_exam_1.tex` and `G10_T2_L1_C1C2_exam_solution_1.tex`.
 
 Record the pre-existing source, dependency, alternate, and output artifacts that this work could affect, so unchanged contents can be verified afterward. Recheck availability immediately before writing; create new artifacts without overwriting existing ones. If a collision occurs, select the next available shared index. Use isolated build output directories to prevent auxiliary-file collisions. Leave the original pair, shared dependencies, and existing alternates unchanged; any changed figures or included content need new, unused paths.
+
+## Assign visible version IDs
+
+Before authoring, assign each new pair a distinct visible version ID using the [exam skill's version rules](../global-economics-exam/SKILL.md#version-metadata-and-header): one uppercase `V` and positive integer components separated by periods, such as `V1`, `V2`, or `V1.2`. Respect explicit user IDs; otherwise continue the established assessment family using its convention and the allocated exam filenames when unambiguous. For example, continuing `exam_1_1.tex` through `exam_1_4.tex` with `exam_1_5.tex` through `exam_1_7.tex` produces `V1.5`, `V1.6`, and `V1.7`. Treat IDs as identifiers: `V1.10` follows `V1.9`.
+
+An available filename index does not guarantee an unused visible ID. Check against the source, existing alternates, and this batch; avoid duplicate IDs within the same assessment family. Preserve filename allocation and collision checks, and do not rename existing files to enforce the display standard. Resolve a genuine numbering ambiguity with a focused question.
+
+Replace any inherited version label in each new exam rather than retaining or duplicating it. Use the ID as the third centered bold line in the right-hand institutional-header cell, immediately below term and school year, preserving widths, typography, and layout. For a shared macro without a version argument, follow the exam build guide's local-adaptation guidance. Give the new companion solution the same ID in its existing title/front matter; do not impose the student exam's header layout on the key. Updating these labels in new alternates is required metadata adaptation and is compatible with preserving institutional information. Leave source documents and existing alternates unchanged unless separately requested.
 
 ## Map replacement contexts before choosing data
 
@@ -53,7 +61,7 @@ Preserve:
 - Learning objectives, assessed criteria, question count, order, numbering, and subpart structure.
 - Task marks, question and criterion totals, overall marks, and grading policies.
 - Mathematical model and concepts, correspondence between contextual quantities and mathematical roles, required methods, the same procedure as defined below, and comparable difficulty.
-- Language, institutional information, and response instructions unless the user requests changes.
+- Language, institutional information, and response instructions unless the user requests changes; adapt the new pair's version labels as required above.
 
 Use the verified context mapping and change replaceable numerical problem data throughout the worked procedure. Both substantive narrative replacement for supplied contexts and numerical variation are required; neither substitutes for the other. Update titles, question statements, worked solutions, interpretations, answers, calculations, units, contextual labels, tables, graphs, and diagrams consistently, retaining the abstract and student-created-scenario formats identified above.
 
@@ -72,7 +80,7 @@ Recalculate all intermediate and final results from the new givens rather than a
 
 For each verified alternate solution, use the exam skill to create the student document from its question statements. Match wording, narrative details, scenario identifiers, data, units, contextual labels, figures, numbering, subparts, and marks exactly across each pair. Exclude worked answers and solution-only annotations from the student exam.
 
-Preserve the source exam's layout conventions, institutional header, instructions, scoring structure, and answer-space arrangement. Reconcile the score matrix with the final scored tasks and questions.
+Preserve the source exam's layout conventions, institutional header, instructions, scoring structure, and answer-space arrangement, adapting the version line as required above. Reconcile the score matrix with the final scored tasks and questions.
 
 ## Validate and deliver
 
@@ -82,7 +90,9 @@ Review titles, question statements, worked solutions, interpretations, units, ta
 
 For every pair, follow both referenced skills' build guides and visual-inspection requirements. Build and inspect the student exam PDF as required by the exam skill; compile and inspect the solution PDF when requested. Honor an explicit source-only request and disclose verification not performed. Preserve matching basenames when delivering PDFs and avoid overwriting pre-existing build outputs.
 
-Report links and shared indices for all generated pairs, plus any unresolved limitations. Include a compact context comparison by question and version showing the source and replacement settings, key quantity-to-role correspondences, and any abstract or student-created-scenario format exceptions. Identify existing alternates inspected read-only and any limits on version-to-version comparisons. Include a compact account of unavoidable numerical repetitions and their justifications, referring to the solution-step comparison where needed. When selection questions exist, include a compact table of the selected outcomes in the source and each requested alternate, identifying any feasibility or diversity limitations.
+Verify each allocated filename and visible ID, uniqueness across the assessment family, replacement of inherited labels, and exact exam–solution ID agreement. During final PDF inspection, check the exam ID's third-line placement and fit below term and school year in the right-hand cell, and the solution ID in its existing title/front matter when its PDF is built.
+
+Report links, shared indices, and visible version IDs for all generated pairs, plus any unresolved limitations. Include a compact context comparison by question and version showing the source and replacement settings, key quantity-to-role correspondences, and any abstract or student-created-scenario format exceptions. Identify existing alternates inspected read-only and any limits on version-to-version comparisons. Include a compact account of unavoidable numerical repetitions and their justifications, referring to the solution-step comparison where needed. When selection questions exist, include a compact table of the selected outcomes in the source and each requested alternate, identifying any feasibility or diversity limitations.
 
 ## Example invocation
 

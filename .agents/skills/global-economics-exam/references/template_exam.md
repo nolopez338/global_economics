@@ -14,9 +14,11 @@ The scaffold sets `\graphicspath` after the preamble to locate the [institutiona
 
 ## Full-width front matter
 
-Use `\ExamHeader{grade}{evidence number}{title}{term}` when the shared designation, teacher, and school year match the brief. The macro adds “Grade,” “Learning Evidence,” and “TERM” around its arguments.
+Establish the visible version ID before authoring using the [exam skill's assignment rules](../SKILL.md#version-metadata-and-header): respect explicit IDs, otherwise infer from the established family and filename when unambiguous, and default a new standalone exam without established numbering to `V1`. Use uppercase `V` and positive integer components separated by periods; preserve filename conventions and avoid duplicate family IDs. IDs are not decimals (`V1.10` follows `V1.9`).
 
-For a named assessment without an evidence number, or when the metadata differs, replace the header call with a local adaptation of the shared three-cell layout. This block uses the same widths and helpers. Omit inapplicable metadata lines.
+For both a new scaffold-based exam and an adapted existing exam, require the ID as the third centered bold line in the right-hand institutional-header cell, immediately below term and school year. For example: `\CellCenter{\textbf{TERM 2}\par\textbf{2026--2027}\par\textbf{V1.2}}`. Replace an inherited label rather than duplicating it; do not use `VERSION 1.2`, underscores, lowercase `v`, or duplicate prefixes.
+
+Inspect inherited header definitions before reuse. The current shared `\ExamHeader{grade}{evidence number}{title}{term}` has fixed teacher/year text and no version argument. Prefer a local adaptation of its three-cell layout, even when the other metadata matches; a bare call cannot meet the version requirement. Do not put the version into the term argument. Change a shared definition only when necessary and after checking its consumers. Preserve the existing exam's header widths, typography, and layout conventions. For a new exam, the following block uses the scaffold's widths and shared helpers. Omit inapplicable center-cell metadata lines, retaining the three required right-cell lines.
 
 ~~~latex
 \noindent
@@ -32,7 +34,7 @@ For a named assessment without an evidence number, or when the metadata differs,
     \textbf{[Teacher line]}%
   }
   &
-  \CellCenter{\textbf{[Term]}\par\textbf{[School year]}}
+  \CellCenter{\textbf{[Term]}\par\textbf{[School year]}\par\textbf{[Version ID]}}
   \\
   \hline
 \end{tabularx}\par
@@ -66,4 +68,4 @@ Run pdfLaTeX from the exam source directory. For a scaffold-only check, run it f
 pdflatex -interaction=nonstopmode -halt-on-error -file-line-error -output-directory="C:/path/to/build" exam.tex
 ~~~
 
-Build twice to resolve question references. Check the log for missing inputs and overfull boxes. Open the PDF or render its pages to verify the actual layout, heading hierarchy, neutral box appearance, and absence of semantic highlights. When response guides are included, also perform the coverage and layout checks in the response-guide reference.
+Build twice to resolve question references. Check the log for missing inputs and overfull boxes. Open the PDF or render its pages to verify the actual layout, heading hierarchy, neutral box appearance, and absence of semantic highlights. Check that the assigned version ID appears exactly once in the right-hand institutional-header cell as the third centered bold line below term and school year, with no clipping, overlap, or unintended wrapping. Remove all metadata placeholders from a finished exam. When response guides are included, also perform the coverage and layout checks in the response-guide reference.

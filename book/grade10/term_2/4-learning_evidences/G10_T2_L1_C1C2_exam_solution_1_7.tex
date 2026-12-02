@@ -1,0 +1,1173 @@
+% Version 1.7, derived directly from exam_1 and exam_solution_1.
+% Build from this directory; all dependencies remain in this academic-year tree.
+\makeatletter
+\def\input@path{{../../../preamble/}}
+\makeatother
+\input{preamble_exams.tex}
+\input{highlights/highlights.tex}
+% \GTenHighlightsfalse % Uncomment to disable instructional highlights.
+\input{highlights/specific_highlights.tex}
+\CoordinatedTermTwoPalette
+\tikzset{gten marker/.append style={inner xsep=.6mm,inner ysep=.3mm}}
+\usepackage{varwidth}
+\usepackage{needspace}
+% Natural cell widths, bounded locally so long descriptions can wrap.
+\newcommand{\CreditDescription}[1]{\begin{varwidth}[t]{.72\linewidth}\raggedright#1\end{varwidth}}
+% Match the reference practice graph treatments; the toggle also controls ink.
+\colorlet{keyMassColor}{blue!75!black}
+\colorlet{keyCDFColor}{cyan!65!blue!80!black}
+\colorlet{keyMassFill}{GTenHLProbability!32!white}
+\colorlet{keyGuideColor}{keyMassColor!35}
+\ifGTenHighlights\else
+  \colorlet{keyMassColor}{black}
+  \colorlet{keyCDFColor}{black}
+  \colorlet{keyMassFill}{black!15}
+  \colorlet{keyGuideColor}{gray}
+\fi
+\linespread{0.98}
+\setlength{\parskip}{2pt}
+\renewcommand{\arraystretch}{1.0}
+\setlength{\emergencystretch}{2em}
+\pgfplotsset{keyaxis/.style={axis lines=left,scaled ticks=false,
+ xlabel={$\GTenHLValue{x}$ (\GTenHLValue{USD})},
+ xticklabel={ $\GTenHLValue{\pgfmathprintnumber{\tick}}$},grid=major,grid style={gray!15},
+ tick label style={font=\small},label style={font=\small},clip=false}}
+\pgfplotsset{keyCombined/.style={width=.84\linewidth,height=4cm,scale only axis,
+every axis plot/.append style={forget plot},axis lines=left,x axis line style={->},ymin=-.035,ymax=1.13,
+ytick={0,.25,.5,.75,1},grid=major,
+grid style={gray!15},tick label style={font=\small},
+label style={font=\small},clip=false,
+legend style={at={(.5,-.34)},anchor=north,legend columns=2,
+font=\footnotesize,draw=none,cells={anchor=west}},
+},keyMass/.style={keyMassColor,thick},
+keyPhantom/.style={keyGuideColor,densely dashed,line width=.9pt},
+keyStep/.style={keyCDFColor,thick},
+keyIncluded/.style={only marks,mark=*,keyCDFColor,mark size=1.1pt},
+keyExcluded/.style={only marks,mark=*,keyCDFColor,
+mark options={fill=white},mark size=1.1pt}}
+% Arguments: supported value, exact mass, cumulative height immediately before it.
+% Only a vertical translation is applied: upper height = lower height + mass.
+% Coordinates are saved inside their own axes, then joined after both axes end.
+\usetikzlibrary{backgrounds,calc}
+\tikzset{keyCorrespondence/.style={gray!70,line width=.25pt,-{Stealth[length=3.5pt,width=3pt]}}}
+\newcommand{\keyCorrespondence}[1]{%
+\begingroup
+% Maximum sideways bow in physical units, independent of the axis scales.
+\def\keyCorrespondenceBow{3mm}%
+% Quadratic Bezier with midpoint control shifted by twice the bow;
+% its equivalent cubic controls lie at 1/3 and 2/3, shifted by 4/3 of it.
+\pgfmathsetlengthmacro{\keyControlOffset}{4/3*\keyCorrespondenceBow}%
+% Paint behind the stems and markers, even though both axes are already defined.
+\begin{pgfonlayer}{background}
+\draw[keyCorrespondence] (keyMassMid-#1)
+  .. controls ([xshift=\keyControlOffset]$(keyMassMid-#1)!1/3!(keyShadowMid-#1)$)
+          and ([xshift=\keyControlOffset]$(keyMassMid-#1)!2/3!(keyShadowMid-#1)$)
+  .. (keyShadowMid-#1);
+\end{pgfonlayer}%
+\endgroup}
+\newcommand{\keyPhantom}[3]{%
+\coordinate (keyShadowMid-#1) at (axis cs:#1,{#3+(#2)/2});
+\addplot[keyPhantom] coordinates {(#1,#3)(#1,{#3+#2})};
+\addplot[only marks,mark=*,keyGuideColor,mark size=1.8pt]
+coordinates {(#1,{#3+#2})};}
+\newcommand{\keyMass}[2]{%
+\coordinate (keyMassMid-#1) at (axis cs:#1,{(#2)/2});
+\addplot[keyMass] coordinates {(#1,0)(#1,#2)};
+\addplot[only marks,mark=*,keyMassColor,mark size=1.5pt]
+coordinates {(#1,#2)};}
+
+\newcommand{\keyConnectionReading}{%
+\textbf{Reading the comparison.} Both plotting areas use identical horizontal
+limits, support ticks, numerical spacing, widths and vertical scales.
+Each pale dashed shadow translates its lower \GTenHLProbability{PMF} stem upward
+by $\HLCumulativeProbability{F_X(}\GTenHLValue{a^-}\HLCumulativeProbability{)}$ without changing its length:
+$\HLCumulativeProbability{F_X(}\GTenHLValue{a}\HLCumulativeProbability{)}-\HLCumulativeProbability{F_X(}\GTenHLValue{a^-}\HLCumulativeProbability{)}=\GTenHLProbability{p_X(}\GTenHLValue{a}\GTenHLProbability{)}$.
+Thin curved arrows join the stem and shadow midpoints, including the first
+support value. They indicate correspondence. Stems and shadows show isolated
+masses; the filled \HLCumulativeProbability{CDF} endpoint gives its value and
+the open endpoint excludes the lower height.}
+
+\title{Global Economics Exam Solutions\\Grade 10 --- Term 2 --- C1 and C2\\VERSION 1.7}
+\author{}
+\date{}
+\makeatletter
+\renewcommand{\@maketitle}{\begin{center}{\Large\bfseries\@title\par}\end{center}}
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}{-1.4ex plus -.3ex}{.7ex}{\normalfont\large\bfseries}}
+\makeatother
+\hypersetup{pdftitle={Grade 10 Term 2 C1 and C2 Exam Solutions - V1.7},pdfauthor={Global Economics}}
+\begin{document}
+\maketitle
+\small
+\setlength{\topsep}{3pt}
+\setcounter{tocdepth}{1}
+\phantomsection
+\label{toc}
+\tableofcontents
+\section*{Learning objective}
+Model discrete monetary outcomes in economic and financial contexts; derive and verify probability mass functions (PMFs), and construct and interpret cumulative distribution functions (CDFs) with tables and graphs.
+\section*{Criteria assessment}
+This key reproduces each alternate question before its worked solution. Questions 1--2 assess C1; Questions 3--6 assess C2. Show reasoning and exact probabilities. All contextual rules are stated in ordinary language.
+
+This exam assesses C1 and C2. A \textbf{minimum of 4 points for C1 and 4 points for C2} is required to pass. Show all relevant calculations and justify your answers. Partial credit may be awarded for correct procedures despite arithmetic errors; answers without demonstrated procedures receive no credit. A 1-point penalty per criterion applies if the student's name is missing or the assessment is submitted late.
+
+\textbf{Independent passing thresholds: C1 requires at least 4 out of 8 points; C2 requires at least 4 out of 18 points. Points cannot transfer between criteria.} The overall available total is 26 points. An overall total alone does not establish a pass in both criteria. These are the passing thresholds for this assessment; no cumulative policy is specified.
+\section*{Evaluated criteria}
+\begin{description}
+\item[C1] Characterises discrete random variables in economic and financial contexts by identifying their support, probability mass function and possible outcomes.
+\item[C2] Interprets PMFs and CDFs by verifying their defining properties and using them to calculate point, interval, cumulative, and complementary probabilities in financial contexts.
+\end{description}
+
+\begin{center}
+\begin{tabular}{|c|c|c|}
+	\hline\textbf{\textnumero} & \textbf{C1} & \textbf{C2} \\ \hline
+	\ref*{sec:q1} & 4 & --- \\\hline
+	\ref*{sec:q2} & 4 & --- \\\hline
+	\ref*{sec:q3} & --- & 3 \\\hline
+	\ref*{sec:q4} & --- & 3 \\\hline
+	\ref*{sec:q5} & --- & 5 \\\hline
+	\ref*{sec:q6} & --- & 7 \\\hline
+	\textbf{Total} & \textbf{8} & \textbf{18} \\\hline
+\end{tabular}
+\end{center}
+
+\textbf{Marking policy.} Question and criterion totals are fixed by the brief. Task totals match the student exam; detailed partial-credit breakdowns below are proposed. Award stated fractions for demonstrated components, including valid alternative methods. Allow consistent follow-through after one arithmetic error when subsequent reasoning is correct. In C1 Task 2 (Questions 1--2) and C2 Task 1 (Questions 3--6), positivity (nonnegativity) and normalization checks carry no separate points; omitting these checks does not reduce the task score. Solving the normalization equation to derive probabilities in Question 5 remains assessed, as do its relationship checks. CDF verification retains its stated credit and must be demonstrated. Cap each task, question and criterion at its allocation.
+
+
+\clearpage
+\section*{Highlight legend}
+\phantomsection\label{tab:highlight-legend}
+\begin{center}
+\begin{tabular}{@{}lll@{}}\toprule
+\textbf{Symbol or notation} & \textbf{Concept} & \textbf{Brief meaning}\\\midrule
+$\GTenHLOutcome{\omega}$ & \GTenHLOutcome{Outcome} & One complete result or category.\\
+$\GTenHLValue{X},\GTenHLValue{x},\GTenHLValue{S_X}$ & \GTenHLValue{Variable and support} & Values and cutoffs in \GTenHLValue{USD}.\\
+$\GTenHLSecond{N},\GTenHLSecond{Y}$ & \GTenHLSecond{Other quantities} & Counts; adjusted payout in USD.\\
+$\GTenHLProbability{P},\GTenHLProbability{p_X(}\GTenHLValue{x}\GTenHLProbability{)}$ & \GTenHLProbability{Probability / PMF} & Unitless likelihood or point mass.\\
+$\HLCumulativeProbability{F_X(}\GTenHLValue{x}\HLCumulativeProbability{)}$ & \HLCumulativeProbability{Cumulative probability / CDF} & Mass at or below a cutoff.\\
+$\GTenHLParameter{a}$ & \GTenHLParameter{Unknown parameter} & Baseline mass to determine in Question 5.\\
+\bottomrule\end{tabular}
+\end{center}
+
+\sectionScored{Exploration sample proceeds}{C1-\sml{4}}{sec:q1}
+
+A mineral explorer assays three rock samples. Their gem discoveries are independent. Each sample either yields one saleable gem or yields none, two mutually exclusive and exhaustive outcomes. The discovery probabilities for samples 1, 2 and 3 are 0.55, 0.42, 0.46, respectively. Each gem earns 20 USD and each unsuccessful outcome earns no money. A fixed assay cost of 13 USD is then deducted once from the combined earnings. There are no other receipts or costs. Record the net contribution for the three samples.
+
+\Needspace{8\baselineskip}
+\subsection*{Task 1 (a) --- question and worked solution (proposed allocation) \score{1}}
+\label{sol:q1t1}
+
+\noindent\textbf{\boldmath Define the random variable and its units, and identify its support.}\par\nopagebreak
+
+Let $\GTenHLValue{X}$ be the net contribution from the three samples, in \GTenHLValue{USD}. If $\GTenHLSecond{N}$ is the number of successes,
+\[\GTenHLValue{X}=\GTenHLValue{20}\GTenHLSecond{N}-\GTenHLValue{13}.\]
+Since $N\in\{0,1,2,3\}$, the monetary values are $20(0)-13=-13,\quad 20(1)-13=7,\quad 20(2)-13=27,\quad 20(3)-13=47$ USD.
+
+$\GTenHLValue{S_X}=\{\GTenHLValue{-13},\GTenHLValue{7},\GTenHLValue{27},\GTenHLValue{47}\}$ USD.
+A negative contribution means the fixed cost exceeds receipts.
+
+
+\par\smallskip
+\noindent\begin{minipage}{\linewidth}\centering
+\textbf{Proposed partial credit.}\par\smallskip
+\begin{tabular}{@{}l r@{}}\toprule
+\CreditDescription{\textbf{Assessed step or criterion}} & \textbf{Points}\\\midrule
+\CreditDescription{Contextual definition of $X$, monetary rule and units} & 0.5\\
+\CreditDescription{Correct, complete support} & 0.5\\
+\midrule
+\CreditDescription{\textbf{Total}} & \textbf{1}\\
+\bottomrule\end{tabular}
+\end{minipage}\par\smallskip
+
+\par\vspace{3mm}\secInicio[][sec:q1]
+
+\clearpage
+\subsection*{Task 2 (b) --- question and worked solution (proposed allocation) \score{1.5}}
+\label{sol:q1t2}
+
+\noindent\textbf{\boldmath List every complete outcome, preserving order where relevant; map each outcome to its probability and monetary value; and construct the grouped PMF.}\par\nopagebreak
+
+Write $\GTenHLOutcome{S}$ for success and $\GTenHLOutcome{F}$ for failure. Each triple follows the stated order. Before multiplying, find each complementary probability:
+\[\begin{aligned}P(F_1)&=1-P(S_1)=1-0.55=\GTenHLProbability{0.45}\\
+P(F_2)&=1-P(S_2)=1-0.42=\GTenHLProbability{0.58}\\
+P(F_3)&=1-P(S_3)=1-0.46=\GTenHLProbability{0.54}.\end{aligned}\]
+There are $2^3=8$ ordered complete outcomes. Independence permits products of three probabilities, each using its own trial probability.
+
+\begin{center}\begin{tabular}{cccc}\toprule
+Ordered outcome & Probability calculation & Exact probability & $\GTenHLValue{X}$ (USD)\\\midrule
+$\GTenHLOutcome{SSS}$ & $\GTenHLProbability{0.55}\cdot\GTenHLProbability{0.42}\cdot\GTenHLProbability{0.46}$ & $\GTenHLProbability{5313/50000}=\GTenHLProbability{0.10626}=\GTenHLProbability{10.626\%}$ & $\GTenHLValue{47}$\\[4pt]
+$\GTenHLOutcome{SSF}$ & $\GTenHLProbability{0.55}\cdot\GTenHLProbability{0.42}\cdot\GTenHLProbability{0.54}$ & $\GTenHLProbability{6237/50000}=\GTenHLProbability{0.12474}=\GTenHLProbability{12.474\%}$ & $\GTenHLValue{27}$\\[4pt]
+$\GTenHLOutcome{SFS}$ & $\GTenHLProbability{0.55}\cdot\GTenHLProbability{0.58}\cdot\GTenHLProbability{0.46}$ & $\GTenHLProbability{7337/50000}=\GTenHLProbability{0.14674}=\GTenHLProbability{14.674\%}$ & $\GTenHLValue{27}$\\[4pt]
+$\GTenHLOutcome{SFF}$ & $\GTenHLProbability{0.55}\cdot\GTenHLProbability{0.58}\cdot\GTenHLProbability{0.54}$ & $\GTenHLProbability{8613/50000}=\GTenHLProbability{0.17226}=\GTenHLProbability{17.226\%}$ & $\GTenHLValue{7}$\\[4pt]
+$\GTenHLOutcome{FSS}$ & $\GTenHLProbability{0.45}\cdot\GTenHLProbability{0.42}\cdot\GTenHLProbability{0.46}$ & $\GTenHLProbability{4347/50000}=\GTenHLProbability{0.08694}=\GTenHLProbability{8.694\%}$ & $\GTenHLValue{27}$\\[4pt]
+$\GTenHLOutcome{FSF}$ & $\GTenHLProbability{0.45}\cdot\GTenHLProbability{0.42}\cdot\GTenHLProbability{0.54}$ & $\GTenHLProbability{5103/50000}=\GTenHLProbability{0.10206}=\GTenHLProbability{10.206\%}$ & $\GTenHLValue{7}$\\[4pt]
+$\GTenHLOutcome{FFS}$ & $\GTenHLProbability{0.45}\cdot\GTenHLProbability{0.58}\cdot\GTenHLProbability{0.46}$ & $\GTenHLProbability{6003/50000}=\GTenHLProbability{0.12006}=\GTenHLProbability{12.006\%}$ & $\GTenHLValue{7}$\\[4pt]
+$\GTenHLOutcome{FFF}$ & $\GTenHLProbability{0.45}\cdot\GTenHLProbability{0.58}\cdot\GTenHLProbability{0.54}$ & $\GTenHLProbability{7047/50000}=\GTenHLProbability{0.14094}=\GTenHLProbability{14.094\%}$ & $\GTenHLValue{-13}$\\[4pt]
+\bottomrule\end{tabular}\end{center}
+Exhaustiveness check: $(0.55+0.45)(0.42+0.58)(0.46+0.54)=1$; the complete outcome probabilities sum to 1. Outcomes are not equally likely.
+
+\par\vspace{3mm}\secInicio[][sec:q1]
+\clearpage\textbf{Question 1 --- Task 2 (b) continued: grouped \GTenHLProbability{PMF}}
+
+For one complete outcome $\omega$, $P(\{\omega\})$ is its probability. Add the probabilities of all outcomes mapping to the same monetary value: $p_X(x)=\sum_{\omega:X(\omega)=x}P(\{\omega\})$.
+
+\begin{center}\begin{tabular}{@{}p{.30\linewidth}c p{.54\linewidth}@{}}\toprule
+Complete outcomes & $\GTenHLValue{x}$ (USD) & Grouped \GTenHLProbability{PMF}\\\midrule
+$\GTenHLOutcome{FFF}$ & $\GTenHLValue{-13}$ & $\begin{aligned}[t]p_X(\GTenHLValue{-13})&=\GTenHLProbability{7047/50000}\\&=\GTenHLProbability{7047/50000}=\GTenHLProbability{0.14094}=\GTenHLProbability{14.094\%}\end{aligned}$\\[4pt]
+$\GTenHLOutcome{SFF}$, $\GTenHLOutcome{FSF}$, $\GTenHLOutcome{FFS}$ & $\GTenHLValue{7}$ & $\begin{aligned}[t]p_X(\GTenHLValue{7})&=\GTenHLProbability{8613/50000}+\GTenHLProbability{5103/50000}+\GTenHLProbability{6003/50000}\\&=\GTenHLProbability{19719/50000}=\GTenHLProbability{0.39438}=\GTenHLProbability{39.438\%}\end{aligned}$\\[4pt]
+$\GTenHLOutcome{SSF}$, $\GTenHLOutcome{SFS}$, $\GTenHLOutcome{FSS}$ & $\GTenHLValue{27}$ & $\begin{aligned}[t]p_X(\GTenHLValue{27})&=\GTenHLProbability{6237/50000}+\GTenHLProbability{7337/50000}+\GTenHLProbability{4347/50000}\\&=\GTenHLProbability{17921/50000}=\GTenHLProbability{0.35842}=\GTenHLProbability{35.842\%}\end{aligned}$\\[4pt]
+$\GTenHLOutcome{SSS}$ & $\GTenHLValue{47}$ & $\begin{aligned}[t]p_X(\GTenHLValue{47})&=\GTenHLProbability{5313/50000}\\&=\GTenHLProbability{5313/50000}=\GTenHLProbability{0.10626}=\GTenHLProbability{10.626\%}\end{aligned}$\\[4pt]
+\bottomrule\end{tabular}\end{center}
+\Needspace{5\baselineskip}\textbf{PMF checks.} All masses are positive. Normalization: $(7047/50000+19719/50000+17921/50000+5313/50000)=1$. Set $p_X(x)=0$ outside the support; gaps carry no mass.
+
+\textbf{Scoring note.} These explanatory positivity and normalization checks carry no separate points; omitting them does not reduce the task score.
+
+
+\par\smallskip
+\noindent\begin{minipage}{\linewidth}\centering
+\textbf{Proposed partial credit.}\par\smallskip
+\begin{tabular}{@{}l r@{}}\toprule
+\CreditDescription{\textbf{Assessed step or criterion}} & \textbf{Points}\\\midrule
+\CreditDescription{Complete ordered outcomes} & 0.25\\
+\CreditDescription{Correct outcome probability calculations} & 0.5\\
+\CreditDescription{Correct monetary mapping for every outcome} & 0.25\\
+\CreditDescription{Correct grouping and grouped PMF masses} & 0.5\\
+\midrule
+\CreditDescription{\textbf{Total}} & \textbf{1.5}\\
+\bottomrule\end{tabular}
+\end{minipage}\par\smallskip
+
+\par\vspace{3mm}\secInicio[][sec:q1]
+
+\Needspace{8\baselineskip}
+\subsection*{Task 3 (c) --- question and worked solution (proposed allocation) \score{1.5}}
+\label{sol:q1t3}
+
+\noindent\textbf{\boldmath Calculate and interpret the probability that the net contribution is exactly 27 USD.}\par\nopagebreak
+
+$P(\GTenHLValue{X}=\GTenHLValue{27})=p_X(\GTenHLValue{27})=\GTenHLProbability{17921/50000}=\GTenHLProbability{17921/50000}=\GTenHLProbability{0.35842}=\GTenHLProbability{35.842\%}$.
+
+The net contribution is exactly 27 USD with probability $\GTenHLProbability{17921/50000}$. This occurs exactly for $\GTenHLOutcome{SSF}$, $\GTenHLOutcome{SFS}$, $\GTenHLOutcome{FSS}$.
+
+
+\par\smallskip
+\noindent\begin{minipage}{\linewidth}\centering
+\textbf{Proposed partial credit.}\par\smallskip
+\begin{tabular}{@{}l r@{}}\toprule
+\CreditDescription{\textbf{Assessed step or criterion}} & \textbf{Points}\\\midrule
+\CreditDescription{Selecting the correct mass at $X=27$} & 1\\
+\CreditDescription{The contextual interpretation} & 0.5\\
+\midrule
+\CreditDescription{\textbf{Total}} & \textbf{1.5}\\
+\bottomrule\end{tabular}
+\end{minipage}\par\smallskip
+
+Question total: 4 points for C1.
+
+\par\vspace{3mm}\secInicio[][sec:q1]
+
+\clearpage
+\sectionScored{Two fishing-trap proceeds}{C1-\sml{4}}{sec:q2}
+
+A fisher empties two fishing traps in separate waters. The sale proceeds from the two traps are independent. Each trap has exactly three mutually exclusive possible outcomes: no payment, a 10 USD payment, or a 23 USD payment. For trap 1 these probabilities are 0.12, 0.37, 0.51, respectively. For trap 2 they are 0.14, 0.48, 0.38, respectively. Add both payments; there are no other adjustments. Record the total payment, keeping trap 1 then trap 2 order.
+
+\Needspace{8\baselineskip}
+\subsection*{Task 1 (a) --- question and worked solution (proposed allocation) \score{1}}
+\label{sol:q2t1}
+
+\noindent\textbf{\boldmath Define the random variable and its units, and identify its support.}\par\nopagebreak
+
+Let $\GTenHLValue{X}$ be the sum of the two independent payments, in \GTenHLValue{USD}. Each payment belongs to $\{0,10,23\}$ USD. Add the two payments for each ordered outcome:
+\[\begin{array}{lll}0+0=0&0+10=10&0+23=23\\
+10+0=10&10+10=20&10+23=33\\
+23+0=23&23+10=33&23+23=46.\end{array}\]
+Repeated sums appear only once in the support. $\GTenHLValue{S_X}=\{\GTenHLValue{0},\GTenHLValue{10},\GTenHLValue{20},\GTenHLValue{23},\GTenHLValue{33},\GTenHLValue{46}\}$ USD.
+
+
+\par\smallskip
+\noindent\begin{minipage}{\linewidth}\centering
+\textbf{Proposed partial credit.}\par\smallskip
+\begin{tabular}{@{}l r@{}}\toprule
+\CreditDescription{\textbf{Assessed step or criterion}} & \textbf{Points}\\\midrule
+\CreditDescription{Contextual definition of $X$, monetary rule and units} & 0.5\\
+\CreditDescription{Correct, complete support} & 0.5\\
+\midrule
+\CreditDescription{\textbf{Total}} & \textbf{1}\\
+\bottomrule\end{tabular}
+\end{minipage}\par\smallskip
+
+\par\vspace{3mm}\secInicio[][sec:q2]
+
+\clearpage
+\subsection*{Task 2 (b) --- question and worked solution (proposed allocation) \score{1.5}}
+\label{sol:q2t2}
+
+\noindent\textbf{\boldmath List every complete outcome, preserving order where relevant; map each outcome to its probability and monetary value; and construct the grouped PMF.}\par\nopagebreak
+
+Each source has three possible outcomes, giving $3^2=9$ ordered pairs. Preserve source 1 then source 2 order. Independence permits multiplication of two marginal probabilities.
+
+\begin{center}\begin{tabular}{cccc}\toprule
+Ordered outcome & Probability calculation & Exact probability & $\GTenHLValue{X}$ (USD)\\\midrule
+$\GTenHLOutcome{(0,0)}$ & $\GTenHLProbability{0.12}\cdot\GTenHLProbability{0.14}$ & $\GTenHLProbability{21/1250}=\GTenHLProbability{0.0168}=\GTenHLProbability{1.68\%}$ & $\GTenHLValue{0}$\\[4pt]
+$\GTenHLOutcome{(0,10)}$ & $\GTenHLProbability{0.12}\cdot\GTenHLProbability{0.48}$ & $\GTenHLProbability{36/625}=\GTenHLProbability{0.0576}=\GTenHLProbability{5.76\%}$ & $\GTenHLValue{10}$\\[4pt]
+$\GTenHLOutcome{(0,23)}$ & $\GTenHLProbability{0.12}\cdot\GTenHLProbability{0.38}$ & $\GTenHLProbability{57/1250}=\GTenHLProbability{0.0456}=\GTenHLProbability{4.56\%}$ & $\GTenHLValue{23}$\\[4pt]
+$\GTenHLOutcome{(10,0)}$ & $\GTenHLProbability{0.37}\cdot\GTenHLProbability{0.14}$ & $\GTenHLProbability{259/5000}=\GTenHLProbability{0.0518}=\GTenHLProbability{5.18\%}$ & $\GTenHLValue{10}$\\[4pt]
+$\GTenHLOutcome{(10,10)}$ & $\GTenHLProbability{0.37}\cdot\GTenHLProbability{0.48}$ & $\GTenHLProbability{111/625}=\GTenHLProbability{0.1776}=\GTenHLProbability{17.76\%}$ & $\GTenHLValue{20}$\\[4pt]
+$\GTenHLOutcome{(10,23)}$ & $\GTenHLProbability{0.37}\cdot\GTenHLProbability{0.38}$ & $\GTenHLProbability{703/5000}=\GTenHLProbability{0.1406}=\GTenHLProbability{14.06\%}$ & $\GTenHLValue{33}$\\[4pt]
+$\GTenHLOutcome{(23,0)}$ & $\GTenHLProbability{0.51}\cdot\GTenHLProbability{0.14}$ & $\GTenHLProbability{357/5000}=\GTenHLProbability{0.0714}=\GTenHLProbability{7.14\%}$ & $\GTenHLValue{23}$\\[4pt]
+$\GTenHLOutcome{(23,10)}$ & $\GTenHLProbability{0.51}\cdot\GTenHLProbability{0.48}$ & $\GTenHLProbability{153/625}=\GTenHLProbability{0.2448}=\GTenHLProbability{24.48\%}$ & $\GTenHLValue{33}$\\[4pt]
+$\GTenHLOutcome{(23,23)}$ & $\GTenHLProbability{0.51}\cdot\GTenHLProbability{0.38}$ & $\GTenHLProbability{969/5000}=\GTenHLProbability{0.1938}=\GTenHLProbability{19.38\%}$ & $\GTenHLValue{46}$\\[4pt]
+\bottomrule\end{tabular}\end{center}
+Exhaustiveness check: $(0.12+0.37+0.51)(0.14+0.48+0.38)=1$; the complete outcome probabilities sum to 1. Outcomes are not equally likely.
+
+\par\vspace{3mm}\secInicio[][sec:q2]
+\clearpage\textbf{Question 2 --- Task 2 (b) continued: grouped \GTenHLProbability{PMF}}
+
+For one complete outcome $\omega$, $P(\{\omega\})$ is its probability. Add the probabilities of all outcomes mapping to the same monetary value: $p_X(x)=\sum_{\omega:X(\omega)=x}P(\{\omega\})$.
+
+\begin{center}\begin{tabular}{@{}p{.30\linewidth}c p{.54\linewidth}@{}}\toprule
+Complete outcomes & $\GTenHLValue{x}$ (USD) & Grouped \GTenHLProbability{PMF}\\\midrule
+$\GTenHLOutcome{(0,0)}$ & $\GTenHLValue{0}$ & $\begin{aligned}[t]p_X(\GTenHLValue{0})&=\GTenHLProbability{21/1250}\\&=\GTenHLProbability{21/1250}=\GTenHLProbability{0.0168}=\GTenHLProbability{1.68\%}\end{aligned}$\\[4pt]
+$\GTenHLOutcome{(0,10)}$, $\GTenHLOutcome{(10,0)}$ & $\GTenHLValue{10}$ & $\begin{aligned}[t]p_X(\GTenHLValue{10})&=\GTenHLProbability{36/625}+\GTenHLProbability{259/5000}\\&=\GTenHLProbability{547/5000}=\GTenHLProbability{0.1094}=\GTenHLProbability{10.94\%}\end{aligned}$\\[4pt]
+$\GTenHLOutcome{(10,10)}$ & $\GTenHLValue{20}$ & $\begin{aligned}[t]p_X(\GTenHLValue{20})&=\GTenHLProbability{111/625}\\&=\GTenHLProbability{111/625}=\GTenHLProbability{0.1776}=\GTenHLProbability{17.76\%}\end{aligned}$\\[4pt]
+$\GTenHLOutcome{(0,23)}$, $\GTenHLOutcome{(23,0)}$ & $\GTenHLValue{23}$ & $\begin{aligned}[t]p_X(\GTenHLValue{23})&=\GTenHLProbability{57/1250}+\GTenHLProbability{357/5000}\\&=\GTenHLProbability{117/1000}=\GTenHLProbability{0.117}=\GTenHLProbability{11.7\%}\end{aligned}$\\[4pt]
+$\GTenHLOutcome{(10,23)}$, $\GTenHLOutcome{(23,10)}$ & $\GTenHLValue{33}$ & $\begin{aligned}[t]p_X(\GTenHLValue{33})&=\GTenHLProbability{703/5000}+\GTenHLProbability{153/625}\\&=\GTenHLProbability{1927/5000}=\GTenHLProbability{0.3854}=\GTenHLProbability{38.54\%}\end{aligned}$\\[4pt]
+$\GTenHLOutcome{(23,23)}$ & $\GTenHLValue{46}$ & $\begin{aligned}[t]p_X(\GTenHLValue{46})&=\GTenHLProbability{969/5000}\\&=\GTenHLProbability{969/5000}=\GTenHLProbability{0.1938}=\GTenHLProbability{19.38\%}\end{aligned}$\\[4pt]
+\bottomrule\end{tabular}\end{center}
+\Needspace{5\baselineskip}\textbf{PMF checks.} All masses are positive. Normalization: $(21/1250+547/5000+111/625+117/1000+1927/5000+969/5000)=1$. Set $p_X(x)=0$ outside the support; gaps carry no mass.
+
+\textbf{Scoring note.} These explanatory positivity and normalization checks carry no separate points; omitting them does not reduce the task score.
+
+
+\par\smallskip
+\noindent\begin{minipage}{\linewidth}\centering
+\textbf{Proposed partial credit.}\par\smallskip
+\begin{tabular}{@{}l r@{}}\toprule
+\CreditDescription{\textbf{Assessed step or criterion}} & \textbf{Points}\\\midrule
+\CreditDescription{Complete ordered outcomes} & 0.25\\
+\CreditDescription{Correct outcome probability calculations} & 0.5\\
+\CreditDescription{Correct monetary mapping for every outcome} & 0.25\\
+\CreditDescription{Correct grouping and grouped PMF masses} & 0.5\\
+\midrule
+\CreditDescription{\textbf{Total}} & \textbf{1.5}\\
+\bottomrule\end{tabular}
+\end{minipage}\par\smallskip
+
+\par\vspace{3mm}\secInicio[][sec:q2]
+
+\Needspace{8\baselineskip}
+\subsection*{Task 3 (c) --- question and worked solution (proposed allocation) \score{1.5}}
+\label{sol:q2t3}
+
+\noindent\textbf{\boldmath Calculate and interpret the probability that the total payment is exactly 33 USD.}\par\nopagebreak
+
+$P(\GTenHLValue{X}=\GTenHLValue{33})=p_X(\GTenHLValue{33})=\GTenHLProbability{703/5000}+\GTenHLProbability{153/625}=\GTenHLProbability{1927/5000}=\GTenHLProbability{0.3854}=\GTenHLProbability{38.54\%}$.
+
+The total payment is exactly 33 USD with probability $\GTenHLProbability{1927/5000}$. This occurs exactly for $\GTenHLOutcome{(10,23)}$, $\GTenHLOutcome{(23,10)}$.
+
+
+\par\smallskip
+\noindent\begin{minipage}{\linewidth}\centering
+\textbf{Proposed partial credit.}\par\smallskip
+\begin{tabular}{@{}l r@{}}\toprule
+\CreditDescription{\textbf{Assessed step or criterion}} & \textbf{Points}\\\midrule
+\CreditDescription{Selecting the correct mass at $X=33$} & 1\\
+\CreditDescription{The contextual interpretation} & 0.5\\
+\midrule
+\CreditDescription{\textbf{Total}} & \textbf{1.5}\\
+\bottomrule\end{tabular}
+\end{minipage}\par\smallskip
+
+Question total: 4 points for C1. Criterion C1 total: 8 points; independent pass: at least 4 points.
+
+\par\vspace{3mm}\secInicio[][sec:q2]
+
+\clearpage
+\sectionScored{Fabric dye costs}{C2-\sml{3}}{sec:q3}
+
+A textile workshop dyes one fabric batch using exactly one of eight exhaustive, mutually exclusive colour recipes: Undyed, Bleached, Blue, Green, Red, Violet, Gold or Silver. Their probabilities are 0.25, 0.23, 0.03, 0.07, 0.09, 0.19, 0.08, 0.06, respectively. The corresponding fixed dye costs are 0, 0, 11, 11, 19, 19, 35, 35 USD, respectively. No other charges apply. Record the dye cost for this case.
+
+\Needspace{8\baselineskip}
+\subsection*{Task 1 --- question and worked solution (proposed allocation) \score{0.5}}
+\label{sol:q3t1}
+
+\noindent\textbf{\boldmath Define the random variable and support; derive the grouped PMF; produce its table and a labeled graph with actual monetary spacing.}\par\nopagebreak
+
+Let $\GTenHLValue{X}$ be the dye cost for one case, in \GTenHLValue{USD}. $\GTenHLValue{S_X}=\{\GTenHLValue{0},\GTenHLValue{11},\GTenHLValue{19},\GTenHLValue{35}\}$ USD.
+
+The eight distinct categories map to four monetary values; probabilities are supplied, not assumed equal.
+
+\begin{center}\begin{tabular}{ccc}\toprule
+Category & Given probability & $\GTenHLValue{X}$ (USD)\\\midrule
+\GTenHLOutcome{Undyed} & $\GTenHLProbability{0.25}=\GTenHLProbability{1/4}$ & $\GTenHLValue{0}$\\[4pt]
+\GTenHLOutcome{Bleached} & $\GTenHLProbability{0.23}=\GTenHLProbability{23/100}$ & $\GTenHLValue{0}$\\[4pt]
+\GTenHLOutcome{Blue} & $\GTenHLProbability{0.03}=\GTenHLProbability{3/100}$ & $\GTenHLValue{11}$\\[4pt]
+\GTenHLOutcome{Green} & $\GTenHLProbability{0.07}=\GTenHLProbability{7/100}$ & $\GTenHLValue{11}$\\[4pt]
+\GTenHLOutcome{Red} & $\GTenHLProbability{0.09}=\GTenHLProbability{9/100}$ & $\GTenHLValue{19}$\\[4pt]
+\GTenHLOutcome{Violet} & $\GTenHLProbability{0.19}=\GTenHLProbability{19/100}$ & $\GTenHLValue{19}$\\[4pt]
+\GTenHLOutcome{Gold} & $\GTenHLProbability{0.08}=\GTenHLProbability{2/25}$ & $\GTenHLValue{35}$\\[4pt]
+\GTenHLOutcome{Silver} & $\GTenHLProbability{0.06}=\GTenHLProbability{3/50}$ & $\GTenHLValue{35}$\\[4pt]
+\bottomrule\end{tabular}\end{center}
+
+\par\vspace{3mm}\secInicio[][sec:q3]
+\clearpage\textbf{Question 3 --- Task 1 continued: grouped \GTenHLProbability{PMF} and graph}
+
+
+\begin{center}\begin{tabular}{@{}p{.30\linewidth}c p{.54\linewidth}@{}}\toprule
+Complete outcomes & $\GTenHLValue{x}$ (USD) & Grouped \GTenHLProbability{PMF}\\\midrule
+\GTenHLOutcome{Undyed}, \GTenHLOutcome{Bleached} & $\GTenHLValue{0}$ & $\begin{aligned}[t]p_X(\GTenHLValue{0})&=\GTenHLProbability{1/4}+\GTenHLProbability{23/100}\\&=\GTenHLProbability{12/25}=\GTenHLProbability{0.48}=\GTenHLProbability{48\%}\end{aligned}$\\[4pt]
+\GTenHLOutcome{Blue}, \GTenHLOutcome{Green} & $\GTenHLValue{11}$ & $\begin{aligned}[t]p_X(\GTenHLValue{11})&=\GTenHLProbability{3/100}+\GTenHLProbability{7/100}\\&=\GTenHLProbability{1/10}=\GTenHLProbability{0.1}=\GTenHLProbability{10\%}\end{aligned}$\\[4pt]
+\GTenHLOutcome{Red}, \GTenHLOutcome{Violet} & $\GTenHLValue{19}$ & $\begin{aligned}[t]p_X(\GTenHLValue{19})&=\GTenHLProbability{9/100}+\GTenHLProbability{19/100}\\&=\GTenHLProbability{7/25}=\GTenHLProbability{0.28}=\GTenHLProbability{28\%}\end{aligned}$\\[4pt]
+\GTenHLOutcome{Gold}, \GTenHLOutcome{Silver} & $\GTenHLValue{35}$ & $\begin{aligned}[t]p_X(\GTenHLValue{35})&=\GTenHLProbability{2/25}+\GTenHLProbability{3/50}\\&=\GTenHLProbability{7/50}=\GTenHLProbability{0.14}=\GTenHLProbability{14\%}\end{aligned}$\\[4pt]
+\bottomrule\end{tabular}\end{center}
+\begin{center}\begin{tikzpicture}\begin{axis}[keyaxis,width=.86\linewidth,height=5cm,xmin=-2,xmax=37,xtick={0,11,19,35},xticklabel style={rotate=45,anchor=north east},ymin=0,ymax=.7,ylabel={$\GTenHLProbability{p_X(x)}$}]
+\draw[fill=keyMassFill,draw=keyMassColor] (axis cs:-0.225,0) rectangle (axis cs:0.225,12/25);
+\draw[fill=keyMassFill,draw=keyMassColor] (axis cs:10.775,0) rectangle (axis cs:11.225,1/10);
+\draw[fill=keyMassFill,draw=keyMassColor] (axis cs:18.775,0) rectangle (axis cs:19.225,7/25);
+\draw[fill=keyMassFill,draw=keyMassColor] (axis cs:34.775,0) rectangle (axis cs:35.225,7/50);
+\end{axis}\end{tikzpicture}\end{center}
+\Needspace{5\baselineskip}\textbf{PMF checks.} All masses are positive. Normalization: $(12/25+1/10+7/25+7/50)=1$. Set $p_X(x)=0$ outside the support; gaps carry no mass.
+
+\textbf{Scoring note.} These explanatory positivity and normalization checks carry no separate points; omitting them does not reduce the task score.
+
+
+\par\smallskip
+\noindent\begin{minipage}{\linewidth}\centering
+\textbf{Proposed partial credit.}\par\smallskip
+\begin{tabular}{@{}l r@{}}\toprule
+\CreditDescription{\textbf{Assessed step or criterion}} & \textbf{Points}\\\midrule
+\CreditDescription{Variable, units and support} & 0.125\\
+\CreditDescription{Category mapping, grouping and the PMF table} & 0.25\\
+\CreditDescription{The labeled, correctly spaced graph} & 0.125\\
+\midrule
+\CreditDescription{\textbf{Total}} & \textbf{0.5}\\
+\bottomrule\end{tabular}
+\end{minipage}\par\smallskip
+
+\par\vspace{3mm}\secInicio[][sec:q3]
+
+\clearpage
+\textbf{Question 3 --- continued}\quad\hyperref[sec:q3]{Original description}
+
+\Needspace{8\baselineskip}
+\subsection*{Task 2 --- question and worked solution (proposed allocation) \score{1.5}}
+\label{sol:q3t2}
+
+\noindent\textbf{\boldmath Construct the complete CDF table, including both tails, and draw a labeled step graph. Use open and filled endpoints correctly and preserve actual monetary spacing.}\par\nopagebreak
+
+For $\HLCumulativeProbability{F_X(x)}=P(X\leq x)$, add the masses in increasing monetary order.
+
+
+\begin{center}\begin{tabular}{@{}l l c@{}}\toprule
+Cutoff interval (USD) & Cumulative calculation & $\HLCumulativeProbability{F_X(x)}$\\\midrule
+$x<\GTenHLValue{0}$ & No included support values & $\HLCumulativeProbability{0}$\\[4pt]
+$\GTenHLValue{0}\leq x<\GTenHLValue{11}$ & $\begin{aligned}[t]&\GTenHLProbability{12/25}\end{aligned}$ & $\HLCumulativeProbability{12/25}$\\[4pt]
+$\GTenHLValue{11}\leq x<\GTenHLValue{19}$ & $\begin{aligned}[t]&\GTenHLProbability{12/25}+\GTenHLProbability{1/10}\end{aligned}$ & $\HLCumulativeProbability{29/50}$\\[4pt]
+$\GTenHLValue{19}\leq x<\GTenHLValue{35}$ & $\begin{aligned}[t]&\GTenHLProbability{12/25}+\GTenHLProbability{1/10}+\GTenHLProbability{7/25}\end{aligned}$ & $\HLCumulativeProbability{43/50}$\\[4pt]
+$\GTenHLValue{35}\leq x$ & $\begin{aligned}[t]&\GTenHLProbability{12/25}+\GTenHLProbability{1/10}+\GTenHLProbability{7/25}+\GTenHLProbability{7/50}\end{aligned}$ & $\HLCumulativeProbability{1}$\\[4pt]
+\bottomrule\end{tabular}\end{center}
+\begin{center}\begin{tikzpicture}\begin{axis}[keyaxis,width=.86\linewidth,height=7cm,xmin=-2,xmax=37,xtick={0,11,19,35},xticklabel style={rotate=45,anchor=north east},ymin=-.07,ymax=1.1,ytick={0,.25,.5,.75,1},ylabel={$\HLCumulativeProbability{F_X(x)}$}]
+\addplot[keyCDFColor,thick,<-] coordinates {(-2,0)(0,0)};
+\addplot[keyCDFColor,thick] coordinates {(0,12/25)(11,12/25)};
+\addplot[keyCDFColor,thick] coordinates {(11,29/50)(19,29/50)};
+\addplot[keyCDFColor,thick] coordinates {(19,43/50)(35,43/50)};
+\addplot[keyCDFColor,thick,->] coordinates {(35,1)(37,1)};
+\addplot[keyCDFColor,only marks,mark=*,mark size=1pt,mark options={fill=white}] coordinates {(0,0)(11,12/25)(19,29/50)(35,43/50)};
+\addplot[keyCDFColor,only marks,mark=*,mark size=1pt] coordinates {(0,12/25)(11,29/50)(19,43/50)(35,1)};
+\end{axis}\end{tikzpicture}\end{center}
+\par\vspace{3mm}\secInicio[][sec:q3]
+\clearpage\textbf{Question 3 --- Task 2 continued: comparison}
+
+\textbf{Same distribution: CDF above, PMF below.}
+\begin{center}\begin{minipage}{\linewidth}\centering\begin{tikzpicture}
+\pgfplotsset{keySupport/.style={xmin=-2,xmax=37,xtick={0,11,19,35},xticklabel style={rotate=45,anchor=north east}}}
+\begin{axis}[keyCombined,keySupport,name=keyTop,anchor=south west,ylabel={$\HLCumulativeProbability{F_X(x)}$}]
+\keyPhantom{0}{12/25}{0}
+\keyPhantom{11}{1/10}{12/25}
+\keyPhantom{19}{7/25}{29/50}
+\keyPhantom{35}{7/50}{43/50}
+\addplot[keyStep,<-] coordinates {(-2,0)(0,0)};
+\addplot[keyStep] coordinates {(0,12/25)(11,12/25)};
+\addplot[keyStep] coordinates {(11,29/50)(19,29/50)};
+\addplot[keyStep] coordinates {(19,43/50)(35,43/50)};
+\addplot[keyStep,->] coordinates {(35,1)(37,1)};
+\addplot[keyExcluded] coordinates {(0,0)(11,12/25)(19,29/50)(35,43/50)};
+\addplot[keyIncluded] coordinates {(0,12/25)(11,29/50)(19,43/50)(35,1)};
+\end{axis}
+\begin{axis}[keyCombined,keySupport,at={(keyTop.south west)},anchor=north west,yshift=-1.35cm,ylabel={$\GTenHLProbability{p_X(x)}$}]
+\keyMass{0}{12/25}
+\keyMass{11}{1/10}
+\keyMass{19}{7/25}
+\keyMass{35}{7/50}
+\addlegendimage{keyStep}\addlegendentry{Top: CDF steps}
+\addlegendimage{keyPhantom,mark=*}\addlegendentry{Top: PMF shadows (jumps)}
+\addlegendimage{keyMass,mark=*}\addlegendentry{Bottom: PMF stems}
+\addlegendimage{keyCorrespondence}\addlegendentry{Midpoint correspondence}
+\end{axis}
+\keyCorrespondence{0}
+\keyCorrespondence{11}
+\keyCorrespondence{19}
+\keyCorrespondence{35}
+\end{tikzpicture}\end{minipage}\end{center}\keyConnectionReading
+
+\textbf{CDF checks.}\begin{itemize}\item The intervals cover every real cutoff; all heights lie in $[0,1]$ and never decrease.\item Each segment includes its left endpoint and excludes its right endpoint. Filled endpoints give the values at jumps, so the CDF is right-continuous.\item The lower-tail limit is 0 and the upper-tail limit is 1; arrows extend both tails.\item Successive differences recover the PMF: \[\begin{aligned}&12/25-0=12/25,\qquad 29/50-12/25=1/10\\&43/50-29/50=7/25,\qquad 1-43/50=7/50.\end{aligned}\] Thus $F_X(a)-F_X(a^-)=p_X(a)$; unsupported cutoffs have zero jump and zero mass.\end{itemize}
+
+
+\par\smallskip
+\noindent\begin{minipage}{\linewidth}\centering
+\textbf{Proposed partial credit.}\par\smallskip
+\begin{tabular}{@{}l r@{}}\toprule
+\CreditDescription{\textbf{Assessed step or criterion}} & \textbf{Points}\\\midrule
+\CreditDescription{Cumulative sums} & 0.5\\
+\CreditDescription{The complete interval table and tails} & 0.25\\
+\CreditDescription{The labeled, correctly spaced step graph and endpoints} & 0.5\\
+\CreditDescription{The CDF and jump checks} & 0.25\\
+\midrule
+\CreditDescription{\textbf{Total}} & \textbf{1.5}\\
+\bottomrule\end{tabular}
+\end{minipage}\par\smallskip
+
+\par\vspace{3mm}\secInicio[][sec:q3]
+
+\clearpage
+\textbf{Question 3 --- continued}\quad\hyperref[sec:q3]{Original description}
+
+\Needspace{8\baselineskip}
+\subsection*{Task 3 (c) --- question and worked solution (proposed allocation) \score{1}}
+\label{sol:q3t3}
+
+\noindent\textbf{\boldmath Calculate and interpret (i) the probability that the dye cost is less than 19 USD and (ii) the probability that it is at least 35 USD.}\par\nopagebreak
+
+\textbf{Allocation:} (i) 0.5 points; (ii) 0.5 points.
+
+\textbf{(i)} Include only $\GTenHLValue{0},\GTenHLValue{11}$ USD; exclude the boundary mass at 19 USD.
+\[\begin{aligned}P(\GTenHLValue{X}<\GTenHLValue{19})&=p_X(\GTenHLValue{0})+p_X(\GTenHLValue{11})\\&=\GTenHLProbability{12/25}+\GTenHLProbability{1/10}\\&=\GTenHLProbability{29/50}=\GTenHLProbability{0.58}=\GTenHLProbability{58\%}.\end{aligned}\]
+The dye cost for one case is below 19 USD with probability $\GTenHLProbability{29/50}$, approximately 58.00\%.
+
+\textbf{(ii)} Include only $\GTenHLValue{35}$ USD; include the boundary mass at 35 USD.
+\[\begin{aligned}P(\GTenHLValue{X}\geq\GTenHLValue{35})&=p_X(\GTenHLValue{35})\\&=\GTenHLProbability{7/50}\\&=\GTenHLProbability{7/50}=\GTenHLProbability{0.14}=\GTenHLProbability{14\%}.\end{aligned}\]
+The dye cost for one case is at least 35 USD with probability $\GTenHLProbability{7/50}$, approximately 14.00\%.
+
+
+
+\par\smallskip
+\noindent\begin{minipage}{\linewidth}\centering
+\textbf{Proposed partial credit.}\par\smallskip
+\begin{tabular}{@{}l r@{}}\toprule
+\CreditDescription{\textbf{Assessed step or criterion}} & \textbf{Points}\\\midrule
+\CreditDescription{(i): selecting exactly the included PMF masses with the correct boundary} & 0.25\\
+\CreditDescription{(i): summing them correctly} & 0.125\\
+\CreditDescription{(i): the contextual interpretation} & 0.125\\
+\CreditDescription{(ii): selecting exactly the included PMF masses with the correct boundary} & 0.25\\
+\CreditDescription{(ii): summing them correctly} & 0.125\\
+\CreditDescription{(ii): the contextual interpretation} & 0.125\\
+\midrule
+\CreditDescription{\textbf{Total}} & \textbf{1}\\
+\bottomrule\end{tabular}
+\end{minipage}\par\smallskip
+
+Each part totals 0.5 points.
+
+\par\vspace{3mm}\secInicio[][sec:q3]
+
+\textbf{Question total: $0.5+1.5+1=3$ points for C2.}
+
+\clearpage
+\sectionScored{Cooperative dividend payments}{C2-\sml{3}}{sec:q4}
+
+A community cooperative assigns one member to exactly one of eight exhaustive, mutually exclusive dividend categories: Ineligible, Deferred, New member, Associate, Standard member, Senior member, Shop voucher or Cash dividend. These eight named categories are the distinct outcomes in the sample space. Their probabilities are 0.05, 0.23, 0.04, 0.11, 0.12, 0.24, 0.16, 0.05, respectively; do not assume equal likelihood. The corresponding dividend payments are 0, 0, 14, 14, 25, 25, 41, 41 USD, respectively. Count the shop voucher at its face value as a payment. Each amount is fixed for its category, and no additional payments apply. Record the dividend payment for one case.
+
+\Needspace{8\baselineskip}
+\subsection*{Task 1 --- question and worked solution (proposed allocation) \score{0.5}}
+\label{sol:q4t1}
+
+\noindent\textbf{\boldmath Define the random variable and support; derive the grouped PMF; produce its table and a labeled graph with actual monetary spacing.}\par\nopagebreak
+
+Let $\GTenHLValue{X}$ be the dividend payment for one case, in \GTenHLValue{USD}. $\GTenHLValue{S_X}=\{\GTenHLValue{0},\GTenHLValue{14},\GTenHLValue{25},\GTenHLValue{41}\}$ USD.
+
+The eight distinct categories map to four monetary values; probabilities are supplied, not assumed equal.
+
+\begin{center}\begin{tabular}{ccc}\toprule
+Category & Given probability & $\GTenHLValue{X}$ (USD)\\\midrule
+\GTenHLOutcome{Ineligible} & $\GTenHLProbability{0.05}=\GTenHLProbability{1/20}$ & $\GTenHLValue{0}$\\[4pt]
+\GTenHLOutcome{Deferred} & $\GTenHLProbability{0.23}=\GTenHLProbability{23/100}$ & $\GTenHLValue{0}$\\[4pt]
+\GTenHLOutcome{New member} & $\GTenHLProbability{0.04}=\GTenHLProbability{1/25}$ & $\GTenHLValue{14}$\\[4pt]
+\GTenHLOutcome{Associate} & $\GTenHLProbability{0.11}=\GTenHLProbability{11/100}$ & $\GTenHLValue{14}$\\[4pt]
+\GTenHLOutcome{Standard member} & $\GTenHLProbability{0.12}=\GTenHLProbability{3/25}$ & $\GTenHLValue{25}$\\[4pt]
+\GTenHLOutcome{Senior member} & $\GTenHLProbability{0.24}=\GTenHLProbability{6/25}$ & $\GTenHLValue{25}$\\[4pt]
+\GTenHLOutcome{Shop voucher} & $\GTenHLProbability{0.16}=\GTenHLProbability{4/25}$ & $\GTenHLValue{41}$\\[4pt]
+\GTenHLOutcome{Cash dividend} & $\GTenHLProbability{0.05}=\GTenHLProbability{1/20}$ & $\GTenHLValue{41}$\\[4pt]
+\bottomrule\end{tabular}\end{center}
+
+\par\vspace{3mm}\secInicio[][sec:q4]
+\clearpage\textbf{Question 4 --- Task 1 continued: grouped \GTenHLProbability{PMF} and graph}
+
+
+\begin{center}\begin{tabular}{@{}p{.30\linewidth}c p{.54\linewidth}@{}}\toprule
+Complete outcomes & $\GTenHLValue{x}$ (USD) & Grouped \GTenHLProbability{PMF}\\\midrule
+\GTenHLOutcome{Ineligible}, \GTenHLOutcome{Deferred} & $\GTenHLValue{0}$ & $\begin{aligned}[t]p_X(\GTenHLValue{0})&=\GTenHLProbability{1/20}+\GTenHLProbability{23/100}\\&=\GTenHLProbability{7/25}=\GTenHLProbability{0.28}=\GTenHLProbability{28\%}\end{aligned}$\\[4pt]
+\GTenHLOutcome{New member}, \GTenHLOutcome{Associate} & $\GTenHLValue{14}$ & $\begin{aligned}[t]p_X(\GTenHLValue{14})&=\GTenHLProbability{1/25}+\GTenHLProbability{11/100}\\&=\GTenHLProbability{3/20}=\GTenHLProbability{0.15}=\GTenHLProbability{15\%}\end{aligned}$\\[4pt]
+\GTenHLOutcome{Standard member}, \GTenHLOutcome{Senior member} & $\GTenHLValue{25}$ & $\begin{aligned}[t]p_X(\GTenHLValue{25})&=\GTenHLProbability{3/25}+\GTenHLProbability{6/25}\\&=\GTenHLProbability{9/25}=\GTenHLProbability{0.36}=\GTenHLProbability{36\%}\end{aligned}$\\[4pt]
+\GTenHLOutcome{Shop voucher}, \GTenHLOutcome{Cash dividend} & $\GTenHLValue{41}$ & $\begin{aligned}[t]p_X(\GTenHLValue{41})&=\GTenHLProbability{4/25}+\GTenHLProbability{1/20}\\&=\GTenHLProbability{21/100}=\GTenHLProbability{0.21}=\GTenHLProbability{21\%}\end{aligned}$\\[4pt]
+\bottomrule\end{tabular}\end{center}
+\begin{center}\begin{tikzpicture}\begin{axis}[keyaxis,width=.86\linewidth,height=5cm,xmin=-2,xmax=43,xtick={0,14,25,41},xticklabel style={rotate=45,anchor=north east},ymin=0,ymax=.7,ylabel={$\GTenHLProbability{p_X(x)}$}]
+\draw[fill=keyMassFill,draw=keyMassColor] (axis cs:-0.225,0) rectangle (axis cs:0.225,7/25);
+\draw[fill=keyMassFill,draw=keyMassColor] (axis cs:13.775,0) rectangle (axis cs:14.225,3/20);
+\draw[fill=keyMassFill,draw=keyMassColor] (axis cs:24.775,0) rectangle (axis cs:25.225,9/25);
+\draw[fill=keyMassFill,draw=keyMassColor] (axis cs:40.775,0) rectangle (axis cs:41.225,21/100);
+\end{axis}\end{tikzpicture}\end{center}
+\Needspace{5\baselineskip}\textbf{PMF checks.} All masses are positive. Normalization: $(7/25+3/20+9/25+21/100)=1$. Set $p_X(x)=0$ outside the support; gaps carry no mass.
+
+\textbf{Scoring note.} These explanatory positivity and normalization checks carry no separate points; omitting them does not reduce the task score.
+
+
+\par\smallskip
+\noindent\begin{minipage}{\linewidth}\centering
+\textbf{Proposed partial credit.}\par\smallskip
+\begin{tabular}{@{}l r@{}}\toprule
+\CreditDescription{\textbf{Assessed step or criterion}} & \textbf{Points}\\\midrule
+\CreditDescription{Variable, units and support} & 0.125\\
+\CreditDescription{Category mapping, grouping and the PMF table} & 0.25\\
+\CreditDescription{The labeled, correctly spaced graph} & 0.125\\
+\midrule
+\CreditDescription{\textbf{Total}} & \textbf{0.5}\\
+\bottomrule\end{tabular}
+\end{minipage}\par\smallskip
+
+\par\vspace{3mm}\secInicio[][sec:q4]
+
+\clearpage
+\textbf{Question 4 --- continued}\quad\hyperref[sec:q4]{Original description}
+
+\Needspace{8\baselineskip}
+\subsection*{Task 2 --- question and worked solution (proposed allocation) \score{1.5}}
+\label{sol:q4t2}
+
+\noindent\textbf{\boldmath Construct the complete CDF table, including both tails, and draw a labeled step graph. Use open and filled endpoints correctly and preserve actual monetary spacing.}\par\nopagebreak
+
+For $\HLCumulativeProbability{F_X(x)}=P(X\leq x)$, add the masses in increasing monetary order.
+
+
+\begin{center}\begin{tabular}{@{}l l c@{}}\toprule
+Cutoff interval (USD) & Cumulative calculation & $\HLCumulativeProbability{F_X(x)}$\\\midrule
+$x<\GTenHLValue{0}$ & No included support values & $\HLCumulativeProbability{0}$\\[4pt]
+$\GTenHLValue{0}\leq x<\GTenHLValue{14}$ & $\begin{aligned}[t]&\GTenHLProbability{7/25}\end{aligned}$ & $\HLCumulativeProbability{7/25}$\\[4pt]
+$\GTenHLValue{14}\leq x<\GTenHLValue{25}$ & $\begin{aligned}[t]&\GTenHLProbability{7/25}+\GTenHLProbability{3/20}\end{aligned}$ & $\HLCumulativeProbability{43/100}$\\[4pt]
+$\GTenHLValue{25}\leq x<\GTenHLValue{41}$ & $\begin{aligned}[t]&\GTenHLProbability{7/25}+\GTenHLProbability{3/20}+\GTenHLProbability{9/25}\end{aligned}$ & $\HLCumulativeProbability{79/100}$\\[4pt]
+$\GTenHLValue{41}\leq x$ & $\begin{aligned}[t]&\GTenHLProbability{7/25}+\GTenHLProbability{3/20}+\GTenHLProbability{9/25}+\GTenHLProbability{21/100}\end{aligned}$ & $\HLCumulativeProbability{1}$\\[4pt]
+\bottomrule\end{tabular}\end{center}
+\begin{center}\begin{tikzpicture}\begin{axis}[keyaxis,width=.86\linewidth,height=7cm,xmin=-2,xmax=43,xtick={0,14,25,41},xticklabel style={rotate=45,anchor=north east},ymin=-.07,ymax=1.1,ytick={0,.25,.5,.75,1},ylabel={$\HLCumulativeProbability{F_X(x)}$}]
+\addplot[keyCDFColor,thick,<-] coordinates {(-2,0)(0,0)};
+\addplot[keyCDFColor,thick] coordinates {(0,7/25)(14,7/25)};
+\addplot[keyCDFColor,thick] coordinates {(14,43/100)(25,43/100)};
+\addplot[keyCDFColor,thick] coordinates {(25,79/100)(41,79/100)};
+\addplot[keyCDFColor,thick,->] coordinates {(41,1)(43,1)};
+\addplot[keyCDFColor,only marks,mark=*,mark size=1pt,mark options={fill=white}] coordinates {(0,0)(14,7/25)(25,43/100)(41,79/100)};
+\addplot[keyCDFColor,only marks,mark=*,mark size=1pt] coordinates {(0,7/25)(14,43/100)(25,79/100)(41,1)};
+\end{axis}\end{tikzpicture}\end{center}
+\par\vspace{3mm}\secInicio[][sec:q4]
+\clearpage\textbf{Question 4 --- Task 2 continued: comparison}
+
+\textbf{Same distribution: CDF above, PMF below.}
+\begin{center}\begin{minipage}{\linewidth}\centering\begin{tikzpicture}
+\pgfplotsset{keySupport/.style={xmin=-2,xmax=43,xtick={0,14,25,41},xticklabel style={rotate=45,anchor=north east}}}
+\begin{axis}[keyCombined,keySupport,name=keyTop,anchor=south west,ylabel={$\HLCumulativeProbability{F_X(x)}$}]
+\keyPhantom{0}{7/25}{0}
+\keyPhantom{14}{3/20}{7/25}
+\keyPhantom{25}{9/25}{43/100}
+\keyPhantom{41}{21/100}{79/100}
+\addplot[keyStep,<-] coordinates {(-2,0)(0,0)};
+\addplot[keyStep] coordinates {(0,7/25)(14,7/25)};
+\addplot[keyStep] coordinates {(14,43/100)(25,43/100)};
+\addplot[keyStep] coordinates {(25,79/100)(41,79/100)};
+\addplot[keyStep,->] coordinates {(41,1)(43,1)};
+\addplot[keyExcluded] coordinates {(0,0)(14,7/25)(25,43/100)(41,79/100)};
+\addplot[keyIncluded] coordinates {(0,7/25)(14,43/100)(25,79/100)(41,1)};
+\end{axis}
+\begin{axis}[keyCombined,keySupport,at={(keyTop.south west)},anchor=north west,yshift=-1.35cm,ylabel={$\GTenHLProbability{p_X(x)}$}]
+\keyMass{0}{7/25}
+\keyMass{14}{3/20}
+\keyMass{25}{9/25}
+\keyMass{41}{21/100}
+\addlegendimage{keyStep}\addlegendentry{Top: CDF steps}
+\addlegendimage{keyPhantom,mark=*}\addlegendentry{Top: PMF shadows (jumps)}
+\addlegendimage{keyMass,mark=*}\addlegendentry{Bottom: PMF stems}
+\addlegendimage{keyCorrespondence}\addlegendentry{Midpoint correspondence}
+\end{axis}
+\keyCorrespondence{0}
+\keyCorrespondence{14}
+\keyCorrespondence{25}
+\keyCorrespondence{41}
+\end{tikzpicture}\end{minipage}\end{center}\keyConnectionReading
+
+\textbf{CDF checks.}\begin{itemize}\item The intervals cover every real cutoff; all heights lie in $[0,1]$ and never decrease.\item Each segment includes its left endpoint and excludes its right endpoint. Filled endpoints give the values at jumps, so the CDF is right-continuous.\item The lower-tail limit is 0 and the upper-tail limit is 1; arrows extend both tails.\item Successive differences recover the PMF: \[\begin{aligned}&7/25-0=7/25,\qquad 43/100-7/25=3/20\\&79/100-43/100=9/25,\qquad 1-79/100=21/100.\end{aligned}\] Thus $F_X(a)-F_X(a^-)=p_X(a)$; unsupported cutoffs have zero jump and zero mass.\end{itemize}
+
+
+\par\smallskip
+\noindent\begin{minipage}{\linewidth}\centering
+\textbf{Proposed partial credit.}\par\smallskip
+\begin{tabular}{@{}l r@{}}\toprule
+\CreditDescription{\textbf{Assessed step or criterion}} & \textbf{Points}\\\midrule
+\CreditDescription{Cumulative sums} & 0.5\\
+\CreditDescription{The complete interval table and tails} & 0.25\\
+\CreditDescription{The labeled, correctly spaced step graph and endpoints} & 0.5\\
+\CreditDescription{The CDF and jump checks} & 0.25\\
+\midrule
+\CreditDescription{\textbf{Total}} & \textbf{1.5}\\
+\bottomrule\end{tabular}
+\end{minipage}\par\smallskip
+
+\par\vspace{3mm}\secInicio[][sec:q4]
+
+\clearpage
+\textbf{Question 4 --- continued}\quad\hyperref[sec:q4]{Original description}
+
+\Needspace{8\baselineskip}
+\subsection*{Task 3 (c) --- question and worked solution (proposed allocation) \score{1}}
+\label{sol:q4t3}
+
+\noindent\textbf{\boldmath Calculate and interpret (i) the probability that the dividend payment is less than 14 USD and (ii) the probability that it is at least 25 USD.}\par\nopagebreak
+
+\textbf{Allocation:} (i) 0.5 points; (ii) 0.5 points.
+
+\textbf{(i)} Include only $\GTenHLValue{0}$ USD; exclude the boundary mass at 14 USD.
+\[\begin{aligned}P(\GTenHLValue{X}<\GTenHLValue{14})&=p_X(\GTenHLValue{0})\\&=\GTenHLProbability{7/25}\\&=\GTenHLProbability{7/25}=\GTenHLProbability{0.28}=\GTenHLProbability{28\%}.\end{aligned}\]
+The dividend payment for one case is below 14 USD with probability $\GTenHLProbability{7/25}$, approximately 28.00\%.
+
+\textbf{(ii)} Include only $\GTenHLValue{25},\GTenHLValue{41}$ USD; include the boundary mass at 25 USD.
+\[\begin{aligned}P(\GTenHLValue{X}\geq\GTenHLValue{25})&=p_X(\GTenHLValue{25})+p_X(\GTenHLValue{41})\\&=\GTenHLProbability{9/25}+\GTenHLProbability{21/100}\\&=\GTenHLProbability{57/100}=\GTenHLProbability{0.57}=\GTenHLProbability{57\%}.\end{aligned}\]
+The dividend payment for one case is at least 25 USD with probability $\GTenHLProbability{57/100}$, approximately 57.00\%.
+
+
+
+\par\smallskip
+\noindent\begin{minipage}{\linewidth}\centering
+\textbf{Proposed partial credit.}\par\smallskip
+\begin{tabular}{@{}l r@{}}\toprule
+\CreditDescription{\textbf{Assessed step or criterion}} & \textbf{Points}\\\midrule
+\CreditDescription{(i): selecting exactly the included PMF masses with the correct boundary} & 0.25\\
+\CreditDescription{(i): summing them correctly} & 0.125\\
+\CreditDescription{(i): the contextual interpretation} & 0.125\\
+\CreditDescription{(ii): selecting exactly the included PMF masses with the correct boundary} & 0.25\\
+\CreditDescription{(ii): summing them correctly} & 0.125\\
+\CreditDescription{(ii): the contextual interpretation} & 0.125\\
+\midrule
+\CreditDescription{\textbf{Total}} & \textbf{1}\\
+\bottomrule\end{tabular}
+\end{minipage}\par\smallskip
+
+Each part totals 0.5 points.
+
+\par\vspace{3mm}\secInicio[][sec:q4]
+
+\textbf{Question total: $0.5+1.5+1=3$ points for C2.}
+
+\clearpage
+\sectionScored{Cybersecurity response costs}{C2-\sml{5}}{sec:q5}
+
+For one security alert, a computing centre records exactly one of seven distinct, mutually exclusive and exhaustive incident categories: A (false alarm); B (blocked scan); C (suspicious login); D (malware warning); E (account takeover); F (data exposure); G (service outage). These named outcomes form the sample space. Categories A and B cost 0 USD; C and D cost 15 USD; E, F and G cost 27 USD. Thus seven outcomes map to three possible costs. B is 9 times as likely as A; C is 10 times as likely as A; D is 9 times as likely as B; E is as likely as B; F is 9 times as likely as E; G is as likely as F. There are no other payments or adjustments. Determine the outcome probabilities from these likelihood relationships and record the response cost.
+
+\Needspace{8\baselineskip}
+\subsection*{Task 1 --- question and worked solution (proposed allocation) \score{2}}
+\label{sol:q5t1}
+
+\noindent\textbf{\boldmath Define the random variable and support. Derive the seven named outcome probabilities using normalization, map each outcome to its credit value, and construct the grouped PMF table and labeled graph.}\par\nopagebreak
+
+Let $\GTenHLValue{X}$ be the response cost for one case, in \GTenHLValue{USD}. $\GTenHLValue{S_X}=\{\GTenHLValue{0},\GTenHLValue{15},\GTenHLValue{27}\}$ USD.
+
+The sample space is $\Omega=\{A,B,C,D,E,F,G\}$. Set $\GTenHLParameter{a}=P(A)$, the baseline outcome probability, not the grouped mass $p_X(0)$.
+\begin{align*}P(A)&=a,&P(B)&=9a,&P(C)&=10a,\\P(D)&=9P(B)=81a,&P(E)&=P(B)=9a,\\P(F)&=9P(E)=81a,&P(G)&=P(F)=81a.\end{align*}
+Normalize over all seven exhaustive outcomes:
+\[a+9a+10a+81a+9a+81a+81a=1,\qquad 272a=1,\qquad \GTenHLParameter{a}=\frac1{272}.\]
+
+\begin{center}\begin{tabular}{ccc}\toprule
+Named outcome & Outcome probability & $\GTenHLValue{X}$ (USD)\\\midrule
+\GTenHLOutcome{A} & $1\GTenHLParameter{a}=\GTenHLProbability{1/272}$ & $\GTenHLValue{0}$\\[4pt]
+\GTenHLOutcome{B} & $9\GTenHLParameter{a}=\GTenHLProbability{9/272}$ & $\GTenHLValue{0}$\\[4pt]
+\GTenHLOutcome{C} & $10\GTenHLParameter{a}=\GTenHLProbability{5/136}$ & $\GTenHLValue{15}$\\[4pt]
+\GTenHLOutcome{D} & $81\GTenHLParameter{a}=\GTenHLProbability{81/272}$ & $\GTenHLValue{15}$\\[4pt]
+\GTenHLOutcome{E} & $9\GTenHLParameter{a}=\GTenHLProbability{9/272}$ & $\GTenHLValue{27}$\\[4pt]
+\GTenHLOutcome{F} & $81\GTenHLParameter{a}=\GTenHLProbability{81/272}$ & $\GTenHLValue{27}$\\[4pt]
+\GTenHLOutcome{G} & $81\GTenHLParameter{a}=\GTenHLProbability{81/272}$ & $\GTenHLValue{27}$\\[4pt]
+\bottomrule\end{tabular}\end{center}
+
+\par\vspace{3mm}\secInicio[][sec:q5]
+\clearpage\textbf{Question 5 --- Task 1 continued: grouped \GTenHLProbability{PMF} and graph}
+
+
+\begin{center}\begin{tabular}{@{}p{.30\linewidth}c p{.54\linewidth}@{}}\toprule
+Complete outcomes & $\GTenHLValue{x}$ (USD) & Grouped \GTenHLProbability{PMF}\\\midrule
+\GTenHLOutcome{A}, \GTenHLOutcome{B} & $\GTenHLValue{0}$ & $\begin{aligned}[t]p_X(\GTenHLValue{0})&=\GTenHLProbability{1/272}+\GTenHLProbability{9/272}\\&=\GTenHLProbability{5/136}\approx\GTenHLProbability{0.0368}=\GTenHLProbability{3.68\%}\end{aligned}$\\[4pt]
+\GTenHLOutcome{C}, \GTenHLOutcome{D} & $\GTenHLValue{15}$ & $\begin{aligned}[t]p_X(\GTenHLValue{15})&=\GTenHLProbability{5/136}+\GTenHLProbability{81/272}\\&=\GTenHLProbability{91/272}\approx\GTenHLProbability{0.3346}=\GTenHLProbability{33.46\%}\end{aligned}$\\[4pt]
+\GTenHLOutcome{E}, \GTenHLOutcome{F}, \GTenHLOutcome{G} & $\GTenHLValue{27}$ & $\begin{aligned}[t]p_X(\GTenHLValue{27})&=\GTenHLProbability{9/272}+\GTenHLProbability{81/272}+\GTenHLProbability{81/272}\\&=\GTenHLProbability{171/272}\approx\GTenHLProbability{0.6287}=\GTenHLProbability{62.87\%}\end{aligned}$\\[4pt]
+\bottomrule\end{tabular}\end{center}
+\begin{center}\begin{tikzpicture}\begin{axis}[keyaxis,width=.86\linewidth,height=5cm,xmin=-2,xmax=29,xtick={0,15,27},xticklabel style={rotate=45,anchor=north east},ymin=0,ymax=.7,ylabel={$\GTenHLProbability{p_X(x)}$}]
+\draw[fill=keyMassFill,draw=keyMassColor] (axis cs:-0.225,0) rectangle (axis cs:0.225,5/136);
+\draw[fill=keyMassFill,draw=keyMassColor] (axis cs:14.775,0) rectangle (axis cs:15.225,91/272);
+\draw[fill=keyMassFill,draw=keyMassColor] (axis cs:26.775,0) rectangle (axis cs:27.225,171/272);
+\end{axis}\end{tikzpicture}\end{center}
+\Needspace{5\baselineskip}\textbf{PMF checks.} All masses are positive. Normalization: $(5/136+91/272+171/272)=1$. Set $p_X(x)=0$ outside the support; gaps carry no mass.
+
+\textbf{Scoring note.} These explanatory positivity and normalization checks carry no separate points; omitting them does not reduce the task score.
+\textbf{Relationship check.} The outcome numerators satisfy $9=9(1),\ 10=10(1),\ 81=9(9),\ 9=9,\ 81=9(9),\ 81=81$, reproducing all six relationships.
+
+
+\par\smallskip
+\noindent\begin{minipage}{\linewidth}\centering
+\textbf{Proposed partial credit.}\par\smallskip
+\begin{tabular}{@{}l r@{}}\toprule
+\CreditDescription{\textbf{Assessed step or criterion}} & \textbf{Points}\\\midrule
+\CreditDescription{Variable, units and support} & 0.25\\
+\CreditDescription{Translating the relationships and solving normalization} & 0.75\\
+\CreditDescription{All seven outcome probabilities, mappings and three grouped PMF entries} & 0.5\\
+\CreditDescription{The labeled, correctly spaced graph} & 0.25\\
+\CreditDescription{Relationship checks} & 0.25\\
+\midrule
+\CreditDescription{\textbf{Total}} & \textbf{2}\\
+\bottomrule\end{tabular}
+\end{minipage}\par\smallskip
+
+\par\vspace{3mm}\secInicio[][sec:q5]
+
+\clearpage
+\textbf{Question 5 --- continued}\quad\hyperref[sec:q5]{Original description}
+
+\Needspace{8\baselineskip}
+\subsection*{Task 2 --- question and worked solution (proposed allocation) \score{2}}
+\label{sol:q5t2}
+
+\noindent\textbf{\boldmath Construct the complete CDF table, including both tails, and draw a labeled step graph. Use open and filled endpoints correctly and preserve actual monetary spacing.}\par\nopagebreak
+
+For $\HLCumulativeProbability{F_X(x)}=P(X\leq x)$, add the masses in increasing monetary order.
+
+
+\begin{center}\begin{tabular}{@{}l l c@{}}\toprule
+Cutoff interval (USD) & Cumulative calculation & $\HLCumulativeProbability{F_X(x)}$\\\midrule
+$x<\GTenHLValue{0}$ & No included support values & $\HLCumulativeProbability{0}$\\[4pt]
+$\GTenHLValue{0}\leq x<\GTenHLValue{15}$ & $\begin{aligned}[t]&\GTenHLProbability{5/136}\end{aligned}$ & $\HLCumulativeProbability{5/136}$\\[4pt]
+$\GTenHLValue{15}\leq x<\GTenHLValue{27}$ & $\begin{aligned}[t]&\GTenHLProbability{5/136}+\GTenHLProbability{91/272}\end{aligned}$ & $\HLCumulativeProbability{101/272}$\\[4pt]
+$\GTenHLValue{27}\leq x$ & $\begin{aligned}[t]&\GTenHLProbability{5/136}+\GTenHLProbability{91/272}+\GTenHLProbability{171/272}\end{aligned}$ & $\HLCumulativeProbability{1}$\\[4pt]
+\bottomrule\end{tabular}\end{center}
+\begin{center}\begin{tikzpicture}\begin{axis}[keyaxis,width=.86\linewidth,height=7cm,xmin=-2,xmax=29,xtick={0,15,27},xticklabel style={rotate=45,anchor=north east},ymin=-.07,ymax=1.1,ytick={0,.25,.5,.75,1},ylabel={$\HLCumulativeProbability{F_X(x)}$}]
+\addplot[keyCDFColor,thick,<-] coordinates {(-2,0)(0,0)};
+\addplot[keyCDFColor,thick] coordinates {(0,5/136)(15,5/136)};
+\addplot[keyCDFColor,thick] coordinates {(15,101/272)(27,101/272)};
+\addplot[keyCDFColor,thick,->] coordinates {(27,1)(29,1)};
+\addplot[keyCDFColor,only marks,mark=*,mark size=1pt,mark options={fill=white}] coordinates {(0,0)(15,5/136)(27,101/272)};
+\addplot[keyCDFColor,only marks,mark=*,mark size=1pt] coordinates {(0,5/136)(15,101/272)(27,1)};
+\end{axis}\end{tikzpicture}\end{center}
+\par\vspace{3mm}\secInicio[][sec:q5]
+\clearpage\textbf{Question 5 --- Task 2 continued: comparison}
+
+\textbf{Same distribution: CDF above, PMF below.}
+\begin{center}\begin{minipage}{\linewidth}\centering\begin{tikzpicture}
+\pgfplotsset{keySupport/.style={xmin=-2,xmax=29,xtick={0,15,27},xticklabel style={rotate=45,anchor=north east}}}
+\begin{axis}[keyCombined,keySupport,name=keyTop,anchor=south west,ylabel={$\HLCumulativeProbability{F_X(x)}$}]
+\keyPhantom{0}{5/136}{0}
+\keyPhantom{15}{91/272}{5/136}
+\keyPhantom{27}{171/272}{101/272}
+\addplot[keyStep,<-] coordinates {(-2,0)(0,0)};
+\addplot[keyStep] coordinates {(0,5/136)(15,5/136)};
+\addplot[keyStep] coordinates {(15,101/272)(27,101/272)};
+\addplot[keyStep,->] coordinates {(27,1)(29,1)};
+\addplot[keyExcluded] coordinates {(0,0)(15,5/136)(27,101/272)};
+\addplot[keyIncluded] coordinates {(0,5/136)(15,101/272)(27,1)};
+\end{axis}
+\begin{axis}[keyCombined,keySupport,at={(keyTop.south west)},anchor=north west,yshift=-1.35cm,ylabel={$\GTenHLProbability{p_X(x)}$}]
+\keyMass{0}{5/136}
+\keyMass{15}{91/272}
+\keyMass{27}{171/272}
+\addlegendimage{keyStep}\addlegendentry{Top: CDF steps}
+\addlegendimage{keyPhantom,mark=*}\addlegendentry{Top: PMF shadows (jumps)}
+\addlegendimage{keyMass,mark=*}\addlegendentry{Bottom: PMF stems}
+\addlegendimage{keyCorrespondence}\addlegendentry{Midpoint correspondence}
+\end{axis}
+\keyCorrespondence{0}
+\keyCorrespondence{15}
+\keyCorrespondence{27}
+\end{tikzpicture}\end{minipage}\end{center}\keyConnectionReading
+
+\textbf{CDF checks.}\begin{itemize}\item The intervals cover every real cutoff; all heights lie in $[0,1]$ and never decrease.\item Each segment includes its left endpoint and excludes its right endpoint. Filled endpoints give the values at jumps, so the CDF is right-continuous.\item The lower-tail limit is 0 and the upper-tail limit is 1; arrows extend both tails.\item Successive differences recover the PMF: \[\begin{aligned}&5/136-0=5/136,\qquad 101/272-5/136=91/272\\&1-101/272=171/272.\end{aligned}\] Thus $F_X(a)-F_X(a^-)=p_X(a)$; unsupported cutoffs have zero jump and zero mass.\end{itemize}
+
+
+\par\smallskip
+\noindent\begin{minipage}{\linewidth}\centering
+\textbf{Proposed partial credit.}\par\smallskip
+\begin{tabular}{@{}l r@{}}\toprule
+\CreditDescription{\textbf{Assessed step or criterion}} & \textbf{Points}\\\midrule
+\CreditDescription{Cumulative sums} & 0.5\\
+\CreditDescription{The complete interval table and tails} & 0.5\\
+\CreditDescription{The labeled, correctly spaced step graph and endpoints} & 0.5\\
+\CreditDescription{The CDF and jump checks} & 0.5\\
+\midrule
+\CreditDescription{\textbf{Total}} & \textbf{2}\\
+\bottomrule\end{tabular}
+\end{minipage}\par\smallskip
+
+\par\vspace{3mm}\secInicio[][sec:q5]
+
+\clearpage
+\textbf{Question 5 --- continued}\quad\hyperref[sec:q5]{Original description}
+
+\Needspace{8\baselineskip}
+\subsection*{Task 3 (c) --- question and worked solution (proposed allocation) \score{1}}
+\label{sol:q5t3}
+
+\noindent\textbf{\boldmath Calculate and interpret (i) the probability that the response cost is less than 15 USD and (ii) the probability that it is at least 27 USD.}\par\nopagebreak
+
+\textbf{Allocation:} (i) 0.5 points; (ii) 0.5 points.
+
+\textbf{(i)} Include only $\GTenHLValue{0}$ USD; exclude the boundary mass at 15 USD.
+\[\begin{aligned}P(\GTenHLValue{X}<\GTenHLValue{15})&=p_X(\GTenHLValue{0})\\&=\GTenHLProbability{5/136}\\&=\GTenHLProbability{5/136}\approx\GTenHLProbability{0.0368}=\GTenHLProbability{3.68\%}.\end{aligned}\]
+The response cost for one case is below 15 USD with probability $\GTenHLProbability{5/136}$, approximately 3.68\%.
+
+\textbf{(ii)} Include only $\GTenHLValue{27}$ USD; include the boundary mass at 27 USD.
+\[\begin{aligned}P(\GTenHLValue{X}\geq\GTenHLValue{27})&=p_X(\GTenHLValue{27})\\&=\GTenHLProbability{171/272}\\&=\GTenHLProbability{171/272}\approx\GTenHLProbability{0.6287}=\GTenHLProbability{62.87\%}.\end{aligned}\]
+The response cost for one case is at least 27 USD with probability $\GTenHLProbability{171/272}$, approximately 62.87\%.
+
+
+
+\par\smallskip
+\noindent\begin{minipage}{\linewidth}\centering
+\textbf{Proposed partial credit.}\par\smallskip
+\begin{tabular}{@{}l r@{}}\toprule
+\CreditDescription{\textbf{Assessed step or criterion}} & \textbf{Points}\\\midrule
+\CreditDescription{(i): selecting exactly the included PMF masses with the correct boundary} & 0.25\\
+\CreditDescription{(i): summing them correctly} & 0.125\\
+\CreditDescription{(i): the contextual interpretation} & 0.125\\
+\CreditDescription{(ii): selecting exactly the included PMF masses with the correct boundary} & 0.25\\
+\CreditDescription{(ii): summing them correctly} & 0.125\\
+\CreditDescription{(ii): the contextual interpretation} & 0.125\\
+\midrule
+\CreditDescription{\textbf{Total}} & \textbf{1}\\
+\bottomrule\end{tabular}
+\end{minipage}\par\smallskip
+
+Each part totals 0.5 points.
+
+\par\vspace{3mm}\secInicio[][sec:q5]
+
+\textbf{Question total: $2+2+1=5$ points for C2.}
+
+\clearpage
+\sectionScored{Equipment rental payments}{C2-\sml{7}}{sec:q6}
+
+A sound engineer has 22 physically distinct rental modules: 10 worth 0 USD each, 10 worth 11 USD each and 2 worth 26 USD each. Choose a subset of three uniformly without replacement, so every subset of three physically distinct items has the same chance. Ignore selection order. First add the rental payments. Then add one equipment bonus of 15 USD if the selected subset contains at least one 11 USD item and at least one 26 USD item; otherwise add no bonus. Finally, if this adjusted amount exceeds 55 USD, pay only 55 USD; otherwise pay the adjusted amount. No other payments or deductions apply. Record the final payment.
+
+\Needspace{8\baselineskip}
+\subsection*{Task 1 --- question and worked solution (proposed allocation) \score{2.5}}
+\label{sol:q6t1}
+
+\noindent\textbf{\boldmath Define the random variable and support. Count the distinct-item selections, apply the bonus and then the cap, aggregate equal final payouts, and derive the PMF. Produce its table and labeled graph.}\par\nopagebreak
+
+Let $\GTenHLValue{X}$ be the final payment for one three-item subset, in \GTenHLValue{USD}. $\GTenHLValue{S_X}=\{\GTenHLValue{0},\GTenHLValue{11},\GTenHLValue{22},\GTenHLValue{26},\GTenHLValue{33},\GTenHLValue{52},\GTenHLValue{55}\}$ USD.
+
+Label the distinct items $Z_1,\ldots,Z_10$, $L_1,\ldots,L_10$ and $H_1,H_2$, worth 0, 11 and 26 USD respectively. There are $\binom{22}3=1540$ equally likely unordered subsets, each with probability $1/1540$.
+
+A composition $(a,b,c)$ counts zero-, 11- and 26-dollar items. It satisfies $a+b+c=3$, $0\leq a\leq 10$, $0\leq b\leq 10$ and $0\leq c\leq 2$. Its count is $N(a,b,c)=\binom{10}a\binom{10}b\binom{2}c$ and its probability is $N(a,b,c)/1540$. Let $I=1$ when $b\geq1$ and $c\geq1$, and 0 otherwise. First calculate $Y=11b+26c+15I$, then $X=\min\{Y,55\}$: add the bonus once before the cap.
+
+\begin{center}\begin{tabular}{ccccccc}\toprule
+$(a,b,c)$ & Subset count & Probability & Face sum & Bonus & $Y$ & $X$\\\midrule
+$\GTenHLOutcome{(3,0,0)}$ & $\binom{10}{3}\binom{10}{0}\binom{2}{0}=120$ & $\GTenHLProbability{6/77}$ & $\GTenHLValue{0}$ & $\GTenHLValue{0}$ & $\GTenHLSecond{0}$ & $\GTenHLValue{0}$\\[4pt]
+$\GTenHLOutcome{(2,1,0)}$ & $\binom{10}{2}\binom{10}{1}\binom{2}{0}=450$ & $\GTenHLProbability{45/154}$ & $\GTenHLValue{11}$ & $\GTenHLValue{0}$ & $\GTenHLSecond{11}$ & $\GTenHLValue{11}$\\[4pt]
+$\GTenHLOutcome{(1,2,0)}$ & $\binom{10}{1}\binom{10}{2}\binom{2}{0}=450$ & $\GTenHLProbability{45/154}$ & $\GTenHLValue{22}$ & $\GTenHLValue{0}$ & $\GTenHLSecond{22}$ & $\GTenHLValue{22}$\\[4pt]
+$\GTenHLOutcome{(0,3,0)}$ & $\binom{10}{0}\binom{10}{3}\binom{2}{0}=120$ & $\GTenHLProbability{6/77}$ & $\GTenHLValue{33}$ & $\GTenHLValue{0}$ & $\GTenHLSecond{33}$ & $\GTenHLValue{33}$\\[4pt]
+$\GTenHLOutcome{(2,0,1)}$ & $\binom{10}{2}\binom{10}{0}\binom{2}{1}=90$ & $\GTenHLProbability{9/154}$ & $\GTenHLValue{26}$ & $\GTenHLValue{0}$ & $\GTenHLSecond{26}$ & $\GTenHLValue{26}$\\[4pt]
+$\GTenHLOutcome{(1,1,1)}$ & $\binom{10}{1}\binom{10}{1}\binom{2}{1}=200$ & $\GTenHLProbability{10/77}$ & $\GTenHLValue{37}$ & $\GTenHLValue{15}$ & $\GTenHLSecond{52}$ & $\GTenHLValue{52}$\\[4pt]
+$\GTenHLOutcome{(0,2,1)}$ & $\binom{10}{0}\binom{10}{2}\binom{2}{1}=90$ & $\GTenHLProbability{9/154}$ & $\GTenHLValue{48}$ & $\GTenHLValue{15}$ & $\GTenHLSecond{63}$ & $\GTenHLValue{55}$\\[4pt]
+$\GTenHLOutcome{(1,0,2)}$ & $\binom{10}{1}\binom{10}{0}\binom{2}{2}=10$ & $\GTenHLProbability{1/154}$ & $\GTenHLValue{52}$ & $\GTenHLValue{0}$ & $\GTenHLSecond{52}$ & $\GTenHLValue{52}$\\[4pt]
+$\GTenHLOutcome{(0,1,2)}$ & $\binom{10}{0}\binom{10}{1}\binom{2}{2}=10$ & $\GTenHLProbability{1/154}$ & $\GTenHLValue{63}$ & $\GTenHLValue{15}$ & $\GTenHLSecond{78}$ & $\GTenHLValue{55}$\\[4pt]
+\bottomrule\end{tabular}\end{center}
+All monetary columns are in USD. Listing $c=0,1,2$ and all feasible $b$ gives the nine compositions. Counts sum to $120+450+450+120+90+200+90+10+10=1540$. Compositions are not equally likely: $(1,1,1)$ represents 200 subsets, while $(3,0,0)$ represents 120.
+
+\textbf{Aggregation.} Below the cap, 52 USD combines $(1,1,1)$ after its bonus with $(1,0,2)$ without a bonus: $(200+10)/1540=3/22$. At the cap, adjusted amounts 63 and 78 USD from $(0,2,1)$ and $(0,1,2)$ combine: $(90+10)/1540=5/77$. Every other payout comes from one composition; 52 USD stays below the cap.
+
+\par\vspace{3mm}\secInicio[][sec:q6]
+\clearpage\textbf{Question 6 --- Task 1 continued: grouped \GTenHLProbability{PMF} and graph}
+
+
+\begin{center}\begin{tabular}{@{}p{.30\linewidth}c p{.54\linewidth}@{}}\toprule
+Complete outcomes & $\GTenHLValue{x}$ (USD) & Grouped \GTenHLProbability{PMF}\\\midrule
+$\GTenHLOutcome{(3,0,0)}$ & $\GTenHLValue{0}$ & $\begin{aligned}[t]p_X(\GTenHLValue{0})&=\GTenHLProbability{6/77}\\&=\GTenHLProbability{6/77}\approx\GTenHLProbability{0.0779}=\GTenHLProbability{7.79\%}\end{aligned}$\\[4pt]
+$\GTenHLOutcome{(2,1,0)}$ & $\GTenHLValue{11}$ & $\begin{aligned}[t]p_X(\GTenHLValue{11})&=\GTenHLProbability{45/154}\\&=\GTenHLProbability{45/154}\approx\GTenHLProbability{0.2922}=\GTenHLProbability{29.22\%}\end{aligned}$\\[4pt]
+$\GTenHLOutcome{(1,2,0)}$ & $\GTenHLValue{22}$ & $\begin{aligned}[t]p_X(\GTenHLValue{22})&=\GTenHLProbability{45/154}\\&=\GTenHLProbability{45/154}\approx\GTenHLProbability{0.2922}=\GTenHLProbability{29.22\%}\end{aligned}$\\[4pt]
+$\GTenHLOutcome{(2,0,1)}$ & $\GTenHLValue{26}$ & $\begin{aligned}[t]p_X(\GTenHLValue{26})&=\GTenHLProbability{9/154}\\&=\GTenHLProbability{9/154}\approx\GTenHLProbability{0.0584}=\GTenHLProbability{5.84\%}\end{aligned}$\\[4pt]
+$\GTenHLOutcome{(0,3,0)}$ & $\GTenHLValue{33}$ & $\begin{aligned}[t]p_X(\GTenHLValue{33})&=\GTenHLProbability{6/77}\\&=\GTenHLProbability{6/77}\approx\GTenHLProbability{0.0779}=\GTenHLProbability{7.79\%}\end{aligned}$\\[4pt]
+$\GTenHLOutcome{(1,1,1)}$, $\GTenHLOutcome{(1,0,2)}$ & $\GTenHLValue{52}$ & $\begin{aligned}[t]p_X(\GTenHLValue{52})&=\GTenHLProbability{10/77}+\GTenHLProbability{1/154}\\&=\GTenHLProbability{3/22}\approx\GTenHLProbability{0.1364}=\GTenHLProbability{13.64\%}\end{aligned}$\\[4pt]
+$\GTenHLOutcome{(0,2,1)}$, $\GTenHLOutcome{(0,1,2)}$ & $\GTenHLValue{55}$ & $\begin{aligned}[t]p_X(\GTenHLValue{55})&=\GTenHLProbability{9/154}+\GTenHLProbability{1/154}\\&=\GTenHLProbability{5/77}\approx\GTenHLProbability{0.0649}=\GTenHLProbability{6.49\%}\end{aligned}$\\[4pt]
+\bottomrule\end{tabular}\end{center}
+\begin{center}\begin{tikzpicture}\begin{axis}[keyaxis,width=.86\linewidth,height=5cm,xmin=-2,xmax=57,xtick={0,11,22,26,33,52,55},xticklabel style={rotate=45,anchor=north east},ymin=0,ymax=.7,ylabel={$\GTenHLProbability{p_X(x)}$}]
+\draw[fill=keyMassFill,draw=keyMassColor] (axis cs:-0.225,0) rectangle (axis cs:0.225,6/77);
+\draw[fill=keyMassFill,draw=keyMassColor] (axis cs:10.775,0) rectangle (axis cs:11.225,45/154);
+\draw[fill=keyMassFill,draw=keyMassColor] (axis cs:21.775,0) rectangle (axis cs:22.225,45/154);
+\draw[fill=keyMassFill,draw=keyMassColor] (axis cs:25.775,0) rectangle (axis cs:26.225,9/154);
+\draw[fill=keyMassFill,draw=keyMassColor] (axis cs:32.775,0) rectangle (axis cs:33.225,6/77);
+\draw[fill=keyMassFill,draw=keyMassColor] (axis cs:51.775,0) rectangle (axis cs:52.225,3/22);
+\draw[fill=keyMassFill,draw=keyMassColor] (axis cs:54.775,0) rectangle (axis cs:55.225,5/77);
+\end{axis}\end{tikzpicture}\end{center}
+\Needspace{5\baselineskip}\textbf{PMF checks.} All masses are positive. Normalization: $(6/77+45/154+45/154+9/154+6/77+3/22+5/77)=1$. Set $p_X(x)=0$ outside the support; gaps carry no mass.
+
+\textbf{Scoring note.} These explanatory positivity and normalization checks carry no separate points; omitting them does not reduce the task score.
+
+
+\par\smallskip
+\noindent\begin{minipage}{\linewidth}\centering
+\textbf{Proposed partial credit.}\par\smallskip
+\begin{tabular}{@{}l r@{}}\toprule
+\CreditDescription{\textbf{Assessed step or criterion}} & \textbf{Points}\\\midrule
+\CreditDescription{Variable, units and support} & 0.25\\
+\CreditDescription{The denominator and exhaustive composition counts} & 0.75\\
+\CreditDescription{The bonus, cap and aggregation} & 0.75\\
+\CreditDescription{The grouped PMF table} & 0.5\\
+\CreditDescription{The labeled, correctly spaced graph} & 0.25\\
+\midrule
+\CreditDescription{\textbf{Total}} & \textbf{2.5}\\
+\bottomrule\end{tabular}
+\end{minipage}\par\smallskip
+
+\par\vspace{3mm}\secInicio[][sec:q6]
+
+\clearpage
+\textbf{Question 6 --- continued}\quad\hyperref[sec:q6]{Original description}
+
+\Needspace{8\baselineskip}
+\subsection*{Task 2 --- question and worked solution (proposed allocation) \score{3}}
+\label{sol:q6t2}
+
+\noindent\textbf{\boldmath Construct the complete CDF table, including both tails, and draw a labeled step graph. Use open and filled endpoints correctly and preserve actual monetary spacing.}\par\nopagebreak
+
+For $\HLCumulativeProbability{F_X(x)}=P(X\leq x)$, add the masses in increasing monetary order.
+
+
+\begin{center}\begin{tabular}{@{}l l c@{}}\toprule
+Cutoff interval (USD) & Cumulative calculation & $\HLCumulativeProbability{F_X(x)}$\\\midrule
+$x<\GTenHLValue{0}$ & No included support values & $\HLCumulativeProbability{0}$\\[4pt]
+$\GTenHLValue{0}\leq x<\GTenHLValue{11}$ & $\begin{aligned}[t]&\GTenHLProbability{6/77}\end{aligned}$ & $\HLCumulativeProbability{6/77}$\\[4pt]
+$\GTenHLValue{11}\leq x<\GTenHLValue{22}$ & $\begin{aligned}[t]&\GTenHLProbability{6/77}+\GTenHLProbability{45/154}\end{aligned}$ & $\HLCumulativeProbability{57/154}$\\[4pt]
+$\GTenHLValue{22}\leq x<\GTenHLValue{26}$ & $\begin{aligned}[t]&\GTenHLProbability{6/77}+\GTenHLProbability{45/154}+\GTenHLProbability{45/154}\end{aligned}$ & $\HLCumulativeProbability{51/77}$\\[4pt]
+$\GTenHLValue{26}\leq x<\GTenHLValue{33}$ & $\begin{aligned}[t]&\GTenHLProbability{6/77}+\GTenHLProbability{45/154}+\GTenHLProbability{45/154}+\GTenHLProbability{9/154}\end{aligned}$ & $\HLCumulativeProbability{111/154}$\\[4pt]
+$\GTenHLValue{33}\leq x<\GTenHLValue{52}$ & $\begin{aligned}[t]&\GTenHLProbability{6/77}+\GTenHLProbability{45/154}+\GTenHLProbability{45/154}+\GTenHLProbability{9/154}\\&{}+\GTenHLProbability{6/77}\end{aligned}$ & $\HLCumulativeProbability{123/154}$\\[4pt]
+$\GTenHLValue{52}\leq x<\GTenHLValue{55}$ & $\begin{aligned}[t]&\GTenHLProbability{6/77}+\GTenHLProbability{45/154}+\GTenHLProbability{45/154}+\GTenHLProbability{9/154}\\&{}+\GTenHLProbability{6/77}+\GTenHLProbability{3/22}\end{aligned}$ & $\HLCumulativeProbability{72/77}$\\[4pt]
+$\GTenHLValue{55}\leq x$ & $\begin{aligned}[t]&\GTenHLProbability{6/77}+\GTenHLProbability{45/154}+\GTenHLProbability{45/154}+\GTenHLProbability{9/154}\\&{}+\GTenHLProbability{6/77}+\GTenHLProbability{3/22}+\GTenHLProbability{5/77}\end{aligned}$ & $\HLCumulativeProbability{1}$\\[4pt]
+\bottomrule\end{tabular}\end{center}
+\begin{center}\begin{tikzpicture}\begin{axis}[keyaxis,width=.86\linewidth,height=7cm,xmin=-2,xmax=57,xtick={0,11,22,26,33,52,55},xticklabel style={rotate=45,anchor=north east},ymin=-.07,ymax=1.1,ytick={0,.25,.5,.75,1},ylabel={$\HLCumulativeProbability{F_X(x)}$}]
+\addplot[keyCDFColor,thick,<-] coordinates {(-2,0)(0,0)};
+\addplot[keyCDFColor,thick] coordinates {(0,6/77)(11,6/77)};
+\addplot[keyCDFColor,thick] coordinates {(11,57/154)(22,57/154)};
+\addplot[keyCDFColor,thick] coordinates {(22,51/77)(26,51/77)};
+\addplot[keyCDFColor,thick] coordinates {(26,111/154)(33,111/154)};
+\addplot[keyCDFColor,thick] coordinates {(33,123/154)(52,123/154)};
+\addplot[keyCDFColor,thick] coordinates {(52,72/77)(55,72/77)};
+\addplot[keyCDFColor,thick,->] coordinates {(55,1)(57,1)};
+\addplot[keyCDFColor,only marks,mark=*,mark size=1pt,mark options={fill=white}] coordinates {(0,0)(11,6/77)(22,57/154)(26,51/77)(33,111/154)(52,123/154)(55,72/77)};
+\addplot[keyCDFColor,only marks,mark=*,mark size=1pt] coordinates {(0,6/77)(11,57/154)(22,51/77)(26,111/154)(33,123/154)(52,72/77)(55,1)};
+\end{axis}\end{tikzpicture}\end{center}
+\par\vspace{3mm}\secInicio[][sec:q6]
+\clearpage\textbf{Question 6 --- Task 2 continued: comparison}
+
+\textbf{Same distribution: CDF above, PMF below.}
+\begin{center}\begin{minipage}{\linewidth}\centering\begin{tikzpicture}
+\pgfplotsset{keySupport/.style={xmin=-2,xmax=57,xtick={0,11,22,26,33,52,55},xticklabel style={rotate=45,anchor=north east}}}
+\begin{axis}[keyCombined,keySupport,name=keyTop,anchor=south west,ylabel={$\HLCumulativeProbability{F_X(x)}$}]
+\keyPhantom{0}{6/77}{0}
+\keyPhantom{11}{45/154}{6/77}
+\keyPhantom{22}{45/154}{57/154}
+\keyPhantom{26}{9/154}{51/77}
+\keyPhantom{33}{6/77}{111/154}
+\keyPhantom{52}{3/22}{123/154}
+\keyPhantom{55}{5/77}{72/77}
+\addplot[keyStep,<-] coordinates {(-2,0)(0,0)};
+\addplot[keyStep] coordinates {(0,6/77)(11,6/77)};
+\addplot[keyStep] coordinates {(11,57/154)(22,57/154)};
+\addplot[keyStep] coordinates {(22,51/77)(26,51/77)};
+\addplot[keyStep] coordinates {(26,111/154)(33,111/154)};
+\addplot[keyStep] coordinates {(33,123/154)(52,123/154)};
+\addplot[keyStep] coordinates {(52,72/77)(55,72/77)};
+\addplot[keyStep,->] coordinates {(55,1)(57,1)};
+\addplot[keyExcluded] coordinates {(0,0)(11,6/77)(22,57/154)(26,51/77)(33,111/154)(52,123/154)(55,72/77)};
+\addplot[keyIncluded] coordinates {(0,6/77)(11,57/154)(22,51/77)(26,111/154)(33,123/154)(52,72/77)(55,1)};
+\end{axis}
+\begin{axis}[keyCombined,keySupport,at={(keyTop.south west)},anchor=north west,yshift=-1.35cm,ylabel={$\GTenHLProbability{p_X(x)}$}]
+\keyMass{0}{6/77}
+\keyMass{11}{45/154}
+\keyMass{22}{45/154}
+\keyMass{26}{9/154}
+\keyMass{33}{6/77}
+\keyMass{52}{3/22}
+\keyMass{55}{5/77}
+\addlegendimage{keyStep}\addlegendentry{Top: CDF steps}
+\addlegendimage{keyPhantom,mark=*}\addlegendentry{Top: PMF shadows (jumps)}
+\addlegendimage{keyMass,mark=*}\addlegendentry{Bottom: PMF stems}
+\addlegendimage{keyCorrespondence}\addlegendentry{Midpoint correspondence}
+\end{axis}
+\keyCorrespondence{0}
+\keyCorrespondence{11}
+\keyCorrespondence{22}
+\keyCorrespondence{26}
+\keyCorrespondence{33}
+\keyCorrespondence{52}
+\keyCorrespondence{55}
+\end{tikzpicture}\end{minipage}\end{center}\keyConnectionReading
+
+\textbf{CDF checks.}\begin{itemize}\item The intervals cover every real cutoff; all heights lie in $[0,1]$ and never decrease.\item Each segment includes its left endpoint and excludes its right endpoint. Filled endpoints give the values at jumps, so the CDF is right-continuous.\item The lower-tail limit is 0 and the upper-tail limit is 1; arrows extend both tails.\item Successive differences recover the PMF: \[\begin{aligned}&6/77-0=6/77,\qquad 57/154-6/77=45/154\\&51/77-57/154=45/154,\qquad 111/154-51/77=9/154\\&123/154-111/154=6/77,\qquad 72/77-123/154=3/22\\&1-72/77=5/77.\end{aligned}\] Thus $F_X(a)-F_X(a^-)=p_X(a)$; unsupported cutoffs have zero jump and zero mass.\end{itemize}
+
+
+\par\smallskip
+\noindent\begin{minipage}{\linewidth}\centering
+\textbf{Proposed partial credit.}\par\smallskip
+\begin{tabular}{@{}l r@{}}\toprule
+\CreditDescription{\textbf{Assessed step or criterion}} & \textbf{Points}\\\midrule
+\CreditDescription{Cumulative sums} & 0.75\\
+\CreditDescription{The complete interval table and tails} & 0.75\\
+\CreditDescription{The labeled, correctly spaced step graph and endpoints} & 0.75\\
+\CreditDescription{The CDF and jump checks} & 0.75\\
+\midrule
+\CreditDescription{\textbf{Total}} & \textbf{3}\\
+\bottomrule\end{tabular}
+\end{minipage}\par\smallskip
+
+\par\vspace{3mm}\secInicio[][sec:q6]
+
+\clearpage
+\textbf{Question 6 --- continued}\quad\hyperref[sec:q6]{Original description}
+
+\Needspace{8\baselineskip}
+\subsection*{Task 3 (c) --- question and worked solution (proposed allocation) \score{1.5}}
+\label{sol:q6t3}
+
+\noindent\textbf{\boldmath Calculate and interpret (i) the probability that the final payment is less than 26 USD and (ii) the probability that it is at least 52 USD.}\par\nopagebreak
+
+\textbf{Allocation:} (i) 0.5 points; (ii) 1 point.
+
+\textbf{(i)} Include only $\GTenHLValue{0},\GTenHLValue{11},\GTenHLValue{22}$ USD; exclude the boundary mass at 26 USD.
+\[\begin{aligned}P(\GTenHLValue{X}<\GTenHLValue{26})&=p_X(\GTenHLValue{0})+p_X(\GTenHLValue{11})+p_X(\GTenHLValue{22})\\&=\GTenHLProbability{6/77}+\GTenHLProbability{45/154}+\GTenHLProbability{45/154}\\&=\GTenHLProbability{51/77}\approx\GTenHLProbability{0.6623}=\GTenHLProbability{66.23\%}.\end{aligned}\]
+The final payment for one selected three-item subset after the bonus and cap is below 26 USD with probability $\GTenHLProbability{51/77}$, approximately 66.23\%.
+
+\textbf{(ii)} Include only $\GTenHLValue{52},\GTenHLValue{55}$ USD; include the boundary mass at 52 USD.
+\[\begin{aligned}P(\GTenHLValue{X}\geq\GTenHLValue{52})&=p_X(\GTenHLValue{52})+p_X(\GTenHLValue{55})\\&=\GTenHLProbability{3/22}+\GTenHLProbability{5/77}\\&=\GTenHLProbability{31/154}\approx\GTenHLProbability{0.2013}=\GTenHLProbability{20.13\%}.\end{aligned}\]
+The final payment for one selected three-item subset after the bonus and cap is at least 52 USD with probability $\GTenHLProbability{31/154}$, approximately 20.13\%.
+
+
+
+\par\smallskip
+\noindent\begin{minipage}{\linewidth}\centering
+\textbf{Proposed partial credit.}\par\smallskip
+\begin{tabular}{@{}l r@{}}\toprule
+\CreditDescription{\textbf{Assessed step or criterion}} & \textbf{Points}\\\midrule
+\CreditDescription{(i): selecting exactly the included PMF masses with the correct boundary} & 0.25\\
+\CreditDescription{(i): summing them correctly} & 0.125\\
+\CreditDescription{(i): the contextual interpretation} & 0.125\\
+\CreditDescription{(ii): selecting exactly the included PMF masses with the correct boundary} & 0.5\\
+\CreditDescription{(ii): summing them correctly} & 0.25\\
+\CreditDescription{(ii): the contextual interpretation} & 0.25\\
+\midrule
+\CreditDescription{\textbf{Total}} & \textbf{1.5}\\
+\bottomrule\end{tabular}
+\end{minipage}\par\smallskip
+
+Part (i) totals 0.5 points; part (ii) totals 1 point.
+
+\par\vspace{3mm}\secInicio[][sec:q6]
+
+\textbf{Scoring reconciliation.} Question 6 gives $2.5+3+1.5=7$ points for C2. C2 gives $3+3+5+7=18$ points; its independent passing threshold is 4 points. C1 gives $4+4=8$ points; its independent passing threshold is also 4 points. The overall available total is $8+18=26$ points, with no transfer between criteria.
+
+\end{document}
