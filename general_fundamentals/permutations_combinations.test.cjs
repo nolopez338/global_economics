@@ -74,13 +74,14 @@ test('complete diagrams include every model edge and every stopping prefix', () 
   }
 });
 
-test('all edges move left and decision columns stay anchored as levels are added', () => {
+test('all edges move right and decision columns stay anchored as levels are added', () => {
   const xs = new Map();
   for (let n = 1; n <= 5; n++) {
     for (const complete of [false, true]) {
       const diagram = layoutTree(choiceTree(LETTERS.slice(0, n)), { complete, first: LETTERS[n - 1] });
       diagram.edges.forEach(e => {
-        assert.ok(e.to.x < e.from.x);
+        assert.ok(e.to.x > e.from.x);
+        assert.equal(e.to.x - e.from.x, 155);
         assert.equal(e.to.prefix, e.from.prefix + e.to.prefix.at(-1));
       });
       diagram.nodes.forEach(node => {
@@ -169,6 +170,20 @@ function controllerHarness(reduceMotion) {
     }
   };
 }
+
+test('tree redraws start scrolling at the left with the root before every decision', () => {
+  const ui = controllerHarness(true), scroll = ui.element('tree-scroll');
+  for (let stage = 0; stage < 12; stage++) {
+    if (stage) ui.click('next');
+    for (let view = 0; view < 2; view++) {
+      scroll.scrollLeft = 500;
+      ui.click('view-toggle');
+      assert.equal(scroll.scrollLeft, 0);
+      assert.match(ui.element('tree-canvas').innerHTML, /left-to-right tree/);
+      assert.match(ui.element('tree-canvas').innerHTML, /data-root="" cx="60"/);
+    }
+  }
+});
 
 test('reduced motion reveals final paths and walkthrough counts without timers', () => {
   const ui = controllerHarness(true);

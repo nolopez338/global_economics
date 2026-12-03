@@ -24,13 +24,14 @@
   const clampZoom = value => Number.isFinite(value) && value > 0 ? Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, value)) : null;
   const zoomPercent = zoom => `${Number((zoom * 100).toFixed(zoom * 100 < 10 ? 2 : 1))}%`;
   // Column positions never depend on n, k, focus, or the number of leaves.
+  const depthX = depth => 60 + depth * 155;
   function layoutTree(tree, { complete = true, first = 'A', members = '', k = 5 } = {}) {
     const nodes = [], edges = []; let leaf = 0;
     function place(node) {
       let children = node.children;
       if (!complete && members) children = children.filter(c => c.depth > k || [...c.prefix].every(x => members.includes(x)));
       else if (!complete && node.depth === 1 && node.prefix !== first) children = [];
-      const copy = { prefix: node.prefix, depth: node.depth, x: 950 - node.depth * 155, y: 0, collapsed: children.length === 0 && node.children.length > 0 };
+      const copy = { prefix: node.prefix, depth: node.depth, x: depthX(node.depth), y: 0, collapsed: children.length === 0 && node.children.length > 0 };
       nodes.push(copy);
       if (!children.length) copy.y = 75 + leaf++ * 48;
       else {
@@ -109,7 +110,7 @@
     if (!letters().includes(state.root)) state.root = letters().at(-1);
     $('outcome-total').textContent = orders().length;
     $('outcome-total').setAttribute('aria-label', `${orders().length} ordered outcomes`);
-    $('available-objects').innerHTML = [...letters()].reverse().map(token).join('');
+    $('available-objects').innerHTML = letters().map(token).join('');
     $('branch-select').innerHTML = letters().map(x => `<option ${x === state.root ? 'selected' : ''}>${x}</option>`).join('');
     $('branch-select').parentElement.hidden = state.complete || groupMode();
     $('view-toggle').textContent = state.complete ? 'Focused tree' : 'Complete tree';
@@ -131,19 +132,18 @@
   function renderTree() {
     diagram = layoutTree(tn() === 5 ? fullTree : choiceTree(letters()), { complete: state.complete, first: state.root, members: groupMode() ? state.groupKey : '', k: tk() });
     const { nodes, edges, width, height } = diagram;
-    const depthX = d => 950 - d * 155;
-    $('tree-canvas').innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="${width * state.zoom}" height="${height * state.zoom}" viewBox="0 0 ${width} ${height}" role="group" aria-label="${state.complete ? 'Complete' : 'Focused'} right-to-left tree, ${tn()} objects, ${tk()} active decisions">
-      <title>Choose from right to left; record letters in choice order</title>
+    $('tree-canvas').innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="${width * state.zoom}" height="${height * state.zoom}" viewBox="0 0 ${width} ${height}" role="group" aria-label="${state.complete ? 'Complete' : 'Focused'} left-to-right tree, ${tn()} objects, ${tk()} active decisions">
+      <title>Choose from left to right; record letters in choice order</title>
       ${Array.from({ length: tn() }, (_, i) => `<g data-column="${i + 1}" class="tree-column ${i >= tk() ? 'inactive' : ''}" ${countMode() ? `role="button" tabindex="0" aria-label="Decision ${i + 1}, factor ${tn() - i}${i >= tk() ? ', unused' : ''}"` : ''}><rect class="column-band" x="${depthX(i + 1) - 30}" y="0" width="60" height="${height}"/><text class="column-label" x="${depthX(i + 1)}" y="28">${i + 1}</text></g>`).join('')}
-      ${tk() < tn() ? `<line class="stop-line" x1="${depthX(tk()) - 120}" x2="${depthX(tk()) - 120}" y1="40" y2="${height}"/><text class="column-label" x="${depthX(tk()) - 120}" y="28">k = ${tk()}</text>` : ''}
-      ${edges.map(e => `<path data-edge="${e.to.prefix}" data-depth="${e.to.depth}" class="tree-edge ${e.to.depth > tk() ? 'inactive' : ''}" d="M ${e.from.x - 22} ${e.from.y} C ${e.from.x - 65} ${e.from.y}, ${e.to.x + 65} ${e.to.y}, ${e.to.x + 22} ${e.to.y}"/>`).join('')}
-      ${nodes.map(node => node.depth ? `<g class="tree-node ${node.depth > tk() ? 'inactive' : ''}" data-prefix="${node.prefix}" data-depth="${node.depth}" role="button" tabindex="${node.depth <= tk() ? 0 : -1}" aria-disabled="${node.depth > tk()}" aria-label="${node.prefix}, choose ${node.prefix.at(-1)} at decision ${node.depth}" style="--node-color:${COLORS[node.prefix.at(-1)]}" transform="translate(${node.x},${node.y})"><circle r="22"/><text>${node.prefix.at(-1)}</text></g>${node.collapsed ? `<text class="branch-note" x="${node.x - 38}" y="${node.y + 5}">+</text>` : ''}` : `<circle data-root="" cx="${node.x}" cy="${node.y}" r="7" fill="#2e4057"/>`).join('')}
-      ${nodes.filter(node => node.depth === tk() && (!node.collapsed || tk() === 1)).map(node => `<path class="outcome-link" data-link="${node.prefix}" d="M ${node.x - 22} ${node.y} h -10"/><text class="svg-order" role="button" tabindex="0" data-order="${node.prefix}" x="${node.x - 38}" y="${node.y + 6}" text-anchor="end" aria-label="Reveal arrangement ${node.prefix}">${[...node.prefix].map(x => `<tspan fill="${COLORS[x]}">${x}</tspan>`).join('')}</text>`).join('')}
+      ${tk() < tn() ? `<line class="stop-line" x1="${depthX(tk()) + 120}" x2="${depthX(tk()) + 120}" y1="40" y2="${height}"/><text class="column-label" x="${depthX(tk()) + 120}" y="28">k = ${tk()}</text>` : ''}
+      ${edges.map(e => `<path data-edge="${e.to.prefix}" data-depth="${e.to.depth}" class="tree-edge ${e.to.depth > tk() ? 'inactive' : ''}" d="M ${e.from.x + 22} ${e.from.y} C ${e.from.x + 65} ${e.from.y}, ${e.to.x - 65} ${e.to.y}, ${e.to.x - 22} ${e.to.y}"/>`).join('')}
+      ${nodes.map(node => node.depth ? `<g class="tree-node ${node.depth > tk() ? 'inactive' : ''}" data-prefix="${node.prefix}" data-depth="${node.depth}" role="button" tabindex="${node.depth <= tk() ? 0 : -1}" aria-disabled="${node.depth > tk()}" aria-label="${node.prefix}, choose ${node.prefix.at(-1)} at decision ${node.depth}" style="--node-color:${COLORS[node.prefix.at(-1)]}" transform="translate(${node.x},${node.y})"><circle r="22"/><text>${node.prefix.at(-1)}</text></g>${node.collapsed ? `<text class="branch-note" x="${node.x + (tk() === 1 ? 58 : 38)}" y="${node.y + 5}">+</text>` : ''}` : `<circle data-root="" cx="${node.x}" cy="${node.y}" r="7" fill="#2e4057"/>`).join('')}
+      ${nodes.filter(node => node.depth === tk() && (!node.collapsed || tk() === 1)).map(node => `<path class="outcome-link" data-link="${node.prefix}" d="M ${node.x + 22} ${node.y} h 10"/><text class="svg-order" role="button" tabindex="0" data-order="${node.prefix}" x="${node.x + 38}" y="${node.y + 6}" text-anchor="start" aria-label="Reveal arrangement ${node.prefix}">${[...node.prefix].map(x => `<tspan fill="${COLORS[x]}">${x}</tspan>`).join('')}</text>`).join('')}
     </svg>`;
     syncZoom();
     paintPath(); if (state.factor) highlightFactor(state.factor, false);
-    const scroll = $('tree-scroll'); scroll.scrollLeft = scroll.scrollWidth;
-    const target = nodes.find(node => node.prefix === (state.path || state.root));
+    const scroll = $('tree-scroll'); scroll.scrollLeft = 0;
+    const target = nodes.find(node => node.depth === 0);
     scroll.scrollTop = Math.max(0, (target?.y || 75) * state.zoom - scroll.clientHeight / 2);
     updateViewStatus();
   }
@@ -266,7 +266,7 @@
     const all = orders();
     $('gallery-title').textContent = `Arrangements · ${all.length}`;
     $('gallery').innerHTML = all.map(o => `<button type="button" data-order="${o}" aria-label="Reveal path ${o}" aria-pressed="${o === state.path}">${tokens(o)}</button>`).join('');
-    $('path-table').innerHTML = `<table><caption class="sr-only">Every valid ordered selection; decisions proceed right to left on the diagram.</caption><thead><tr><th>Path</th>${Array.from({ length: tk() }, (_, i) => `<th>Choice ${i + 1}</th>`).join('')}<th>Members</th><th>Omitted</th></tr></thead><tbody>${all.map(o => `<tr><td><button type="button" data-order="${o}" aria-label="Reveal path ${o}">${o}</button></td>${[...o].map(x => `<td>${x}</td>`).join('')}<td>${setText([...o].sort().join(''))}</td><td>${complement(o, letters()) || '∅'}</td></tr>`).join('')}</tbody></table>`;
+    $('path-table').innerHTML = `<table><caption class="sr-only">Every valid ordered selection; decisions proceed left to right on the diagram.</caption><thead><tr><th>Path</th>${Array.from({ length: tk() }, (_, i) => `<th>Choice ${i + 1}</th>`).join('')}<th>Members</th><th>Omitted</th></tr></thead><tbody>${all.map(o => `<tr><td><button type="button" data-order="${o}" aria-label="Reveal path ${o}">${o}</button></td>${[...o].map(x => `<td>${x}</td>`).join('')}<td>${setText([...o].sort().join(''))}</td><td>${complement(o, letters()) || '∅'}</td></tr>`).join('')}</tbody></table>`;
   }
   function highlightFactor(depth, announce = true) {
     if (!countMode()) return;
@@ -296,9 +296,9 @@
   function renderPrevious() {
     $('previous-map').hidden = !state.inherited; if (!state.inherited) return;
     const prev = choiceTree(letters().slice(0, -1)), positioned = layoutTree(prev);
-    const px = d => 250 - d * 55, py = y => 25 + (y - 75) * .65;
+    const px = d => 30 + d * 55, py = y => 25 + (y - 75) * .65;
     const old = letters().slice(0, -1).join('');
-    $('previous-map').innerHTML = `<button type="button" data-prev-case="${state.step - 1}" aria-label="Revisit the preceding full tree">n = ${tn() - 1}</button><div class="previous-shape" tabindex="0" role="region" aria-label="Complete previous tree, now the subtree after choosing ${letters().at(-1)}"><svg width="280" height="${Math.max(70, positioned.height * .65)}" role="img" aria-label="Every arrangement of ${old}">${positioned.edges.map(e => `<path d="M ${px(e.from.depth)} ${py(e.from.y)} L ${px(e.to.depth)} ${py(e.to.y)}" fill="none" stroke="#b9a7d6"/>`).join('')}${positioned.nodes.filter(x => x.depth).map(x => `<text x="${px(x.depth)}" y="${py(x.y) + 5}" text-anchor="middle" fill="${COLORS[x.prefix.at(-1)]}" font-size="16">${x.prefix.at(-1)}</text>`).join('')}</svg></div><span>⟷</span><strong>${letters().at(-1)} · ${tokens(old)}</strong><span>${letters().map(() => factorial(tn() - 1)).join(' + ')} = ${orders().length}</span>`;
+    $('previous-map').innerHTML = `<button type="button" data-prev-case="${state.step - 1}" aria-label="Revisit the preceding full tree">n = ${tn() - 1}</button><div class="previous-shape" tabindex="0" role="region" aria-label="Complete previous left-to-right tree, now the subtree after choosing ${letters().at(-1)}"><svg width="280" height="${Math.max(70, positioned.height * .65)}" role="img" aria-label="Every arrangement of ${old}, choosing from left to right"><title>Previous tree: choose from left to right</title>${positioned.edges.map(e => `<path d="M ${px(e.from.depth)} ${py(e.from.y)} L ${px(e.to.depth)} ${py(e.to.y)}" fill="none" stroke="#b9a7d6"/>`).join('')}${positioned.nodes.filter(x => x.depth).map(x => `<text x="${px(x.depth)}" y="${py(x.y) + 5}" text-anchor="middle" fill="${COLORS[x.prefix.at(-1)]}" font-size="16">${x.prefix.at(-1)}</text>`).join('')}</svg></div><span>⟷</span><strong>${letters().at(-1)} · ${tokens(old)}</strong><span>${letters().map(() => factorial(tn() - 1)).join(' + ')} = ${orders().length}</span>`;
   }
   function renderInvestigation() {
     $('investigation').innerHTML = '';

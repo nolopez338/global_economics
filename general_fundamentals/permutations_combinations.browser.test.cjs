@@ -22,7 +22,10 @@ test('Chrome: zoom inputs, anchoring, lesson state, Fit and responsive layout', 
     } catch { res.writeHead(404).end(); }
   });
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
-  t.after(() => new Promise(resolve => server.close(resolve)));
+  t.after(() => new Promise(resolve => {
+    server.closeAllConnections();
+    server.close(resolve);
+  }));
   const browser = await chromium.launch({ headless: true,
     ...(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' }) });
   t.after(() => browser.close());
@@ -52,6 +55,159 @@ test('Chrome: zoom inputs, anchoring, lesson state, Fit and responsive layout', 
     return { z, x: (a.left + scroll.clientLeft + scroll.clientWidth / 2 - b.left) / z,
       y: (a.top + scroll.clientTop + scroll.clientHeight / 2 - b.top) / z,
       path: document.querySelector('#trace-record').textContent };
+  });
+
+  await t.test('left-to-right geometry, previews and interactions at every tree-bearing stage on desktop and mobile', async () => {
+    const lesson = await context.newPage();
+    try {
+      const inspect = async (n, k, complete) => {
+        const result = await lesson.evaluate(({ n, k }) => {
+          const svg = document.querySelector('#tree-canvas svg'), region = document.querySelector('#tree-scroll');
+          const point = el => { const m = el.transform.baseVal.consolidate().matrix; return { x: m.e, y: m.f }; };
+          const root = svg.querySelector('[data-root]');
+          const nodes = new Map([['', { x: root.cx.baseVal.value, y: root.cy.baseVal.value }],
+            ...[...svg.querySelectorAll('[data-prefix]')].map(el => [el.dataset.prefix, point(el)])]);
+          const issues = [];
+          for (const edge of svg.querySelectorAll('[data-edge]')) {
+            const child = nodes.get(edge.dataset.edge), parent = nodes.get(edge.dataset.edge.slice(0, -1));
+            const values = edge.getAttribute('d').match(/-?[\d.]+/g).map(Number);
+            if (child.x - parent.x !== 155 || values[0] !== parent.x + 22 || values[6] !== child.x - 22 ||
+                !(values[0] < values[2] && values[2] < values[4] && values[4] < values[6])) issues.push('edge ' + edge.dataset.edge);
+          }
+          for (const column of svg.querySelectorAll('[data-column]')) {
+            const depth = Number(column.dataset.column);
+            if (column.querySelector('text').x.baseVal[0].value !== 60 + depth * 155 ||
+                column.classList.contains('inactive') !== (depth > k)) issues.push('column ' + depth);
+          }
+          const stop = svg.querySelector('.stop-line');
+          if ((k < n) !== !!stop || (stop && stop.x1.baseVal.value !== 60 + k * 155 + 120)) issues.push('stop');
+          for (const node of svg.querySelectorAll('[data-prefix]')) {
+            if ((node.getAttribute('aria-disabled') === 'true') !== (node.dataset.depth > k)) issues.push('inactive node');
+          }
+          const labels = [...svg.querySelectorAll('.svg-order, .branch-note, .column-label')];
+          for (const label of labels) {
+            const b = label.getBBox(), v = svg.viewBox.baseVal;
+            if (b.x < 0 || b.y < 0 || b.x + b.width > v.width || b.y + b.height > v.height) issues.push('clipped ' + label.textContent);
+            if (label.matches('.svg-order')) {
+              const p = nodes.get(label.dataset.order), link = svg.querySelector(`[data-link="${label.dataset.order}"]`);
+              if (label.getAttribute('text-anchor') !== 'start' || b.x <= p.x + 22 || label.textContent !== label.dataset.order ||
+                  link.getAttribute('d') !== `M ${p.x + 22} ${p.y} h 10`) issues.push('outcome ' + label.textContent);
+            }
+            for (const node of nodes.values()) {
+              if (b.x < node.x + 22 && b.x + b.width > node.x - 22 && b.y < node.y + 22 && b.y + b.height > node.y - 22)
+                issues.push('label over node ' + label.textContent);
+            }
+          }
+          const boxes = labels.map(el => ({ text: el.textContent, b: el.getBBox() }));
+          for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
+            const a = boxes[i].b, b = boxes[j].b;
+            if (a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height)
+              issues.push('overlap ' + boxes[i].text + '/' + boxes[j].text);
+          }
+          const a = region.getBoundingClientRect(), b = svg.getBoundingClientRect();
+          return { issues, columns: svg.querySelectorAll('[data-column]').length, left: region.scrollLeft,
+            rootVisible: b.left + root.cx.baseVal.value * svg.width.baseVal.value / 1010 >= a.left &&
+              b.top + root.cy.baseVal.value * svg.width.baseVal.value / 1010 >= a.top &&
+              b.top + root.cy.baseVal.value * svg.width.baseVal.value / 1010 <= a.bottom,
+            direction: svg.getAttribute('aria-label'),
+            title: svg.querySelector('title').textContent,
+            caption: document.querySelector('#path-table caption').textContent,
+            available: document.querySelector('#available-objects').textContent,
+            overflow: document.documentElement.scrollWidth - innerWidth };
+        }, { n, k });
+        assert.deepEqual(result.issues, [], `${n}/${k}/${complete}: ${result.issues.join(', ')}`);
+        assert.equal(result.columns, n); assert.equal(result.left, 0); assert.ok(result.rootVisible);
+        assert.match(result.direction, /left-to-right/); assert.equal(result.available, 'ABCDE'.slice(0, n));
+        assert.match(result.title, /left to right/); assert.match(result.caption, /left to right/);
+        assert.ok(result.overflow <= 1);
+      };
+      for (const width of [1280, 375, 320]) {
+        await lesson.setViewportSize({ width, height: 900 }); await lesson.goto(url);
+        for (let stage = 0; stage <= 11; stage++) {
+          if (stage) await lesson.locator('#next').click();
+          const n = stage < 5 ? stage + 1 : stage === 5 ? 1 : 5;
+          const k = stage < 6 ? n : stage < 11 ? 11 - stage : 4;
+          // Each redraw starts at the root, even after replay followed a path to the right.
+          await lesson.locator('#view-toggle').click(); await inspect(n, k, true);
+          await lesson.locator('#view-toggle').click(); await inspect(n, k, false);
+          if (stage > 0 && stage < 5) {
+            await lesson.locator('#inherited').click();
+            const preview = await lesson.locator('#previous-map svg').evaluate(svg => ({
+              direction: svg.getAttribute('aria-label'),
+              edges: [...svg.querySelectorAll('path')].map(el => el.getAttribute('d').match(/-?[\d.]+/g).map(Number)),
+              clipped: [...svg.querySelectorAll('text')].some(el => { const b = el.getBBox(); return b.x < 0 || b.x + b.width > 280 || b.y < 0 || b.y + b.height > svg.height.baseVal.value; })
+            }));
+            assert.match(preview.direction, /left to right/); assert.equal(preview.clipped, false);
+            assert.ok(preview.edges.every(v => v[2] > v[0]));
+            await lesson.locator('#inherited').click();
+          }
+          if (stage === 5) {
+            for (let count = 2; count <= 5; count++) {
+              await lesson.locator('#next-product').click();
+              await inspect(count, count, false);
+              await lesson.locator('#view-toggle').click(); await inspect(count, count, true);
+              await lesson.locator('#view-toggle').click();
+            }
+          }
+          if (stage >= 5 && stage <= 10) {
+            await lesson.locator('#tree-canvas [data-column="1"]').focus(); await lesson.keyboard.press('Enter');
+            assert.equal(await lesson.locator('#tree-canvas [data-column="1"] .active-column').count(), 1);
+            if (k < n) {
+              await lesson.locator(`#tree-canvas [data-column="${k + 1}"]`).focus(); await lesson.keyboard.press('Space');
+              assert.match(await lesson.locator('#column-message').textContent(), /Omitted/);
+              const inactive = lesson.locator(`#tree-canvas [data-depth="${k + 1}"].tree-node`).first();
+              const saved = await lesson.locator('#trace-record').textContent();
+              await inactive.evaluate(el => el.dispatchEvent(new MouseEvent('click', { bubbles: true })));
+              assert.equal(await lesson.locator('#trace-record').textContent(), saved);
+            }
+          }
+          if (stage === 4) {
+            if (await lesson.locator('#trace-reset').isEnabled()) await lesson.locator('#trace-reset').click();
+            for (const letter of 'ABC') await lesson.locator(`[data-trace="${letter}"]`).click();
+            assert.equal(await lesson.locator('#trace-record').textContent(), 'ABC');
+            assert.equal(await lesson.locator('#tree-canvas .tree-node.on-path').count(), 3);
+            assert.equal(await lesson.locator('#tree-canvas .tree-edge.on-path').count(), 3);
+            assert.ok(await lesson.locator('#tree-scroll').evaluate(el => el.scrollLeft > 0) || width === 1280);
+            await lesson.locator('#trace-back').click(); assert.equal(await lesson.locator('#trace-record').textContent(), 'AB');
+            await lesson.locator('#trace-reset').click(); assert.equal(await lesson.locator('#trace-record').textContent(), '—');
+            const node = lesson.locator('#tree-canvas [data-prefix="ABC"]');
+            await node.focus(); await lesson.keyboard.press('Enter'); assert.equal(await lesson.locator('#trace-record').textContent(), 'ABC');
+            const order = lesson.locator('#tree-canvas [data-order="ABCDE"]');
+            await order.focus(); await lesson.keyboard.press('Space'); assert.equal(await lesson.locator('#trace-record').textContent(), 'ABCDE');
+            assert.equal(await lesson.locator('#tree-canvas [data-link="ABCDE"].on-path').count(), 1);
+            await lesson.locator('#replay').click(); assert.equal(await lesson.locator('#trace-record').textContent(), 'ABCDE');
+            if (process.env.ZOOM_SCREENSHOTS) {
+              await fs.mkdir(process.env.ZOOM_SCREENSHOTS, { recursive: true });
+              await lesson.locator('#view-toggle').click();
+              await lesson.screenshot({ path: path.join(process.env.ZOOM_SCREENSHOTS, `tree-${width}.png`), fullPage: true });
+              await lesson.locator('#view-toggle').click(); await lesson.locator('#inherited').click();
+              await lesson.screenshot({ path: path.join(process.env.ZOOM_SCREENSHOTS, `preview-${width}.png`), fullPage: true });
+            }
+            await lesson.locator('#zoom-in').click();
+            near(await lesson.locator('#zoom').evaluate(el => Math.exp(Number(el.value))), 1.1);
+            await lesson.locator('#fit').click();
+            assert.ok(await lesson.locator('#tree-scroll').evaluate(el => {
+              const svg = el.querySelector('svg'); return svg.width.baseVal.value <= el.clientWidth && svg.height.baseVal.value <= el.clientHeight;
+            }));
+            await lesson.emulateMedia({ reducedMotion: 'no-preference' });
+            await lesson.locator('#replay').click(); await lesson.locator('#pause').click();
+            const paused = await lesson.locator('#trace-record').textContent();
+            await lesson.waitForTimeout(1450); assert.equal(await lesson.locator('#trace-record').textContent(), paused);
+            await lesson.locator('#pause').click();
+            await lesson.waitForFunction(saved => document.querySelector('#trace-record').textContent !== saved, paused);
+            await lesson.locator('#trace-reset').click();
+            await lesson.emulateMedia({ reducedMotion: 'reduce' });
+          }
+          if (stage === 11) {
+            for (const groupK of [5, 4, 3, 2, 1]) {
+              await lesson.locator('#group-k').selectOption(String(groupK)); await inspect(5, groupK, false);
+              await lesson.locator('#view-toggle').click(); await inspect(5, groupK, true);
+              await lesson.locator('#view-toggle').click();
+            }
+          }
+        }
+      }
+    } finally { await lesson.close(); }
   });
 
   await t.test('complete five-object tree retains all 120 paths and accessible alternatives', async () => {
