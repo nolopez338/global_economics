@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const http = require('node:http');
 const { chromium } = require('playwright');
+const { sampleButton, assertPdf, contrast } = require('./link-buttons-colors.cjs');
 const root = path.resolve(__dirname, '../../..');
 const out = path.join(root, '.build/link-buttons');
 fs.mkdirSync(out, { recursive: true });
@@ -25,11 +26,6 @@ const server = http.createServer((req,res) => {
     res.setHeader('Content-Type',mime[path.extname(file)] || 'application/octet-stream');res.end(content);
   } catch {res.writeHead(404).end();}
 });
-const luminance = rgb => {
-  const c=rgb.match(/[\d.]+/g).slice(0,3).map(Number).map(v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4;});
-  return c[0]*.2126+c[1]*.7152+c[2]*.0722;
-};
-const contrast=(a,b)=>{const x=luminance(a),y=luminance(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05);};
 (async()=>{
   let browser;
   const report={pages:[],failures:[],unmigrated:[],assets:[],diagnostics:[],fixtures:[]};
@@ -44,10 +40,7 @@ const contrast=(a,b)=>{const x=luminance(a),y=luminance(b);return (Math.max(x,y)
     let current='';
     page.on('pageerror',e=>report.diagnostics.push({page:current,message:e.message}));
     page.on('response',r=>{if(r.status()>=400 && /(?:link-buttons\.(?:css|js)|svg\/link-buttons\/)/.test(r.url()))report.assets.push(r.url());});
-    const inspect = async () => page.evaluate(()=>[...document.querySelectorAll('a.link-button[href]')].map(a=>{
-      const c=getComputedStyle(a),before=getComputedStyle(a,'::before'),after=getComputedStyle(a,'::after');
-      return {href:a.getAttribute('href'),text:a.textContent.trim().slice(0,100),categories:[...a.classList].filter(x=>/^link-button--/.test(x)),color:c.color,bg:c.backgroundColor,before:before.content,mask:before.maskImage,after:after.content,display:c.display,visible:!!a.getClientRects().length,iconWidth:before.width,shrink:before.flexShrink,legacyIcons:a.querySelectorAll('.youtube-logo,.youtube-play-icon,.coevaluation-excel-download svg').length};
-    }));
+    const inspect = async () => Promise.all((await page.locator('a.link-button[href]').all()).map(a=>a.evaluate(sampleButton)));
     for (const file of files) {
       current=file;
       try {
@@ -62,10 +55,11 @@ const contrast=(a,b)=>{const x=luminance(a),y=luminance(b);return (Math.max(x,y)
           assert.equal(a.legacyIcons,0,`${file}: duplicate legacy icon`);
           assert.notEqual(a.after,'none',`${file}: type label: ${a.href}`);
           assert(contrast(a.color,a.bg)>=4.5,`${file}: text contrast ${contrast(a.color,a.bg).toFixed(2)}: ${a.href} (${a.color} / ${a.bg})`);
-          const colors={external:'rgb(107, 33, 168)',youtube:'rgb(185, 28, 28)',excel:'rgb(22, 101, 52)',pdf:'rgb(131, 24, 67)',word:'rgb(55, 48, 163)'};
+          const colors={external:'rgb(107, 33, 168)',youtube:'rgb(185, 28, 28)',excel:'rgb(22, 101, 52)',word:'rgb(55, 48, 163)'};
           const category=a.categories[0].replace('link-button--','');
           const internal=file.startsWith('grade10/')?'rgb(27, 82, 160)':file.startsWith('grade11/')?'rgb(11, 98, 91)':'rgb(46, 64, 87)';
-          assert.equal(a.bg,category==='internal'?internal:colors[category],`${file}: category/theme identity: ${a.href}`);
+          if(category==='pdf')assertPdf(a,`${file}: ${a.href}`);
+          else assert.equal(a.bg,category==='internal'?internal:colors[category],`${file}: category/theme identity: ${a.href}`);
         }
         const missed=await page.evaluate(()=>[...document.querySelectorAll('a[href]:not(.link-button)')].filter(a=>{
           if(!window.LinkButtons || !LinkButtons.classify(a.getAttribute('href'),{baseURL:a.baseURI,siteBase:new URL('../../',document.querySelector('script[src$="/link-buttons.js"]').src).href}))return false;
@@ -76,7 +70,7 @@ const contrast=(a,b)=>{const x=luminance(a),y=luminance(b);return (Math.max(x,y)
         if(missed.length)report.unmigrated.push({page:file,links:missed});
         report.pages.push({file,buttons:links.length});
       } catch(e){report.failures.push({page:file,message:e.message});}
-      if(report.pages.length%40===0)console.log(`Audited ${report.pages.length} HTML pages`);
+      if(report.pages.length && report.pages.length%40===0)console.log(`Audited ${report.pages.length} HTML pages`);
     }
     const reps=['index.html','grade10/src/G10_T2.html','grade11/src/G11_T2.html','seminars/src/G10_T2.html','teacher/schedule-teacher.html','teacher/pages/magis.html','teacher/pages/instructions.html','teacher/pages/class_view.html','teacher/pages/class.html?grade=10&section=A','teacher/pages/full_schedule.html?date=2026-12-03','teacher/tools/pdf_manipulation/index.html','general_fundamentals/index.html','other/cambridge/angles_and_constructions.html','assets/interactive/index.html'];
     for(const file of reps){
@@ -99,7 +93,8 @@ const contrast=(a,b)=>{const x=luminance(a),y=luminance(b);return (Math.max(x,y)
             document.getElementById('link-button-fixture')?.remove();
             const section=document.createElement('section');section.id='link-button-fixture';section.setAttribute('aria-label','Destination button verification');
             section.addEventListener('click',e=>e.preventDefault());
-            section.style.cssText='margin:20px;padding:16px;max-width:900px;background:#f8fafc;color:#0f172a;border:1px solid #64748b';
+            const dark=document.documentElement.dataset.teacherTheme==='dark';
+            section.style.cssText=`margin:20px;padding:16px;max-width:900px;background:${dark?'#0f172a':'#f8fafc'};color:${dark?'#e5e7eb':'#0f172a'};border:1px solid #64748b`;
             section.innerHTML='<h2>Destination buttons</h2><div class="link-button-group">'+[
               ['internal','../index.html','Return to another page'],['external','https://example.org/','External reference'],['youtube','https://www.youtube.com/watch?v=abc&t=42s','Watch lesson'],['excel','sheet.XLSX?download=1','Download workbook'],['pdf','https://example.org/document.PDF#page=3','Read document'],['word','report.DOCX','Editable document'],['internal','../index.html','A very long navigation label with an unbrokenidentifier123456789012345678901234567890123456789012345678901234567890 to verify wrapping at narrow widths and browser zoom']
             ].map(([c,h,t])=>`<a class="link-button link-button--${c}" href="${h}">${t}</a>`).join('')+'</div>';
@@ -114,18 +109,25 @@ const contrast=(a,b)=>{const x=luminance(a),y=luminance(b);return (Math.max(x,y)
           await page.evaluate(()=>new Promise(r=>requestAnimationFrame(r)));
           const fixture=page.locator('#link-button-fixture');
           const values=(await inspect()).filter(a=>a.visible);
-          for(const a of values)assert(contrast(a.color,a.bg)>=4.5,`${current} ${mode}: contrast ${a.text}`);
+          for(const a of values){
+            assert(contrast(a.color,a.bg)>=4.5,`${current} ${mode}: contrast ${a.text}`);
+            if(a.categories.includes('link-button--pdf'))assertPdf(a,`${current} ${mode}: ${a.text}`);
+          }
           const sizes=await fixture.locator('a').evaluateAll(as=>as.map(a=>({client:a.clientWidth,scroll:a.scrollWidth,width:a.getBoundingClientRect().width,icon:getComputedStyle(a,'::before').width,shrink:getComputedStyle(a,'::before').flexShrink})));
           for(const size of sizes){assert(size.scroll<=size.client+1,`${current}: long label overflow`);assert.equal(size.shrink,'0');}
           if(file==='index.html' && width===1440){
             const dim=(rgb,factor)=>'rgb('+rgb.match(/[\d.]+/g).slice(0,3).map(v=>Number(v)*factor).join(',')+')';
             for(const a of await fixture.locator('a').all()){
               await a.hover();
+              const pdf=await a.evaluate(e=>e.classList.contains('link-button--pdf'));
               let s=await a.evaluate(e=>({filter:getComputedStyle(e).filter,color:getComputedStyle(e).color,bg:getComputedStyle(e).backgroundColor}));
-              assert.equal(s.filter,'brightness(0.88)');assert(contrast(dim(s.color,.88),dim(s.bg,.88))>=4.5);
+              if(pdf)assertPdf(await a.evaluate(sampleButton),'fixture PDF','hover');
+              else {assert.equal(s.filter,'brightness(0.88)');assert(contrast(dim(s.color,.88),dim(s.bg,.88))>=4.5);}
               await page.mouse.down();
               s=await a.evaluate(e=>({active:e.matches(':active'),filter:getComputedStyle(e).filter,color:getComputedStyle(e).color,bg:getComputedStyle(e).backgroundColor}));
-              assert(s.active);assert.equal(s.filter,'brightness(0.75)');assert(contrast(dim(s.color,.75),dim(s.bg,.75))>=4.5);
+              assert(s.active);
+              if(pdf)assertPdf(await a.evaluate(sampleButton),'fixture PDF','active');
+              else {assert.equal(s.filter,'brightness(0.75)');assert(contrast(dim(s.color,.75),dim(s.bg,.75))>=4.5);}
               await page.mouse.up();
             }
             await page.mouse.move(0,0);

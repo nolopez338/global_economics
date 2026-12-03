@@ -17,7 +17,7 @@ interaction states, focus rings, wrapping, and reduced-motion behavior.
 | `link-button--external` | Purple `#6b21a8` | External arrow |
 | `link-button--youtube` | Red `#b91c1c` | Video/play |
 | `link-button--excel` | Green `#166534` | Spreadsheet/X |
-| `link-button--pdf` | Burgundy `#831843` | Document/PDF |
+| `link-button--pdf` | Pale contextual surface; burgundy PDF badge | Document/PDF |
 | `link-button--word` | Indigo `#3730a3` | Document/W |
 
 The CSS icons have empty generated content and are decorative. Visible badges
@@ -35,9 +35,71 @@ theme classes work by inheritance. Seminar bodies use `data-link-theme="shared"`
 alongside their existing grade theme: only navigation changes to slate. Five
 Grade 11 lessons with `theme-main` use `data-link-theme="grade11"` to give their
 navigation the grade identity without changing their lesson styling. Teacher
-pages use the shared fallback in Light, Dark, and Plain modes. Dark mode changes
-the focus-ring palette; resource colors stay constant. Material headings and
-borders retain their instructional colors.
+pages use the shared fallback in Light, Dark, and Plain modes. The five other
+destination categories retain their existing palettes. PDF surfaces, foregrounds,
+borders, and focus rings follow their context and display mode. Material headings
+and borders retain their instructional colors.
+
+## PDF context and palette
+
+`link-buttons.css` resolves PDF color through inherited custom properties, at
+the button itself, in this order:
+
+1. An explicit `--pdf-context-color` or `data-pdf-context` role on the button or
+   an ancestor. The nearest explicit override wins, even across nested materials.
+2. The nearest `.material-category`, via `--pdf-material-color` and the existing
+   `--material-accent` token. Slides are blue, classroom activities green, and
+   practice activities orange. Nested categories supply their own accent.
+3. The nearest `--navigation-color` palette from `theme.css`: Grade 10 blue,
+   Grade 11 dark teal, or shared slate. Without theme.css, shared slate is the
+   component fallback. Navigation hooks such as `data-link-theme="shared"` work
+   here too. A nested theme never overrides an inherited material or explicit role.
+
+The centralized role hooks are `outline`, `slides`, `classroom-activities`, and
+`practice-activities`. They reuse the material tokens (with matching fallbacks
+on pages that do not load `term-materials.css`). Legacy Grade 10 Term 1 and
+seminar activity groups declare these contexts explicitly, preserving their
+existing heading/border styles. Standalone practice PDF versions declare the
+practice role. Mark exceptional roles explicitly:
+
+```html
+<a class="link-button link-button--pdf" data-pdf-context="outline"
+   href="outline.pdf" target="_blank" rel="noopener">View Outline PDF</a>
+
+<div class="material-category material-practice-activities">
+  <a class="link-button link-button--pdf" href="practice.pdf">Open practice</a>
+</div>
+```
+
+Outline PDF is always blue, including in Grade 11 and shared sections. The legacy
+`outline-link` class is a placement hook used by several kinds of resources;
+it does not assign a PDF context. Titles, labels, filenames, and directories
+never determine a palette. Keep `.link-button--pdf` for destination classification.
+
+Default light-mode colors (sRGB, rounded to 8-bit channels):
+
+| Context | Base token | Pale background | Text, document icon, border |
+| --- | --- | --- | --- |
+| Slides / Outline PDF | `#2563eb` | `#f0f4fe` | `#2052c1` |
+| Classroom activities | `#15803d` | `#eff6f1` | `#146939` |
+| Practice activities | `#b45309` | `#faf3ee` | `#904610` |
+| Grade 10 fallback | `#1b52a0` | `#eff3f8` | `#184586` |
+| Grade 11 fallback | `#0b625b` | `#eef4f4` | `#0c5250` |
+| Shared fallback | `#2e4057` | `#f0f2f3` | `#27374d` |
+
+Light surfaces mix 7% context into white; hover uses 12% and active 18%.
+Foregrounds mix 78% context with dark slate. Teacher Dark mode mixes 20%, 30%,
+and 40% context into `#0f172a` for those states, and 35% context into white for
+the foreground. Plain mode keeps its existing behavior and uses the selected
+Light/Dark PDF palette. The focus ring uses the contextual foreground with a
+3px separating surface, so it remains visible against surrounding content.
+Reduced motion disables transitions.
+
+The document mask inherits `currentColor`. Only the small boxed `PDF` badge
+uses burgundy `#831843` with white text in every mode; Dark adds a pale pink
+badge border. Hover/active do not filter the whole PDF button, preserving badge
+readability. Disabled and missing-destination placeholders keep their existing
+presentation. Ordinary inline PDF links and whole-card links do not opt in.
 
 ## Static authoring
 
@@ -135,8 +197,8 @@ the two disabled seminar spans):
 | Section | Internal | External | YouTube | Excel | PDF | Word | Pending |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | Root | 6 | 0 | 0 | 0 | 0 | 0 | 0 |
-| Grade 10 | 95 | 1 | 5 | 0 | 118 | 0 | 0 |
-| Grade 11 | 66 | 0 | 2 | 0 | 99 | 0 | 0 |
+| Grade 10 | 95 | 1 | 6 | 0 | 118 | 0 | 0 |
+| Grade 11 | 66 | 0 | 2 | 0 | 100 | 0 | 0 |
 | Seminars | 31 | 0 | 8 | 2 | 34 | 0 | 0 |
 | Teacher | 45 | 3 | 4 | 0 | 2 | 0 | 0 |
 | General fundamentals | 8 | 1 | 0 | 0 | 7 | 0 | 0 |
@@ -161,6 +223,7 @@ node --test assets/js/tests/link-buttons.test.cjs
 python assets/js/tests/link-buttons-coverage.py
 node assets/js/tests/link-buttons.browser.cjs
 node assets/js/tests/link-buttons.integration.cjs
+node assets/js/tests/link-buttons-context.browser.cjs
 git diff --check
 ```
 
@@ -175,13 +238,30 @@ dynamic insertion/reclassification and an actual generated blob PDF download.
 Screenshots require human/model inspection in addition to the assertions.
 
 Verified on 2026-12-03: 48 classifier tests passed; the full browser sweep checked
-167 pages and 560 rendered buttons with zero coverage, category-color, contrast,
+167 pages and 562 rendered buttons with zero coverage, category-color, contrast,
 or shared-asset failures. All 46 responsive/theme fixtures passed. Integration
 checks passed for template activation, reduced motion, disabled placeholders,
 mobile shortcut separation, generated schedule links, and preserved action
 dimensions. Source-preservation checks found no unexplained changes among 4,582
 original anchor attributes; the 18 materialized new-tab declarations preserve
 the former runtime behavior.
+
+The contextual PDF suite independently derives expected colors from semantic
+DOM hooks and measures actual sRGB surfaces, text, icon, border, badge, and focus
+colors. It covers all four states on real Grade 10/11 material and outline
+buttons, the Grade 10 Term 2 C1–C2 exam, shared seminar fallback, and teacher
+Light/Dark/Plain modes. It also checks nested explicit/material/theme precedence,
+live context changes, absence of URL/title inference, narrow and 200% layouts,
+long unbroken labels, reduced motion, unchanged material headings/borders, and
+excluded inline/card/action controls. Screenshots are under
+`.build/link-buttons/context/` and include the actual exam and material cards.
+All 112 contextual cases (448 state checks) passed; the minimum measured PDF
+text contrast was 5.28:1, above WCAG AA's 4.5:1 requirement. Icon, border, badge
+boundary, and focus visibility checks passed at 3:1 or better; white badge text
+also passed AA. Desktop, narrow, enlarged, Light/Dark/Plain, and focus/active
+screenshots were rendered and inspected. Comparing all 11 edited HTML sources
+against their originals found only explicit context attributes added, preserving
+labels, destinations, download attributes, and new-tab settings.
 
 Some unrelated teaching visualizations require CDN libraries; with external
 requests blocked they report missing D3/MathJax. These do not prevent the button

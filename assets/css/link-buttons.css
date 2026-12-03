@@ -73,7 +73,6 @@
   --link-button-label: 'Excel';
 }
 .link-button--pdf {
-  --link-button-color: #831843;
   --link-button-icon: url('../svg/link-buttons/pdf.svg');
   --link-button-label: 'PDF';
 }
@@ -96,6 +95,72 @@ a.link-button:not([href]), .link-button[aria-disabled='true'] {
 }
 html[data-teacher-theme='dark'] a.link-button:focus-visible,
 body.dark-theme a.link-button:focus-visible { outline-color: #fbbf24; }
+
+/* Resolve at the button so a nested palette can supply the fallback. Keep
+   explicit overrides separate from material inheritance: either may be on an
+   ancestor, and an explicit role must survive a nested material category. */
+.material-category {
+  --pdf-material-color: var(--material-accent);
+}
+[data-pdf-context='outline'], [data-pdf-context='slides'] {
+  --pdf-context-color: var(--material-slides, #2563eb);
+}
+[data-pdf-context='classroom-activities'] {
+  --pdf-context-color: var(--material-classroom-activities, #15803d);
+}
+[data-pdf-context='practice-activities'] {
+  --pdf-context-color: var(--material-practice-activities, #b45309);
+}
+.link-button--pdf {
+  --pdf-color: var(--pdf-context-color, var(--pdf-material-color, var(--navigation-color, #2e4057)));
+  --pdf-foreground: color-mix(in srgb, var(--pdf-color) 78%, #0f172a);
+  --pdf-surface: #fff;
+  --pdf-tint: 7%;
+  --pdf-hover-tint: 12%;
+  --pdf-active-tint: 18%;
+  --pdf-focus-gap: #fff;
+  --pdf-badge-background: #831843;
+  --pdf-badge-foreground: #fff;
+  --pdf-badge-border: #831843;
+}
+html[data-teacher-theme='dark'] .link-button--pdf,
+body.dark-theme .link-button--pdf {
+  --pdf-foreground: color-mix(in srgb, var(--pdf-color) 35%, #fff);
+  --pdf-surface: #0f172a;
+  --pdf-tint: 20%;
+  --pdf-hover-tint: 30%;
+  --pdf-active-tint: 40%;
+  --pdf-focus-gap: #0f172a;
+  --pdf-badge-border: #f9a8c4;
+}
+/* The :where gate leaves disabled/missing-destination placeholders alone. */
+a.link-button--pdf:where([href]:not([aria-disabled='true'])) {
+  background: color-mix(in srgb, var(--pdf-color) var(--pdf-tint), var(--pdf-surface));
+  color: var(--pdf-foreground);
+  border-color: var(--pdf-foreground);
+}
+a.link-button--pdf:where([href]:not([aria-disabled='true']))::after {
+  background: var(--pdf-badge-background);
+  color: var(--pdf-badge-foreground);
+  border-color: var(--pdf-badge-border);
+}
+a.link-button--pdf:where([href]:not([aria-disabled='true'])):hover {
+  background: color-mix(in srgb, var(--pdf-color) var(--pdf-hover-tint), var(--pdf-surface));
+  color: var(--pdf-foreground);
+  filter: none;
+}
+a.link-button--pdf:where([href]:not([aria-disabled='true'])):focus-visible,
+html[data-teacher-theme='dark'] a.link-button--pdf:where([href]:not([aria-disabled='true'])):focus-visible,
+body.dark-theme a.link-button--pdf:where([href]:not([aria-disabled='true'])):focus-visible {
+  outline-color: var(--pdf-foreground);
+  box-shadow: 0 0 0 3px var(--pdf-focus-gap);
+}
+a.link-button--pdf:where([href]:not([aria-disabled='true'])):active {
+  background: color-mix(in srgb, var(--pdf-color) var(--pdf-active-tint), var(--pdf-surface));
+  color: var(--pdf-foreground);
+  filter: none;
+  box-shadow: inset 0 2px 4px #0005;
+}
 .link-button-group { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem; container-type: inline-size; }
 .site-shortcuts { justify-content: flex-end; padding: 1rem 20px; }
 /* In a particularly narrow group the type badge gets its own row, leaving
