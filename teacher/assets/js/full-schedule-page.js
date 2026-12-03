@@ -191,7 +191,7 @@
     wrapper.className = "breadcrumbs";
 
     const link = document.createElement("a");
-    link.className = "back-link";
+    link.className = "back-link link-button link-button--internal";
     link.href = "../schedule.html";
     link.setAttribute("aria-label", "Back to the main schedule");
     link.textContent = "← Back to Schedule";

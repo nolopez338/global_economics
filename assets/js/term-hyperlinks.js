@@ -21,4 +21,6 @@ document.querySelectorAll("[data-gn-link]").forEach((element) => {
   }
 
   element.href = resolved;
+  // The source declares extensionless document types; classify after resolving.
+  if (window.LinkButtons) window.LinkButtons.enhance(element, new URL('../../', document.currentScript.src).href);
 });

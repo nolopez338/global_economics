@@ -62,6 +62,13 @@ the browser has cached the dependency. Teaching-resource links may also point
 to access-controlled external services; deterministic validation intentionally
 does not request them.
 
+## Destination buttons
+
+Navigation and resource buttons use the shared `link-button` component with one
+modifier for internal pages, external pages, YouTube, Excel, PDF, or Word.
+See [the component guide](assets/css/link-buttons.md) for static and generated
+examples, theme behavior, migration coverage, and validation commands.
+
 For the verified architectural inventory, see
 [`REPOSITORY_STRUCTURE.md`](REPOSITORY_STRUCTURE.md). For the evidence and
 phased rationale behind these maintenance changes, see
