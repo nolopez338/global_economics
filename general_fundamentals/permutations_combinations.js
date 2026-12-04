@@ -23,29 +23,37 @@
   const ZOOM_MIN = .001, ZOOM_MAX = 16, ZOOM_FACTOR = 1.1;
   const clampZoom = value => Number.isFinite(value) && value > 0 ? Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, value)) : null;
   const zoomPercent = zoom => `${Number((zoom * 100).toFixed(zoom * 100 < 10 ? 2 : 1))}%`;
-  // Column positions never depend on n, k, focus, or the number of leaves.
+  // Depth positions stay anchored; breadth follows only visible descendants.
   const depthX = depth => 60 + depth * 155;
-  function layoutTree(tree, { complete = true, first = 'A', members = '', k = 5 } = {}) {
+  function expandBranch(collapsed, prefix) {
+    for (const key of collapsed) if (key.startsWith(prefix)) collapsed.delete(key);
+  }
+  function revealPath(collapsed, prefix) {
+    for (let i = 1; i < prefix.length; i++) collapsed.delete(prefix.slice(0, i));
+  }
+  function layoutTree(tree, { collapsed = new Set(), orientation = 'lr', members = '', k = 5 } = {}) {
     const nodes = [], edges = []; let leaf = 0;
     function place(node) {
-      let children = node.children;
-      if (!complete && members) children = children.filter(c => c.depth > k || [...c.prefix].every(x => members.includes(x)));
-      else if (!complete && node.depth === 1 && node.prefix !== first) children = [];
-      const copy = { prefix: node.prefix, depth: node.depth, x: depthX(node.depth), y: 0, collapsed: children.length === 0 && node.children.length > 0 };
+      const eligible = members ? node.children.filter(c => c.depth > k || [...c.prefix].every(x => members.includes(x))) : node.children;
+      const children = collapsed.has(node.prefix) ? [] : eligible;
+      const copy = { prefix: node.prefix, depth: node.depth, x: depthX(node.depth), y: 0,
+        expandable: eligible.length > 0 && node.depth > 0 && node.depth <= k,
+        collapsed: children.length === 0 && eligible.length > 0 };
       nodes.push(copy);
       if (!children.length) copy.y = 75 + leaf++ * 48;
       else {
         const placed = children.map(place);
         copy.y = (placed[0].y + placed.at(-1).y) / 2;
-        if (!complete && !members && node.depth === 0) copy.y = placed.find(x => x.prefix === first)?.y ?? copy.y;
         placed.forEach(to => edges.push({ from: copy, to }));
       }
       return copy;
     }
     place(tree);
-    return { nodes, edges, width: 1010, height: Math.max(240, 110 + leaf * 48) };
+    if (orientation === 'tb') nodes.forEach(node => { const breadth = node.y; node.y = node.x; node.x = 90 + (breadth - 75) * 132 / 48; });
+    return { nodes, edges, width: orientation === 'tb' ? Math.max(240, 48 + leaf * 132) : 1010,
+      height: orientation === 'tb' ? depthX(tree.children.length) + 100 : Math.max(240, 110 + leaf * 48) };
   }
-  const model = { LETTERS, factorial, choiceTree, outcomes, arrangements, groups, complement, layoutTree, ZOOM_MIN, ZOOM_MAX, ZOOM_FACTOR, clampZoom, zoomPercent };
+  const model = { LETTERS, factorial, choiceTree, outcomes, arrangements, groups, complement, layoutTree, expandBranch, revealPath, ZOOM_MIN, ZOOM_MAX, ZOOM_FACTOR, clampZoom, zoomPercent };
   if (typeof module !== 'undefined' && module.exports) module.exports = model;
   if (typeof document === 'undefined') return;
 
@@ -60,11 +68,11 @@
     { type: 'complement', k: 4, title: 'Combinations · complements' },
     { type: 'complement', k: 3, title: 'Combinations · complements' }
   ];
-  const state = { step: 0, visited: new Set([0]), complete: false, root: 'A', path: '', factor: 0, inherited: false, zoom: 1, timer: null, animation: null, paused: false,
+  const state = { step: 0, visited: new Set([0]), complete: false, root: 'A', path: '', factor: 0, collapsed: new Set(), orientation: 'lr', caseKey: '', zoom: 1, timer: null, animation: null, paused: false,
     countN: 1, countSeen: 1, factorialShown: false, countWalk: 0, orderedRule: 0,
     groupK: 4, groupKey: 'ABCD', merged: false, formulaStage: 0,
     swapped: false, pair: '', complementShown: new Set() };
-  let diagram;
+  let diagram, panelFrame = null;
   const step = () => steps[state.step];
   const tn = () => step().type === 'full' ? step().n : step().type === 'count' ? state.countN : 5;
   const tk = () => ['full', 'count'].includes(step().type) ? tn() : step().type === 'ordered' ? step().k : step().type === 'groups' ? state.groupK : 5;
@@ -87,7 +95,7 @@
     if (index < 0 || index >= steps.length) return;
     stopZoomHold();
     stopAnimation(); state.step = index; state.visited.add(index); state.root = LETTERS[tn() - 1];
-    state.path = ''; state.factor = 0; state.inherited = false; state.complete = false; state.swapped = false; state.pair = ''; state.zoom = 1;
+    state.path = ''; state.factor = 0; state.complete = false; state.caseKey = ''; state.swapped = false; state.pair = ''; state.zoom = 1;
     $('column-message').textContent = ''; $('column-message').removeAttribute('aria-label'); $('path-status').textContent = '';
     renderLesson(); $('lesson-title').focus({ preventScroll: true });
     if (['full', 'ordered'].includes(step().type)) replay();
@@ -103,7 +111,13 @@
     const type = step().type;
     $('tree-section').hidden = type === 'complement';
     $('case-controls').innerHTML = type === 'full' ? `<span>n = ${tn()}</span>` : type === 'count' ? `<label>n <select id="count-n">${Array.from({ length: state.countSeen }, (_, i) => `<option ${tn() === i + 1 ? 'selected' : ''}>${i + 1}</option>`).join('')}</select></label>` : type === 'ordered' ? `<label>k <select id="ordered-k">${[5, 4, 3, 2, 1].map(v => `<option ${tk() === v ? 'selected' : ''} ${state.visited.has(11 - v) ? '' : 'disabled'}>${v}</option>`).join('')}</select></label><span>n = 5</span>` : type === 'groups' ? `<label>k <select id="group-k">${[5, 4, 3, 2, 1].map(v => `<option ${tk() === v ? 'selected' : ''}>${v}</option>`).join('')}</select></label><span>n = 5</span>` : `<span>${step().k} ↔ ${5 - step().k}</span>`;
+    const caseKey = `${type}/${tn()}/${tk()}`;
+    if (caseKey !== state.caseKey) {
+      state.caseKey = caseKey; state.complete = false;
+      state.collapsed = new Set(groupMode() ? [] : letters().filter(x => x !== state.root));
+    }
     if (type !== 'complement') renderTreeSection();
+    syncSelection();
     renderInvestigation(); renderCheck();
   }
   function renderTreeSection() {
@@ -111,14 +125,9 @@
     $('outcome-total').textContent = orders().length;
     $('outcome-total').setAttribute('aria-label', `${orders().length} ordered outcomes`);
     $('available-objects').innerHTML = letters().map(token).join('');
-    $('branch-select').innerHTML = letters().map(x => `<option ${x === state.root ? 'selected' : ''}>${x}</option>`).join('');
-    $('branch-select').parentElement.hidden = state.complete || groupMode();
-    $('view-toggle').textContent = state.complete ? 'Focused tree' : 'Complete tree';
-    $('view-toggle').setAttribute('aria-pressed', String(state.complete));
-    $('inherited').hidden = step().type !== 'full' || tn() === 1;
     $('column-message').hidden = !countMode();
     if (!state.factor) { $('column-message').textContent = ''; $('column-message').removeAttribute('aria-label'); }
-    renderFactors(); renderPrevious(); renderTree(); renderTrace(); renderOutcomes();
+    renderFactors(); renderTree(); renderTrace(); renderOutcomes();
   }
   function renderFactors() {
     $('factor-panel').hidden = !countMode(); if (!countMode()) return;
@@ -129,23 +138,39 @@
     const d = state.countWalk;
     $('walkthrough').innerHTML = d ? `<span>Choices</span><span>${Array.from({ length: d }, (_, i) => tn() - i).join(' → ')}</span><span>Paths</span><span>${Array.from({ length: d }, (_, i) => arrangements(letters(), i + 1).length).join(' → ')}</span>` : '';
   }
-  function renderTree() {
-    diagram = layoutTree(tn() === 5 ? fullTree : choiceTree(letters()), { complete: state.complete, first: state.root, members: groupMode() ? state.groupKey : '', k: tk() });
-    const { nodes, edges, width, height } = diagram;
-    $('tree-canvas').innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="${width * state.zoom}" height="${height * state.zoom}" viewBox="0 0 ${width} ${height}" role="group" aria-label="${state.complete ? 'Complete' : 'Focused'} left-to-right tree, ${tn()} objects, ${tk()} active decisions">
-      <title>Choose from left to right; record letters in choice order</title>
-      ${Array.from({ length: tn() }, (_, i) => `<g data-column="${i + 1}" class="tree-column ${i >= tk() ? 'inactive' : ''}" ${countMode() ? `role="button" tabindex="0" aria-label="Decision ${i + 1}, factor ${tn() - i}${i >= tk() ? ', unused' : ''}"` : ''}><rect class="column-band" x="${depthX(i + 1) - 30}" y="0" width="60" height="${height}"/><text class="column-label" x="${depthX(i + 1)}" y="28">${i + 1}</text></g>`).join('')}
-      ${tk() < tn() ? `<line class="stop-line" x1="${depthX(tk()) + 120}" x2="${depthX(tk()) + 120}" y1="40" y2="${height}"/><text class="column-label" x="${depthX(tk()) + 120}" y="28">k = ${tk()}</text>` : ''}
-      ${edges.map(e => `<path data-edge="${e.to.prefix}" data-depth="${e.to.depth}" class="tree-edge ${e.to.depth > tk() ? 'inactive' : ''}" d="M ${e.from.x + 22} ${e.from.y} C ${e.from.x + 65} ${e.from.y}, ${e.to.x - 65} ${e.to.y}, ${e.to.x - 22} ${e.to.y}"/>`).join('')}
-      ${nodes.map(node => node.depth ? `<g class="tree-node ${node.depth > tk() ? 'inactive' : ''}" data-prefix="${node.prefix}" data-depth="${node.depth}" role="button" tabindex="${node.depth <= tk() ? 0 : -1}" aria-disabled="${node.depth > tk()}" aria-label="${node.prefix}, choose ${node.prefix.at(-1)} at decision ${node.depth}" style="--node-color:${COLORS[node.prefix.at(-1)]}" transform="translate(${node.x},${node.y})"><circle r="22"/><text>${node.prefix.at(-1)}</text></g>${node.collapsed ? `<text class="branch-note" x="${node.x + (tk() === 1 ? 58 : 38)}" y="${node.y + 5}">+</text>` : ''}` : `<circle data-root="" cx="${node.x}" cy="${node.y}" r="7" fill="#2e4057"/>`).join('')}
-      ${nodes.filter(node => node.depth === tk() && (!node.collapsed || tk() === 1)).map(node => `<path class="outcome-link" data-link="${node.prefix}" d="M ${node.x + 22} ${node.y} h 10"/><text class="svg-order" role="button" tabindex="0" data-order="${node.prefix}" x="${node.x + 38}" y="${node.y + 6}" text-anchor="start" aria-label="Reveal arrangement ${node.prefix}">${[...node.prefix].map(x => `<tspan fill="${COLORS[x]}">${x}</tspan>`).join('')}</text>`).join('')}
+  const directionName = () => state.orientation === 'tb' ? 'top to bottom' : 'left to right';
+  function captureAnchor(prefix = state.path) {
+    const scroll = $('tree-scroll');
+    let node;
+    while (prefix && !node) { node = diagram?.nodes.find(n => n.prefix === prefix); if (!node) prefix = prefix.slice(0, -1); }
+    node ||= diagram?.nodes[0];
+    return node ? { prefix: node.prefix, x: node.x * state.zoom - scroll.scrollLeft, y: node.y * state.zoom - scroll.scrollTop } : null;
+  }
+  function renderTree(anchor = null) {
+    diagram = layoutTree(tn() === 5 ? fullTree : choiceTree(letters()), { collapsed: state.collapsed, orientation: state.orientation, members: groupMode() && !state.complete ? state.groupKey : '', k: tk() });
+    const { nodes, edges, width, height } = diagram, vertical = state.orientation === 'tb';
+    $('orientation').value = state.orientation;
+    document.querySelector('.direction').textContent = vertical ? '↓' : '⟶';
+    document.querySelector('.direction').setAttribute('aria-label', `Decisions move from ${directionName()}`);
+    $('tree-scroll').setAttribute('aria-label', `Scrollable ${directionName().replaceAll(' ', '-')} choice tree`);
+    $('tree-description').textContent = `Start at the ${vertical ? 'top' : 'far left'}. Each choice extends one ${vertical ? 'row down' : 'column right'}. Letters stay in chronological choice order. All objects are distinct and used at most once. Select a node or arrangement, or use the choice buttons below. Double-click a node or use its separate plus/minus button to expand or collapse descendants independently. Inactive ${vertical ? 'rows lie below' : 'columns lie to the right of'} the stopping depth. Expand all exposes every eligible path; scroll to inspect.`;
+    $('tree-canvas').innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="${width * state.zoom}" height="${height * state.zoom}" viewBox="0 0 ${width} ${height}" role="group" aria-label="Choice tree, ${directionName().replaceAll(' ', '-')}, ${tn()} objects, ${tk()} active decisions">
+      <title>Choose from ${directionName()}; record letters in choice order</title>
+      ${Array.from({ length: tn() }, (_, i) => `<g data-column="${i + 1}" class="tree-column ${i >= tk() ? 'inactive' : ''}" ${countMode() ? `role="button" tabindex="0" aria-label="Decision ${i + 1}, factor ${tn() - i}${i >= tk() ? ', unused' : ''}"` : ''}><rect class="column-band" ${vertical ? `x="0" y="${depthX(i + 1) - 30}" width="${width}" height="60"` : `x="${depthX(i + 1) - 30}" y="0" width="60" height="${height}"`}/><text class="column-label" x="${vertical ? 20 : depthX(i + 1)}" y="${vertical ? depthX(i + 1) + 5 : 28}">${i + 1}</text></g>`).join('')}
+      ${tk() < tn() ? `<line class="stop-line" ${vertical ? `x1="40" x2="${width}" y1="${depthX(tk()) + 120}" y2="${depthX(tk()) + 120}"` : `x1="${depthX(tk()) + 120}" x2="${depthX(tk()) + 120}" y1="40" y2="${height}"`}/><text class="column-label" x="${vertical ? 30 : depthX(tk()) + 120}" y="${vertical ? depthX(tk()) + 120 : 28}">k = ${tk()}</text>` : ''}
+      ${edges.map(e => `<path data-edge="${e.to.prefix}" data-depth="${e.to.depth}" class="tree-edge ${e.to.depth > tk() ? 'inactive' : ''}" d="${vertical ? `M ${e.from.x} ${e.from.y + 22} C ${e.from.x} ${e.from.y + 65}, ${e.to.x} ${e.to.y - 65}, ${e.to.x} ${e.to.y - 22}` : `M ${e.from.x + 22} ${e.from.y} C ${e.from.x + 65} ${e.from.y}, ${e.to.x - 65} ${e.to.y}, ${e.to.x - 22} ${e.to.y}`}"/>`).join('')}
+      ${nodes.map(node => node.depth ? `<g class="tree-node ${node.depth > tk() ? 'inactive' : ''}" data-prefix="${node.prefix}" data-depth="${node.depth}" role="button" tabindex="${node.depth <= tk() ? 0 : -1}" aria-disabled="${node.depth > tk()}" ${node.expandable ? `aria-expanded="${!node.collapsed}"` : ''} aria-label="${node.prefix}, choose ${node.prefix.at(-1)} at decision ${node.depth}${node.expandable ? ', double-click or use adjacent control to toggle descendants' : ''}" style="--node-color:${COLORS[node.prefix.at(-1)]}" transform="translate(${node.x},${node.y})"><circle r="22"/><text>${node.prefix.at(-1)}</text></g>${node.expandable ? `<g class="branch-toggle" data-toggle="${node.prefix}" role="button" tabindex="0" aria-expanded="${!node.collapsed}" aria-label="${node.collapsed ? 'Expand' : 'Collapse'} branch ${node.prefix}" transform="translate(${node.x + 48},${node.y})"><rect x="-22" y="-22" width="44" height="44"/><text>${node.collapsed ? '+' : '−'}</text></g>` : ''}` : `<circle data-root="" cx="${node.x}" cy="${node.y}" r="7" fill="#2e4057"/>`).join('')}
+      ${nodes.filter(node => node.depth === tk()).map(node => {
+        const offset = node.expandable ? 80 : 38;
+        return `<path class="outcome-link" data-link="${node.prefix}" d="${vertical ? `M ${node.x} ${node.y + 22} v 10` : `M ${node.x + (node.expandable ? 70 : 22)} ${node.y} h 10`}"/><text class="svg-order" role="button" tabindex="0" data-order="${node.prefix}" x="${vertical ? node.x : node.x + offset}" y="${vertical ? node.y + 50 : node.y + 6}" text-anchor="${vertical ? 'middle' : 'start'}" aria-label="Reveal arrangement ${node.prefix}">${[...node.prefix].map(x => `<tspan fill="${COLORS[x]}">${x}</tspan>`).join('')}</text>`;
+      }).join('')}
     </svg>`;
     syncZoom();
     paintPath(); if (state.factor) highlightFactor(state.factor, false);
-    const scroll = $('tree-scroll'); scroll.scrollLeft = 0;
-    const target = nodes.find(node => node.depth === 0);
-    scroll.scrollTop = Math.max(0, (target?.y || 75) * state.zoom - scroll.clientHeight / 2);
-    updateViewStatus();
+    const scroll = $('tree-scroll'), target = nodes.find(node => node.prefix === anchor?.prefix) || nodes[0];
+    scroll.scrollLeft = anchor ? Math.max(0, target.x * state.zoom - anchor.x) : 0;
+    scroll.scrollTop = Math.max(0, target.y * state.zoom - (anchor ? anchor.y : scroll.clientHeight / 2));
+    updateViewStatus(); schedulePanel();
   }
   function syncZoom() {
     const slider = $('zoom'), value = Math.log(state.zoom);
@@ -171,7 +196,7 @@
     const after = svg.getBoundingClientRect();
     scroll.scrollLeft += after.left + x * next - centerX;
     scroll.scrollTop += after.top + y * next - centerY;
-    syncZoom(); updateViewStatus();
+    syncZoom(); updateViewStatus(); schedulePanel();
   }
   const zoomBy = direction => setZoom(state.zoom * ZOOM_FACTOR ** direction);
   let zoomHold = null;
@@ -207,20 +232,17 @@
   function updateViewStatus() {
     if (!diagram || $('tree-section').hidden) return;
     const region = $('tree-scroll');
-    const visible = diagram.nodes.filter(x => x.depth === tk() && (!x.collapsed || tk() === 1)).length;
+    const visible = diagram.nodes.filter(x => x.depth === tk()).length;
     const cropped = region.scrollHeight > region.clientHeight + 2 || region.scrollWidth > region.clientWidth + 2;
-    $('view-status').textContent = `${state.complete ? 'Complete tree' : `Focused · ${visible} / ${orders().length}`}${cropped ? ' · Partial viewport' : ''}`;
+    $('view-status').textContent = `${directionName()} · ${visible} / ${orders().length} outcomes visible${cropped ? ' · Partial viewport' : ''}`;
   }
   function paintPath() {
     document.querySelectorAll('[data-prefix]').forEach(el => {
       el.classList.toggle('on-path', !!state.path && state.path.startsWith(el.dataset.prefix));
-      el.classList.toggle('inherited', state.inherited && el.dataset.prefix.startsWith(letters().at(-1)));
     });
     document.querySelectorAll('[data-edge]').forEach(el => {
       const p = el.dataset.edge;
       el.classList.toggle('on-path', !!state.path && state.path.startsWith(p));
-      el.classList.toggle('inherited', state.inherited && p.startsWith(letters().at(-1)));
-      el.classList.toggle('other-tree', state.inherited && p.length === 1 && p !== letters().at(-1));
       el.classList.toggle('forced', tk() === 4 && state.path.length === 4 && p.startsWith(state.path) && p.length === 5);
     });
     document.querySelectorAll('[data-order]').forEach(el => {
@@ -233,30 +255,80 @@
     document.querySelectorAll('[data-group-link]').forEach(el => el.classList.toggle('on-path', el.dataset.groupLink === state.path));
   }
   function choosePath(prefix, reveal = true) {
-    if (prefix.length > tk()) return;
-    state.path = prefix; state.inherited = false; $('previous-map').hidden = true;
+    if (prefix.length > tk() || new Set(prefix).size !== prefix.length || [...prefix].some(x => !letters().includes(x))) return;
+    const anchor = captureAnchor();
+    state.path = prefix;
     let redraw = false;
-    if (prefix && !state.complete && !groupMode() && prefix[0] !== state.root) { state.root = prefix[0]; redraw = true; }
     if (groupMode() && prefix.length === tk()) {
       const key = [...prefix].sort().join('');
       if (key !== state.groupKey) { state.groupKey = key; renderGroups(); renderCheck(); redraw = !state.complete; }
     }
-    if (groupMode() && !state.complete && [...prefix].some(x => !state.groupKey.includes(x))) {
-      state.complete = true; renderTreeSection(); redraw = false;
-    }
-    if (redraw) renderTree();
+    if (groupMode() && !state.complete && [...prefix].some(x => !state.groupKey.includes(x))) { state.complete = true; redraw = true; }
+    const before = state.collapsed.size;
+    revealPath(state.collapsed, prefix);
+    if (before !== state.collapsed.size) redraw = true;
+    if (redraw) renderTree(anchor);
     paintPath(); renderTrace();
     $('path-status').textContent = prefix ? `${[...prefix].join(', then ')}. Recorded ${prefix}${prefix.length === tk() ? ', complete.' : '.'}` : 'Choose the first letter.';
-    if (reveal && prefix) {
-      const node = diagram.nodes.find(x => x.prefix === prefix), scroll = $('tree-scroll');
-      if (node) {
-        const x = node.x * state.zoom, y = node.y * state.zoom;
-        scroll.scrollTop = Math.max(0, y - scroll.clientHeight / 2);
-        if (x < scroll.scrollLeft + 80 || x > scroll.scrollLeft + scroll.clientWidth - 30) scroll.scrollLeft = Math.max(0, x - scroll.clientWidth / 2);
-      }
+    if (reveal && prefix) ensureVisible(prefix);
+  }
+  function ensureVisible(prefix) {
+    const node = diagram.nodes.find(x => x.prefix === prefix), scroll = $('tree-scroll');
+    if (!node) return;
+    const x = node.x * state.zoom, y = node.y * state.zoom, margin = 30;
+    if (x < scroll.scrollLeft + margin || x > scroll.scrollLeft + scroll.clientWidth - margin) scroll.scrollLeft = Math.max(0, x - scroll.clientWidth / 2);
+    if (y < scroll.scrollTop + margin || y > scroll.scrollTop + scroll.clientHeight - margin) scroll.scrollTop = Math.max(0, y - scroll.clientHeight / 2);
+  }
+  function toggleBranch(prefix, focusControl = false) {
+    const node = diagram.nodes.find(n => n.prefix === prefix);
+    if (!node?.expandable) return;
+    stopAnimation();
+    const anchor = captureAnchor(prefix);
+    if (state.collapsed.has(prefix)) expandBranch(state.collapsed, prefix);
+    else {
+      state.collapsed.add(prefix);
+      if (state.path.startsWith(prefix) && state.path.length > prefix.length) choosePath(prefix, false);
     }
+    renderTree(anchor);
+    if (focusControl) $('tree-canvas').querySelector(`[data-toggle="${prefix}"]`)?.focus({ preventScroll: true });
+  }
+  function syncSelection() {
+    $('selected-tokens').innerHTML = [...state.path].map(token).join('');
+    schedulePanel();
+  }
+  function schedulePanel() {
+    if (panelFrame !== null) return;
+    panelFrame = requestAnimationFrame(() => { panelFrame = null; positionPanel(); });
+  }
+  function positionPanel() {
+    const panel = $('selected-permutation'), viewport = $('tree-scroll').getBoundingClientRect();
+    const screenHeight = window.innerHeight, top = Math.max(0, viewport.top), bottom = Math.min(screenHeight, viewport.bottom);
+    const rail = panel.parentElement.getBoundingClientRect();
+    panel.hidden = !state.path || $('tree-section').hidden || bottom <= top || viewport.right <= 0 || viewport.left >= window.innerWidth;
+    if (panel.hidden) return;
+    const height = panel.getBoundingClientRect().height;
+    const desired = (top + bottom - height) / 2 - rail.top;
+    const min = Math.max(0, -rail.top), max = Math.min(rail.height - height, screenHeight - rail.top - height);
+    if (max < min) { panel.hidden = true; return; }
+    panel.style.setProperty('--selection-top', `${Math.max(min, Math.min(max, desired))}px`);
+  }
+  async function toggleFullscreen() {
+    const workspace = $('tree-workspace');
+    try {
+      if (document.fullscreenElement === workspace) { await document.exitFullscreen(); syncFullscreen(); }
+      else if (workspace.requestFullscreen) { await workspace.requestFullscreen(); syncFullscreen(); }
+      else $('fullscreen-status').textContent = 'Fullscreen is not supported in this browser.';
+    } catch { $('fullscreen-status').textContent = 'Fullscreen is unavailable. You can continue using the tree here.'; }
+  }
+  function syncFullscreen() {
+    const active = document.fullscreenElement === $('tree-workspace');
+    $('fullscreen').textContent = active ? 'Exit fullscreen' : 'Enter fullscreen';
+    $('fullscreen').setAttribute('aria-pressed', String(active));
+    $('fullscreen-status').textContent = '';
+    requestAnimationFrame(() => { updateViewStatus(); positionPanel(); });
   }
   function renderTrace() {
+    syncSelection();
     $('trace-record').textContent = state.path || '—';
     $('trace-choices').innerHTML = state.path.length < tk() ? letters().filter(x => !state.path.includes(x)).map(x => `<button type="button" data-trace="${x}" aria-label="Choose ${x} next">${token(x)}</button>`).join('') : '<span aria-label="Completed arrangement">✓</span>';
     $('trace-back').disabled = !state.path; $('trace-reset').disabled = !state.path;
@@ -266,7 +338,7 @@
     const all = orders();
     $('gallery-title').textContent = `Arrangements · ${all.length}`;
     $('gallery').innerHTML = all.map(o => `<button type="button" data-order="${o}" aria-label="Reveal path ${o}" aria-pressed="${o === state.path}">${tokens(o)}</button>`).join('');
-    $('path-table').innerHTML = `<table><caption class="sr-only">Every valid ordered selection; decisions proceed left to right on the diagram.</caption><thead><tr><th>Path</th>${Array.from({ length: tk() }, (_, i) => `<th>Choice ${i + 1}</th>`).join('')}<th>Members</th><th>Omitted</th></tr></thead><tbody>${all.map(o => `<tr><td><button type="button" data-order="${o}" aria-label="Reveal path ${o}">${o}</button></td>${[...o].map(x => `<td>${x}</td>`).join('')}<td>${setText([...o].sort().join(''))}</td><td>${complement(o, letters()) || '∅'}</td></tr>`).join('')}</tbody></table>`;
+    $('path-table').innerHTML = `<table><caption class="sr-only">Every valid ordered selection; decisions proceed ${directionName()} on the diagram.</caption><thead><tr><th>Path</th>${Array.from({ length: tk() }, (_, i) => `<th>Choice ${i + 1}</th>`).join('')}<th>Members</th><th>Omitted</th></tr></thead><tbody>${all.map(o => `<tr><td><button type="button" data-order="${o}" aria-label="Reveal path ${o}">${o}</button></td>${[...o].map(x => `<td>${x}</td>`).join('')}<td>${setText([...o].sort().join(''))}</td><td>${complement(o, letters()) || '∅'}</td></tr>`).join('')}</tbody></table>`;
   }
   function highlightFactor(depth, announce = true) {
     if (!countMode()) return;
@@ -291,14 +363,7 @@
       const node = diagram.nodes.find(x => x.prefix === parent);
       if (node) $('tree-scroll').scrollTop = Math.max(0, node.y * state.zoom - $('tree-scroll').clientHeight / 2);
     }
-    $('column-message').setAttribute('aria-label', `Decision ${depth}: ${tn() - depth + 1} choices per parent, ${count} shown from the highlighted parent. ${depth > tk() ? 'This factor is cancelled.' : 'The factor counts outgoing branches from one parent, not total nodes in the column.'}`);
-  }
-  function renderPrevious() {
-    $('previous-map').hidden = !state.inherited; if (!state.inherited) return;
-    const prev = choiceTree(letters().slice(0, -1)), positioned = layoutTree(prev);
-    const px = d => 30 + d * 55, py = y => 25 + (y - 75) * .65;
-    const old = letters().slice(0, -1).join('');
-    $('previous-map').innerHTML = `<button type="button" data-prev-case="${state.step - 1}" aria-label="Revisit the preceding full tree">n = ${tn() - 1}</button><div class="previous-shape" tabindex="0" role="region" aria-label="Complete previous left-to-right tree, now the subtree after choosing ${letters().at(-1)}"><svg width="280" height="${Math.max(70, positioned.height * .65)}" role="img" aria-label="Every arrangement of ${old}, choosing from left to right"><title>Previous tree: choose from left to right</title>${positioned.edges.map(e => `<path d="M ${px(e.from.depth)} ${py(e.from.y)} L ${px(e.to.depth)} ${py(e.to.y)}" fill="none" stroke="#b9a7d6"/>`).join('')}${positioned.nodes.filter(x => x.depth).map(x => `<text x="${px(x.depth)}" y="${py(x.y) + 5}" text-anchor="middle" fill="${COLORS[x.prefix.at(-1)]}" font-size="16">${x.prefix.at(-1)}</text>`).join('')}</svg></div><span>⟷</span><strong>${letters().at(-1)} · ${tokens(old)}</strong><span>${letters().map(() => factorial(tn() - 1)).join(' + ')} = ${orders().length}</span>`;
+    $('column-message').setAttribute('aria-label', `Decision ${depth}: ${tn() - depth + 1} choices per parent, ${count} shown from the highlighted parent. ${depth > tk() ? 'This factor is cancelled.' : `The factor counts outgoing branches from one parent, not total nodes in the ${state.orientation === 'tb' ? 'row' : 'column'}.`}`);
   }
   function renderInvestigation() {
     $('investigation').innerHTML = '';
@@ -420,8 +485,27 @@
   }
   $('previous').addEventListener('click', () => go(state.step - 1));
   $('next').addEventListener('click', () => go(state.step + 1));
-  $('view-toggle').addEventListener('click', () => { stopAnimation(); state.complete = !state.complete; renderTreeSection(); });
-  $('branch-select').addEventListener('change', e => { stopAnimation(); state.root = e.target.value; state.path = ''; state.factor = 0; state.inherited = false; renderTreeSection(); });
+  $('view-toggle').addEventListener('click', () => {
+    stopAnimation(); const anchor = captureAnchor(); state.complete = true; state.collapsed.clear(); renderTree(anchor);
+  });
+  $('collapse-all').addEventListener('click', () => {
+    stopAnimation(); const anchor = captureAnchor(state.path.slice(0, 1));
+    state.complete = true;
+    state.collapsed = new Set(letters());
+    if (state.path.length > 1) choosePath(state.path[0], false);
+    renderTree(anchor);
+  });
+  $('orientation').addEventListener('change', e => {
+    const anchor = captureAnchor(); state.orientation = e.target.value; renderTree(anchor); renderOutcomes();
+    if (state.path) ensureVisible(state.path);
+  });
+  $('fullscreen').addEventListener('click', toggleFullscreen);
+  document.addEventListener('fullscreenchange', syncFullscreen);
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && document.fullscreenElement === $('tree-workspace')) {
+      e.preventDefault(); toggleFullscreen();
+    }
+  });
   bindZoomButton('zoom-out', -1); bindZoomButton('zoom-in', 1);
   $('zoom').addEventListener('input', e => setZoom(Math.exp(Number(e.target.value))));
   $('zoom-controls').addEventListener('keydown', e => {
@@ -434,7 +518,10 @@
   ['pointerup', 'pointercancel', 'blur', 'pagehide'].forEach(type => window.addEventListener(type, stopZoomHold));
   document.addEventListener('visibilitychange', () => { if (document.hidden) stopZoomHold(); });
   $('fit').addEventListener('click', () => {
-    if (diagram) setZoom(Math.min(($('tree-scroll').clientWidth - 2) / diagram.width, ($('tree-scroll').clientHeight - 2) / diagram.height));
+    if (diagram) {
+      setZoom(Math.min(($('tree-scroll').clientWidth - 2) / diagram.width, ($('tree-scroll').clientHeight - 2) / diagram.height));
+      $('tree-scroll').scrollLeft = 0; $('tree-scroll').scrollTop = 0;
+    }
   });
   $('replay').addEventListener('click', replay);
   $('pause').addEventListener('click', () => {
@@ -443,21 +530,25 @@
     document.querySelectorAll('.merging .mini-arrangement').forEach(el => { el.style.animationPlayState = state.paused ? 'paused' : 'running'; });
     if (state.paused) clearTimeout(state.timer); else state.timer = setTimeout(advanceAnimation, state.animation.kind === 'merge' ? 1200 : 1400);
   });
-  $('inherited').addEventListener('click', () => { stopAnimation(); state.path = ''; state.root = letters().at(-1); state.inherited = !state.inherited; renderTreeSection(); });
   $('trace-back').addEventListener('click', () => { stopAnimation(); choosePath(state.path.slice(0, -1)); });
   $('trace-reset').addEventListener('click', () => { stopAnimation(); choosePath(''); });
   function treeAction(e) {
+    const toggle = e.target.closest('[data-toggle]');
+    if (toggle) { toggleBranch(toggle.dataset.toggle, true); return; }
     const node = e.target.closest('[data-prefix]'), col = e.target.closest('[data-column]'), order = e.target.closest('[data-order]');
-    if (node && node.getAttribute('aria-disabled') !== 'true') { stopAnimation(); choosePath(node.dataset.prefix); }
+    if (node && node.getAttribute('aria-disabled') !== 'true') { stopAnimation(); choosePath(node.dataset.prefix, false); }
     else if (order) { stopAnimation(); choosePath(order.dataset.order); }
     else if (col) highlightFactor(Number(col.dataset.column));
   }
   $('tree-canvas').addEventListener('click', treeAction);
-  $('tree-canvas').addEventListener('keydown', e => { if (['Enter', ' '].includes(e.key) && e.target.closest('[data-prefix], [data-column], [data-order]')) { e.preventDefault(); treeAction(e); } });
+  $('tree-canvas').addEventListener('dblclick', e => {
+    const node = e.target.closest('[data-prefix]');
+    if (node) { e.preventDefault(); toggleBranch(node.dataset.prefix); }
+  });
+  $('tree-canvas').addEventListener('keydown', e => { if (['Enter', ' '].includes(e.key) && e.target.closest('[data-prefix], [data-column], [data-order], [data-toggle]')) { e.preventDefault(); treeAction(e); } });
   document.addEventListener('click', e => {
     const find = selector => e.target.closest(selector);
     if (find('[data-step]')) { const i = Number(find('[data-step]').dataset.step); if (state.visited.has(i)) go(i); }
-    if (find('[data-prev-case]')) go(Number(find('[data-prev-case]').dataset.prevCase));
     if (find('[data-trace]')) { stopAnimation(); choosePath(state.path + find('[data-trace]').dataset.trace); ($('trace-choices').querySelector('button') || $('trace-reset')).focus({ preventScroll: true }); }
     if (find('[data-order]') && !find('#tree-canvas')) { stopAnimation(); choosePath(find('[data-order]').dataset.order); }
     if (find('[data-group-order]')) { stopAnimation(); choosePath(find('[data-group-order]').dataset.groupOrder); }
@@ -508,7 +599,11 @@
     e.preventDefault(); const correct = factorial(tn() + 1), ok = Number($('prediction').value) === correct;
     $('check-feedback').textContent = ok ? '✓' : `${tn() + 1} × ${factorial(tn())} = ${correct}`;
   });
-  new ResizeObserver(() => { updateViewStatus(); drawGroupConnections(); }).observe($('tree-scroll'));
+  new ResizeObserver(() => { updateViewStatus(); drawGroupConnections(); schedulePanel(); }).observe($('tree-scroll'));
+  window.addEventListener('scroll', schedulePanel, { passive: true, capture: true });
+  window.addEventListener('resize', schedulePanel);
+  window.visualViewport?.addEventListener('resize', schedulePanel);
+  window.visualViewport?.addEventListener('scroll', schedulePanel);
   reduced.addEventListener('change', () => { if (reduced.matches && state.animation) { const a = state.animation; startAnimation(a.kind, a.items); } });
   renderLesson(); replay();
 })();

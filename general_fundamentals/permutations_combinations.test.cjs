@@ -58,7 +58,7 @@ test('page asset paths resolve and static ids are unique', () => {
   const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]);
   assert.equal(ids.length, new Set(ids).size);
 });
-const { layoutTree } = require('./permutations_combinations.js');
+const { layoutTree, expandBranch, revealPath } = require('./permutations_combinations.js');
 
 test('complete diagrams include every model edge and every stopping prefix', () => {
   for (let n = 1; n <= 5; n++) {
@@ -78,7 +78,7 @@ test('all edges move right and decision columns stay anchored as levels are adde
   const xs = new Map();
   for (let n = 1; n <= 5; n++) {
     for (const complete of [false, true]) {
-      const diagram = layoutTree(choiceTree(LETTERS.slice(0, n)), { complete, first: LETTERS[n - 1] });
+      const diagram = layoutTree(choiceTree(LETTERS.slice(0, n)), { collapsed: new Set(complete ? [] : LETTERS.slice(0, n - 1)) });
       diagram.edges.forEach(e => {
         assert.ok(e.to.x > e.from.x);
         assert.equal(e.to.x - e.from.x, 155);
@@ -98,7 +98,7 @@ test('every focused membership diagram exposes all k! orders through actual path
   const full = choiceTree(LETTERS);
   for (let k = 1; k <= 5; k++) {
     for (const group of groups(LETTERS, k)) {
-      const d = layoutTree(full, { complete: false, members: group.key, k });
+      const d = layoutTree(full, { members: group.key, k });
       assert.deepEqual(d.nodes.filter(x => x.depth === k).map(x => x.prefix), group.orders);
       for (const order of group.orders) {
         for (let depth = 1; depth <= k; depth++) {
@@ -144,7 +144,7 @@ function controllerHarness(reduceMotion) {
     elements.set(id, el); return el;
   }
   const document = {
-    getElementById: element, querySelectorAll: () => [], querySelector: () => null,
+    getElementById: element, querySelectorAll: () => [], querySelector: selector => selector === '.direction' ? element('direction') : null,
     addEventListener(type, fn) { listeners.set(type, fn); }
   };
   const context = vm.createContext({ document, window: { addEventListener(type, fn) { windowListeners.set(type, fn); }, matchMedia: () => ({ matches: reduceMotion, addEventListener() {} }) },
@@ -171,15 +171,15 @@ function controllerHarness(reduceMotion) {
   };
 }
 
-test('tree redraws start scrolling at the left with the root before every decision', () => {
+test('branch redraws retain scroll anchors and orientation at every tree stage', () => {
   const ui = controllerHarness(true), scroll = ui.element('tree-scroll');
   for (let stage = 0; stage < 12; stage++) {
     if (stage) ui.click('next');
     for (let view = 0; view < 2; view++) {
       scroll.scrollLeft = 500;
       ui.click('view-toggle');
-      assert.equal(scroll.scrollLeft, 0);
-      assert.match(ui.element('tree-canvas').innerHTML, /left-to-right tree/);
+      assert.equal(scroll.scrollLeft, 500);
+      assert.match(ui.element('tree-canvas').innerHTML, /left-to-right/);
       assert.match(ui.element('tree-canvas').innerHTML, /data-root="" cx="60"/);
     }
   }
@@ -340,4 +340,92 @@ test('zoom preserves the viewport center when scrolling has room', () => {
   ui.click('zoom-in');
   closeTo(scroll.scrollLeft, (90 + 450) * 1.1 - 450);
   closeTo(scroll.scrollTop, (180 + 200) * 1.1 - 200);
+});
+
+
+test('independent sibling and nested expansion uses complete prefix identities', () => {
+  const tree = choiceTree(LETTERS), collapsed = new Set(['A', 'B', 'C', 'E']);
+  const visible = () => layoutTree(tree, { collapsed }).nodes.map(n => n.prefix);
+  assert.ok(visible().includes('DABCE'));
+  collapsed.add('D');
+  assert.deepEqual(visible(), ['', ...LETTERS]);
+  expandBranch(collapsed, 'C');
+  assert.equal(visible().filter(p => p.startsWith('C') && p.length === 5).length, 24);
+  expandBranch(collapsed, 'B');
+  assert.equal(visible().filter(p => /^[BC]/.test(p) && p.length === 5).length, 48);
+  const before = layoutTree(tree, { collapsed }).height;
+  collapsed.add('CA');
+  assert.ok(visible().includes('CA'));
+  assert.ok(!visible().includes('CAB'));
+  for (const p of ['CBADE', 'CDABE', 'CEABD', 'BACDE']) assert.ok(visible().includes(p), p);
+  assert.ok(layoutTree(tree, { collapsed }).height < before);
+  collapsed.add('CAB'); collapsed.add('BA');
+  expandBranch(collapsed, 'CA');
+  assert.ok(visible().includes('CABDE'));
+  assert.ok(!visible().includes('BAC'));
+  assert.deepEqual([...collapsed].sort(), ['A', 'BA', 'D', 'E']);
+  assert.equal(outcomes(tree).length, 120, 'Visibility never changes the complete outcome model');
+});
+
+test('revealing a hidden path opens required ancestors without clearing siblings or nested state', () => {
+  const collapsed = new Set(['C', 'CA', 'CAB', 'CB', 'B', 'BA']);
+  revealPath(collapsed, 'CABDE');
+  assert.deepEqual([...collapsed], ['CB', 'B', 'BA']);
+  const nodes = layoutTree(choiceTree(LETTERS), { collapsed }).nodes;
+  assert.ok(nodes.some(n => n.prefix === 'CABDE'));
+  assert.ok(!nodes.some(n => n.prefix === 'CBA'));
+  assert.ok(!nodes.some(n => n.prefix === 'BA'));
+});
+
+test('both layouts attach edges to distinct prefixes, remain bounded and compact hidden subtrees', () => {
+  const tree = choiceTree(LETTERS);
+  for (const orientation of ['lr', 'tb']) {
+    const full = layoutTree(tree, { orientation });
+    const compact = layoutTree(tree, { orientation, collapsed: new Set(['A', 'B', 'C', 'D', 'E']) });
+    assert.equal(full.nodes.length, 326);
+    assert.equal(compact.nodes.length, 6);
+    assert.ok(orientation === 'lr' ? compact.height < full.height : compact.width < full.width);
+    for (const d of [full, compact]) {
+      for (const n of d.nodes) { assert.ok(n.x >= 0 && n.x + 70 < d.width); assert.ok(n.y >= 0 && n.y + 22 < d.height); }
+      d.edges.forEach(e => {
+        assert.equal(e.to[orientation === 'lr' ? 'x' : 'y'] - e.from[orientation === 'lr' ? 'x' : 'y'], 155);
+        assert.equal(e.to.prefix.slice(0, -1), e.from.prefix);
+      });
+    }
+  }
+});
+
+test('selected tokens use the Available helper for partial paths, Undo, Reset and replay', () => {
+  const ui = controllerHarness(true);
+  while (!ui.element('available-objects').innerHTML.includes('object E')) ui.click('next');
+  ui.click('trace-back');
+  assert.equal(ui.element('trace-record').textContent, 'EABC');
+  const tokens = () => [...ui.element('selected-tokens').innerHTML.matchAll(/class="object ([A-E])"/g)].map(m => m[1]).join('');
+  assert.equal(tokens(), 'EABC');
+  ui.click('trace-reset'); assert.equal(tokens(), '');
+  ui.click('replay'); assert.equal(tokens(), 'EABCD');
+});
+
+test('orientation and Fit preserve selection and use current layout bounds', () => {
+  const ui = controllerHarness(true);
+  while (!ui.element('available-objects').innerHTML.includes('object E')) ui.click('next');
+  ui.click('view-toggle');
+  const path = ui.element('trace-record').textContent;
+  for (const orientation of ['tb', 'lr']) {
+    ui.element('orientation').value = orientation; ui.emit('orientation', 'change');
+    const d = layoutTree(choiceTree(LETTERS), { orientation });
+    ui.click('fit');
+    closeTo(currentZoom(ui), Math.min(898 / d.width, 398 / d.height));
+    assert.equal(ui.element('trace-record').textContent, path);
+    assert.match(ui.element('tree-canvas').innerHTML, orientation === 'tb' ? /top-to-bottom/ : /left-to-right/);
+  }
+});
+
+test('Previous tree comparison assets and event hooks are fully removed; navigation remains', () => {
+  for (const ext of ['html', 'css', 'js']) {
+    const source = fs.readFileSync(path.join(__dirname, 'permutations_combinations.' + ext), 'utf8');
+    assert.doesNotMatch(source, /previous-map|previous-shape|inherited|branch-select|data-prev-case|renderPrevious/);
+  }
+  const ui = controllerHarness(true); ui.click('next'); ui.click('previous');
+  assert.equal(ui.element('progress-text').textContent, '1 / 14');
 });
