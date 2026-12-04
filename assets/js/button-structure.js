@@ -2,7 +2,13 @@
    This layer never changes destinations, listeners, disabled state or semantics. */
 (function () {
   'use strict';
-  const selector = 'button, a.link-button, a[data-link-button], span.link-button, a.page-link, a.pdf-link, a.video-link, a.back-link, a.return-link, a.subsection-back-link, a.button, a.btn, a.primary, a.secondary, a[class*="button"], .section-toc a, #table-of-contents .collapsible-content a, #contents .collapsible-content a, [role="button"]';
+  const scriptURL = document.currentScript.src;
+  // Resolve against the site root, including deployments under a URL prefix.
+  // Themes are insufficient: some nested grade tools do not use a grade theme.
+  const gradeSections = ['grade10/', 'grade11/'].some(directory =>
+    location.pathname.startsWith(new URL('../../' + directory, scriptURL).pathname));
+  const sectionSelector = '.collapse-toggle, .subsection-toggle, .collapsible-toggle, .control-group[data-collapsible] > .group-header, .right-control-toggle, details:not(.practice-multiselect) > summary';
+  const selector = 'button, a.link-button, a[data-link-button], span.link-button, a.page-link, a.pdf-link, a.video-link, a.back-link, a.return-link, a.subsection-back-link, a.button, a.btn, a.primary, a.secondary, a[class*="button"], .section-toc a, #table-of-contents .collapsible-content a, #contents .collapsible-content a, [role="button"]' + (gradeSections ? ', details:not(.practice-multiselect) > summary' : '');
   const icons = new Set(['back', 'forward', 'home', 'download', 'upload', 'save', 'add', 'subtract', 'remove', 'close', 'check', 'reset', 'play', 'pause', 'stop', 'search', 'edit', 'copy', 'print', 'calendar', 'clock', 'expand', 'collapse', 'settings', 'sort', 'zoom-in', 'zoom-out', 'move', 'select', 'help', 'undo', 'redo', 'internal', 'external', 'pdf', 'word', 'excel', 'youtube']);
   // Only edge adornments are disposable: arrows within a mathematical label
   // (for example A → B) remain meaningful content.
@@ -19,6 +25,11 @@
     return control.getAttribute('aria-label') || (control.getAttribute('aria-labelledby') || '').split(/\s+/).map(id => document.getElementById(id)?.textContent || '').join(' ').trim() || control.title;
   }
   function iconFor(control, label) {
+    // Section state takes precedence over label words such as "Back", "Next",
+    // "Expand" or "Resources" and over any obsolete explicit action icon.
+    if (gradeSections && control.matches(sectionSelector)) {
+      return control.getAttribute('aria-expanded') === 'true' ? 'chevron-up' : 'chevron-down';
+    }
     if (icons.has(control.dataset.buttonIcon)) return control.dataset.buttonIcon;
     const text = `${label} ${control.id}`.toLowerCase();
     if (control.getAttribute('aria-busy') === 'true' || /^(loading|saving|generating|processing)/i.test(label.trim())) return 'clock';
@@ -65,6 +76,15 @@
     // SVG graph nodes keep their native coordinate system; nested roles belong
     // to the enclosing semantic control and must not become a second button.
     if (control.namespaceURI !== 'http://www.w3.org/1999/xhtml' || control.parentElement?.closest('button,a.button-control,[role="button"]')) return;
+    const sectionSummary = gradeSections && control.matches('details:not(.practice-multiselect) > summary');
+    if (gradeSections && control.matches(sectionSelector)) {
+      // Native details are authoritative; open also changes programmatically.
+      if (sectionSummary) {
+        const expanded = String(control.parentElement.open);
+        if (control.getAttribute('aria-expanded') !== expanded) control.setAttribute('aria-expanded', expanded);
+      }
+      if (!control.classList.contains('button-control--section')) control.classList.add('button-control--section');
+    }
     // The compact live clock also acts as an exit control. Keep its drawing,
     // timer nodes and references intact while adding a readable action label.
     if (control.matches('.circular-progress[role="button"]')) {
@@ -78,7 +98,10 @@
     }
     if (signatures.get(control) === signature(control)) return;
     // Remove actual supplementary elements, including old icon-only adornments.
-    control.querySelectorAll('.button-badge,.type-badge,.format-badge,.resource-badge,.toggle-icon,.collapsible-icon,.class-icon,.youtube-logo,.youtube-play-icon,.button-icon,.btn-icon,svg,img[alt=""],span[aria-hidden="true"]').forEach(node => {
+    // A native summary may contain independent controls (for example a graph
+    // limits switch). Their drawings and hit targets are part of the content.
+    const adornments = sectionSummary ? '.toggle-icon,.collapsible-icon,.step-chevron,.button-icon,.btn-icon' : '.button-badge,.type-badge,.format-badge,.resource-badge,.toggle-icon,.collapsible-icon,.class-icon,.youtube-logo,.youtube-play-icon,.button-icon,.btn-icon,svg,img[alt=""],span[aria-hidden="true"]';
+    control.querySelectorAll(adornments).forEach(node => {
       if (!node.closest('mjx-container,.katex,[data-button-content]')) node.remove();
     });
     const walker = document.createTreeWalker(control, NodeFilter.SHOW_TEXT);
@@ -106,7 +129,8 @@
     }
     if (!control.querySelector(':scope > .button-label')) {
       const children = [...control.childNodes].filter(n => n.nodeType !== 3 || n.textContent.trim());
-      if (children.length === 1 && children[0].nodeType === 1) children[0].classList.add('button-label');
+      // Keep native summary headings and compound layouts in their own boxes.
+      if (!sectionSummary && children.length === 1 && children[0].nodeType === 1) children[0].classList.add('button-label');
       else {
         const label = document.createElement('span'); label.className = 'button-label';
         label.append(...control.childNodes); control.append(label);
@@ -116,7 +140,6 @@
     control.style.setProperty('--button-icon', `url("${new URL('../svg/link-buttons/' + iconFor(control, text) + '.svg', scriptURL).href}")`);
     signatures.set(control, signature(control));
   }
-  const scriptURL = document.currentScript.src;
   function scan(root) {
     if (root.nodeType === 3) { root.parentElement?.closest(selector) && enhance(root.parentElement.closest(selector)); return; }
     if (![1, 9, 11].includes(root.nodeType)) return;
@@ -140,7 +163,7 @@
       }
       controls.forEach(enhance);
     });
-    observer.observe(document.documentElement, {subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class', 'role', 'aria-label', 'aria-labelledby', 'aria-expanded', 'aria-busy', 'title', 'data-button-icon']});
+    observer.observe(document.documentElement, {subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class', 'role', 'aria-label', 'aria-labelledby', 'aria-expanded', 'aria-busy', 'title', 'data-button-icon', ...(gradeSections ? ['open'] : [])]});
     window.ButtonStructure = {enhance, scan};
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, {once: true});

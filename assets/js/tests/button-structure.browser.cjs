@@ -27,7 +27,7 @@ function inspect() {
     let scroller = e.parentElement;
     while (scroller && scroller !== document.body && !(scroller.scrollWidth > scroller.clientWidth + 1 && /auto|scroll/.test(getComputedStyle(scroller).overflowX))) scroller = scroller.parentElement;
     return {id:e.id, cls:e.className, text:e.textContent.trim().slice(0,100), structured:e.classList.contains('button-control'), labels:e.querySelectorAll(':scope > .button-label').length,
-      visible, labelVisible:!!l?.width && !!l?.height && getComputedStyle(label).visibility !== 'hidden', mask:before.maskImage, before:before.content, after:after.content,
+      visible, labelVisible:!!l?.width && !!l?.height && getComputedStyle(label).visibility !== 'hidden' && getComputedStyle(label).clipPath !== 'inset(50%)', mask:before.maskImage, before:before.content, after:after.content,
       icons:e.querySelectorAll('svg,img,.toggle-icon,.class-icon,[class*="badge"]').length,
       overflow:visible && l && (l.left < r.left-1 || l.right > r.right+1 || l.top < r.top-1 || l.bottom > r.bottom+1),
       viewportOverflow:visible && (!scroller || scroller === document.body) && (r.left < -1 || r.right > innerWidth+1), minHeight:s.minHeight};
@@ -58,9 +58,10 @@ function inspect() {
         return parseFloat(s.borderRadius)>=4 && parseFloat(s.paddingTop)>=3 && (s.backgroundColor!=='rgba(0, 0, 0, 0)'||parseFloat(s.borderWidth)>0);
       }).map(a=>({classes:a.className,text:a.textContent.trim(),href:a.getAttribute('href')})));
       if (missed.length) report.unmigrated.push({page:file,links:missed});
+      const iconOnly = file === 'teacher/pages/class_view.html';
       for (const c of controls) {
-        if (!c.structured || c.labels !== 1 || !c.text || c.before !== '""' || c.mask === 'none' || c.after !== 'none' || c.icons || c.visible && !c.labelVisible) report.failures.push({page:file,...c});
-        if (c.overflow) report.overflow.push({page:file,...c});
+        if (!c.structured || c.labels !== 1 || !c.text || c.before !== '""' || c.mask === 'none' || c.after !== 'none' || c.icons || c.visible && (iconOnly ? c.labelVisible : !c.labelVisible)) report.failures.push({page:file,...c});
+        if (c.overflow && !iconOnly) report.overflow.push({page:file,...c});
       }
       report.pages.push({file, controls:controls.length});
     }
@@ -70,7 +71,7 @@ function inspect() {
       current = file; await page.setViewportSize({width,height:900});
       await page.goto(origin + '/' + file,{waitUntil:'domcontentloaded'}); await settle();
       const controls = await page.evaluate(inspect);
-      const overflow = controls.filter(c => c.overflow || c.viewportOverflow);
+      const overflow = controls.filter(c => (file !== 'teacher/pages/class_view.html' && c.overflow) || c.viewportOverflow);
       report.fixtures.push({file,width,overflow});
       await page.screenshot({path:path.join(out,file.replaceAll('/','_')+`-${width}.png`),fullPage:true});
     }

@@ -13,9 +13,6 @@
   const endLabel = document.getElementById("block-end");
   const classView = document.querySelector(".class-view");
   const fullscreenToggle = document.getElementById("fullscreen-toggle");
-  const minimalToggle = document.getElementById("minimal-toggle");
-  const pageFullscreenToggle = document.getElementById("page-fullscreen-toggle");
-  const resizeButtons = ["resize-clock", "resize-minimal", "resize-page"].map((id) => document.getElementById(id));
   const presentationToolbar = document.querySelector(".presentation-toolbar");
   const presentationExit = document.getElementById("presentation-exit");
   const presentationMessage = document.getElementById("presentation-message");
@@ -43,60 +40,51 @@
   });
   const periodStateClasses = ["period-between-classes", "period-recess", "period-lunch"];
 
-  let presentation = "page";
-  let lastFullscreen = document.fullscreenElement;
+  // A design is independent of its display mode. Both twins use these same
+  // DOM nodes and the existing schedule/timer controllers throughout transitions.
+  const designs = Object.freeze({
+    1: "circle and end time", 2: "circle, end time and countdown", 3: "complete Class View"
+  });
+  const launchControls = [...document.querySelectorAll("[data-design][data-display]")];
+  const controlsHome = document.getElementById("presentation-controls-home");
+  const controls = document.getElementById("presentation-controls");
+  const options = document.getElementById("presentation-options");
+  const panel = document.getElementById("presentation-panel");
+  let displayMode = "normal";
+  let design = 3;
   let presentationBusy = false;
   let returnControl = fullscreenToggle;
   let pendingFocus = null;
 
-  function describeButton(button, label, pressed) {
-    button.title = label;
-    button.setAttribute("aria-label", label);
-    button.setAttribute("aria-pressed", String(pressed));
-  }
-
   function updatePresentationControls() {
-    const clockFullscreen = document.fullscreenElement === classView;
-    const pageFullscreen = document.fullscreenElement === document.documentElement;
-    describeButton(fullscreenToggle, `Presentation 1: ${clockFullscreen ? "exit fullscreen clock" : "fullscreen the clock"}`, clockFullscreen);
-    describeButton(minimalToggle, `Presentation 2: ${presentation === "minimal" ? "exit minimal clock" : "show the minimal clock at bottom-right"}`, presentation === "minimal");
-    describeButton(pageFullscreenToggle, `Presentation 3: ${pageFullscreen ? "exit whole-page fullscreen" : "fullscreen the whole page"}`, pageFullscreen);
-    resizeButtons.forEach((button, index) => {
-      const active = classView.classList.contains("window-fit") && presentation === ["clock", "minimal", "page"][index];
-      const name = ["the clock", "the minimal clock", "the whole page"][index];
-      const label = index === 1 ? "fit the minimal clock and move this window to bottom-right" : `show ${name} and fit this browser window`;
-      describeButton(button, `Resize ${index + 1}: ${label}`, active);
+    launchControls.forEach((button) => {
+      const number = Number(button.dataset.design);
+      const mode = button.dataset.display;
+      const label = `${mode === "fullscreen" ? "Presentation" : "Resize"} ${number}: ${designs[number]} (${mode})`;
+      button.title = label;
+      button.setAttribute("aria-label", label);
+      button.setAttribute("aria-pressed", String(design === number && displayMode === mode));
     });
   }
 
-  function setPresentation(mode, { fit = false, focus = true, active = mode !== "page" || fit } = {}) {
-    presentation = mode;
-    classView.classList.toggle("minimal-mode", mode === "minimal");
-    classView.classList.toggle("clock-mode", mode === "clock");
-    classView.classList.toggle("window-fit", fit);
+  function closeOptions() {
+    panel.hidden = true;
+    options.setAttribute("aria-expanded", "false");
+  }
+
+  function setPresentation(mode, number = design) {
+    displayMode = mode;
+    design = number;
+    classView.dataset.display = mode;
+    classView.dataset.design = String(number);
+    const active = mode !== "normal";
     classView.classList.toggle("presentation-active", active);
     presentationToolbar.hidden = !active;
+    closeOptions();
+    (active ? panel : controlsHome).append(controls);
     if (active && timerDialog.open) timerDialog.close();
-    [visual, timerVisual].forEach((circle) => {
-      if (mode === "minimal") {
-        circle.setAttribute("role", "button");
-        circle.tabIndex = 0;
-        circle.setAttribute("aria-label", "Exit minimal mode (click or press Enter, Space, or Escape)");
-        circle.setAttribute("aria-describedby", circle === visual ? "block-remaining" : "timer-remaining");
-      } else {
-        circle.removeAttribute("role");
-        circle.removeAttribute("tabindex");
-        circle.removeAttribute("aria-describedby");
-        circle.setAttribute("aria-label", circle === visual ? "Current schedule block" : "Countdown timer");
-      }
-    });
     updatePresentationControls();
-    if (!focus) return;
-    if (active) {
-      pendingFocus = presentationExit;
-    } else {
-      pendingFocus = returnControl;
-    }
+    pendingFocus = active ? presentationExit : returnControl;
     if (!presentationBusy) {
       pendingFocus.focus({ preventScroll: true });
       pendingFocus = null;
@@ -115,19 +103,22 @@
     }
   }
 
-  // Serialize presentation changes, but never touch the timer or schedule state.
+  // Call action immediately: requestFullscreen must retain the click's activation.
+  // Busy transitions never recreate a controller, interval or event listener.
   async function changePresentation(action) {
     if (presentationBusy) return;
     presentationBusy = true;
-    const buttons = [fullscreenToggle, minimalToggle, pageFullscreenToggle, ...resizeButtons, presentationExit];
+    const buttons = [...launchControls, presentationExit, options];
     buttons.forEach((button) => { button.disabled = true; });
+    classView.setAttribute("aria-busy", "true");
     try {
       await action();
     } catch (error) {
-      announce("The browser could not change presentation. Exit fullscreen and try again.");
+      announce("The browser could not change display mode. Please try again.");
       console.warn("Unable to change presentation.", error);
     } finally {
       buttons.forEach((button) => { button.disabled = false; });
+      classView.removeAttribute("aria-busy");
       presentationBusy = false;
       updatePresentationControls();
       if (pendingFocus) {
@@ -140,170 +131,62 @@
   async function returnToPage() {
     await leaveFullscreen();
     announce("");
-    setPresentation("page");
+    setPresentation("normal");
   }
 
-  minimalToggle.addEventListener("click", () => changePresentation(async () => {
-    const mode = presentation === "minimal" ? "page" : "minimal";
-    await leaveFullscreen();
-    returnControl = minimalToggle;
-    announce("");
-    setPresentation(mode);
-  }));
-  presentationExit.addEventListener("click", () => changePresentation(returnToPage));
-  [visual, timerVisual].forEach((circle) => {
-    circle.addEventListener("click", () => {
-      if (presentation === "minimal") changePresentation(returnToPage);
-    });
-    circle.addEventListener("keydown", (event) => {
-      if (presentation === "minimal" && (event.key === "Enter" || event.key === " ")) {
-        event.preventDefault();
-        changePresentation(returnToPage);
-      }
-    });
-  });
-  document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && !timerDialog.open && classView.classList.contains("presentation-active")) {
-      event.preventDefault();
-      changePresentation(returnToPage);
-    }
-  });
-
-  async function toggleFullscreen(target, mode, button) {
-    if (document.fullscreenElement === target) {
-      await returnToPage();
-      return;
-    }
-    await leaveFullscreen();
+  async function launch(button) {
+    const number = Number(button.dataset.design);
+    const mode = button.dataset.display;
     returnControl = button;
     announce("");
-    const keepFit = mode === "page" && presentation === "page" && classView.classList.contains("window-fit");
-    setPresentation(mode, { fit: keepFit, active: true });
-    if (!document.fullscreenEnabled || !target.requestFullscreen) {
-      announce("Fullscreen is unavailable in this browser. The presentation is ready in this window.");
+    if (mode === "compact") {
+      await leaveFullscreen();
+      setPresentation(mode, number);
       return;
     }
-    try {
-      await target.requestFullscreen();
-    } catch (error) {
-      announce("Fullscreen was blocked by the browser. The presentation is ready in this window.");
-      console.warn("Unable to enter fullscreen.", error);
-    }
-  }
-
-  fullscreenToggle.addEventListener("click", () => changePresentation(() => toggleFullscreen(classView, "clock", fullscreenToggle)));
-  pageFullscreenToggle.addEventListener("click", () => changePresentation(() => toggleFullscreen(document.documentElement, "page", pageFullscreenToggle)));
-  document.addEventListener("fullscreenchange", () => {
-    const current = document.fullscreenElement;
-    // Native Escape/browser exit must also restore the toolbar and keyboard focus.
-    if (lastFullscreen && !current && classView.classList.contains("presentation-active")) {
-      setPresentation("page");
-    }
-    lastFullscreen = current;
-    updatePresentationControls();
-  });
-
-  function windowDimensions() {
-    return { width: window.outerWidth, height: window.outerHeight, innerWidth: window.innerWidth, innerHeight: window.innerHeight };
-  }
-
-  const nextPaint = () => new Promise((resolve) => window.requestAnimationFrame(resolve));
-  const delay = (ms) => new Promise((resolve) => window.setTimeout(resolve, ms));
-
-  async function moveMinimalWindow(dimensions) {
-    const left = Number.isFinite(screen.availLeft) ? screen.availLeft : 0;
-    const top = Number.isFinite(screen.availTop) ? screen.availTop : 0;
-    // Browsers may clamp or ignore resizeTo: use observed outer dimensions.
-    const x = left + Math.max(0, (screen.availWidth || dimensions.width) - dimensions.width - 8);
-    const y = top + Math.max(0, (screen.availHeight || dimensions.height) - dimensions.height - 8);
-    try {
-      if (!window.moveTo) return false;
-      window.moveTo(x, y);
-    } catch (error) {
-      console.info("Window moving was unavailable.", error);
-      return false;
-    }
-    await delay(150);
-    return Math.abs(window.screenX - x) <= 8 && Math.abs(window.screenY - y) <= 8;
-  }
-
-  async function fitWindow(mode, index) {
-    await leaveFullscreen();
-    // Fullscreen exit can restore window chrome asynchronously.
-    await nextPaint();
-    await nextPaint();
-    returnControl = resizeButtons[index];
-    setPresentation(mode, { fit: true });
-    const manualMessage = "Browser requires manual window resizing. Resize this window to fit.";
-    // Reserve room for the final feedback without prematurely claiming failure.
-    announce("Fitting this window. If the browser blocks resizing, resize this window manually.");
-    const before = windowDimensions();
-    const chromeWidth = Math.max(0, before.width - before.innerWidth);
-    const chromeHeight = Math.max(0, before.height - before.innerHeight);
-    const maxWidth = Math.max(1, (screen.availWidth || before.width) - chromeWidth);
-    const maxHeight = Math.max(1, (screen.availHeight || before.height) - chromeHeight);
-    let bounds;
-    let contentWidth;
-    if (mode === "minimal") {
-      // Include the viewport margins; feedback and the overlaid return control
-      // never add rows or blank space to this fixed-size clock.
-      const compact = classView.getBoundingClientRect();
-      bounds = { height: compact.height + 16 };
-      contentWidth = compact.width + 16;
-    } else {
-      const preferredWidth = mode === "clock" ? 360 : 640;
-      let clockSize = 288;
-      classView.style.setProperty("--fit-width", `${Math.min(preferredWidth, maxWidth)}px`);
-      classView.style.setProperty("--fit-clock-size", `${clockSize}px`);
-      classView.classList.add("measuring-fit");
+    if (document.fullscreenElement !== classView) {
+      if (!document.fullscreenEnabled || !classView.requestFullscreen) {
+        announce("Fullscreen is unavailable in this browser. Choose Resize for a compact view.");
+        pendingFocus = button;
+        return;
+      }
       try {
-        bounds = classView.getBoundingClientRect();
-        // One bounded correction for short screens, with a readable clock floor.
-        if (bounds.height > maxHeight) {
-          clockSize = Math.max(160, clockSize - (bounds.height - maxHeight));
-          classView.style.setProperty("--fit-clock-size", `${clockSize}px`);
-          bounds = classView.getBoundingClientRect();
-        }
-        contentWidth = Math.max(bounds.width, classView.scrollWidth);
-      } finally {
-        classView.classList.remove("measuring-fit");
+        await classView.requestFullscreen();
+        if (document.fullscreenElement !== classView) throw new Error("Fullscreen was not entered");
+      } catch (error) {
+        // Keep the previous usable view and its truthful pressed state.
+        announce("Fullscreen was blocked by the browser. Try again or choose Resize.");
+        pendingFocus = button;
+        return;
       }
     }
-    const targetWidth = Math.ceil(Math.min(maxWidth, contentWidth) + chromeWidth);
-    const targetHeight = Math.ceil(Math.min(maxHeight, bounds.height) + chromeHeight);
-    try {
-      if (!window.resizeTo) throw new Error("Window resizing is unavailable");
-      window.resizeTo(targetWidth, targetHeight);
-    } catch (error) {
-      // Ordinary browser windows often reject this silently instead of throwing.
-      console.info("Window resizing was unavailable.", error);
-    }
-    // Wait for native geometry to settle, without resizing again or binding a loop.
-    await delay(350);
-    let after = windowDimensions();
-    if (after.width === before.width && after.height === before.height) {
-      await delay(350);
-      after = windowDimensions();
-    }
-    const nearTarget = Math.abs(after.width - targetWidth) <= 8 && Math.abs(after.height - targetHeight) <= 8;
-    const changed = Math.abs(after.width - before.width) > 2 || Math.abs(after.height - before.height) > 2;
-    const viewportChanged = Math.abs(after.innerWidth - before.innerWidth) > 2 || Math.abs(after.innerHeight - before.innerHeight) > 2;
-    const fits = classView.scrollWidth <= after.innerWidth + 1 && classView.getBoundingClientRect().height <= after.innerHeight + 1;
-    if (mode === "minimal") {
-      const moved = await moveMinimalWindow(after);
-      announce(nearTarget && fits && moved
-        ? "Window fitted and moved to bottom-right."
-        : "Browser limited window resizing or moving. The compact clock stays at bottom-right of this viewport.");
-      return;
-    }
-    if ((changed && viewportChanged && fits) || (nearTarget && fits)) {
-      announce(changed ? `Window fitted to presentation ${index + 1}.` : `Window already fits presentation ${index + 1}.`);
-    } else {
-      announce(changed ? "Browser limited window resizing. Resize this window manually to fit." : manualMessage);
-    }
+    setPresentation(mode, number);
   }
 
-  resizeButtons.forEach((button, index) => button.addEventListener("click", () => changePresentation(() => fitWindow(["clock", "minimal", "page"][index], index))));
+  launchControls.forEach((button) => button.addEventListener("click", () => changePresentation(() => launch(button))));
+  presentationExit.addEventListener("click", () => changePresentation(returnToPage));
+  options.addEventListener("click", () => {
+    panel.hidden = !panel.hidden;
+    options.setAttribute("aria-expanded", String(!panel.hidden));
+    if (!panel.hidden) launchControls.find((button) => button.getAttribute("aria-pressed") === "true")?.focus();
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape" || timerDialog.open || displayMode === "normal") return;
+    event.preventDefault();
+    if (!panel.hidden) {
+      closeOptions();
+      options.focus();
+    } else changePresentation(returnToPage);
+  });
+  document.addEventListener("fullscreenchange", () => {
+    // Native Escape or browser UI exit restores normal layout and launch focus.
+    // Programmatic exits are serialized by the transition that requested them.
+    if (!document.fullscreenElement && displayMode === "fullscreen" && !presentationBusy) {
+      announce("");
+      setPresentation("normal");
+    }
+    updatePresentationControls();
+  });
   updatePresentationControls();
 
   function setPeriodState(state) {
@@ -337,18 +220,24 @@
     timerToggle.title = "Set countdown timer";
     timerToggle.setAttribute("aria-label", timerToggle.title);
     timerToggle.setAttribute("aria-pressed", "false");
+    timerToggle.dataset.buttonIcon = "clock";
     update();
   }
 
   function openTimerDialog() {
     timerError.hidden = true;
     timerDialog.showModal();
+    timerToggle.setAttribute("aria-expanded", "true");
     timerMinutes.select();
   }
 
   timerToggle.addEventListener("click", () => {
     if (timerState) closeTimer();
     else openTimerDialog();
+  });
+  timerDialog.addEventListener("close", () => {
+    timerToggle.setAttribute("aria-expanded", "false");
+    if (displayMode === "normal") timerToggle.focus({ preventScroll: true });
   });
   timerCancel.addEventListener("click", () => timerDialog.close());
   timerForm.addEventListener("submit", (event) => {
@@ -358,7 +247,12 @@
       timerError.hidden = false;
       return;
     }
+    const endsAt = new Date(Date.now() + durationMs);
     timerDuration.textContent = window.CountdownTimer.formatTime(durationMs);
+    const timerEnd = document.getElementById("timer-end");
+    timerEnd.textContent = endsAt.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    timerEnd.dateTime = endsAt.toISOString();
+    timerToggle.dataset.buttonIcon = "stop";
     timerToggle.title = "Close countdown timer and return to the schedule";
     timerToggle.setAttribute("aria-label", timerToggle.title);
     timerToggle.setAttribute("aria-pressed", "true");

@@ -96,6 +96,17 @@ and disabled seminar placeholders retain their existing disabled behavior.
 Unsupported source/CSV/ZIP links can still use the shared structure while keeping
 their original presentation and destination. Ordinary inline links do not opt in.
 
+## Grade section disclosures
+
+On URLs under `grade10/` and `grade11/`, `button-structure.js` gives section and
+subsection controls one leading local `chevron-down.svg` when `aria-expanded` is
+`false`, and `chevron-up.svg` when it is `true`. Native section summaries derive
+their ARIA state from the parent details element's `open` state. The existing
+observer also handles inserted controls and programmatic state changes. Labels,
+listeners, destinations and persistence stay with the original section renderer.
+Filter menus, criterion popovers, fullscreen and window actions retain their
+existing icons, as do all controls outside these grade directories.
+
 ## Verification
 
 Run from the repository root, with Playwright on NODE_PATH and Chrome installed
@@ -105,6 +116,7 @@ for browser suites:
 node --test assets/js/tests/link-buttons.test.cjs
 python assets/js/tests/link-buttons-coverage.py
 node assets/js/tests/button-structure.browser.cjs
+node assets/js/tests/section-chevrons.browser.cjs
 node assets/js/tests/link-buttons.browser.cjs
 node assets/js/tests/link-buttons.integration.cjs
 node assets/js/tests/link-buttons-context.browser.cjs

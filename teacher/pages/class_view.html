@@ -6,36 +6,42 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Class View</title>
   <link rel="stylesheet" href="../../assets/css/countdown_timer.css">
-  <link rel="stylesheet" href="../assets/css/class-view.css">
   <link rel="stylesheet" href="../assets/css/theme-toggle.css">
   <script src="../assets/js/theme-toggle.js"></script>
   <link rel="stylesheet" href="../../assets/css/link-buttons.css">
   <script src="../../assets/js/link-buttons.js" defer></script>
   <link rel="stylesheet" href="../../assets/css/button-structure.css">
   <script src="../../assets/js/button-structure.js" defer></script>
+  <!-- Class View alone opts out of visible button labels. -->
+  <link rel="stylesheet" href="../assets/css/class-view.css">
 </head>
-<body>
+<body class="class-view-page">
   <main class="class-view">
+    <div class="view-content">
     <header class="class-view-header">
       <a id="return-link" class="return-link link-button link-button--internal" href="../schedule.html" aria-label="Return to schedule" title="Return to schedule">Return to schedule</a>
       <time id="live-clock" class="live-clock" aria-label="Current time"></time>
       <div class="class-view-controls">
-        <div class="presentation-controls" role="group" aria-label="Presentation styles: fullscreen or minimal on top, fit window below">
-          <button id="fullscreen-toggle" class="icon-button" type="button" aria-label="Presentation 1: fullscreen the clock" title="Presentation 1: fullscreen the clock" aria-pressed="false">Presentation 1: fullscreen the clock</button>
-          <button id="minimal-toggle" class="icon-button" type="button" aria-label="Presentation 2: show the minimal clock at bottom-right" title="Presentation 2: show the minimal clock at bottom-right" aria-pressed="false">Presentation 2: show the minimal clock at bottom-right</button>
-          <button id="page-fullscreen-toggle" class="icon-button" type="button" aria-label="Presentation 3: fullscreen the whole page" title="Presentation 3: fullscreen the whole page" aria-pressed="false">Presentation 3: fullscreen the whole page</button>
-          <button id="resize-clock" class="icon-button" type="button" aria-label="Resize 1: show the clock and fit this browser window" title="Resize 1: show the clock and fit this browser window" aria-pressed="false">Resize 1: show the clock and fit this browser window</button>
-          <button id="resize-minimal" class="icon-button" type="button" aria-label="Resize 2: fit the minimal clock and move this window to bottom-right" title="Resize 2: fit the minimal clock and move this window to bottom-right" aria-pressed="false">Resize 2: fit the minimal clock and move this window to bottom-right</button>
-          <button id="resize-page" class="icon-button" type="button" aria-label="Resize 3: show the whole page and fit this browser window" title="Resize 3: show the whole page and fit this browser window" aria-pressed="false">Resize 3: show the whole page and fit this browser window</button>
+        <div id="presentation-controls-home">
+          <div id="presentation-controls" class="presentation-controls" role="group" aria-label="Display designs">
+            <div class="presentation-pair" role="group" aria-label="Design 1: circle and end time">
+              <button id="fullscreen-toggle" class="icon-button" type="button" data-design="1" data-display="fullscreen" data-button-icon="expand" aria-label="Presentation 1: circle and end time (fullscreen)" title="Presentation 1: circle and end time (fullscreen)" aria-pressed="false">Presentation 1: circle and end time (fullscreen)</button>
+              <button id="resize-clock" class="icon-button" type="button" data-design="1" data-display="compact" data-button-icon="collapse" aria-label="Resize 1: circle and end time (compact)" title="Resize 1: circle and end time (compact)" aria-pressed="false">Resize 1: circle and end time (compact)</button>
+            </div>
+            <div class="presentation-pair" role="group" aria-label="Design 2: circle, end time and countdown">
+              <button id="minimal-toggle" class="icon-button" type="button" data-design="2" data-display="fullscreen" data-button-icon="expand" aria-label="Presentation 2: circle, end time and countdown (fullscreen)" title="Presentation 2: circle, end time and countdown (fullscreen)" aria-pressed="false">Presentation 2: circle, end time and countdown (fullscreen)</button>
+              <button id="resize-minimal" class="icon-button" type="button" data-design="2" data-display="compact" data-button-icon="collapse" aria-label="Resize 2: circle, end time and countdown (compact)" title="Resize 2: circle, end time and countdown (compact)" aria-pressed="false">Resize 2: circle, end time and countdown (compact)</button>
+            </div>
+            <div class="presentation-pair" role="group" aria-label="Design 3: complete Class View">
+              <button id="page-fullscreen-toggle" class="icon-button" type="button" data-design="3" data-display="fullscreen" data-button-icon="expand" aria-label="Presentation 3: complete Class View (fullscreen)" title="Presentation 3: complete Class View (fullscreen)" aria-pressed="false">Presentation 3: complete Class View (fullscreen)</button>
+              <button id="resize-page" class="icon-button" type="button" data-design="3" data-display="compact" data-button-icon="collapse" aria-label="Resize 3: complete Class View (compact)" title="Resize 3: complete Class View (compact)" aria-pressed="false">Resize 3: complete Class View (compact)</button>
+            </div>
+          </div>
         </div>
-        <button id="timer-toggle" class="icon-button" type="button" aria-label="Set countdown timer" title="Set countdown timer" aria-pressed="false" aria-haspopup="dialog" aria-controls="timer-dialog">Set countdown timer</button>
-        <label class="teacher-theme-switch" for="dark-mode-toggle"><input type="checkbox" id="dark-mode-toggle"></label>
+        <button id="timer-toggle" class="icon-button" type="button" aria-label="Set countdown timer" title="Set countdown timer" data-button-icon="clock" aria-pressed="false" aria-expanded="false" aria-haspopup="dialog" aria-controls="timer-dialog">Set countdown timer</button>
+        <label class="teacher-theme-switch" for="dark-mode-toggle" title="Toggle dark mode"><input type="checkbox" id="dark-mode-toggle"></label>
       </div>
     </header>
-
-    <div class="presentation-toolbar" hidden>
-      <button id="presentation-exit" class="return-link presentation-exit" type="button" aria-label="Return to the full page" title="Return to the full page (Escape)">Return to the full page</button>
-    </div>
 
     <section class="status" aria-live="polite">
       <p id="cycle-label" class="cycle-label"></p>
@@ -55,11 +61,18 @@
 
       <section id="timer-visual" class="block-visual circular-progress timer-visual" aria-label="Countdown timer" hidden>
         <time id="timer-duration" class="progress-time-label"></time>
+        <time id="timer-end" class="progress-time-label"></time>
         <div id="timer-elapsed-fill" class="elapsed-fill" aria-hidden="true"></div>
         <div id="timer-line" class="time-line" aria-hidden="true"></div>
         <div class="time-line-pin" aria-hidden="true"></div>
         <span id="timer-remaining" class="minimal-remaining"></span>
       </section>
+    </div>
+    </div>
+    <div class="presentation-toolbar" hidden>
+      <button id="presentation-exit" class="icon-button" type="button" data-button-icon="back" aria-label="Return to normal Class View" title="Return to normal Class View (Escape)">Return to normal Class View</button>
+      <button id="presentation-options" class="icon-button" type="button" data-button-icon="settings" aria-label="Choose display design" title="Choose display design" aria-expanded="false" aria-controls="presentation-panel">Choose display design</button>
+      <div id="presentation-panel" hidden></div>
     </div>
     <p id="presentation-message" class="presentation-message" role="status" aria-live="polite" aria-atomic="true"></p>
   </main>
@@ -73,8 +86,8 @@
       </div>
       <p id="timer-error" class="timer-error" role="alert" hidden>Enter a timer longer than zero seconds.</p>
       <div class="dialog-actions">
-        <button value="cancel" type="button" id="timer-cancel">Cancel</button>
-        <button value="start" type="submit">Start timer</button>
+        <button value="cancel" type="button" id="timer-cancel" data-button-icon="close" aria-label="Cancel timer" title="Cancel timer">Cancel</button>
+        <button value="start" type="submit" data-button-icon="play" aria-label="Start timer" title="Start timer">Start timer</button>
       </div>
     </form>
   </dialog>

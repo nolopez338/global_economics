@@ -39,9 +39,9 @@ const server=http.createServer((req,res)=>{
   assert(links.every(e=>e.href.includes('grade=10')&&e.href.includes('section=A')&&e.href.includes('date=')&&e.bg==='rgb(46, 64, 87)'));
   await page.goto(origin+'/teacher/pages/class_view.html');
   assert.equal(await page.locator('#presentation-exit').evaluate(e=>e.classList.contains('link-button')),false);
-  const presentation=await page.locator('#presentation-exit').evaluate(e=>({label:e.textContent.trim(),minHeight:getComputedStyle(e).minHeight}));
-  assert.equal(presentation.label,'Return to the full page');
+  const presentation=await page.locator('#presentation-exit').evaluate(e=>({label:e.getAttribute('aria-label'),minHeight:getComputedStyle(e).minHeight}));
+  assert.equal(presentation.label,'Return to normal Class View');
   assert.equal(presentation.minHeight,'44px');
-  console.log('Passed four template activations, reduced motion, two disabled placeholders, mobile shortcut separation, real schedule-link rendering, and visible presentation-action labels.');
+  console.log('Passed four template activations, reduced motion, two disabled placeholders, mobile shortcut separation, real schedule-link rendering, and accessible presentation-action names.');
  }finally{if(browser)await browser.close();await new Promise(r=>server.close(r));}
 })().catch(e=>{console.error(e);process.exitCode=1;});
