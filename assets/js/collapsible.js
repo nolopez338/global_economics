@@ -1,10 +1,6 @@
 (function () {
   function updateState(button, expanded) {
-    const icon = button.querySelector('.toggle-icon');
     button.setAttribute('aria-expanded', expanded);
-    if (icon) {
-      icon.textContent = expanded ? '−' : '+';
-    }
   }
 
   function getSectionButton(section) {

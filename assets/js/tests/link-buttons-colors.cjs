@@ -36,7 +36,6 @@ function sampleButton(a) {
   return {
     href: a.getAttribute('href'), text: a.textContent.trim().slice(0, 100), categories: [...a.classList].filter(x => /^link-button--/.test(x)),
     color: color(c.color), bg: color(c.backgroundColor), border: color(c.borderTopColor), iconColor: color(before.backgroundColor),
-    badgeColor: color(after.color), badgeBg: color(after.backgroundColor), badgeBorder: color(after.borderTopColor),
     outline: color(c.outlineColor), outlineWidth: parseFloat(c.outlineWidth), outlineStyle: c.outlineStyle, shadow: c.boxShadow,
     filter: c.filter, focus: a.matches(':focus-visible'), active: a.matches(':active'), transition: c.transitionDuration,
     before: before.content, mask: before.maskImage, after: after.content, display: c.display, visible: !!a.getClientRects().length,
@@ -59,13 +58,9 @@ function assertPdf(a, label, state = 'default', expectedContext = a.expectedCont
   assert(contrast(a.iconColor, a.bg) >= 3, `${label}: visible icon`);
   assert.equal(a.border, a.color, `${label}: contextual border`);
   assert(contrast(a.border, a.bg) >= 3, `${label}: visible border`);
-  assert.equal(a.badgeBg, 'rgb(131, 24, 67)', `${label}: burgundy badge only`);
-  assert.equal(a.badgeColor, 'rgb(255, 255, 255)');
-  assert(contrast(a.badgeColor, a.badgeBg) >= 4.5, `${label}: badge text`);
-  assert(contrast(a.dark ? a.badgeBorder : a.badgeBg, a.bg) >= 3, `${label}: badge boundary`);
   assert.equal(a.before, '""'); assert(a.mask.includes('/pdf.svg'), `${label}: one document mask`);
-  assert.equal(a.after, '"PDF"'); assert.equal(a.legacyIcons, 0);
-  assert.equal(a.filter, 'none', `${label}: do not dim badge or contextual colors`);
+  assert.equal(a.after, 'none'); assert.equal(a.legacyIcons, 0);
+  assert.equal(a.filter, 'none', `${label}: preserve contextual colors`);
   if (state === 'focus') {
     assert(a.focus && a.outlineWidth >= 3 && a.outlineStyle === 'solid', `${label}: visible keyboard focus`);
     assert.equal(a.outline, a.color);

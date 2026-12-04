@@ -39,7 +39,7 @@
       toggle.setAttribute('aria-expanded',String(!minimized));
       const label=`${minimized?'Restore':'Minimize'} mathematical demonstration`;
       toggle.setAttribute('aria-label',label);toggle.title=label;
-      toggle.firstElementChild.textContent=minimized?'□':'−';paint();
+      paint();
     });
     function begin(e,kind){
       if(!e.isPrimary||e.button!==0||e.target.closest('#laboratory-toggle'))return;

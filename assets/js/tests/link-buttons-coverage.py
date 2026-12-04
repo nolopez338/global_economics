@@ -39,6 +39,13 @@ for file in ROOT.rglob('*.html'):
     page.feed(file.read_text(encoding='utf-8-sig'))
     relative = file.relative_to(ROOT).as_posix()
     pages.append(relative)
+    for suffix in ('/css/button-structure.css', '/js/button-structure.js'):
+        refs = [a for a in page.assets if a.endswith(suffix)]
+        if len(refs) != 1:
+            failures.append(f'{relative}: expected one {suffix}, found {len(refs)}')
+        for ref in refs:
+            if not (file.parent / unquote(urlsplit(ref).path)).resolve().is_file():
+                failures.append(f'{relative}: missing {ref}')
     for attrs in page.anchors:
         classes = set(attrs.get('class', '').split())
         href = attrs.get('href', '')

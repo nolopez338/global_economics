@@ -18,7 +18,7 @@ const root = path.resolve(__dirname, '../..');
     page.on('pageerror', error => errors.push(error.message));
     await page.clock.install({ time: new Date('2026-11-10T10:05:00') });
     await page.goto(pathToFileURL(path.join(root, 'teacher/pages/class_view.html')).href + '?origin=schedule-teacher', { waitUntil: 'domcontentloaded' });
-    await page.waitForFunction(() => document.querySelector('.presentation-hour').textContent === '10');
+    await page.waitForFunction(() => document.querySelector('#fullscreen-toggle .button-label'));
     const triggers = ['fullscreen-toggle', 'minimal-toggle', 'page-fullscreen-toggle', 'resize-clock', 'resize-minimal', 'resize-page'];
     const visibleControls = () => page.locator('button:visible, a:visible, input:visible').evaluateAll(nodes => nodes.map(node => node.id));
     const settled = () => page.waitForFunction(() => !document.querySelector('#presentation-exit').disabled);
@@ -69,7 +69,7 @@ const root = path.resolve(__dirname, '../..');
       assert.deepEqual(await visibleControls(), ['presentation-exit'], trigger);
       assert.equal(await page.evaluate(() => document.activeElement.id), 'presentation-exit');
       assert.equal(await page.locator('#timer-dialog').isVisible(), false);
-      assert.equal(await page.locator('#presentation-exit').textContent(), '‹');
+      assert.equal(await page.locator('#presentation-exit').textContent(), 'Return to the full page');
       assert.equal(await page.locator('#presentation-exit').getAttribute('aria-label'), 'Return to the full page');
       assert.equal(await page.locator('#presentation-exit').evaluate(el => getComputedStyle(el).borderWidth), '0px');
       if (['minimal-toggle', 'resize-minimal'].includes(trigger)) {
@@ -79,32 +79,21 @@ const root = path.resolve(__dirname, '../..');
     async function icons() {
       for (const id of triggers) {
         const result = await page.locator(`#${id}`).evaluate(el => {
-          const svg = el.querySelector('svg'), circle = svg.querySelector('circle');
-          const box = el.getBoundingClientRect(), shape = circle.getBoundingClientRect();
-          const text = svg.querySelector('text');
-          const glyph = text?.getBBox();
-          return { label: el.getAttribute('aria-label'), width: box.width, height: box.height,
-            r: +circle.getAttribute('r'), stroke: getComputedStyle(circle).strokeWidth,
-            text: text?.textContent || '', pen: !!svg.querySelector('path'),
-            centered: Math.abs((shape.left + shape.right - box.left - box.right) / 2) < 1,
-            textFits: !glyph || (glyph.width < circle.r.baseVal.value * 2 && glyph.height < circle.r.baseVal.value * 2) };
+          const box = el.getBoundingClientRect(), label = el.querySelector('.button-label');
+          const icon = getComputedStyle(el, '::before');
+          return {label: el.getAttribute('aria-label'), text: label.textContent, width: box.width, height: box.height,
+            mask: icon.maskImage, content: icon.content, trailing: getComputedStyle(el, '::after').content,
+            textFits: label.getBoundingClientRect().right <= box.right + 1};
         });
-        assert(result.label && result.width >= 44 && result.height >= 44 && result.centered && result.textFits, id);
-        assert.equal(result.stroke, '1px');
-        if (['fullscreen-toggle', 'resize-clock'].includes(id)) {
-          assert.equal(result.text, '');
-          assert.equal(result.pen, false);
-          assert.equal(result.r, 8);
-        } else {
-          assert.equal(result.text, '10');
-          const writing = ['page-fullscreen-toggle', 'resize-page'].includes(id);
-          assert.equal(result.pen, writing);
-          assert.equal(result.r, writing ? 6.5 : 8);
-        }
+        assert(result.label && result.width >= 44 && result.height >= 44 && result.textFits, id);
+        assert.equal(result.text, result.label);
+        assert(result.mask.includes('/svg/link-buttons/'));
+        assert.equal(result.content, '\"\"');
+        assert.equal(result.trailing, 'none');
       }
     }
     assert.equal(await page.locator('#return-link').getAttribute('href'), '../schedule-teacher.html');
-    assert.equal(await page.locator('#return-link').textContent(), '‹');
+    assert.equal(await page.locator('#return-link').textContent(), 'Return to schedule');
     for (const [width, height] of [[1440, 900], [390, 844], [320, 568]]) {
       await page.setViewportSize({ width, height });
       await icons();

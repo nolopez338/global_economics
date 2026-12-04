@@ -30,7 +30,6 @@
   const timerError = document.getElementById("timer-error");
   const timerVisual = document.getElementById("timer-visual");
   const timerDuration = document.getElementById("timer-duration");
-  const presentationHours = document.querySelectorAll(".presentation-hour");
   let entries = null;
   let loadedDate = "";
   let timerState = null;
@@ -450,10 +449,6 @@
   function update() {
     const now = new Date();
     clock.textContent = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-    const hour = String(now.getHours() % 12 || 12);
-    presentationHours.forEach((label) => {
-      if (label.textContent !== hour) label.textContent = hour;
-    });
     if (timerState) return;
     const dateKey = localDate(now);
     const info = window.academicCalendar?.getAcademicDateInfo(dateKey);

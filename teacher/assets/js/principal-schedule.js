@@ -54,14 +54,12 @@
 
     const toggle = document.querySelector(".collapsible-toggle");
     const panel = document.getElementById("class-pages-panel");
-    const icon = toggle?.querySelector(".collapsible-icon");
 
-    if (toggle && panel && icon) {
+    if (toggle && panel) {
       toggle.addEventListener("click", () => {
         const isExpanded = toggle.getAttribute("aria-expanded") === "true";
         toggle.setAttribute("aria-expanded", String(!isExpanded));
         panel.hidden = isExpanded;
-        icon.textContent = isExpanded ? "+" : "−";
       });
     }
 

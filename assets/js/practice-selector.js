@@ -166,7 +166,7 @@
         <div class="example practice-description"><div class="practice-description__header"><h3>Problem description</h3>${descriptionControl}</div><div class="content-block practice-description__content">${descriptionHtml}</div></div>
         <div class="subsection-minimize collapsed practice-solution" data-region="subsection">
           <button class="subsection-toggle" type="button" aria-expanded="false" aria-controls="${solutionId}">
-            <span class="toggle-label">Solution</span><span class="toggle-icon" aria-hidden="true">+</span>
+            <span class="toggle-label">Solution</span>
           </button>
           <div class="subsection-content" id="${solutionId}" role="region">${sections}</div>
         </div>`;
@@ -217,7 +217,6 @@
       if (!button) return;
       const expanded = button.getAttribute("aria-expanded") !== "true";
       button.setAttribute("aria-expanded", String(expanded));
-      button.querySelector(".toggle-icon").textContent = expanded ? "−" : "+";
       button.closest(".subsection-minimize").classList.toggle("collapsed", !expanded);
     });
     region.addEventListener("change", (event) => {

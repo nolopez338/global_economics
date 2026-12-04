@@ -196,12 +196,7 @@ const renderScheduleRows = (table, entries) => {
     label.className = "toggle-label";
     label.textContent = "Past dates";
 
-    const icon = document.createElement("span");
-    icon.className = "toggle-icon";
-    icon.setAttribute("aria-hidden", "true");
-    icon.textContent = "+";
-
-    toggleButton.append(label, icon);
+    toggleButton.append(label);
 
     toggleCell.append(toggleButton);
     toggleRow.append(toggleCell);
@@ -220,7 +215,6 @@ const renderScheduleRows = (table, entries) => {
       const isExpanded = toggleButton.getAttribute("aria-expanded") === "true";
       const nextExpanded = !isExpanded;
       toggleButton.setAttribute("aria-expanded", nextExpanded ? "true" : "false");
-      icon.textContent = nextExpanded ? "−" : "+";
       pastRows.forEach((row) => {
         row.hidden = !nextExpanded;
       });

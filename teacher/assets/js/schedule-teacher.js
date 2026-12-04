@@ -10,7 +10,6 @@
   const mobileScheduleQuery = window.matchMedia("(max-width: 600px)");
   const toggle = document.querySelector(".collapsible-toggle");
   const panel = document.getElementById("class-pages-panel");
-  const icon = toggle?.querySelector(".collapsible-icon");
   let displayedLocalDate = null;
   let activeCycleDay = null;
   let mobileScheduleExpanded = false;
@@ -18,12 +17,11 @@
   const isTeacherSchedule = window.location.pathname.endsWith("/schedule-teacher.html");
   const seminarContextKey = "grade10SeminarNavigationContext";
 
-  if (toggle && panel && icon) {
+  if (toggle && panel) {
     toggle.addEventListener("click", () => {
       const isExpanded = toggle.getAttribute("aria-expanded") === "true";
       toggle.setAttribute("aria-expanded", String(!isExpanded));
       panel.hidden = isExpanded;
-      icon.textContent = isExpanded ? "+" : "−";
     });
   }
 

@@ -53,7 +53,7 @@ const server = http.createServer((req,res) => {
           assert.notEqual(a.mask,'none',`${file}: category icon: ${a.href}`);
           assert.equal(a.before,'""',`${file}: decorative icon: ${a.href}`);
           assert.equal(a.legacyIcons,0,`${file}: duplicate legacy icon`);
-          assert.notEqual(a.after,'none',`${file}: type label: ${a.href}`);
+          assert.equal(a.after,'none',`${file}: no supplementary badge: ${a.href}`);
           assert(contrast(a.color,a.bg)>=4.5,`${file}: text contrast ${contrast(a.color,a.bg).toFixed(2)}: ${a.href} (${a.color} / ${a.bg})`);
           const colors={external:'rgb(107, 33, 168)',youtube:'rgb(185, 28, 28)',excel:'rgb(22, 101, 52)',word:'rgb(55, 48, 163)'};
           const category=a.categories[0].replace('link-button--','');

@@ -9,7 +9,7 @@ window.initializeOptionsPanel=function(){
  let expanded={width:parseFloat(initial.width),height:parseFloat(initial.getPropertyValue('--options-initial-height'))};
  const clamp=(n,min,max)=>Math.max(min,Math.min(n,max));
  function bounds(){return{width:Math.max(0,document.documentElement.clientWidth-16),height:Math.max(0,window.innerHeight-16)}}
- function minimum(){const b=bounds();return{width:Math.min(160,b.width),height:Math.min(80,b.height)}}
+ function minimum(){const b=bounds();return{width:Math.min(220,b.width),height:Math.min(bar.scrollHeight+(panel.querySelector('.options-resize-controls')?.scrollHeight||0)+24,b.height)}}
  function position(left,top){
   const r=panel.getBoundingClientRect(),b=bounds();
   panel.style.left=clamp(left,8,8+b.width-r.width)+'px';

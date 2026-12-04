@@ -287,7 +287,7 @@
         return `
           <div class="subsection-minimize collapsed" data-region="subsection">
             <button class="subsection-toggle" type="button" aria-expanded="false" id="${sectionId}-toggle" aria-controls="${sectionId}">
-              <span class="toggle-label">${escapeHtml(section.title)}</span><span class="toggle-icon" aria-hidden="true">+</span>
+              <span class="toggle-label">${escapeHtml(section.title)}</span>
             </button>
             <div class="subsection-content" id="${sectionId}" role="region" aria-labelledby="${sectionId}-toggle">
               <div class="content-block">${section.contentHtml}</div>
@@ -358,7 +358,6 @@
       const subsection = button.closest(".subsection-minimize");
       const expanded = button.getAttribute("aria-expanded") !== "true";
       button.setAttribute("aria-expanded", String(expanded));
-      button.querySelector(".toggle-icon").textContent = expanded ? "−" : "+";
       subsection.classList.toggle("collapsed", !expanded);
     });
 

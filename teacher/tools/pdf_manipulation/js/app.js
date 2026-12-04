@@ -37,7 +37,10 @@ function drawCards(){
   $('tools').replaceChildren();
   tools.filter(t=>filter==='All'||filter===t.category).forEach(t=>{
     const b=node('button',undefined,'tool-card'+(!available(t)?' unavailable':''));b.type='button';b.dataset.tool=t.id;b.dataset.category=t.category;
-    const icon=node('span',t.icon,'icon');icon.setAttribute('aria-hidden','true');b.append(icon,node('h3',t.title),node('p',t.description),node('span',!t.server?'On your device':available(t)?'Local server':'Unavailable · Engine required','badge'));
+    b.dataset.buttonIcon='pdf';
+    const label=node('span',undefined,'button-label');
+    label.append(node('strong',t.title),node('span',t.description,'tool-summary'),node('span',!t.server?'On your device':available(t)?'Local server':'Unavailable. Engine required.','tool-availability'));
+    b.append(label);
     b.onclick=()=>{lastCard=t.id;choose(t);};$('tools').append(b);
   });
 }
