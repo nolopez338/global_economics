@@ -59,7 +59,7 @@ const viewports = [[1440, 900], [390, 844], [320, 568], [844, 390], [568, 320]];
       }));
       for (const c of result) {
         assert(c.name && c.title, c.id + ': accessible name and tooltip');
-        assert(c.mask.includes('/svg/link-buttons/'), c.id + ': local icon');
+        assert(c.mask.includes('/svg/link-buttons/') || c.mask.includes('/svg/class-view-'), c.id + ': local icon');
         assert.equal(c.content, '""', c.id + ': decorative icon');
         assert.equal(c.after, 'none', c.id + ': no trailing icon');
         assert.equal(c.extra, 0, c.id + ': no duplicate icons/badges');
@@ -70,8 +70,16 @@ const viewports = [[1440, 900], [390, 844], [320, 568], [844, 390], [568, 320]];
         const snapshot = await page.locator('#return-link').ariaSnapshot();
         assert(snapshot.includes('link "Return to schedule"'), 'semantic named navigation');
       }
-      const theme = await page.locator('.teacher-theme-track').evaluate(el => ({ mask: getComputedStyle(el, '::before').maskImage, svgs: [...el.querySelectorAll('svg')].filter(e => getComputedStyle(e).display !== 'none').length }));
-      assert(theme.mask.includes('/svg/link-buttons/') && theme.svgs === 0, 'single local theme icon');
+      const resizeMasks = await page.locator('[data-class-view-icon]').evaluateAll(nodes => nodes.map(el => getComputedStyle(el, '::before').maskImage));
+      assert.equal(new Set(resizeMasks).size, 3, 'three distinct Resize symbols');
+      for (const [i, name] of ['circle', 'countdown', 'class'].entries()) assert(resizeMasks[i].endsWith(`/class-view-${name}.svg")`));
+      for (const id of pairs.map(pair => pair[0])) assert((await page.locator('#' + id).evaluate(el => getComputedStyle(el, '::before').maskImage)).endsWith('/expand.svg")'), 'Presentation icon unchanged');
+      assert.equal(await page.locator('.teacher-theme-switch svg:visible').count(), await visible('.teacher-theme-switch') ? 2 : 0);
+      if (await visible('.teacher-theme-switch')) {
+        const themeBox = await box('.teacher-theme-switch');
+        assert.equal(themeBox.width, 88); assert.equal(themeBox.height, 44);
+      }
+
     }
     async function choose(id, key) {
       if (await visible('#presentation-options') && !await visible('#' + id)) {
@@ -81,7 +89,10 @@ const viewports = [[1440, 900], [390, 844], [320, 568], [844, 390], [568, 320]];
       if (key) { await page.locator('#' + id).focus(); await page.keyboard.press(key); }
       else await page.locator('#' + id).click();
       await settled();
-      await page.waitForFunction(id => document.querySelector('#' + id).getAttribute('aria-pressed') === 'true', id);
+      await page.waitForFunction(id => document.querySelector('#' + id).getAttribute('aria-pressed') === 'true', id).catch(async error => {
+        error.message += ` (${id}: ${await page.locator('#presentation-message').textContent()})`;
+        throw error;
+      });
       assert.equal(await page.evaluate(() => document.activeElement.id), 'presentation-exit');
     }
     async function layout(id, timer = false) {
@@ -114,13 +125,18 @@ const viewports = [[1440, 900], [390, 844], [320, 568], [844, 390], [568, 320]];
       if (design === 2) {
         const numberBox = await box(remaining);
         within(numberBox, bounds, 'readable countdown');
-        assert(numberBox.y + numberBox.height <= labelBox.y, 'countdown above end time and circle');
+        assert(numberBox.y < circleBox.y && numberBox.y + numberBox.height > circleBox.y, 'countdown frame straddles circle top edge');
+        assert(Math.abs(numberBox.x + numberBox.width / 2 - circleBox.x - circleBox.width / 2) < 1, 'countdown centered on circle');
+        assert(!intersects(numberBox, labelBox), 'countdown and end time separated');
+        assert(labelBox.y >= circleBox.y + circleBox.height, 'end time below circle');
+        const frame = await page.locator(remaining).evaluate(el => { const s = getComputedStyle(el); return { bg: s.backgroundColor, border: parseFloat(s.borderTopWidth), width: [el.scrollWidth, el.clientWidth], height: [el.scrollHeight, el.clientHeight], fits: el.scrollWidth <= el.clientWidth + 1 && el.scrollHeight <= el.clientHeight + 1 }; });
+        assert(frame.bg !== 'transparent' && !frame.bg.endsWith(', 0)') && frame.border >= 1 && frame.fits, 'opaque fitted frame with unclipped digits: ' + JSON.stringify(frame));
         assert(await page.locator(remaining).evaluate(e => parseFloat(getComputedStyle(e).fontSize) >= 20));
       }
       for (const control of ['#presentation-exit', '#presentation-options']) {
         const c = await box(control);
         within(c, bounds, control);
-        assert(!intersects(c, circleBox) && !intersects(c, labelBox), 'toolbar clear of values');
+        assert(!intersects(c, circleBox) && !intersects(c, labelBox) && (design !== 2 || !intersects(c, await box(remaining))), 'toolbar clear of values');
       }
       if (mode === 'compact') {
         assert(Math.abs(viewport.width - bounds.x - bounds.width - 8) < 1, 'right anchor');
@@ -137,7 +153,7 @@ const viewports = [[1440, 900], [390, 844], [320, 568], [844, 390], [568, 320]];
         if (design !== 3) {
           // Circle plus label reservation centered within the available stage.
           const reserved = await page.locator('.visual-stage').evaluate(e => parseFloat(getComputedStyle(e).getPropertyValue('--label-space')));
-          assert(Math.abs(circleBox.y - reserved / 2 + circleBox.height / 2 - (stage.y + stage.height / 2)) < 1, 'vertical center of visualization');
+          assert(Math.abs(circleBox.y - (design === 2 ? 0 : reserved / 2) + circleBox.height / 2 - (stage.y + stage.height / 2)) < 1, 'vertical center of visualization');
         }
       }
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth && document.documentElement.scrollHeight <= innerHeight), true, 'no page overflow');
@@ -152,12 +168,54 @@ const viewports = [[1440, 900], [390, 844], [320, 568], [844, 390], [568, 320]];
       for (const control of [...triggers, 'timer-toggle', 'dark-mode-toggle', 'return-link']) assert(await visible('#' + control), control + ': restored');
       assert.equal(await page.locator('[data-design][aria-pressed="true"]').count(), 0);
     }
+    const reference = await browser.newPage();
+    await reference.goto(pathToFileURL(path.join(root, 'teacher/schedule.html')).href);
+    async function themeStyle(target) {
+      return target.locator('.teacher-theme-switch').evaluate(el => {
+        const props = ['display', 'width', 'height', 'minWidth', 'flexBasis', 'padding', 'borderRadius', 'backgroundColor', 'color', 'border', 'boxShadow', 'outline', 'outlineOffset', 'transform', 'stroke', 'strokeWidth', 'transitionDuration'];
+        return [el, ...el.querySelectorAll('.teacher-theme-track,.teacher-theme-thumb,svg,svg *')].map((node, i) => {
+          const style = getComputedStyle(node);
+          return Object.fromEntries(props.filter(p => p !== 'color' || (i !== 0 && i !== 2)).map(p => [p,
+            p === 'border' && style.borderStyle === 'none' || p === 'outline' && style.outlineStyle === 'none' ? 'none' : style[p]]));
+        });
+      });
+    }
+    for (const target of [page, reference]) await target.emulateMedia({ reducedMotion: 'reduce' });
+    for (const dark of [false, true]) {
+      for (const state of ['idle', 'hover', 'focus']) {
+        for (const target of [page, reference]) {
+          await target.locator('#dark-mode-toggle').setChecked(dark);
+          await target.mouse.move(0, 0);
+          await target.locator('#dark-mode-toggle').evaluate(el => el.blur());
+          if (state === 'hover') await target.locator('.teacher-theme-switch').hover();
+          if (state === 'focus') { await target.keyboard.press('Tab'); await target.locator('#dark-mode-toggle').focus(); }
+        }
+        assert.deepEqual(await themeStyle(page), await themeStyle(reference), `schedule theme toggle match: ${dark}/${state}`);
+        if (state === 'focus') {
+          const before = await page.locator('#dark-mode-toggle').isChecked();
+          await page.keyboard.press('Space');
+          assert.equal(await page.locator('#dark-mode-toggle').isChecked(), !before);
+          await page.keyboard.press('Space');
+        }
+        await page.locator('.teacher-theme-switch').screenshot({ path: path.join(shots, `class-theme-${dark}-${state}.png`) });
+        await reference.locator('.teacher-theme-switch').screenshot({ path: path.join(shots, `schedule-theme-${dark}-${state}.png`) });
+      }
+    }
+    await reference.close();
+    await page.bringToFront();
+    await page.locator('#dark-mode-toggle').uncheck();
+    console.log('PASS: schedule theme toggle dimensions, icons, selected/hover/focus styling and keyboard interaction');
     assert.equal(await page.locator('#return-link').getAttribute('href'), '../schedule-teacher.html');
     assert.equal(await page.locator('#schedule-source').getAttribute('src'), '../schedule-teacher.html');
     // All six modes, real fullscreen and rendered desktop/mobile/landscape.
     for (const [width, height] of viewports) {
       await page.setViewportSize({ width, height });
       await icons();
+      if (width <= 420 && height >= 568) {
+        for (const selector of ['#return-link', '#presentation-controls', '#timer-toggle', '.teacher-theme-switch', '#block-visual', '#block-end']) {
+          within(await box(selector), { x: 0, y: 0, width, height }, 'normal portrait: ' + selector);
+        }
+      }
       await page.screenshot({ path: path.join(shots, `normal-${width}x${height}.png`) });
       for (const id of triggers) {
         await choose(id);
@@ -190,6 +248,24 @@ const viewports = [[1440, 900], [390, 844], [320, 568], [844, 390], [568, 320]];
       await page.locator('#presentation-exit').click(); await restored(id);
     }
     console.log('PASS: all 36 mode transitions, repeat activation, native exit, live viewport anchoring');
+    // Long schedule values and both twins remain fitted during live resizing.
+    await page.clock.setSystemTime(new Date('2026-11-10T00:05:00'));
+    await page.waitForFunction(() => document.querySelector('#activity-title').textContent === 'Before classes');
+    for (const dark of [false, true]) {
+      await page.locator('#dark-mode-toggle').setChecked(dark);
+      for (const id of pairs[1]) {
+        await choose(id);
+        for (const [width, height] of viewports) {
+          await page.setViewportSize({ width, height }); await layout(id);
+          assert.match(await page.locator('#block-remaining').textContent(), /^\d+:\d{2}:\d{2}$/, 'hours preserved');
+          assert.equal(await page.locator('#block-remaining').textContent(), (await page.locator('#countdown').textContent()).split(' ')[0], 'full schedule value');
+          await page.screenshot({ path: path.join(shots, `schedule-hours-${id}-${width}x${height}-${dark}.png`) });
+        }
+        await page.locator('#presentation-exit').click(); await restored(id);
+      }
+    }
+    await page.clock.setSystemTime(new Date('2026-11-10T10:05:00'));
+
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.locator('#dark-mode-toggle').check();
     await page.locator('#timer-toggle').click();
@@ -209,7 +285,8 @@ const viewports = [[1440, 900], [390, 844], [320, 568], [844, 390], [568, 320]];
     await page.keyboard.press('Escape');
     await page.waitForFunction(() => document.querySelector('#timer-toggle').getAttribute('aria-expanded') === 'false');
     await page.locator('#timer-toggle').click();
-    await page.locator('#timer-minutes').fill('8');
+    await page.locator('#timer-minutes').fill('999');
+    await page.locator('#timer-seconds').fill('59');
     await page.locator('#timer-form button[type=submit]').click();
     const timerData = () => page.evaluate(() => ({ ends: testTimer.endsAt, duration: testTimer.durationMs, state: testTimer.state, progress: testTimer.snapshot().progress, interval: testTimer.updateInterval, controllers: controllerCount, alarm: testTimer.alarmInterval }));
     const running = await timerData();
@@ -224,6 +301,25 @@ const viewports = [[1440, 900], [390, 844], [320, 568], [844, 390], [568, 320]];
       assert(await page.locator('#dark-mode-toggle').isChecked());
     }
     await page.screenshot({ path: path.join(shots, 'running-timer-compact-dark.png') });
+    for (const dark of [false, true]) {
+      await page.locator('#presentation-exit').click(); await restored(triggers.at(-1));
+      await page.locator('#dark-mode-toggle').setChecked(dark);
+      for (const id of pairs[1]) {
+        await choose(id);
+        for (const [width, height] of viewports) {
+          await page.setViewportSize({ width, height }); await layout(id, true);
+          await page.clock.runFor(100);
+          const data = await timerData();
+          assert.equal(data.ends, running.ends); assert.equal(data.interval, running.interval);
+          assert.equal(await page.locator('#timer-remaining').textContent(), await page.evaluate(() => CountdownTimer.formatTime(testTimer.snapshot().remainingMs)), 'full live hour-based value');
+          assert.match(await page.locator('#timer-remaining').textContent(), /^16:/);
+          await page.screenshot({ path: path.join(shots, `timer-hours-${id}-${width}x${height}-${dark}.png`) });
+        }
+      }
+      await choose(triggers.at(-1));
+    }
+    await page.setViewportSize({ width: 1440, height: 900 });
+
     // Stopped timers must stay stopped across every transition too.
     await page.evaluate(() => testTimer.stop());
     const stopped = await timerData();
@@ -236,6 +332,12 @@ const viewports = [[1440, 900], [390, 844], [320, 568], [844, 390], [568, 320]];
     assert.equal(await page.locator('#timer-remaining').textContent(), '0:00');
     for (const id of triggers) { await choose(id); assert.equal((await timerData()).alarm, complete.alarm); }
     assert(await page.locator('#timer-visual').evaluate(e => e.classList.contains('timer-alarm')));
+    await choose('resize-minimal');
+    await layout('resize-minimal', true);
+    const alarmFrame = await page.locator('#timer-remaining').evaluate(el => ({ bg: getComputedStyle(el).backgroundColor, ink: getComputedStyle(el).color }));
+    assert.notEqual(alarmFrame.bg, alarmFrame.ink, 'completed countdown remains readable');
+    await page.screenshot({ path: path.join(shots, 'timer-complete-framed.png') });
+    await choose(triggers.at(-1));
     await page.locator('#presentation-exit').click(); await restored(triggers.at(-1));
     await page.locator('#timer-toggle').click();
     assert.equal((await timerData()).state, 'idle'); assert.equal((await timerData()).alarm, null);
@@ -305,14 +407,22 @@ const viewports = [[1440, 900], [390, 844], [320, 568], [844, 390], [568, 320]];
     await page.locator('#presentation-exit').click(); await restored('resize-page');
     // The convention remains icon AND visible label on ordinary destination pages.
     const outside = await browser.newPage();
-    for (const file of ['index.html', 'teacher/schedule-teacher.html', 'teacher/pages/tasks.html']) {
+    for (const file of ['index.html', 'teacher/schedule.html', 'teacher/schedule-teacher.html', 'teacher/pages/tasks.html']) {
       await outside.goto(pathToFileURL(path.join(root, file)).href);
       await outside.waitForSelector('.button-control .button-label');
       const labels = await outside.locator('.button-control:visible > .button-label').evaluateAll(nodes => nodes.map(e => ({ text: e.textContent.trim(), clip: getComputedStyle(e).clipPath, width: e.getBoundingClientRect().width })));
       assert(labels.length && labels.every(e => e.text && e.clip === 'none' && e.width > 1), file + ': visible labels retained');
+      await outside.screenshot({ path: path.join(shots, `outside-${file.replaceAll('/', '-')}.png`) });
     }
     // The alternate routing origin remains unchanged.
     await outside.goto(url); assert.equal(await outside.locator('#return-link').getAttribute('href'), '../schedule.html');
+    const persistedDark = await page.locator('#dark-mode-toggle').isChecked();
+    assert.equal(await page.evaluate(() => localStorage.getItem('scheduleTeacherTheme')), persistedDark ? 'dark' : 'light');
+    await page.reload();
+    await page.waitForSelector('#fullscreen-toggle .button-label', { state: 'attached' });
+    assert.equal(await page.locator('#dark-mode-toggle').isChecked(), persistedDark, 'theme persists on reload');
+    assert.equal(await page.evaluate(() => controllerCount), 1);
+    await icons();
     assert.deepEqual(errors, []);
     console.log(`PASS: fullscreen rejection/loading, keyboard/focus/Escape, schedule routing, outside-page labels. Screenshots: ${shots}`);
   } finally { await browser.close(); }

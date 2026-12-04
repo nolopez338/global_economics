@@ -363,7 +363,14 @@ body.dark-theme .timer-visual:not(.timer-alarm) {
   .class-view-header { grid-template-columns: minmax(0, 1fr); }
   .class-view-controls { justify-self: center; }
   .class-view-controls { flex-wrap: wrap; justify-content: flex-end; white-space: normal; }
-
+  /* The shared 88px switch uses the return link's row, leaving the three
+     design pairs together and preserving room for the normal-view circle. */
+  .class-view:not(.presentation-active) .class-view-header { grid-template-columns: auto minmax(0, 1fr); }
+  .class-view:not(.presentation-active) .class-view-controls { display: contents; }
+  .class-view:not(.presentation-active) .return-link { grid-column: 1; grid-row: 2; }
+  .class-view:not(.presentation-active) .teacher-theme-switch { grid-column: 2; grid-row: 2; justify-self: end; }
+  .class-view:not(.presentation-active) #presentation-controls-home { grid-column: 1; grid-row: 3; }
+  .class-view:not(.presentation-active) #timer-toggle { grid-column: 2; grid-row: 3; justify-self: end; }
 }
 
 
@@ -398,19 +405,14 @@ body.dark-theme .timer-visual:not(.timer-alarm) {
 .class-view-page button:disabled { opacity: .55; cursor: wait; }
 .presentation-pair { display: grid; gap: 4px; padding: 4px; border: 1px solid var(--muted); border-radius: .5rem; }
 .presentation-controls { gap: 8px; }
-/* The existing checkbox keeps its semantics and theme persistence. Show just
-   the selected decorative theme icon, with the same 44px target. */
-.class-view-page .teacher-theme-switch { width: 44px; min-width: 44px; flex-basis: 44px; border-radius: .5rem; }
-.class-view-page .teacher-theme-thumb { display: none; }
-.class-view-page .teacher-theme-switch svg { display: none; }
-.class-view-page .teacher-theme-track::before {
-  content: "";
-  width: 24px;
-  height: 24px;
-  background: currentColor;
-  mask: url('../../../assets/svg/link-buttons/settings.svg') center / contain no-repeat;
-}
-.class-view-page .teacher-theme-switch input:checked + .teacher-theme-track { background: var(--text); color: var(--background); }
+/* Assign only Class View's Resize symbols; the shared icon selector and
+   Presentation symbols retain their existing behavior. */
+.class-view-page [data-class-view-icon="circle"]::before { mask-image: url('../svg/class-view-circle.svg'); }
+.class-view-page [data-class-view-icon="countdown"]::before { mask-image: url('../svg/class-view-countdown.svg'); }
+.class-view-page [data-class-view-icon="class"]::before { mask-image: url('../svg/class-view-class.svg'); }
+/* Match schedule.css's light-mode icon ink without importing its page styles.
+   The shared component still owns the selected icon and all switch states. */
+.class-view-page:not(.dark-theme) .teacher-theme-switch :is(svg, svg *) { color: #000; }
 
 
 /* The stage centers the circle together with its labels. Reserving space
@@ -444,19 +446,33 @@ body.dark-theme .timer-visual:not(.timer-alarm) {
 .presentation-active:is([data-design="1"], [data-design="2"]) .view-content { grid-template-rows: minmax(0, 1fr); }
 .presentation-active:is([data-design="1"], [data-design="2"]) #timer-duration { display: none; }
 .presentation-active:is([data-design="1"], [data-design="2"]) #timer-end { display: block; }
-.presentation-active[data-design="2"] .visual-stage { --label-space: 88px; }
+/* Design 2 shares the same framed value in both display modes. Symmetric
+   reservation centers the circle and leaves room for the frame above and end
+   time below, including when a short viewport limits the circle's diameter. */
+.presentation-active[data-design="2"] .visual-stage { --label-space: clamp(80px, 18vh, 144px); }
+.presentation-active[data-design="2"] .block-visual { margin: 0 auto; }
 .presentation-active[data-design="2"] .minimal-remaining {
   display: block;
   position: absolute;
-  bottom: calc(100% + 48px);
+  z-index: 6;
+  top: 0;
   left: 50%;
-  transform: translateX(-50%);
-  font-size: clamp(1.5rem, min(5vw, 6vh), 3rem);
+  transform: translate(-50%, -50%);
+  padding: .08em .18em;
+  border: 2px solid var(--clock-border);
+  border-radius: .12em;
+  background: var(--clock-label-bg);
+  font-size: clamp(2rem, min(10cqw, 14cqh), 6rem);
   font-weight: 800;
   font-variant-numeric: tabular-nums;
-  line-height: 1.15;
+  line-height: 1.2;
   white-space: nowrap;
-  color: var(--text);
+  color: var(--clock-label-text);
+}
+.presentation-active[data-design="2"] .timer-alarm .minimal-remaining { background: #dc2626; color: #fff; }
+.presentation-active[data-design="2"] .progress-time-label {
+  top: 100%;
+  transform: translate(-50%, .75rem);
 }
 /* Compact dimensions are intrinsic content dimensions in an ordinary tab.
    Short landscape complete views arrange information beside the circle. */
@@ -478,7 +494,8 @@ body.dark-theme .timer-visual:not(.timer-alarm) {
   height: calc(var(--compact-circle) + var(--label-space) + 24px);
 }
 [data-display="compact"] .progress-time-label { font-size: 1rem; }
-[data-display="compact"][data-design="2"] .minimal-remaining { font-size: 1.5rem; }
+[data-display="compact"][data-design="2"] .visual-stage { --label-space: 72px; }
+[data-display="compact"][data-design="2"] .minimal-remaining { font-size: clamp(1.5rem, 16cqw, 2rem); }
 .class-view[data-display="compact"][data-design="3"] { width: min(360px, calc(100vw - 16px)); }
 [data-display="compact"] .live-clock { font-size: 1.75rem; }
 [data-display="compact"] h1 { font-size: 1.25rem; }
@@ -502,7 +519,6 @@ body.dark-theme .timer-visual:not(.timer-alarm) {
 }
 @media (max-height: 380px) {
   [data-display="compact"] .visual-stage { --compact-circle: 120px; }
-  [data-display="compact"][data-design="2"] .visual-stage { --label-space: 76px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .class-view .timer-alarm { animation: none; }
