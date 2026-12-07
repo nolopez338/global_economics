@@ -5,6 +5,8 @@ description: Create or update standalone warm-up slides containing a brief, cont
 
 # Global Economics Slides Warm-up
 
+Every structural connector, tree branch and dependency arrow shaft must use only horizontal/vertical segments with crisp 90-degree bends. Read [orthogonal routing](../math-summary-diagrams-home-practice/references/orthogonal-routing.md) when creating or adapting these lines; it covers ports, corridors, crossings and conflicts with essential mathematical geometry. Preserve source and assessment boundaries.
+
 Create a separate warm-up file with one familiar situation and an intuitive question that gives an existing lesson's central mathematical idea a meaningful purpose. Include only the warm-up slides, not the full lesson. Leave the source lesson and any practice unchanged; never author a missing lesson through this skill.
 
 ## Resolve sources and editing mode

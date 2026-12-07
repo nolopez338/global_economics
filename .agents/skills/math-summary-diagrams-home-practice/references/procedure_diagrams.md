@@ -11,9 +11,11 @@ Use the same design language across topics:
 - Progress mainly downward; place parallel inputs, alternatives, variables or representations horizontally. A single chain, parallel branches, a merge or comparison are all valid. Preserve recognizable step identities and actual dependencies without imposing a sequence or number of boxes/columns.
 - Frame individual mathematical objects in white cards, with thin light-gray outlines (starting point gray!65, .35pt), subtly rounded corners (about 2pt), and comfortable padding (about 4pt). Heights follow content; widths follow role. Use width=fit for naturally narrow inputs or short results, and slot widths for comparable formula cards. Substantial transformations can span a row; comparable formulas use aligned narrower cards.
 - Keep headings near their mathematics or inside its card. Unboxed variable headings and graphs can strengthen the hierarchy. Do not default to tall stage containers, separate large header bands, empty interiors or successive panels. Pages 3–6 of [the Grade 11 reference](../../../../book/grade11/term_2/1-practice_activities/G11_T2_L1_C3_practice.pdf) illustrate the presentation being replaced; their mathematics remains valid.
-- Connect specific cards or objects, not enclosing stages. Start with neutral gray!75, .35pt, small arrowheads and subtly rounded orthogonal bends. Share inputs once and branch; keep case names identifiable; join only when information actually combines.
+- Connect specific cards or objects, not enclosing stages. Start with neutral gray!75, .35pt, small arrowheads and crisp right-angle bends. Share inputs once and branch; keep case names identifiable; join only when information actually combines.
 - Align comparable content by both case/variable and representation type. Match dimensions and scales when they aid comparison. Integrate useful mathematical graphs beside or beneath associated formulas; show readable axes, units, endpoints and relevant values. Graphs, CDFs, PMFs and three-column arrangements are not universal requirements.
 - Keep structural cards/connectors neutral. Preserve established semantic macros and legend mappings in prose, formulas and graph components; introduce no colored stage backgrounds, decorative palette or mathematical color meanings. All content and relationships must survive disabled highlights and grayscale.
+
+Read [orthogonal routing](orthogonal-routing.md) before constructing structural routes. Its strict horizontal/vertical contract governs this reference's visual authority too; do not copy conflicting routes from a source example.
 
 ## Mathematical model and teaching sequence
 
@@ -31,7 +33,7 @@ An arrow can mean dependence, transformation, calculation or correspondence; sta
 
 ## Portable deployment and ownership
 
-[The canonical asset](../assets/practice_procedure_diagrams.tex), version 2.0, is a single self-contained copy-and-input file. Copy it beside a new source once per source directory; share that deployed snapshot with the document. No absolute skill paths, skill-directory lookup, special TEXINPUTS for the asset, network, shell escape or externalization are needed.
+[The canonical asset](../assets/practice_procedure_diagrams.tex), version 2.1, is a single self-contained copy-and-input file. Copy it beside a new source once per source directory; share that deployed snapshot with the document. No absolute skill paths, skill-directory lookup, special TEXINPUTS for the asset, network, shell escape or externalization are needed.
 
 ~~~powershell
 $skillDirectory = '.agents/skills/math-summary-diagrams-home-practice'
@@ -72,8 +74,8 @@ An input guard supports repeated input. PP commands, /ppd keys, ppd/... styles a
 | \PPGraph[card options]{node-id}{content} | Unboxed caller-supplied mathematical graph in the same slots; local \linewidth is available. |
 | \PPWide[row options]{node-id}{content} | A single-card row for shared inputs, a wide transformation or combined result. |
 | \PPNote{node-id}{content} | Unboxed note row below the preceding content. |
-| \PPConnect[TikZ options]{source-id}{destination-id}{label} | Edge between card boundaries, default south → north; empty label {} is allowed. Connections are rendered after all nodes. Repeat edges for branches/joins. |
-| \PPRoute[TikZ options]{source-id}{destination-id}{route}{label} | Explicit TikZ corridor path between anchors. The route ends in a path operator, e.g. -- ++(-3mm,0) \|-. |
+| \PPConnect[TikZ options]{source-id}{destination-id}{label} | Orthogonal midpoint-channel edge between opposing cardinal ports, default south → north; empty label {} is allowed. Adjacent unobstructed stages only. Connections are rendered after all nodes. Repeat edges for branches/joins. |
+| \PPRoute[TikZ options]{source-id}{destination-id}{route}{label} | Explicit exclusively horizontal/vertical TikZ corridor path between cardinal anchors, with sharp bends. The route ends in a path operator, e.g. -- ++(-3mm,0) \|-. |
 | \PPNode{id} | Expands to the unique node name in raw TikZ paths, e.g. (\PPNode{input}.west). |
 
 Content is text-mode LaTeX: prose, inline math, \\, \par, aligned/gathered, tabular or local graphs. Prose wraps; long mathematics needs meaningful manual line breaks. Keep relations, operators, alignment tokens and line breaks outside semantic highlight wrappers. No mode shrinks type or changes mathematical meaning/highlight state.
@@ -92,14 +94,18 @@ Map options are applied afresh each time; place overrides after mode:
 
 Row options: width (default map width minus both corridors), gap (space **after** this row, default mode's row gap), column gap (default map's). Single-card rows are naturally wide. Card options: width (default slot width; an explicit dimension may be narrower and remains centered; width=fit wraps to the slot limit and fits short content naturally), style={TikZ node options} for local node appearance/minimum height; keep structural styling neutral. Content paragraphs are centered; use a local paragraph declaration inside content for another alignment. Comparable cards may use matching minimum heights when comparison benefits; do not reserve tall empty stages. A card wider than its slot warns. Standard overfull-box warnings flag unbroken mathematics; content height is natural and cannot overflow a fixed height band.
 
-The library supplies spacing and anchors, not automatic obstacle avoidance or pagination. Direct south-to-north edges fit adjacent aligned rows. Use ppd/from anchor=west and ppd/to anchor=east for lateral entry, or ppd/from anchor=south west etc. for specific attachments. Reserve side corridors and inter-row channels before routing:
+The library supplies spacing and anchors, not obstacle avoidance or pagination. `PPConnect` computes a horizontal midpoint channel for south→north or north→south ports, or a vertical midpoint channel for east→west or west→east ports. All entry, middle and exit segments are axis-aligned even for offset or unequal cards. Use it only when that channel and both port stubs are unobstructed and the target lies in the chosen direction. It rejects other port pairs; same-side feedback and cross-group paths need `PPRoute`. Never restore the old direct `to` behavior or add curved/bend options.
+
+Reserve side corridors and inter-row channels before routing. This west-side example uses a fixed x coordinate outside every intervening card, not an offset from a possibly narrower source:
 
 ~~~tex
 \PPRoute[ppd/from anchor=west,ppd/to anchor=west]{shared}{second}
-  {-- ++(-3mm,0) |-}{}
+  {-- (2mm,0 |- \PPNode{shared}.west) |-}{}
 ~~~
 
-This path is safe only if its vertical leg lies outside all intervening cards. For unequal card widths use an explicit corridor coordinate, not a relative offset that can enter a wider card. Example in a map with corridor=7mm: {-- (2mm,0 |- \PPNode{shared}.west) |-}. PPNode can also reference projections/waypoints; authors can use raw TikZ for a genuinely necessary junction. Draw a join only at a mathematical combination. Avoid crossing formulas, graphs, unrelated cards, arrowheads or labels. Minimize crossings; a necessary crossover needs a clear nonjunction convention (e.g. a small white halo), inspected in grayscale. ppd/mapping (dashed) and ppd/correspondence (dotted, undirected) are available for compatibility, with no universal mathematical interpretation. Labels use midway/right on the final path operation; an orthogonal operation may place its label at a bend. Leave the built-in label empty and place a separate TikZ label via PPNode anchors when a more precise position is needed.
+Use it only when `2mm` lies in a sufficiently wide reserved left corridor and the final horizontal leg has clear entry. A more complex `PPRoute` must list projections/waypoints whose successive points share x or y. Use cardinal anchors, not `south west` or corner ports. Both helpers force sharp corners after local options, but arbitrary `PPRoute`/raw TikZ geometry still needs segment inspection. Remove obsolete `bend left/right`, `out`/`in`, curves and rounded-route styles during migration.
+
+Draw joins only at genuine mathematical combinations. Distinguish an unavoidable crossing with an orthogonal white under-stroke gap/halo and no junction dot; use dots for ambiguous genuine junctions. Explain the distinction and inspect it in grayscale. `ppd/mapping` (dashed) and `ppd/correspondence` (dotted, undirected) remain available with no universal mathematical interpretation. Built-in labels use midway/right on the final path operation; prefer an empty label and a separate positioned node on a reserved straight segment for compound routes. See [the common guide](orthogonal-routing.md) for port, clearance and mathematical-content conflict checks.
 
 ## Runnable nonprobability example
 
@@ -157,7 +163,7 @@ The public PPDeclareFamily, PPStage, PPExtension, PracticeProcedure, PPCell, PPS
 
 The adapter requires every case in each nonshared stage. Do not mix PPShared and case cells in a stage. For irregular dependencies, several representations within a step, or graphs in additional rows, migrate to PracticeMap and explicit rows/cards; preserve step IDs/headings and the dependency inventory. PPAnnotation becomes an unboxed row after its step; its optional node styles remain local.
 
-Old stage width is accepted but no longer determines layout; use map width, row width and card width. Old lane height and heading height are accepted with deprecation warnings and no fixed-band behavior; replace them with natural content, widths and row gaps. annotation gap sets space after the annotation row. PPConnect defaults change from east→west to south→north: remove obsolete lateral anchors/bend options or explicitly set the intended anchors and reroute. Custom raw coordinates, stage-heading node names and stage-container styles were not portable API and need migration. The renderer intentionally does not preserve version 1's physical stage rectangles.
+Old stage width is accepted but no longer determines layout; use map width, row width and card width. Old lane height and heading height are accepted with deprecation warnings and no fixed-band behavior; replace them with natural content, widths and row gaps. annotation gap sets space after the annotation row. PPConnect defaults change from east→west to south→north: remove obsolete lateral/bend options or set opposing cardinal anchors; use PPRoute for other ports and reroute orthogonally. Custom raw coordinates, stage-heading node names and stage-container styles were not portable API and need migration. The renderer intentionally does not preserve version 1's physical stage rectangles.
 
 Never drop version 2 into an existing source directory without reviewing its consumers and pagination. Existing deployed snapshots stay in use until their document-specific migration is requested.
 

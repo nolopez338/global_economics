@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <title>Horario Bartolina · 7–11 de diciembre de 2026</title>
+  <style>
+    /* Adapted from teacher/schedule.html's schedule, card and theme styles.
+       This document has no runtime dependencies. All times are fixed. */
+    :root {
+      color-scheme: light;
+      --bg: #fff; --ink: #0f172a; --muted: #475569; --grid: #e2e8f0;
+      --soft: #f8fafc; --card: #fff; --focus: #2563eb;
+      --cool: #dbe8f6; --cool-border: #aec8e3; --cool-ink: #1c334a;
+      --warm: #fde6d8; --warm-border: #e6b892; --warm-ink: #4b2e1b;
+      --purple: #e6d5f7; --purple-border: #b58cdd; --purple-ink: #3b2056;
+      --activity: #1f4d1f; --activity-ink: #fff; --activity-border: #1f4d1f;
+      --radius: 10px; --slot: 84px; --heading: 48px;
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0f172a; --ink: #e5e7eb; --muted: #cbd5e1; --grid: #334155;
+      --soft: #111827; --card: #131827; --focus: #93c5fd;
+      --cool: #365571; --cool-border: #7298bb; --cool-ink: #eaf4ff;
+      --warm: #70452e; --warm-border: #b98560; --warm-ink: #fff3e8;
+      --purple: #5b4a84; --purple-border: #a28bca; --purple-ink: #f3ecff;
+      --activity: #2f6b47; --activity-ink: #eafaf0; --activity-border: #72a986;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; background: var(--bg); color: var(--ink);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.25;
+    }
+    main { max-width: 1200px; margin: 28px auto; padding: 0 16px; }
+    .page-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
+    h1 { margin: 0 0 5px; font-size: 22px; letter-spacing: .2px; }
+    .sub { margin: 0; font-size: 13px; color: var(--muted); }
+    h2 { margin: 0 0 8px; font-size: 18px; letter-spacing: .2px; }
+    .references { padding: 16px; margin-bottom: 20px; border: 1px solid var(--grid); border-radius: var(--radius); background: var(--soft); }
+    .class-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin-top: 12px; }
+    .class-card {
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+      padding: 10px 8px; border: 1px solid var(--grid); border-radius: 12px;
+      background: var(--card); color: var(--ink); text-decoration: none; font-weight: 700;
+      box-shadow: 0 4px 12px rgb(15 23 42 / 8%);
+    }
+    .class-icon { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 12px; background: var(--cool); color: var(--cool-ink); }
+    .class-icon svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+    .class-card:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgb(15 23 42 / 12%); }
+    :focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }
+    .scroll-hint { display: none; font-size: 12px; color: var(--muted); margin: 0 0 8px; }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--grid); border-radius: var(--radius); box-shadow: 0 8px 22px rgb(15 23 42 / 6%); }
+    .week { display: grid; grid-template-columns: 124px repeat(4, minmax(0, 1fr)) 270px; min-width: 1120px; background: var(--card); }
+    .time-column, .day { min-width: 0; border-right: 1px solid var(--grid); }
+    .day:last-child { border-right: 0; }
+    .day-heading, .time-heading {
+      display: flex; align-items: center; justify-content: center; gap: .35em;
+      height: var(--heading); padding: 12px 10px; margin: 0;
+      border-bottom: 1px solid var(--grid); background: var(--soft);
+      font-size: 13px; font-weight: 650; white-space: nowrap;
+    }
+    .time-heading { background: var(--card); }
+    .time-column { position: sticky; left: 0; z-index: 2; background: var(--card); }
+    .intervals { list-style: none; margin: 0; padding: 0; }
+    .intervals li {
+      display: flex; align-items: center; justify-content: center; height: var(--slot);
+      border-bottom: 1px solid var(--grid); font-size: 12px; font-weight: 650;
+      font-variant-numeric: tabular-nums; white-space: nowrap;
+    }
+    .intervals li:last-child { border-bottom: 0; }
+    .day-events {
+      position: relative; height: calc(18 * var(--slot)); margin: 0; padding: 0; list-style: none;
+      background: repeating-linear-gradient(to bottom, transparent 0, transparent calc(var(--slot) - 1px), var(--grid) calc(var(--slot) - 1px), var(--grid) var(--slot));
+    }
+    /* --start and --duration are minutes after 07:00 and minutes in the event.
+       The outer block edges preserve exact boundaries, including 09:40. */
+    .event {
+      position: absolute; top: calc(var(--start) * var(--slot) / 30);
+      height: calc(var(--duration) * var(--slot) / 30); left: 4px; right: 4px;
+      display: flex; flex-direction: column; justify-content: center; align-items: center;
+      gap: 4px; padding: 7px; border: 1px solid var(--cool-border); border-radius: 8px;
+      background: var(--cool); color: var(--cool-ink); text-align: center;
+      font-size: 13px; overflow-wrap: anywhere;
+    }
+    .event strong { font-weight: 750; letter-spacing: .1px; }
+    .event .event-time { font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .event.warm { background: var(--warm); color: var(--warm-ink); border-color: var(--warm-border); }
+    .event.purple { background: var(--purple); color: var(--purple-ink); border-color: var(--purple-border); }
+    .event.activity { background: var(--activity); color: var(--activity-ink); border-color: var(--activity-border); }
+    .milestone {
+      position: absolute; top: calc(var(--start) * var(--slot) / 30); left: 4px; right: 4px;
+      border-top: 2px solid var(--purple-ink); color: var(--purple-ink);
+      /* A zero-duration anchor, not a block occupying a time interval. */
+      height: 0; font-size: 12px; line-height: 1.2;
+    }
+    .milestone::before { content: ""; position: absolute; top: -4px; left: 0; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+    .marker-label { display: block; margin-top: 3px; padding: 2px 6px; border-radius: 4px; background: var(--purple); color: var(--purple-ink); }
+    .marker-label time { white-space: nowrap; font-weight: 750; }
+    .theme-control { display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--muted); white-space: nowrap; }
+    /* Self-contained version of the reference's sun/moon switch. */
+    .teacher-theme-switch { position: relative; display: inline-flex; width: 88px; height: 44px; flex: 0 0 88px; border-radius: 999px; cursor: pointer; }
+    .teacher-theme-switch input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; z-index: 1; cursor: pointer; }
+    .theme-track { position: relative; display: flex; align-items: center; justify-content: space-around; width: 100%; height: 100%; padding: 4px; border: 1px solid #64748b; border-radius: inherit; background: #e2e8f0; color: #475569; }
+    .theme-thumb { position: absolute; left: 4px; top: 4px; width: 36px; height: 34px; border-radius: 999px; background: #fff; box-shadow: 0 1px 4px #0f172a40; }
+    .theme-track svg { position: relative; width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    input:checked + .theme-track .theme-thumb { transform: translateX(42px); }
+    input:focus-visible + .theme-track { outline: 3px solid var(--focus); outline-offset: 4px; }
+    [data-theme="dark"] .theme-track { background: #1e293b; color: #cbd5e1; border-color: #94a3b8; }
+    [data-theme="dark"] .theme-thumb { background: #475569; }
+    @media (max-width: 1151px) { .scroll-hint { display: block; } }
+    @media (max-width: 600px) {
+      main { margin: 20px auto; padding: 0 12px; }
+      .page-header { flex-wrap: wrap; gap: 12px; }
+      .theme-control { margin-left: auto; }
+      .references { padding: 12px; margin-bottom: 16px; }
+      .week { width: max-content; min-width: 0; grid-template-columns: 96px repeat(4, 180px) clamp(196px, calc(100vw - 122px), 270px); }
+      .time-column { box-shadow: 3px 0 6px rgb(15 23 42 / 8%); }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .class-card { transition: transform .15s ease, box-shadow .15s ease; }
+      .theme-thumb { transition: transform .16s ease; }
+    }
+    @media (forced-colors: active) {
+      .event, .marker-label { border: 1px solid CanvasText; }
+      .milestone { border-color: CanvasText; }
+      .teacher-theme-switch input { appearance: auto; opacity: 1; }
+      .theme-track { visibility: hidden; }
+    }
+    @page { size: A4 landscape; margin: 8mm; }
+    @media print {
+      :root, :root[data-theme="dark"] {
+        color-scheme: light; --bg: #fff; --ink: #000; --muted: #333; --grid: #abb3bf;
+        --soft: #f8fafc; --card: #fff; --cool: #eaf5ff; --cool-border: #7d9bb5; --cool-ink: #000;
+        --warm: #fde6d8; --warm-border: #b58865; --warm-ink: #000;
+        --purple: #eee3fa; --purple-border: #9882b2; --purple-ink: #000;
+        --activity: #e1ede1; --activity-ink: #000; --activity-border: #557955;
+        --slot: 8mm; --heading: 7mm;
+      }
+      body { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+      :focus-visible { outline: none; }
+      main { max-width: none; margin: 0; padding: 0; }
+      .page-header { margin-bottom: 2mm; }
+      h1 { font-size: 13pt; margin-bottom: 1mm; }
+      .sub { font-size: 9pt; }
+      .theme-control, .scroll-hint { display: none; }
+      .references { padding: 2mm; margin-bottom: 3mm; break-inside: avoid; }
+      .references h2 { font-size: 10pt; margin: 0 0 1mm; }
+      .class-grid { display: block; margin: 0; }
+      .class-card { display: block; padding: 1mm 2mm; font-size: 9pt; box-shadow: none; }
+      .class-icon { display: none; }
+      .class-card::after { content: attr(href); display: block; margin-top: 1mm; overflow-wrap: anywhere; font-size: 7.5pt; font-weight: 400; }
+      .table-wrap { overflow: visible; box-shadow: none; break-inside: avoid; }
+      .week { min-width: 0; width: 100%; grid-template-columns: 27mm repeat(4, minmax(0, 1fr)) 63mm; }
+      .time-column { position: static; box-shadow: none; }
+      .time-heading, .day-heading { padding: 1mm; font-size: 9pt; }
+      .intervals li { font-size: 8pt; }
+      .event { left: 1px; right: 1px; padding: 1px 3px; gap: 1px; border-radius: 3px; font-size: 8.5pt; line-height: 1.1; }
+      .event .event-time { font-size: 8pt; }
+      .event.compact { flex-direction: row; gap: 3px; }
+      .milestone { left: 1px; right: 1px; font-size: 8pt; line-height: 1.05; border-top-width: 1px; }
+      .marker-label { margin-top: 0; padding: 0 2px; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="page-header">
+      <div>
+        <h1>Horario Bartolina</h1>
+        <p class="sub"><time datetime="2026-12-07">7</time>–<time datetime="2026-12-11">11 de diciembre de 2026</time></p>
+      </div>
+      <div class="theme-control">
+        <span id="theme-label">Modo oscuro</span>
+        <label class="teacher-theme-switch">
+          <input id="theme-toggle" type="checkbox" aria-labelledby="theme-label" autocomplete="off">
+          <span class="theme-track" aria-hidden="true">
+            <span class="theme-thumb"></span>
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+            <svg viewBox="0 0 24 24"><path d="M20.5 13.2A8.8 8.8 0 0 1 10.8 3.5a8.8 8.8 0 1 0 9.7 9.7Z"/></svg>
+          </span>
+        </label>
+      </div>
+    </header>
+
+    <section class="references" aria-labelledby="references-title">
+      <h2 id="references-title">References</h2>
+      <div class="class-grid">
+        <a class="class-card" href="https://correosanbartoloedu-my.sharepoint.com/:x:/g/personal/bienestarciclo5_sanbartolo_edu_co/IQD_yC8Gi-xvTrKbNFh2GFRwAYdmUhAKsSjEJQh1ZduF4YU?e=b0czUj" target="_blank" rel="noopener noreferrer" aria-label="Acompañamiento (abre en una pestaña nueva)">
+          <span class="class-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M4 15h16M10 9v12"/></svg></span>
+          <span>Acompañamiento</span>
+        </a>
+      </div>
+    </section>
+
+    <p class="scroll-hint" id="scroll-hint">Desliza horizontalmente para ver los cinco días. Con teclado, enfoca el horario y usa las flechas.</p>
+    <div class="table-wrap" role="region" aria-label="Horario semanal del 7 al 11 de diciembre, de 07:00 a 16:00" aria-describedby="scroll-hint" tabindex="0">
+      <div class="week">
+        <div class="time-column">
+          <div class="time-heading" id="time-heading">Hora</div>
+          <ol class="intervals" aria-labelledby="time-heading">
+            <li>07:00–07:30</li><li>07:30–08:00</li>
+            <li>08:00–08:30</li><li>08:30–09:00</li>
+            <li>09:00–09:30</li><li>09:30–10:00</li>
+            <li>10:00–10:30</li><li>10:30–11:00</li>
+            <li>11:00–11:30</li><li>11:30–12:00</li>
+            <li>12:00–12:30</li><li>12:30–13:00</li>
+            <li>13:00–13:30</li><li>13:30–14:00</li>
+            <li>14:00–14:30</li><li>14:30–15:00</li>
+            <li>15:00–15:30</li><li>15:30–16:00</li>
+          </ol>
+        </div>
+        <section class="day" aria-labelledby="monday" data-date="2026-12-07">
+          <h2 class="day-heading" id="monday">Lunes <time datetime="2026-12-07">7</time></h2>
+          <ol class="day-events" aria-labelledby="monday">
+            <li class="event activity" style="--start: 0; --duration: 90"><strong>Novena</strong><span class="event-time"><time>07:00</time>–<time>08:30</time></span></li>
+            <li class="event purple compact" style="--start: 160; --duration: 20"><strong>Reunión Familias</strong><span class="event-time"><time>09:40</time>–<time>10:00</time></span></li>
+            <li class="event" style="--start: 270; --duration: 90"><strong>Kilombera</strong><span class="event-time"><time>11:30</time>–<time>13:00</time></span></li>
+            <li class="event activity" style="--start: 360; --duration: 60"><strong>Almuerzo</strong><span class="event-time"><time>13:00</time>–<time>14:00</time></span></li>
+          </ol>
+        </section>
+        <section class="day" aria-labelledby="tuesday" data-date="2026-12-08">
+          <h2 class="day-heading" id="tuesday">Martes <time datetime="2026-12-08">8</time></h2>
+          <ol class="day-events" aria-labelledby="tuesday">
+            <li class="event purple" style="--start: 0; --duration: 540"><strong>Holiday</strong><span class="event-time"><time>07:00</time>–<time>16:00</time></span></li>
+          </ol>
+        </section>
+        <section class="day" aria-labelledby="wednesday" data-date="2026-12-09">
+          <h2 class="day-heading" id="wednesday">Miércoles <time datetime="2026-12-09">9</time></h2>
+          <ol class="day-events" aria-labelledby="wednesday">
+            <li class="event activity" style="--start: 0; --duration: 90"><strong>Novena</strong><span class="event-time"><time>07:00</time>–<time>08:30</time></span></li>
+            <li class="event" style="--start: 180; --duration: 90"><strong>Polideportivo</strong><span class="event-time"><time>10:00</time>–<time>11:30</time></span></li>
+            <li class="event warm" style="--start: 300; --duration: 30"><strong>Sala Santander</strong><span class="event-time"><time>12:00</time>–<time>12:30</time></span></li>
+            <li class="event activity" style="--start: 330; --duration: 60"><strong>Almuerzo</strong><span class="event-time"><time>12:30</time>–<time>13:30</time></span></li>
+          </ol>
+        </section>
+        <section class="day" aria-labelledby="thursday" data-date="2026-12-10">
+          <h2 class="day-heading" id="thursday">Jueves <time datetime="2026-12-10">10</time></h2>
+          <ol class="day-events" aria-labelledby="thursday">
+            <li class="event activity" style="--start: 0; --duration: 90"><strong>Novena</strong><span class="event-time"><time>07:00</time>–<time>08:30</time></span></li>
+            <li class="event" style="--start: 90; --duration: 90"><strong>Sintéticas</strong><span class="event-time"><time>08:30</time>–<time>10:00</time></span></li>
+            <li class="event warm" style="--start: 300; --duration: 30"><strong>Sede social</strong><span class="event-time"><time>12:00</time>–<time>12:30</time></span></li>
+            <li class="event activity" style="--start: 330; --duration: 60"><strong>Almuerzo</strong><span class="event-time"><time>12:30</time>–<time>13:30</time></span></li>
+          </ol>
+        </section>
+        <section class="day" aria-labelledby="friday" data-date="2026-12-11">
+          <h2 class="day-heading" id="friday">Viernes <time datetime="2026-12-11">11</time></h2>
+          <ol class="day-events" aria-labelledby="friday">
+            <li class="event warm" style="--start: 0; --duration: 45"><strong>Preparación para la presentación</strong><span class="event-time"><time>07:00</time>–<time>07:45</time></span></li>
+            <li class="milestone" style="--start: 45"><span class="marker-label"><time>07:45</time> · <strong>Desplazamiento al patio central</strong></span></li>
+            <li class="event" style="--start: 60; --duration: 120"><strong>Presentaciones</strong><span class="event-time"><time>08:00</time>–<time>10:00</time></span></li>
+            <li class="event" style="--start: 180; --duration: 120"><strong>Organización de lugares</strong><span class="event-time"><time>10:00</time>–<time>12:00</time></span></li>
+            <li class="event activity" style="--start: 330; --duration: 60"><strong>Almuerzo</strong><span class="event-time"><time>12:30</time>–<time>13:30</time></span></li>
+            <li class="event warm" style="--start: 390; --duration: 30"><strong>Acompañamiento en Patio Central</strong><span class="event-time"><time>13:30</time>–<time>14:00</time></span></li>
+            <li class="event purple" style="--start: 420; --duration: 30"><strong>Décimo: Edificio de Bachillerato</strong><span class="event-time"><time>14:00</time>–<time>14:30</time></span></li>
+          </ol>
+        </section>
+      </div>
+    </div>
+  </main>
+  <script>
+    'use strict';
+    const themeToggle = document.getElementById('theme-toggle');
+    function applyTheme() {
+      document.documentElement.dataset.theme = themeToggle.checked ? 'dark' : 'light';
+    }
+    themeToggle.addEventListener('change', applyTheme);
+    applyTheme();
+  </script>
+</body>
+</html>

@@ -1,0 +1,242 @@
+% C1-only procedure maps. Shared preambles and neighboring deployments unchanged.
+% Native cardinal ports and midpoint corridors come from the private v2.1 copy.
+\PPDeclareFamily{cOneMatch}{
+  \PPStage{scope}{Define the group}
+  \PPStage{parameter}{Name the population parameters}
+  \PPStage{statistic}{Read or calculate the sample statistics}}
+\PPDeclareFamily{cOneCompare}{
+  \PPStage{scope}{Check scope and measures}
+  \PPStage{cases}{Identify the two cases}
+  \PPStage{difference}{Compare the summaries}
+  \PPStage{boundary}{Interpret the comparison}}
+% Keep a title and its unbreakable map together at ordinary document size.
+\NewDocumentEnvironment{COneSummary}{m m}{%
+  \par\addvspace{6pt}\noindent\begin{minipage}{\linewidth}
+  \phantomsection\label{#1}\textbf{#2}\par
+}{\end{minipage}\par\nobreak\addvspace{4pt}\nobreak}
+% Each lane preserves its own dependency. The final note explains pairing;
+% no causal or exact-equality arrow is drawn from a sample to its population.
+\NewDocumentCommand{\COneMatchMap}{O{compact} m m m m m}{%
+  \begin{PracticeMap}[mode=#1]{cOneMatch}
+    \PPRow{\PPStageCard{scope}{population}{#2}
+           \PPStageCard{scope}{sample}{#3}}
+    \PPRow[gap=2mm]{\PPStageCard{parameter}{parameters}{#4}
+           \PPStageCard{statistic}{statistics}{#5}}
+    \PPNote{interpretation}{#6}
+    \PPConnect{population}{parameters}{}
+    \PPConnect{sample}{statistics}{}
+  \end{PracticeMap}}
+% Two case cards genuinely supply a combined difference. Distinct north ports
+% on the wide result avoid crossings, a false shared trunk, and border travel.
+\NewDocumentCommand{\COneCompareMap}{O{compact} m m m m m}{%
+  \begin{PracticeMap}[mode=#1]{cOneCompare}
+    \PPRow[gap=2mm]{\PPLabel{scope}{\textbf{Check scope and measures.} #2}}
+    \PPRow{\PPStageCard{cases}{first}{#3}
+           \PPStageCard{cases}{second}{#4}}
+    \PPRow[gap=2mm]{\PPStageCard{difference}{difference}{#5}}
+    \PPNote{interpretation}{\textbf{Interpret the comparison.} #6}
+    \coordinate (\PPNode{left-port}) at
+      (\PPNode{first}.south |- \PPNode{difference}.north);
+    \coordinate (\PPNode{right-port}) at
+      (\PPNode{second}.south |- \PPNode{difference}.north);
+    \draw[ppd/sequence,sharp corners] (\PPNode{first}.south) -- (\PPNode{left-port});
+    \draw[ppd/sequence,sharp corners] (\PPNode{second}.south) -- (\PPNode{right-port});
+  \end{PracticeMap}}
+
+\newcommand{\COneIntroMatch}{%
+\begin{COneSummary}{map:c1-intro-match}{Example 1 map: groups, summaries and estimates}
+\COneMatchMap[detailed]
+{\HLPopulationGroup{All May bills for small shops in one district}.\\$\HLPopulationGroup{\mathcal P}$; $\HLObservationCount{N}$ unknown.}
+{$\HLSampleGroup{X}$: \HLSampleGroup{randomly selected bills}.\\$\HLObservationCount{n}=\HLObservationCount{40}$; $y_j$ is one charge.}
+{Mean charge: $\HLPopulationMean{\mu}$ unknown.\\Spread of charges: $\HLPopulationSD{\sigma}$ unknown.\\Paid-by-due-date fraction: $\HLPopulationProportion{p}$ unknown.}
+{$\HLSampleMean{\bar x}=\HLSampleMean{210}$ thousand COP.\\$\HLSampleSD{s}$: spread, no value supplied.\\$\HLSampleProportion{\hat p}$: due-date fraction, no value supplied.}
+{Each downward arrow identifies a group\textquotesingle s summaries. Pair mean with mean, spread with spread and the same payment condition with itself: $\bar x$ estimates $\mu$, $s$ estimates $\sigma$, and $\hat p$ estimates $p$. Means and standard deviations use thousand COP; proportions are unitless. See the \hyperref[subsec:c1-procedure]{written procedure}.}
+
+\end{COneSummary}}
+
+\newcommand{\COneIntroCompare}{%
+\begin{COneSummary}{map:c1-intro-compare}{Example 2 map: redraw or redefine?}
+\COneCompareMap[detailed]
+{Keep May, small shops, bill charge and thousand COP fixed. Arrows supply the cases to the comparison below.}
+{\textbf{Redraw in one district}\\$\HLPopulationGroup{\mathcal P_{\mathrm{1D}}}$ stays fixed.\\$\HLSampleGroup{X_1},\HLSampleGroup{X_2}$; $n_1=n_2=40$.\\$\HLSampleMean{\bar x_1}=\HLSampleMean{210}$; $\bar x_2$ not supplied.}
+{\textbf{Redefine to two districts}\\$\HLPopulationGroup{\mathcal P_{\mathrm{2D}}}$ is the combined list.\\$\HLSampleGroup{X_{\mathrm{2D}}}$; $n=40$.\\$\bar x_{\mathrm{2D}}$ not supplied.}
+{Redraw: both sample means estimate $\HLPopulationMean{\mu_{\mathrm{1D}}}$.\\Combined list: its mean estimates $\HLPopulationMean{\mu_{\mathrm{2D}}}$.}
+{A new draw can change statistics without changing parameters. A new scope redefines the parameter; $\mu_{\mathrm{1D}}$ and $\mu_{\mathrm{2D}}$ could still be numerically equal. No second mean is given, so no numerical difference can be calculated. Return to \hyperref[subsec:c1-quick-check]{Example 2} or use the \hyperref[subsec:c1-procedure]{procedure}.}
+
+\end{COneSummary}}
+
+\newcommand{\COneSymbolicMatch}{%
+\begin{COneSummary}{map:c1-symbolic-match}{Symbolic map: identify and pair summaries}
+\COneMatchMap[symbolic]
+{$\HLPopulationGroup{\mathcal P}$: all units in scope.\\$\HLObservationCount{N}$ units, when known.}
+{$\HLSampleGroup{X_i}$: selected units in draw $i$.\\$\HLObservationCount{n_i}$ units; $y_j$ is one observation.}
+{$\HLPopulationMean{\mu}$: population mean.\\$\HLPopulationSD{\sigma}$: population SD.\\$\HLPopulationProportion{p}$: population fraction.}
+{$\HLSampleMean{\bar x_i}$: sample mean.\\$\HLSampleSD{s_i}$: sample SD.\\$\HLSampleProportion{\hat p_i}=\dfrac{\text{selected units meeting condition}}{n_i}$.}
+{Use the same variable, units and condition in each pair. The sample summaries estimate their population partners; unknown parameters remain unknown. Downward arrows identify summaries, as in \hyperref[map:c1-intro-match]{Example 1\textquotesingle s detailed map}.}
+
+\end{COneSummary}}
+
+\newcommand{\COneSymbolicCompare}{%
+\begin{COneSummary}{map:c1-symbolic-compare}{Symbolic map: compare like with like}
+\COneCompareMap[symbolic]
+{Check the unit, time, place, variable or condition, and units before subtracting (written steps 4--5).}
+{\textbf{Case A}\\Identify the group and whether its summary is a sample statistic or population parameter.}
+{\textbf{Case B}\\Identify the second group and use the same measure and units.}
+{Difference $=$ summary B $-$ summary A.\\For proportions, percentage-point difference $=100(p_B-p_A)$,\\using $\hat p$ in place of $p$ for a sample fraction.}
+{The two arrows supply the summaries to the subtraction. A redraw fixes population parameters; a changed scope redefines them. Sample differences alone do not establish population differences. See \hyperref[map:c1-intro-compare]{Example 2\textquotesingle s detailed map}.}
+
+\end{COneSummary}}
+
+\newcommand{\COneMarketMatch}{%
+\begin{COneSummary}{map:c1-1-a}{Task 1 summary: market}
+\COneMatchMap[compact]
+{$\HLPopulationGroup{\mathcal P}$: all June-licensed stalls.\\$\HLObservationCount{N}=\HLObservationCount{1{,}200}$.}
+{$\HLSampleGroup{X_{1}}$: random sample.\\$\HLObservationCount{n}=\HLObservationCount{60}$.}
+{$\HLPopulationMean{\mu}$: mean.\\$\HLPopulationSD{\sigma}$: standard deviation.\\$\HLPopulationProportion{p}$: fraction: digital payment.}
+{$\HLSampleMean{\bar x_{1}}=\HLSampleMean{4.8}$; $\HLSampleSD{s_{1}}=\HLSampleSD{1.2}$.\\$\HLSampleProportion{\hat p_{1}}=18/60=\HLSampleProportion{0.30}$.}
+{Downward arrows identify each group\textquotesingle s summaries. Paired quantities refer to June sales and digital payment. Mean and SD use million COP; the fraction is unitless. Statistics estimate the unknown population partners.}
+
+\end{COneSummary}}
+
+\newcommand{\COneMarketCompare}{%
+\begin{COneSummary}{map:c1-1-b}{Task 2 summary: market}
+\COneCompareMap[compact]
+{Same 1{,}200 June-licensed stalls; same June sales and digital payment. Original draw: 60 stalls; fresh sample size not stated.}
+{\textbf{Original draw}\\$\HLSampleMean{\bar x_{1}}=\HLSampleMean{4.8}$; $\HLSampleSD{s_{1}}=\HLSampleSD{1.2}$.\\$\HLSampleProportion{\hat p_{1}}=18/60=\HLSampleProportion{0.30}$.}
+{\textbf{Revised draw}\\$\HLSampleMean{\bar x_{2}}=\HLSampleMean{5.1}$; $\HLSampleSD{s_{2}}=\HLSampleSD{1.0}$.\\$\HLSampleProportion{\hat p_{2}}=0.25$.}
+{$\bar x_{2}-\bar x_{1}=5.1-4.8=+0.3$ million COP.\\$s_{2}-s_{1}=1.0-1.2=-0.2$ million COP.\\$\hat p_{2}-\hat p_{1}=0.25-0.30=-0.05$ (-5.00 percentage points).}
+{The arrows supply both draws to the differences. $\mu$, $\sigma$ and $p$ stay fixed; the statistics can vary. The new share is given as 0.25; its count and sample size cannot be recovered from the stated data.}
+
+\end{COneSummary}}
+
+\newcommand{\COneCheckoutMatch}{%
+\begin{COneSummary}{map:c1-2-a}{Task 1 summary: checkout}
+\COneMatchMap[compact]
+{$\HLPopulationGroup{\mathcal P}$: all Saturday purchases at one store.\\$\HLObservationCount{N}=\HLObservationCount{1{,}500}$.}
+{$\HLSampleGroup{X_{1}}$: random sample.\\$\HLObservationCount{n}=\HLObservationCount{50}$.}
+{$\HLPopulationMean{\mu}$: mean.\\$\HLPopulationSD{\sigma}$: standard deviation.\\$\HLPopulationProportion{p}$: fraction: loyalty-card use.}
+{$\HLSampleMean{\bar x_{1}}=\HLSampleMean{64}$; $\HLSampleSD{s_{1}}=\HLSampleSD{18}$.\\$\HLSampleProportion{\hat p_{1}}=20/50=\HLSampleProportion{0.40}$.}
+{Downward arrows identify each group\textquotesingle s summaries. Paired quantities refer to purchase value and loyalty-card use. Mean and SD use thousand COP; the fraction is unitless. Statistics estimate the unknown population partners.}
+
+\end{COneSummary}}
+
+\newcommand{\COneCheckoutCompare}{%
+\begin{COneSummary}{map:c1-2-b}{Task 2 summary: checkout}
+\COneCompareMap[compact]
+{Same 1{,}500 Saturday purchases at one store; same purchase value and loyalty-card use. Each draw has 50 units.}
+{\textbf{Original draw}\\$\HLSampleMean{\bar x_{1}}=\HLSampleMean{64}$; $\HLSampleSD{s_{1}}=\HLSampleSD{18}$.\\$\HLSampleProportion{\hat p_{1}}=20/50=\HLSampleProportion{0.40}$.}
+{\textbf{Revised draw}\\$\HLSampleMean{\bar x_{2}}=\HLSampleMean{61}$; $\HLSampleSD{s_{2}}=\HLSampleSD{20}$.\\$\HLSampleProportion{\hat p_{2}}=25/50=0.50$.}
+{$\bar x_{2}-\bar x_{1}=61-64=-3$ thousand COP.\\$s_{2}-s_{1}=20-18=+2$ thousand COP.\\$\hat p_{2}-\hat p_{1}=0.50-0.40=+0.10$ (+10.00 percentage points).}
+{The arrows supply both draws to the differences. $\mu$, $\sigma$ and $p$ stay fixed; the statistics can vary.}
+
+\end{COneSummary}}
+
+\newcommand{\COneTransitMatch}{%
+\begin{COneSummary}{map:c1-3-a}{Task 1 summary: transit}
+\COneMatchMap[compact]
+{$\HLPopulationGroup{\mathcal P_{\mathrm{ctr}}}$: all central-route Monday boardings.\\$\HLObservationCount{N}=\HLObservationCount{8{,}400}$.}
+{$\HLSampleGroup{X_{\mathrm{ctr}}}$: random sample.\\$\HLObservationCount{n}=\HLObservationCount{100}$.}
+{$\HLPopulationMean{\mu_{\mathrm{ctr}}}$: mean.\\$\HLPopulationSD{\sigma_{\mathrm{ctr}}}$: standard deviation.\\$\HLPopulationProportion{p_{\mathrm{ctr}}}$: fraction: discounted fare.}
+{$\HLSampleMean{\bar x_{\mathrm{ctr}}}=\HLSampleMean{3.2}$; $\HLSampleSD{s_{\mathrm{ctr}}}=\HLSampleSD{0.8}$.\\$\HLSampleProportion{\hat p_{\mathrm{ctr}}}=35/100=\HLSampleProportion{0.35}$.}
+{Downward arrows identify each group\textquotesingle s summaries. Paired quantities refer to fare paid and discounted fare. Mean and SD use thousand COP; the fraction is unitless. Statistics estimate the unknown population partners.}
+
+\end{COneSummary}}
+
+\newcommand{\COneTransitCompare}{%
+\begin{COneSummary}{map:c1-3-b}{Task 2 summary: transit}
+\COneCompareMap[compact]
+{Same Monday and measures; combined scope adds suburban routes.\\$N_{\mathrm{comb}}-N_{\mathrm{ctr}}=12{,}000-8{,}400=3{,}600$ units; both samples have 100 units.}
+{\textbf{Original draw}\\$\HLSampleMean{\bar x_{\mathrm{ctr}}}=\HLSampleMean{3.2}$; $\HLSampleSD{s_{\mathrm{ctr}}}=\HLSampleSD{0.8}$.\\$\HLSampleProportion{\hat p_{\mathrm{ctr}}}=35/100=\HLSampleProportion{0.35}$.}
+{\textbf{Revised draw}\\$\HLSampleMean{\bar x_{\mathrm{comb}}}=\HLSampleMean{3.4}$; $\HLSampleSD{s_{\mathrm{comb}}}=\HLSampleSD{0.9}$.\\$\HLSampleProportion{\hat p_{\mathrm{comb}}}=30/100=0.30$.}
+{$\bar x_{\mathrm{comb}}-\bar x_{\mathrm{ctr}}=3.4-3.2=+0.2$ thousand COP.\\$s_{\mathrm{comb}}-s_{\mathrm{ctr}}=0.9-0.8=+0.1$ thousand COP.\\$\hat p_{\mathrm{comb}}-\hat p_{\mathrm{ctr}}=0.30-0.35=-0.05$ (-5.00 percentage points).}
+{The arrows supply both samples to the differences. Redefine $\mu_{\mathrm{comb}}$, $\sigma_{\mathrm{comb}}$ and $p_{\mathrm{comb}}$ for all combined units. Exact parameter differences require complete population summaries.}
+
+\end{COneSummary}}
+
+\newcommand{\COneCoffeeMatch}{%
+\begin{COneSummary}{map:c1-4-a}{Task 1 summary: coffee}
+\COneMatchMap[compact]
+{$\HLPopulationGroup{\mathcal P}$: all April coffee shipments.\\$\HLObservationCount{N}=\HLObservationCount{900}$.}
+{$\HLSampleGroup{X_{1}}$: random sample.\\$\HLObservationCount{n}=\HLObservationCount{40}$.}
+{$\HLPopulationMean{\mu}$: mean.\\$\HLPopulationSD{\sigma}$: standard deviation.\\$\HLPopulationProportion{p}$: fraction: departure on schedule.}
+{$\HLSampleMean{\bar x_{1}}=\HLSampleMean{18.4}$; $\HLSampleSD{s_{1}}=\HLSampleSD{4.0}$.\\$\HLSampleProportion{\hat p_{1}}=12/40=\HLSampleProportion{0.30}$.}
+{Downward arrows identify each group\textquotesingle s summaries. Paired quantities refer to shipment weight and departure on schedule. Mean and SD use metric tonnes; the fraction is unitless. Statistics estimate the unknown population partners.}
+
+\end{COneSummary}}
+
+\newcommand{\COneCoffeeCompare}{%
+\begin{COneSummary}{map:c1-4-b}{Task 2 summary: coffee}
+\COneCompareMap[compact]
+{Same 900 April coffee shipments; same shipment weight and departure on schedule. Each draw has 40 units.}
+{\textbf{Original draw}\\$\HLSampleMean{\bar x_{1}}=\HLSampleMean{18.4}$; $\HLSampleSD{s_{1}}=\HLSampleSD{4.0}$.\\$\HLSampleProportion{\hat p_{1}}=12/40=\HLSampleProportion{0.30}$.}
+{\textbf{Revised draw}\\$\HLSampleMean{\bar x_{2}}=\HLSampleMean{19.1}$; $\HLSampleSD{s_{2}}=\HLSampleSD{3.6}$.\\$\HLSampleProportion{\hat p_{2}}=12/40=0.30$.}
+{$\bar x_{2}-\bar x_{1}=19.1-18.4=+0.7$ metric tonnes.\\$s_{2}-s_{1}=3.6-4.0=-0.4$ metric tonnes.\\$\hat p_{2}-\hat p_{1}=0.30-0.30=0.00$ (0.00 percentage points).}
+{The arrows supply both draws to the differences. $\mu$, $\sigma$ and $p$ stay fixed; the statistics can vary.}
+
+\end{COneSummary}}
+
+\newcommand{\COneLoansMatch}{%
+\begin{COneSummary}{map:c1-5-a}{Task 1 summary: loans}
+\COneMatchMap[compact]
+{$\HLPopulationGroup{\mathcal P_{\mathrm{wc}}}$: all active working-capital loans on June 30.\\$\HLObservationCount{N}=\HLObservationCount{800}$.}
+{$\HLSampleGroup{X_{\mathrm{wc}}}$: random sample.\\$\HLObservationCount{n}=\HLObservationCount{50}$.}
+{$\HLPopulationMean{\mu_{\mathrm{wc}}}$: mean.\\$\HLPopulationSD{\sigma_{\mathrm{wc}}}$: standard deviation.\\$\HLPopulationProportion{p_{\mathrm{wc}}}$: fraction: overdue installment on June 30.}
+{$\HLSampleMean{\bar x_{\mathrm{wc}}}=\HLSampleMean{8.0}$; $\HLSampleSD{s_{\mathrm{wc}}}=\HLSampleSD{2.4}$.\\$\HLSampleProportion{\hat p_{\mathrm{wc}}}=10/50=\HLSampleProportion{0.20}$.}
+{Downward arrows identify each group\textquotesingle s summaries. Paired quantities refer to outstanding balance and overdue installment on June 30. Mean and SD use million COP; the fraction is unitless. Statistics estimate the unknown population partners.}
+
+\end{COneSummary}}
+
+\newcommand{\COneLoansCompare}{%
+\begin{COneSummary}{map:c1-5-b}{Task 2 summary: loans}
+\COneCompareMap[compact]
+{Same June 30 and measures; combined scope adds equipment loans.\\$N_{\mathrm{comb}}-N_{\mathrm{wc}}=1{,}000-800=200$ units; both samples have 50 units.}
+{\textbf{Original draw}\\$\HLSampleMean{\bar x_{\mathrm{wc}}}=\HLSampleMean{8.0}$; $\HLSampleSD{s_{\mathrm{wc}}}=\HLSampleSD{2.4}$.\\$\HLSampleProportion{\hat p_{\mathrm{wc}}}=10/50=\HLSampleProportion{0.20}$.}
+{\textbf{Revised draw}\\$\HLSampleMean{\bar x_{\mathrm{comb}}}=\HLSampleMean{8.8}$; $\HLSampleSD{s_{\mathrm{comb}}}=\HLSampleSD{2.9}$.\\$\HLSampleProportion{\hat p_{\mathrm{comb}}}=8/50=0.16$.}
+{$\bar x_{\mathrm{comb}}-\bar x_{\mathrm{wc}}=8.8-8.0=+0.8$ million COP.\\$s_{\mathrm{comb}}-s_{\mathrm{wc}}=2.9-2.4=+0.5$ million COP.\\$\hat p_{\mathrm{comb}}-\hat p_{\mathrm{wc}}=0.16-0.20=-0.04$ (-4.00 percentage points).}
+{The arrows supply both samples to the differences. Redefine $\mu_{\mathrm{comb}}$, $\sigma_{\mathrm{comb}}$ and $p_{\mathrm{comb}}$ for all combined units. Exact parameter differences require complete population summaries.}
+
+\end{COneSummary}}
+
+\newcommand{\COneRetailerMatch}{%
+\begin{COneSummary}{map:c1-retailer-a}{Task 1 summary: retailer}
+\COneMatchMap[compact]
+{$\HLPopulationGroup{\mathcal P_{\mathrm I}}$: all September in-store card payments; $N=2{,}400$.}
+{$\HLSampleGroup{X_{\mathrm I}}$: 60 random payments. High fee: at least 2 thousand COP; refund: within seven calendar days.}
+{$\HLPopulationMean{\mu_{\mathrm{F,I}}}$: fee mean.\\$\HLPopulationMean{\mu_{\mathrm{A,I}}}$: purchase mean.\\$\HLPopulationSD{\sigma_{\mathrm{F,I}}}$: fee SD.\\$\HLPopulationProportion{p_{\mathrm{H,I}}}$: high-fee fraction.\\$\HLPopulationProportion{p_{\mathrm{R,I}}}$: seven-day refund fraction.}
+{$\HLSampleMean{\bar x_{\mathrm{F,I}}}=\HLSampleMean{1.4}$; $\HLSampleMean{\bar x_{\mathrm{A,I}}}=\HLSampleMean{80}$.\\$\HLSampleSD{s_{\mathrm{F,I}}}=\HLSampleSD{0.6}$.\\$\HLSampleProportion{\hat p_{\mathrm{H,I}}}=12/60=\HLSampleProportion{0.20}$.\\$\HLSampleProportion{\hat p_{\mathrm{R,I}}}=6/60=\HLSampleProportion{0.10}$.}
+{Downward arrows identify summaries. Pair lines by F (fee), A (purchase amount), H (high fee), R (refund). Means and fee SD use thousand COP; fractions are unitless. All population parameters remain unknown.}
+
+\end{COneSummary}}
+
+\newcommand{\COneRetailerCompare}{%
+\begin{COneSummary}{map:c1-retailer-b}{Task 2 summary: retailer}
+\COneCompareMap[compact]
+{Same September measures and full seven-day refund window. Add online payments: $4{,}000-2{,}400=1{,}600$; sample size changes by $80-60=20$.}
+{\textbf{In-store: 60 of 2,400}\\$\HLSampleMean{\bar x_{\mathrm{F,I}}}=\HLSampleMean{1.4}$; $\HLSampleMean{\bar x_{\mathrm{A,I}}}=\HLSampleMean{80}$.\\$\HLSampleSD{s_{\mathrm{F,I}}}=\HLSampleSD{0.6}$.\\$\HLSampleProportion{\hat p_{\mathrm{H,I}}}=12/60=\HLSampleProportion{0.20}$.\\$\HLSampleProportion{\hat p_{\mathrm{R,I}}}=6/60=\HLSampleProportion{0.10}$.}
+{\textbf{Combined: 80 of 4,000}\\$\HLSampleMean{\bar x_{\mathrm{F,C}}}=\HLSampleMean{1.8}$; $\HLSampleMean{\bar x_{\mathrm{A,C}}}=\HLSampleMean{95}$.\\$\HLSampleSD{s_{\mathrm{F,C}}}=\HLSampleSD{0.7}$.\\$\HLSampleProportion{\hat p_{\mathrm{H,C}}}=24/80=\HLSampleProportion{0.30}$.\\$\HLSampleProportion{\hat p_{\mathrm{R,C}}}=12/80=\HLSampleProportion{0.15}$.}
+{Combined minus in-store, in thousand COP:\\fee mean: $1.8-1.4=+0.4$; purchase mean: $95-80=+15$; fee SD: $0.7-0.6=+0.1$.\\High-fee share: $0.30-0.20=+0.10$ ($+10$ percentage points).\\Refund share: $0.15-0.10=+0.05$ ($+5$ percentage points).}
+{Both arrows supply sample summaries. Redefine $\mu_{\mathrm{F,C}}$, $\mu_{\mathrm{A,C}}$, $\sigma_{\mathrm{F,C}}$, $p_{\mathrm{H,C}}$, $p_{\mathrm{R,C}}$ for the combined population. Exact parameter differences need complete population summaries.}
+
+\end{COneSummary}}
+
+\newcommand{\COneProcessorMatch}{%
+\begin{COneSummary}{map:c1-processor-a}{Task 1 summary: payment processor}
+\COneMatchMap[compact]
+{$\HLPopulationGroup{\mathcal P_{\mathrm J}}$: all July card transactions for the city\textquotesingle s merchants; $N$ not given.}
+{$\HLSampleGroup{X_{\mathrm J,1}}$: 50 random transactions. Late: more than two business days; manual verification before release.}
+{$\HLPopulationMean{\mu_{\mathrm{T,J}}}$: mean settlement time.\\$\HLPopulationMean{\mu_{\mathrm{N,J}}}$: mean net credit.\\$\HLPopulationProportion{p_{\mathrm{L,J}}}$: late fraction.\\$\HLPopulationProportion{p_{\mathrm{M,J}}}$: manual-verification fraction.}
+{$\HLSampleMean{\bar x_{\mathrm{T,J},1}}=\HLSampleMean{1.6}$ business days.\\$\HLSampleMean{\bar x_{\mathrm{N,J},1}}=\HLSampleMean{145}$ thousand COP.\\$\HLSampleProportion{\hat p_{\mathrm{L,J},1}}=5/50=\HLSampleProportion{0.10}$.\\$\HLSampleProportion{\hat p_{\mathrm{M,J},1}}=8/50=\HLSampleProportion{0.16}$.}
+{Downward arrows identify summaries; corresponding lines pair means and fractions. T denotes time, N net credit, L late, M manual verification, J July. The sample summaries estimate unknown July parameters.}
+
+\end{COneSummary}}
+
+\newcommand{\COneProcessorCompare}{%
+\begin{COneSummary}{map:c1-processor-b}{Task 2 summary: July redraw and June benchmarks}
+\COneCompareMap[compact]
+{Same July population, definitions and sample sizes ($n_1=n_2=50$). June benchmarks describe the complete June population.}
+{\textbf{July draw 1}\\$\HLSampleMean{\bar x_{\mathrm{T,J},1}}=\HLSampleMean{1.6}$ business days.\\$\HLSampleMean{\bar x_{\mathrm{N,J},1}}=\HLSampleMean{145}$ thousand COP.\\$\HLSampleProportion{\hat p_{\mathrm{L,J},1}}=5/50=\HLSampleProportion{0.10}$.\\$\HLSampleProportion{\hat p_{\mathrm{M,J},1}}=8/50=\HLSampleProportion{0.16}$.}
+{\textbf{July draw 2}\\$\HLSampleMean{\bar x_{\mathrm{T,J},2}}=\HLSampleMean{1.9}$ business days.\\$\HLSampleMean{\bar x_{\mathrm{N,J},2}}=\HLSampleMean{152}$ thousand COP.\\$\HLSampleProportion{\hat p_{\mathrm{L,J},2}}=9/50=\HLSampleProportion{0.18}$.\\$\HLSampleProportion{\hat p_{\mathrm{M,J},2}}=6/50=\HLSampleProportion{0.12}$.}
+{\textbf{Draw 2 minus draw 1:} time $1.9-1.6=+0.3$ business days;\\net credit $152-145=+7$ thousand COP; late $0.18-0.10=+0.08$ ($+8$ pp);\\manual $0.12-0.16=-0.04$ ($-4$ pp).\\\textbf{Subtract June:} time $\mu_{\mathrm{T,Jun}}=1.8$ business days,\\net credit $\mu_{\mathrm{N,Jun}}=150$ thousand COP, $p_{\mathrm{L,Jun}}=0.16$, $p_{\mathrm{M,Jun}}=0.12$.\\Draw 1: $1.6-1.8=-0.2$ days; $145-150=-5$ thousand COP;\\$0.10-0.16=-0.06$ ($-6$ pp); $0.16-0.12=+0.04$ ($+4$ pp).\\Draw 2: $1.9-1.8=+0.1$ days; $152-150=+2$ thousand COP;\\$0.18-0.16=+0.02$ ($+2$ pp); $0.12-0.12=0$ ($0$ pp).}
+{Arrows supply both July draws; the stated June inputs supply the benchmark subtractions. Here days means business days and pp means percentage points. July parameters stay fixed across draws. Exact July-minus-June parameter differences need complete July summaries.}
+
+\end{COneSummary}}

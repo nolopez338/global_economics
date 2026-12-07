@@ -5,6 +5,8 @@ description: Create standalone student-facing LaTeX Beamer lessons with a live c
 
 # Global Economics Slides
 
+Every structural connector, tree branch and dependency arrow shaft must use only horizontal/vertical segments with crisp 90-degree bends. Read [orthogonal routing](../math-summary-diagrams-home-practice/references/orthogonal-routing.md) when creating or adapting these lines; it covers ports, corridors, crossings and conflicts with essential mathematical geometry. Preserve source and assessment boundaries.
+
 ## Sources and scope
 
 Identify the corresponding practice and classroom activity from the requested book year, grade, term, lesson, and criterion. Follow applicable repository instructions; infer routine metadata, language, and destination from the request and sources. Ask only about essential unresolved source identity or boundaries. A topic-only brief does not authorize an invented lesson.
@@ -17,7 +19,7 @@ Keep a source map in deck comments or temporary notes: both activity paths, exam
 
 ## Sequence and classroom development
 
-Default presentation sequence: **title → step-by-step opening legend frames → consolidated legend recap (only for a multi-frame opening legend) → step-by-step classroom worked example(s), with process maps → brief synthesis**.
+Default presentation sequence: **title → step-by-step opening legend frames → consolidated legend recap (only for a multi-frame opening legend) → step-by-step classroom worked example(s), with mathematical diagram sequences → brief synthesis**.
 
 The title is the first frame and includes the topic, available lesson metadata, and verbatim official criterion wording with its identifier. Preserve each criterion when multiple apply. Disclose missing metadata or official text. If criterion continuation is necessary, place it after the consecutive opening legend frames and their conditional recap.
 
@@ -37,15 +39,19 @@ Show the complete recap together on one fully visible frame, without progressive
 
 On reruns, update or relocate the existing recap rather than adding another; remove an automatically generated recap if the revised opening legend has only one logical frame. Preserve compatible anchors and refresh affected navigation, source-map frame IDs and logical frame totals after insertion, relocation or removal. This skill owns the trigger, assembly and placement, and deck validation; the legend companion specifies the derived view and the highlighting companion applies the existing mapping. This recap requirement applies only to slide decks, never printable practices or other formats.
 
-### Process overview and summary maps
+### Mathematical procedure overview and summary sequences
 
-This skill identifies the source-grounded procedures that require maps and owns their instructional placement. Identify every coherent process or subtask spanning two or more logical instructional frames; overlay pages are not separate frames and unrelated adjacent frames do not form a process. Record source boundaries and frame membership in the source map.
+This skill identifies the source-grounded procedures that require diagrams and owns their coverage and instructional placement. Identify every coherent process or subtask spanning two or more logical instructional frames; overlay pages are not separate frames and unrelated adjacent frames do not form a process. Record source boundaries and frame membership in the source map.
 
 When qualifying processes or task maps are present, invoke [math-summary-diagrams-slides](../math-summary-diagrams-slides/SKILL.md): read its SKILL.md and follow its workflow within this task. Load it only for map authoring or substantive adaptation; a metadata-only or unrelated text edit does not regenerate maps. Full authoring and substantive adaptation must include all required maps.
 
-Place an opening overview immediately before each qualifying process and its matching closing summary immediately after the last instructional frame. Avoid duplicate pairs when process and subtask cover the same explanation. After the final subtask summary of a task with several subtasks, include one complete combined task map on one frame, retaining all instructional-frame miniatures, including single-frame subtasks. Map frames must not include themselves.
+Place an opening overview **sequence** immediately before each qualifying process and its matching closing summary **sequence** immediately after the last instructional frame. Avoid equivalent duplicate sequences when process and subtask cover the same explanation. After the final subtask summary of a task with several subtasks, include a complete combined task diagram sequence, including relevant single-frame subtasks. Equivalent coverage may serve both closing and combined roles without duplication when geometry and placement agree.
 
-Pass source boundaries, process structure, logical frame IDs, relevant completed content and known/unrevealed values, semantic mapping and destination constraints. Receive integrated maps, insertion points, frame coverage and map-validation results. Verify required placements during final deck review; the companion owns miniature fidelity, paired geometry, dependencies, routing, reveal safety and map-specific validation.
+A legible complete diagram uses one frame per state. Otherwise each sequence alternates full-diagram locator → readable zoom, covering all mathematics, connectors, graphs and interpretation with meaningful overlap. The initial full view may locate the first zoom; every zoom has its full locator immediately before it. Opening views conceal unrevealed mathematics with neutral placeholders in the same geometry used by completed closing views. Tiny orientation text never authorizes an early answer.
+
+Diagram stages represent mathematical objects/operations and need not correspond one-to-one with instructional frames. Preserve traceability to every relevant instructional frame and substantive representation. Generated full/locator/zoom frames are excluded from instructional inputs and qualifying-process detection, preventing recursive diagrams. Count these views normally as logical frames; refresh source maps, anchors, navigation and totals when inserting/updating sequences.
+
+Pass source boundaries, process structure, logical frame IDs, relevant completed content and known/unrevealed values, semantic mapping and destination constraints. Receive integrated diagrams/sequences, insertion points, frame-to-stage coverage and diagram-validation results. Verify required placements during final deck review; the companion owns construction, shared geometry, dependencies/routing, viewport planning/coverage and diagram-specific reveal/visual validation.
 
 Reuse the established mapping. Consult [math-legend-highlight](../math-legend-highlight/SKILL.md) only for unresolved table/mapping design and [math-practice-highlights](../math-practice-highlights/SKILL.md) only for unresolved application mechanics. These companions do not expand source scope or override this sequence.
 
@@ -65,7 +71,7 @@ Copy [assets/beamer_starter.tex](assets/beamer_starter.tex), retaining its inlin
 | Footer | Full width, height `3ex`, depth `1.3ex`, 9 mm side insets; teal `\footnotesize`; short current section left, logical `frame/total` right; title included in total; hidden navigation icons; no automatic section-divider frames |
 | Highlights | Baseline-aligned rounded marker, 1 mm corners; role-color fill at `.32` opacity; opaque ink text; `.6mm` horizontal padding; `\GEHighlightVerticalPadding=.5mm` above and below content, no outline |
 
-Use readable text and restrained emphasis. Use `\small` only for compact legends, table labels or readable map navigation when needed. Split crowded frames before reducing type size; avoid `shrink`, whole-frame scaling, and decoration unrelated to instruction. Only miniature content inside process maps has the local scaling/tiny-text exception defined by the diagram companion; map navigation and structure remain readable at presentation distance.
+Use readable text and restrained emphasis. Use `\small` only for compact legends, table labels or readable map navigation when needed. Split crowded frames before reducing type size; avoid `shrink`, whole-frame scaling, and decoration unrelated to instruction. Only the diagram content in full orientation/locator views has the uniform whole-diagram scaling exception defined by the diagram companion, even to extremely small type. Readable zooms then cover that same diagram. Frame titles, footers/navigation, ordinary teaching content, opening legends and the conditional legend recap retain their existing readability rules; this exception never applies to printable practices.
 
 ## Semantic meaning and stable overlays
 
@@ -79,7 +85,7 @@ Use short baseline-aligned highlights; do not nest markers or highlight entire d
 
 Honor an explicit destination. Otherwise inspect neighboring directories and filenames, derive the corresponding slides folder in the same book/grade/term, and retain lesson, criterion ordering, and meaningful variant suffixes. The usual pattern is `book<year>/grade<grade>/term_<term>/3-slides/G<grade>_T<term>_L<lesson>_<criteria>_slides.tex`; follow actual local conventions when they differ. Do not invent metadata merely to satisfy this pattern.
 
-Keep theme, macros, highlight definitions, role colors, and styling inline in every delivered `.tex`. Use standard packages and local drawings where practical. Inline or reproduce required representations; if an external asset is essential, supply a portable copy beside the deck with relative references. Compiling must not require the practice source, repository preambles, another skill, absolute resource paths, deck screenshots or an existing compiled PDF. Render miniatures natively from inline fragments.
+Keep theme, macros, highlight definitions, role colors, and styling inline in every delivered `.tex`. Use standard packages and local drawings where practical. Inline or reproduce required representations; if an external asset is essential, supply a portable copy beside the deck with relative references. Compiling must not require the practice source, repository preambles, another skill, absolute resource paths, deck screenshots or an existing compiled PDF. Render mathematical diagrams and every full/locator/zoom view natively from one inline definition, with shared coordinate bounds and no compilation-time practice/PDF dependency.
 
 Deliver `.tex` and, when LaTeX is available, a matching PDF beside it. Keep auxiliaries and inspection images in an isolated build directory. Report the selected example, any coverage limitation, validation results, and unperformed checks.
 
@@ -92,7 +98,7 @@ Deliver `.tex` and, when LaTeX is available, a matching PDF beside it. Keep auxi
 - [ ] Check all tasks, calculations, assumptions, precision, units, graphs, explanatory comparisons, interpretations, and conclusions against sources. Surface substantive source inconsistencies.
 - [ ] Check semantic roles in text, substitutions, results, axes, markers, shading, curves, and coordinate components. Preserve source orientation and identifiers; distinguish nominal and theoretical quantities.
 - [ ] Verify the single inline `\GEHighlightVerticalPadding` length (`.5mm` per side by default) reaches every highlight wrapper, with no conflicting slide defaults. Preserve registry semantics, printable renderers, other marker properties, baseline alignment, math styles, and disabled behavior.
-- [ ] Verify qualifying process/subtask coverage, immediate opening/closing placement, no equivalent duplicate pair and the complete combined task map after the final subtask summary, including single-frame subtasks. Review the diagram companion's fidelity, geometry, dependency, answer-timing and visual-validation results before final deck approval.
+- [ ] Verify qualifying process/subtask coverage, immediate opening/closing sequence placement, no equivalent duplicate sequences and complete combined-task coverage after the final subtask summary, including relevant single-frame subtasks. Exclude generated views from inputs/triggers but include them in logical numbering. Review the companion's source-to-stage fidelity, shared geometry, locator/viewport correspondence, meaningful overlap, complete zoom coverage, dependencies, answer concealment and rendered validation before final deck approval.
 - [ ] Compile isolated portable sources at least twice and until references and frame totals settle. Resolve errors, relevant warnings, missing glyphs, and overfull boxes.
 - [ ] Render and inspect all final logical frames plus representative early/intermediate overlays, covering the title, entire teaching legend and conditional recap, tasks, dense tables/equations, graphs, comparisons, and synthesis. Expand inspection for layout/timing risks.
 - [ ] Check clipping, highlight clearance above/below content, baseline alignment (including subscripts/superscripts), readability, stable placement, task-before-answer timing, section labels, and logical frame totals.

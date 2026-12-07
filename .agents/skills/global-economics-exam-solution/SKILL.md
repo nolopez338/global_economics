@@ -5,6 +5,8 @@ description: Author or adapt standalone worked LaTeX solution keys for Global Ec
 
 # Global Economics Exam Solution
 
+Every structural connector, tree branch and dependency arrow shaft must use only horizontal/vertical segments with crisp 90-degree bends. Read [orthogonal routing](../math-summary-diagrams-home-practice/references/orthogonal-routing.md) when creating or adapting these lines; it covers ports, corridors, crossings and conflicts with essential mathematical geometry. Preserve source and assessment boundaries.
+
 Read the [LaTeX and build guide](references/template_exam_solution.md) and adapt a copy of the [solution-key scaffold](assets/template_exam_solution.tex). Deliver an editable `.tex` file and compile its matching PDF when requested. The key should let a reader see each original question, its point value, and the reasoning that earns credit in one document.
 
 1. **Establish the source.** Use the exam or assessment brief for this key, along with any supplied rubric. If companion TeX and PDF files are available, verify that the rendered content, numbering, figures, and marks match before treating the files as interchangeable. If they differ, establish which version governs or ask when the governing version is unclear.

@@ -5,6 +5,8 @@ description: Create a requested number of alternate Global Economics LaTeX examâ
 
 # Global Economics Exam Alternate
 
+Every structural connector, tree branch and dependency arrow shaft must use only horizontal/vertical segments with crisp 90-degree bends. Read [orthogonal routing](../math-summary-diagrams-home-practice/references/orthogonal-routing.md) when creating or adapting these lines; it covers ports, corridors, crossings and conflicts with essential mathematical geometry. Preserve source and assessment boundaries.
+
 Read applicable repository `AGENTS.md` instructions and both the [exam skill](../global-economics-exam/SKILL.md) and [solution skill](../global-economics-exam-solution/SKILL.md), including their linked templates and build guides. Reuse their authoring and verification guidance; the rules below govern alternate generation and its solution-first order. Adapt the source pair rather than resetting its layout to a scaffold.
 
 ## Establish the source pair

@@ -35,7 +35,7 @@ Exercise these observable behaviors:
 | Repetition and scope | Repeated maps and repeated input; reused IDs across pictures; local style/dimension overrides do not leak. |
 | Comparison and extension | Two cases and three-case extension; branch and legitimate merge; labels preserve case identity. |
 | Long content | Long heading, multiline mathematics and table/graph; content grows naturally, comparison rows align, no silent shrinking. |
-| Controlled routing | Different card widths, direct edges and side-corridor routes; complete paths clear all intervening cards. |
+| Controlled routing | Different card widths, orthogonal midpoint-channel edges and side-corridor routes; complete paths clear all intervening cards. |
 | Necessary continuation | A deliberately long procedure split at a real boundary with explicit matching outputs/inputs and units. |
 | Compatibility | Existing PracticeProcedure/PPCell/PPShared/PPPanel/PPAnnotation/PPExtension calls compile into content-sized card rows; migration of obsolete dimensions and anchors is understood. |
 
@@ -44,3 +44,15 @@ Compile at least twice, or until references settle. Inspect errors, overfull box
 Render all fixture pages with highlights enabled, disabled, and in grayscale. Preserve the actual repository macros/toggle in a representative repository fixture. Compare mathematical content, case labels, values, units, notes and edges across settings; identical geometry is not required because highlight padding can affect wrapping. Inspect each state independently for fit, readability and connector clearance.
 
 For a skill-only update, record before/after hashes or equivalent evidence that classroom sources, PDFs and deployed support files were untouched, including pre-existing local changes. Handoff should name modified skill files, fixtures/builds and images actually inspected, mathematical checks, repairs and remaining limitations. Do not claim automatic routing, page breaking or universal formula wrapping: those remain authoring/visual-review responsibilities.
+
+## Orthogonal route acceptance
+
+Follow [the shared routing contract](orthogonal-routing.md) in every case. Inspect every entry, exit, shaft segment, bend, label and arrowhead: only horizontal/vertical structural segments and crisp right angles, with clearance in enabled, disabled and grayscale output. Include sequential, parallel-fork, genuine-join, unequal-card/cross-group, feedback and annotation cases, and distinguish crossings from real junctions. For slides, inspect these routes in the unchanged full/locator/zoom geometry too. Record genuine sloping mathematical graphs as explicit literal-policy conflicts; never staircase them. Automatic source or PDF path checks complement rendered inspection and do not prove obstacle avoidance.
+
+Run [the printable fixture builder](../scripts/validate_examples.py) against the current [native cases](../assets/diagram_validation_cases.tex):
+
+~~~powershell
+python -B .agents/skills/math-summary-diagrams-home-practice/scripts/validate_examples.py --output tmp/printable-diagram-review --audit-connectors
+~~~
+
+The optional `--audit-connectors` flag requires `pypdf`; omit it only when unavailable and report the unperformed check. The [PDF path inspector](../scripts/inspect_connector_paths.py) checks the canonical gray!75 shaft strokes after PDF transforms, including entry/exit segments, rejecting diagonals and curves. It ignores filled arrowheads, other palettes and mathematical graph strokes; it is a fixture check, not a universal diagram validator. Review arrowheads, labels, all noncanonical structural lines, clearance and crossing/junction semantics visually. The builder uses only a synthetic highlight toggle; separately compile a local snapshot of the actual home-practice scaffold, helper and declared preamble/highlight dependencies in enabled/disabled modes and render grayscale. Do not use the synthetic toggle to claim repository renderer acceptance.

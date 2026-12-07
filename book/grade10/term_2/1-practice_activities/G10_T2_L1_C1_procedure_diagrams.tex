@@ -1,0 +1,252 @@
+% C1-only procedure maps. Current neutral library is isolated in c1_support.
+\input{c1_support/practice_procedure_diagrams.tex}
+% Explicit C1-only opt-in: highlighted contextual tables can continue across
+% pages too. Reuse the repository's bounded footer-glue compatibility helper.
+\HighlightViewerLongtableFix
+% Stage identities describe mathematics, never coordinates or example values.
+\PPDeclareFamily{c1-given}{
+  \PPStage{outcomes}{Identify outcomes and probabilities}
+  \PPStage{mapping}{Define, map and list support}
+  \PPStage{mass}{Group probabilities and check the PMF}
+  \PPStage{event}{Select values, add masses and interpret}}
+\PPDeclareFamily{c1-independent}{
+  \PPStage{outcomes}{Multiply within each independent outcome}
+  \PPStage{mapping}{Define, map and list support}
+  \PPStage{mass}{Group probabilities and check the PMF}
+  \PPStage{event}{Select values, add masses and interpret}}
+\PPDeclareFamily{c1-normalization}{
+  \PPStage{outcomes}{Identify exhaustive categories}
+  \PPExtension{normalize}{Normalize the probabilities}{Solve the missing mass or common scale}
+  \PPStage{mapping}{Define, map and list support}
+  \PPStage{mass}{Group probabilities and check the PMF}
+  \PPStage{event}{Select values, add masses and interpret}}
+\PPDeclareFamily{c1-waiting}{
+  \PPStage{outcomes}{Identify complete stopping sequences}
+  \PPStage{mapping}{Count attempts through the first success}
+  \PPStage{mass}{Check the infinite PMF by partial sums}
+  \PPStage{event}{Select counts, add masses and interpret}}
+
+% Every map is an indivisible normal-size unit including its title and link.
+\newenvironment{COneMapBlock}[2]{%
+  % A new map may start a page; its following return navigation stays attached.
+  \par\pagebreak[0]\medskip\noindent\begin{minipage}{\linewidth}
+  \def\COneCurrentMap{#1}%
+  \phantomsection\label{map:c1-#1}\textbf{#2}\par\smallskip
+}{\phantomsection\label{mapend:c1-\COneCurrentMap}\end{minipage}\par\nopagebreak[4]\medskip}
+% A marked shared trunk is a genuine information fork. All child north ports
+% share a row; the channel is midway between that row and the parent south.
+\newcommand{\COneFork}[4]{%
+  \PPConnect{#1}{#2}{}\PPConnect{#1}{#3}{}\PPConnect{#1}{#4}{}
+  \coordinate (c1fork) at ($(\PPNode{#1}.south)!.5!(\PPNode{#2}.north)$);
+  \fill[gray!75] (\PPNode{#1}.south |- c1fork) circle[radius=.7pt];}
+
+\newcommand{\COneIntroGiven}{%
+\begin{COneMapBlock}{intro-given}{Example 1 summary: from payment outcomes to PMFs}
+The arrows supply the same outcome probabilities to three separate groupings.
+Each column retains its own variable, units and event; a dot marks the shared fork.
+The detailed steps below are reused in the \hyperref[map:c1-symbolic-given]{symbolic procedure}.
+\begin{PracticeMap}[mode=detailed]{c1-given}
+\PPRow{\PPStageCard{outcomes}{given}{In order: \GTenHLOutcome{cash}, \GTenHLOutcome{debit}, \GTenHLOutcome{credit}, \GTenHLOutcome{wallet}.\\
+Their probabilities are \GTenHLProbability{0.1,0.2,0.3,0.4}; their sum is \GTenHLProbability{1}.}}
+\PPRow{\PPStageCard{mapping}{mapping}{Read the same four rows in the example table.\\
+Fee $\GTenHLValue{F}$ (\GTenHLValue{USD}): $\GTenHLValue{0,1,1,2}$; electronic $\GTenHLSecond{E}$: $\GTenHLSecond{0,1,1,1}$; card $\GTenHLThird{C}$: $\GTenHLThird{0,1,1,0}$.\\
+For each variable separately, retain distinct values and group outcomes giving that value.}}
+\PPRow{
+\PPCard{fee}{\textbf{Fee $\GTenHLValue{F}$ (\GTenHLValue{USD})}\\$\GTenHLValue{S_F}=\GTenHLValue{\{0,1,2\}}$\\
+$\GTenHLProbability{p_F(0)}=\GTenHLProbability{0.1}$\\$\GTenHLProbability{p_F(1)}=\GTenHLProbability{0.2}+\GTenHLProbability{0.3}$\\$=\GTenHLProbability{0.5}$\\$\GTenHLProbability{p_F(2)}=\GTenHLProbability{0.4}$}
+\PPCard{electronic}{\textbf{Electronic $\GTenHLSecond{E}$}\\Unitless; $\GTenHLSecond{S_E}=\GTenHLSecond{\{0,1\}}$\\
+$\GTenHLProbability{p_E(0)}=\GTenHLProbability{0.1}$\\$\GTenHLProbability{p_E(1)}=\GTenHLProbability{0.2}+\GTenHLProbability{0.3}$\\$+\GTenHLProbability{0.4}=\GTenHLProbability{0.9}$}
+\PPCard{card}{\textbf{Card $\GTenHLThird{C}$}\\Unitless; $\GTenHLThird{S_C}=\GTenHLThird{\{0,1\}}$\\
+$\GTenHLProbability{p_C(0)}=\GTenHLProbability{0.1}+\GTenHLProbability{0.4}$\\$=\GTenHLProbability{0.5}$\\$\GTenHLProbability{p_C(1)}=\GTenHLProbability{0.2}+\GTenHLProbability{0.3}$\\$=\GTenHLProbability{0.5}$}}
+\PPNote{check}{\textbf{Check each column:} all masses are non-negative and total \GTenHLProbability{1}.\\
+A \GTenHLValue{1 USD} fee has probability \GTenHLProbability{0.5}; electronic payment has probability \GTenHLProbability{0.9}; card payment has probability \GTenHLProbability{0.5}. These are different events.}
+\PPConnect{given}{mapping}{}\COneFork{mapping}{fee}{electronic}{card}
+\end{PracticeMap}
+\end{COneMapBlock}}
+
+\newcommand{\COneIntroIndependent}{%
+\begin{COneMapBlock}{intro-independent}{Example 2 summary: products within outcomes, sums across outcomes}
+An outcome retains visitor order. Its probability is a product because the decisions
+are independent; alternative complete outcomes are mutually exclusive, so their
+probabilities are added when they give one value. The arrows pass these inputs
+to the separate PMFs, as in the \hyperref[map:c1-symbolic-independent]{symbolic procedure}.
+\begin{PracticeMap}[mode=detailed]{c1-independent}
+\PPRow{\PPStageCard{outcomes}{given}{Three visitors: \GTenHLOutcome{B} with \GTenHLProbability{0.4}, \GTenHLOutcome{N} with \GTenHLProbability{0.6}.\\
+$\GTenHLProbability{P(\mathrm{BNN})}=\GTenHLProbability{0.4}\times\GTenHLProbability{0.6}\times\GTenHLProbability{0.6}=\GTenHLProbability{0.144}$.\\
+Probabilities by buyer count: \GTenHLProbability{0.216}; three times \GTenHLProbability{0.144}; three times \GTenHLProbability{0.096}; \GTenHLProbability{0.064}.}}
+\PPRow{\PPStageCard{mapping}{mapping}{$\GTenHLValue{X}$ counts \GTenHLValue{buyers}; $\GTenHLSecond{Y}=\GTenHLSecond{5}\GTenHLValue{X}$ in \GTenHLSecond{USD}; $\GTenHLThird{Z}$ indicates the first visitor buys (unitless).\\
+For \GTenHLOutcome{BNN}: $\GTenHLValue{X}=\GTenHLValue{1}$, $\GTenHLSecond{Y}=\GTenHLSecond{5}$, $\GTenHLThird{Z}=\GTenHLThird{1}$. For \GTenHLOutcome{NBN}: $\GTenHLValue{X}=\GTenHLValue{1}$, $\GTenHLSecond{Y}=\GTenHLSecond{5}$, $\GTenHLThird{Z}=\GTenHLThird{0}$.}}
+\PPRow{
+\PPCard{count}{\textbf{Count $\GTenHLValue{X}$ (\GTenHLValue{buyers})}\\$\GTenHLValue{S_X}=\GTenHLValue{\{0,1,2,3\}}$\\
+$\GTenHLProbability{p_X(0)}=\GTenHLProbability{0.216}$\\$\GTenHLProbability{p_X(1)}=3(\GTenHLProbability{0.144})$\\$=\GTenHLProbability{0.432}$\\$\GTenHLProbability{p_X(2)}=3(\GTenHLProbability{0.096})$\\$=\GTenHLProbability{0.288}$\\$\GTenHLProbability{p_X(3)}=\GTenHLProbability{0.064}$}
+\PPCard{revenue}{\textbf{Revenue $\GTenHLSecond{Y}$ (\GTenHLSecond{USD})}\\$\GTenHLSecond{S_Y}=\GTenHLSecond{\{0,5,10,15\}}$\\
+At these values, in order:\\$\GTenHLProbability{0.216,0.432},$\\$\GTenHLProbability{0.288,0.064}$.\\
+$\GTenHLProbability{p_Y(5)}=\GTenHLProbability{p_X(1)}$;\\scale values, retain masses.}
+\PPCard{indicator}{\textbf{Indicator $\GTenHLThird{Z}$}\\Unitless; $\GTenHLThird{S_Z}=\GTenHLThird{\{0,1\}}$\\
+$\GTenHLProbability{p_Z(1)}=\GTenHLProbability{0.144}$\\$+\GTenHLProbability{0.096}+\GTenHLProbability{0.096}$\\$+\GTenHLProbability{0.064}=\GTenHLProbability{0.4}$\\
+$\GTenHLProbability{p_Z(0)}=\GTenHLProbability{0.6}$.\\Group by first position.}}
+\PPNote{check}{\textbf{Check:} each PMF has non-negative masses totaling \GTenHLProbability{1}.\\
+Exactly \GTenHLSecond{5 USD} means \GTenHLValue{one buyer}, with probability \GTenHLProbability{0.432}; the first-visitor event instead has probability \GTenHLProbability{0.4}. The graphs in the worked model visualize these same mappings and masses.}
+\PPConnect{given}{mapping}{}\COneFork{mapping}{count}{revenue}{indicator}
+\end{PracticeMap}
+\end{COneMapBlock}}
+
+\newcommand{\COneSymbolicMaps}{%
+\begin{COneMapBlock}{symbolic-given}{Symbolic map: given outcomes and grouping}
+Follow the named steps in the written procedure above; the arrows mean information
+needed for the next calculation. \hyperref[map:c1-intro-given]{Return to the detailed payment example.}
+\begin{PracticeMap}[mode=symbolic]{c1-given}
+\PPRow{\PPStageCard{outcomes}{given}{Complete outcomes $\GTenHLOutcome{\omega}\in\GTenHLOutcome{\Omega}$ with known $\GTenHLProbability{P(\omega)}$.\\
+Probabilities are non-negative and $\sum_{\GTenHLOutcome{\omega}\in\GTenHLOutcome{\Omega}}\GTenHLProbability{P(\omega)}=1$.}}
+\PPRow{\PPStageCard{mapping}{mapping}{Define $\GTenHLValue{X}(\GTenHLOutcome{\omega})$ and its units.\\
+$\GTenHLValue{S_X}=\{\GTenHLValue{X}(\GTenHLOutcome{\omega}):\GTenHLProbability{P(\omega)}>0\}$ lists distinct positive-mass values.}}
+\PPRow{\PPStageCard{mass}{mass}{$\GTenHLProbability{p_X(x)}=\sum_{\GTenHLOutcome{\omega}:\GTenHLValue{X}(\GTenHLOutcome{\omega})=\GTenHLValue{x}}\GTenHLProbability{P(\omega)}$.\\
+Check $\GTenHLProbability{p_X(x)}\geq0$ and $\sum_{\GTenHLValue{x}\in\GTenHLValue{S_X}}\GTenHLProbability{p_X(x)}=1$.}}
+\PPRow{\PPStageCard{event}{event}{Select the values in the requested event $A$; retain its endpoints.\\
+$\GTenHLProbability{P(}\GTenHLValue{X}\in A\GTenHLProbability{)}=\sum_{\GTenHLValue{x}\in\GTenHLValue{S_X}\cap A}\GTenHLProbability{p_X(x)}$; interpret in context.}}
+\PPConnect{given}{mapping}{}\PPConnect{mapping}{mass}{}\PPConnect{mass}{event}{}
+\end{PracticeMap}\end{COneMapBlock}
+
+\begin{COneMapBlock}{symbolic-independent}{Symbolic extension: independent decisions}
+\hyperref[map:c1-intro-independent]{Return to the detailed three-visitor example.}
+Here $n$ is a fixed number of independent decisions, each \GTenHLOutcome{B} with probability
+$\GTenHLProbability{p}$ and \GTenHLOutcome{N} with probability $1-\GTenHLProbability{p}$; $b$ is the number of purchases in one ordered sequence.
+\begin{PracticeMap}[mode=symbolic]{c1-independent}
+\PPRow{\PPStageCard{outcomes}{given}{List all complete ordered sequences of length $n$.\\
+One sequence with $b$ purchases has probability $\GTenHLProbability{p}^{b}(1-\GTenHLProbability{p})^{n-b}$.}}
+\PPRow{\PPStageCard{mapping}{mapping}{Define count $\GTenHLValue{X}$, revenue $\GTenHLSecond{Y}$ and any indicator separately, with units.\\
+Then use the \hyperref[map:c1-symbolic-given]{grouping, PMF checks and event steps} for each variable.\\
+Equal variable values combine masses; equal masses alone do not combine outcomes.}}
+\PPConnect{given}{mapping}{}
+\end{PracticeMap}\end{COneMapBlock}
+
+\begin{COneMapBlock}{symbolic-normalization}{Symbolic extension: missing mass or common scale}
+Exhaustive mutually exclusive categories must total 1. An unknown parameter is
+solved first, then substituted as a known probability.
+For a common scale, $w_i$ is the supplied non-negative weight of category $i$;
+its probability is $\GTenHLParameter{c}w_i$.
+\hyperref[map:c1-claims-1]{Detailed missing-mass example};
+\hyperref[map:c1-finite-1]{common-scale example}.
+\begin{PracticeMap}[mode=symbolic]{c1-normalization}
+\PPRow{\PPStageCard{outcomes}{given}{Identify every category and its supplied probability or weight.}}
+\PPRow{\PPStageCard{normalize}{normalize}{One missing mass: $\GTenHLParameter{q}=1-\sum\text{known masses}$.\\
+Common scale: $\GTenHLParameter{c}\sum_i w_i=1$, so $\GTenHLParameter{c}=1/\sum_i w_i$ for positive total weight.\\
+Check every resulting probability lies in $[0,1]$; substitute and check the total.}}
+\PPRow{\PPStageCard{mapping}{mapping}{With the completed probabilities, continue through the\\
+\hyperref[map:c1-symbolic-given]{mapping, support, PMF and event steps}.}}
+\PPConnect{given}{normalize}{}\PPConnect{normalize}{mapping}{}
+\end{PracticeMap}\end{COneMapBlock}
+
+\begin{COneMapBlock}{symbolic-waiting}{Symbolic extension: waiting for the first success}
+For the activity's independent half-success trials, let $\GTenHLValue{T}$ count attempts
+including the first success; $\GTenHLValue{t}$ is a possible count and $m$ a positive cutoff.
+\hyperref[map:c1-infinite-1]{Return to the detailed stopping-sequence example} and
+\hyperref[map:c1-infinite-2]{its infinite-PMF check}.
+\begin{PracticeMap}[mode=symbolic]{c1-waiting}
+\PPRow{\PPStageCard{outcomes}{given}{$\GTenHLOutcome{\mathrm{S}},\GTenHLOutcome{\mathrm{FS}},\GTenHLOutcome{\mathrm{FFS}},\ldots$:
+the length-$\GTenHLValue{t}$ sequence has $\GTenHLValue{t}-1$ failures and one success.}}
+\PPRow{\PPStageCard{mapping}{mapping}{That sequence maps to $\GTenHLValue{T}=\GTenHLValue{t}$ attempts; $\GTenHLValue{S_T}=\GTenHLValue{\{1,2,\ldots\}}$.\\
+$\GTenHLProbability{p_T(t)}=(\GTenHLProbability{1/2})^{\GTenHLValue{t}-1}(\GTenHLProbability{1/2})=\GTenHLProbability{2^{-t}}$.}}
+\PPRow{\PPStageCard{mass}{mass}{All masses are positive. $\sum_{\GTenHLValue{t}=1}^{m}\GTenHLProbability{2^{-t}}=1-\GTenHLProbability{2^{-m}}\longrightarrow1$.\\
+For events, add the selected masses or use the complementary tail $\GTenHLProbability{P(}\GTenHLValue{T}>m\GTenHLProbability{)}=\GTenHLProbability{2^{-m}}$.}}
+\PPConnect{given}{mapping}{}\PPConnect{mapping}{mass}{}
+\end{PracticeMap}\end{COneMapBlock}}
+
+% Two or three naturally sized wide cards summarize each already worked stage.
+\NewDocumentCommand{\COneStageMap}{O{compact} m m m m +m m +m}{%
+\begin{COneMapBlock}{#3}{#4}
+\begin{PracticeMap}[mode=#1]{#2}
+\PPRow{\PPStageCard{#5}{given}{#6}}
+\PPRow{\PPStageCard{#7}{result}{#8}}
+\PPConnect{given}{result}{}
+\end{PracticeMap}\end{COneMapBlock}}
+
+\newcommand{\COneGroupingOne}{%
+\COneStageMap{c1-given}{grouping-1}{Task 1 summary: outcomes and probabilities}{outcomes}{$\GTenHLOutcome{a,b,c,d}$ are mutually exclusive and exhaustive; masses $\GTenHLProbability{0.1,0.2,0.3,0.4}$.}{mapping}{In that outcome order, $\GTenHLValue{X}$ takes values $\GTenHLValue{0,1,1,2}$; unitless score, or \GTenHLValue{USD} in Versions 1--3.\\Check: $\GTenHLProbability{0.1}+\GTenHLProbability{0.2}+\GTenHLProbability{0.3}+\GTenHLProbability{0.4}=\GTenHLProbability{1}$.}}
+
+\newcommand{\COneGroupingTwo}{%
+\COneStageMap{c1-given}{grouping-2}{Task 2 summary: mapping, support and PMF}{mapping}{$\GTenHLOutcome{a}\mapsto\GTenHLValue{0}$, $\GTenHLOutcome{b,c}\mapsto\GTenHLValue{1}$, $\GTenHLOutcome{d}\mapsto\GTenHLValue{2}$; $\GTenHLValue{S_X}=\GTenHLValue{\{0,1,2\}}$ (score / \GTenHLValue{USD}).}{mass}{At $\GTenHLValue{0,1,2}$: $\GTenHLProbability{0.1},\ \GTenHLProbability{0.2}+\GTenHLProbability{0.3}=\GTenHLProbability{0.5},\ \GTenHLProbability{0.4}$.\\All masses are non-negative; $\GTenHLProbability{0.1}+\GTenHLProbability{0.5}+\GTenHLProbability{0.4}=\GTenHLProbability{1}$; mass is zero outside the support.}}
+
+\newcommand{\COneGroupingThree}{%
+\COneStageMap{c1-given}{grouping-3}{Task 3 summary: requested probability}{mapping}{Select $\GTenHLValue{X}=\GTenHLValue{1}$: outcomes $\GTenHLOutcome{b}$ and $\GTenHLOutcome{c}$.}{event}{$\GTenHLProbability{P(}\GTenHLValue{X}=\GTenHLValue{1}\GTenHLProbability{)}=\GTenHLProbability{p_X(1)}=\GTenHLProbability{0.2}+\GTenHLProbability{0.3}=\GTenHLProbability{0.5000}$.\\A score of \GTenHLValue{1}, or a \GTenHLValue{1 USD} fee/payment, has probability \GTenHLProbability{50\%}.}}
+
+\newcommand{\COnePaymentOne}{%
+\COneStageMap{c1-given}{payment-1}{Task 1 summary: outcomes and probabilities}{outcomes}{\GTenHLOutcome{Cash}, \GTenHLOutcome{debit}, \GTenHLOutcome{credit}: probabilities $\GTenHLProbability{0.25,0.45,0.30}$.}{mapping}{Fee $\GTenHLValue{X}$ in \GTenHLValue{USD}: $\GTenHLOutcome{cash}\mapsto\GTenHLValue{0}$; $\GTenHLOutcome{debit,credit}\mapsto\GTenHLValue{1}$.\\Outcome check: $\GTenHLProbability{0.25}+\GTenHLProbability{0.45}+\GTenHLProbability{0.30}=\GTenHLProbability{1}$.}}
+
+\newcommand{\COnePaymentTwo}{%
+\COneStageMap{c1-given}{payment-2}{Task 2 summary: mapping, support and PMF}{mapping}{Cash gives \GTenHLValue{0 USD}; either card gives \GTenHLValue{1 USD}; $\GTenHLValue{S_X}=\GTenHLValue{\{0,1\}}$ in \GTenHLValue{USD}.}{mass}{$\GTenHLProbability{p_X(0)}=\GTenHLProbability{0.25}$; $\GTenHLProbability{p_X(1)}=\GTenHLProbability{0.45}+\GTenHLProbability{0.30}=\GTenHLProbability{0.75}$.\\Both are non-negative; $\GTenHLProbability{0.25}+\GTenHLProbability{0.75}=\GTenHLProbability{1}$. Three outcomes give two values.}}
+
+\newcommand{\COnePaymentThree}{%
+\COneStageMap{c1-given}{payment-3}{Task 3 summary: requested probability}{mapping}{Positive fee: only $\GTenHLValue{X}=\GTenHLValue{1}$ \GTenHLValue{USD}; select both card outcomes.}{event}{$\GTenHLProbability{P(}\GTenHLValue{X}>\GTenHLValue{0}\GTenHLProbability{)}=\GTenHLProbability{p_X(1)}=\GTenHLProbability{0.45}+\GTenHLProbability{0.30}=\GTenHLProbability{0.7500}$.\\The shop pays a \GTenHLValue{1 USD} fee on \GTenHLProbability{75\%} of payments.}}
+
+\newcommand{\COneClaimsOne}{%
+\COneStageMap[detailed]{c1-normalization}{claims-1}{Task 1 summary: outcomes and probabilities}{outcomes}{\GTenHLOutcome{No claims}, \GTenHLOutcome{one claim}, \GTenHLOutcome{two claims} exhaust the outcomes for one day.\\Their probabilities are $\GTenHLProbability{0.7},\GTenHLParameter{q},\GTenHLProbability{0.1}$.}{normalize}{$\GTenHLProbability{0.7}+\GTenHLParameter{q}+\GTenHLProbability{0.1}=1$; $\GTenHLParameter{q}=1-\GTenHLProbability{0.7}-\GTenHLProbability{0.1}=\GTenHLParameter{0.2}$.\\Substitute: known masses $\GTenHLProbability{0.7,0.2,0.1}$ are in $[0,1]$ and total \GTenHLProbability{1}.\\The arrow passes the exhaustive categories to the normalization equation.}}
+
+\newcommand{\COneClaimsTwo}{%
+\COneStageMap{c1-normalization}{claims-2}{Task 2 summary: mapping, support and PMF}{mapping}{$\GTenHLOutcome{No,one,two\ claims}\mapsto\GTenHLValue{0,1,2}$; $\GTenHLValue{X}$ counts \GTenHLValue{claims} in one day.\\$\GTenHLValue{S_X}=\GTenHLValue{\{0,1,2\}}$ \GTenHLValue{claims}; one outcome per value.}{mass}{$\GTenHLProbability{p_X(0)}=\GTenHLProbability{0.7}$; $\GTenHLProbability{p_X(1)}=\GTenHLProbability{0.2}$; $\GTenHLProbability{p_X(2)}=\GTenHLProbability{0.1}$.\\All are positive; $\GTenHLProbability{0.7}+\GTenHLProbability{0.2}+\GTenHLProbability{0.1}=\GTenHLProbability{1}$.}}
+
+\newcommand{\COneClaimsThree}{%
+\COneStageMap{c1-normalization}{claims-3}{Task 3 summary: requested probability}{mapping}{At least one claim selects $\GTenHLValue{1}$ and $\GTenHLValue{2}$ \GTenHLValue{claims}.}{event}{$\GTenHLProbability{P(}\GTenHLValue{X}\geq\GTenHLValue{1}\GTenHLProbability{)}=\GTenHLProbability{p_X(1)}+\GTenHLProbability{p_X(2)}=\GTenHLProbability{0.2}+\GTenHLProbability{0.1}=\GTenHLProbability{0.3000}$.\\The policy group has at least one claim on \GTenHLProbability{30\%} of days.}}
+
+\newcommand{\COneInvestmentOne}{%
+\COneStageMap{c1-normalization}{investment-1}{Task 1 summary: outcomes and probabilities}{outcomes}{\GTenHLOutcome{20 USD loss}, \GTenHLOutcome{break-even}, \GTenHLOutcome{30 USD gain}: $\GTenHLProbability{0.2},\GTenHLProbability{0.5},\GTenHLParameter{q}$.\\Proposed $\GTenHLParameter{q}=\GTenHLParameter{0.4}$ gives $\GTenHLProbability{0.2}+\GTenHLProbability{0.5}+\GTenHLParameter{0.4}=\GTenHLProbability{1.1}\ne1$.}{normalize}{Correct $\GTenHLParameter{q}=1-\GTenHLProbability{0.2}-\GTenHLProbability{0.5}=\GTenHLParameter{0.3}$.\\Completed masses $\GTenHLProbability{0.2,0.5,0.3}$ total \GTenHLProbability{1}; gain $\GTenHLValue{G}$ maps to $\GTenHLValue{-20,0,30}$ \GTenHLValue{USD}.}}
+
+\newcommand{\COneInvestmentTwo}{%
+\COneStageMap{c1-normalization}{investment-2}{Task 2 summary: mapping, support and PMF}{mapping}{$\GTenHLValue{G}$ is one-month net gain in \GTenHLValue{USD}; loss is negative.\\The three categories map one-to-one to $\GTenHLValue{S_G}=\GTenHLValue{\{-20,0,30\}}$ \GTenHLValue{USD}.}{mass}{At $\GTenHLValue{-20,0,30}$ \GTenHLValue{USD}, the masses are $\GTenHLProbability{0.2,0.5,0.3}$.\\They are non-negative and $\GTenHLProbability{0.2}+\GTenHLProbability{0.5}+\GTenHLProbability{0.3}=\GTenHLProbability{1}$.}}
+
+\newcommand{\COneInvestmentThree}{%
+\COneStageMap{c1-normalization}{investment-3}{Task 3 summary: requested probability}{mapping}{Non-negative gain includes break-even: select $\GTenHLValue{0}$ and $\GTenHLValue{30}$ \GTenHLValue{USD}.}{event}{$\GTenHLProbability{P(}\GTenHLValue{G}\geq\GTenHLValue{0}\GTenHLProbability{)}=\GTenHLProbability{p_G(0)}+\GTenHLProbability{p_G(30)}=\GTenHLProbability{0.5}+\GTenHLProbability{0.3}=\GTenHLProbability{0.8000}$.\\The investment breaks even or gains money with probability \GTenHLProbability{80\%}.}}
+
+\newcommand{\COneSaleOne}{%
+\COneStageMap{c1-independent}{sale-1}{Task 1 summary: outcomes and probabilities}{outcomes}{Three independent decisions; \GTenHLOutcome{B}: \GTenHLProbability{0.4}, \GTenHLOutcome{N}: \GTenHLProbability{0.6}.\\$\GTenHLProbability{P(\mathrm{BNN})}=\GTenHLProbability{0.4}\times\GTenHLProbability{0.6}\times\GTenHLProbability{0.6}=\GTenHLProbability{0.144}$.}{mapping}{By buyer count, the eight outcome masses are \GTenHLProbability{0.216}; three \GTenHLProbability{0.144}; three \GTenHLProbability{0.096}; \GTenHLProbability{0.064}.\\Total $\GTenHLProbability{0.216}+3(\GTenHLProbability{0.144})+3(\GTenHLProbability{0.096})+\GTenHLProbability{0.064}=\GTenHLProbability{1}$.\\$\GTenHLValue{X}$: \GTenHLValue{buyers}; $\GTenHLSecond{Y}=\GTenHLSecond{5}\GTenHLValue{X}$: \GTenHLSecond{USD}; $\GTenHLThird{Z}$: first-visitor indicator, unitless.}}
+
+\newcommand{\COneSaleTwo}{%
+\COneStageMap{c1-independent}{sale-2}{Task 2 summary: mapping, support and PMF}{mapping}{$\GTenHLValue{S_X}=\GTenHLValue{\{0,1,2,3\}}$ \GTenHLValue{buyers}; $\GTenHLSecond{S_Y}=\GTenHLSecond{\{0,5,10,15\}}$ \GTenHLSecond{USD}; $\GTenHLThird{S_Z}=\GTenHLThird{\{0,1\}}$.\\Group the same-value outcomes separately for each variable.}{mass}{Count masses: $\GTenHLProbability{0.216},\ 3(\GTenHLProbability{0.144})=\GTenHLProbability{0.432},\ 3(\GTenHLProbability{0.096})=\GTenHLProbability{0.288},\ \GTenHLProbability{0.064}$.\\Revenue has the same masses at $\GTenHLSecond{0,5,10,15}$ \GTenHLSecond{USD}.\\$\GTenHLProbability{p_Z(1)}=\GTenHLProbability{0.144}+\GTenHLProbability{0.096}+\GTenHLProbability{0.096}+\GTenHLProbability{0.064}=\GTenHLProbability{0.4}$; $\GTenHLProbability{p_Z(0)}=\GTenHLProbability{0.6}$.\\Every PMF is non-negative and totals \GTenHLProbability{1}; count/revenue events differ from the indicator event.}}
+
+\newcommand{\COneSaleThree}{%
+\COneStageMap{c1-independent}{sale-3}{Task 3 summary: requested probability}{mapping}{Exactly \GTenHLSecond{5 USD}: $\GTenHLSecond{Y}=\GTenHLSecond{5}$, hence $\GTenHLValue{X}=\GTenHLValue{1}$; select \GTenHLOutcome{BNN, NBN, NNB}.}{event}{$\GTenHLProbability{P(}\GTenHLSecond{Y}=\GTenHLSecond{5}\GTenHLProbability{)}=\GTenHLProbability{p_Y(5)}=3(\GTenHLProbability{0.144})=\GTenHLProbability{0.4320}$.\\The school earns exactly \GTenHLSecond{5 USD} with probability \GTenHLProbability{43.2\%}.}}
+
+\newcommand{\COneNotebooksOne}{%
+\COneStageMap{c1-independent}{notebooks-1}{Task 1 summary: outcomes and probabilities}{outcomes}{Two independent visitors; \GTenHLOutcome{BB,BN,NB,NN}. Each outcome has probability $(\GTenHLProbability{1/2})(\GTenHLProbability{1/2})=\GTenHLProbability{1/4}$.}{mapping}{In that order: $\GTenHLValue{X}=\GTenHLValue{2,1,1,0}$ \GTenHLValue{buyers}; $\GTenHLSecond{Y}=\GTenHLSecond{4}\GTenHLValue{X}=\GTenHLSecond{8,4,4,0}$ \GTenHLSecond{USD}.\\Outcome check: $4(\GTenHLProbability{1/4})=\GTenHLProbability{1}$.}}
+
+\newcommand{\COneNotebooksTwo}{%
+\COneStageMap{c1-independent}{notebooks-2}{Task 2 summary: mapping, support and PMF}{mapping}{$\GTenHLValue{S_X}=\GTenHLValue{\{0,1,2\}}$ \GTenHLValue{buyers}; $\GTenHLSecond{S_Y}=\GTenHLSecond{\{0,4,8\}}$ \GTenHLSecond{USD}.\\\GTenHLOutcome{BN} and \GTenHLOutcome{NB} give \GTenHLValue{one buyer} and \GTenHLSecond{4 USD}.}{mass}{At the ordered values in either support: $\GTenHLProbability{1/4},\ \GTenHLProbability{1/4}+\GTenHLProbability{1/4}=\GTenHLProbability{1/2},\ \GTenHLProbability{1/4}$.\\Both PMFs are non-negative and total $\GTenHLProbability{1/4}+\GTenHLProbability{1/2}+\GTenHLProbability{1/4}=\GTenHLProbability{1}$.}}
+
+\newcommand{\COneNotebooksThree}{%
+\COneStageMap{c1-independent}{notebooks-3}{Task 3 summary: requested probability}{mapping}{Exactly \GTenHLSecond{4 USD} means \GTenHLValue{one buyer}: outcomes \GTenHLOutcome{BN} or \GTenHLOutcome{NB}.}{event}{$\GTenHLProbability{P(}\GTenHLSecond{Y}=\GTenHLSecond{4}\GTenHLProbability{)}=\GTenHLProbability{P(}\GTenHLValue{X}=\GTenHLValue{1}\GTenHLProbability{)}=\GTenHLProbability{1/4}+\GTenHLProbability{1/4}=\GTenHLProbability{0.5000}$.\\The chance of exactly \GTenHLSecond{4 USD} revenue is \GTenHLProbability{50\%}.}}
+
+\newcommand{\COneFiniteOne}{%
+\COneStageMap{c1-normalization}{finite-1}{Task 1 summary: outcomes and probabilities}{outcomes}{Exhaustive categories \GTenHLOutcome{zero}, \GTenHLOutcome{two}, \GTenHLOutcome{five} have masses $\GTenHLParameter{c},\GTenHLParameter{2c},\GTenHLParameter{3c}$.}{normalize}{$\GTenHLParameter{c}+\GTenHLParameter{2c}+\GTenHLParameter{3c}=\GTenHLParameter{6c}=1$, so $\GTenHLParameter{c}=\GTenHLParameter{1/6}$.\\Substitute: $\GTenHLProbability{1/6},\GTenHLProbability{1/3},\GTenHLProbability{1/2}$ are positive and sum to \GTenHLProbability{1}.\\The same scale applies to refund, prize and maintenance-cost categories in Versions 1--3.}}
+
+\newcommand{\COneFiniteTwo}{%
+\COneStageMap{c1-normalization}{finite-2}{Task 2 summary: mapping, support and PMF}{mapping}{The three categories map to $\GTenHLValue{0,2,5}$; $\GTenHLValue{S_X}=\GTenHLValue{\{0,2,5\}}$.\\Units: score in the abstract model; \GTenHLValue{USD} in Versions 1--3.}{mass}{$\GTenHLProbability{p_X(0)}=\GTenHLProbability{1/6}$; $\GTenHLProbability{p_X(2)}=\GTenHLProbability{1/3}$; $\GTenHLProbability{p_X(5)}=\GTenHLProbability{1/2}$.\\All are positive; $\GTenHLProbability{1/6}+\GTenHLProbability{1/3}+\GTenHLProbability{1/2}=\GTenHLProbability{1}$. No values between \GTenHLValue{2} and \GTenHLValue{5} are supported.}}
+
+\newcommand{\COneFiniteThree}{%
+\COneStageMap{c1-normalization}{finite-3}{Task 3 summary: requested probability}{mapping}{At least \GTenHLValue{2}: select supported values \GTenHLValue{2} and \GTenHLValue{5} (score / \GTenHLValue{USD}).}{event}{$\GTenHLProbability{P(}\GTenHLValue{X}\geq\GTenHLValue{2}\GTenHLProbability{)}=\GTenHLProbability{1/3}+\GTenHLProbability{1/2}=\GTenHLProbability{5/6}\approx\GTenHLProbability{0.8333}$.\\A score, refund, payout or cost of at least \GTenHLValue{2} has probability about \GTenHLProbability{83.33\%}.}}
+
+\newcommand{\COneInfiniteOne}{%
+\COneStageMap[detailed]{c1-waiting}{infinite-1}{Task 1 summary: outcomes and probabilities}{outcomes}{Independent attempts with success probability \GTenHLProbability{1/2}; stop at the first success.\\Complete outcomes: $\GTenHLOutcome{\mathrm{S}},\GTenHLOutcome{\mathrm{FS}},\GTenHLOutcome{\mathrm{FFS}},\ldots$; length $\GTenHLValue{t}$ means $\GTenHLValue{t}-1$ failures then success.}{mapping}{Independence: $(\GTenHLProbability{1/2})^{\GTenHLValue{t}-1}(\GTenHLProbability{1/2})=\GTenHLProbability{2^{-t}}$.\\First probabilities: $\GTenHLProbability{1/2},\GTenHLProbability{1/4},\GTenHLProbability{1/8}$. The arrow maps each complete sequence to its count, including success.\\$\GTenHLValue{T}$ counts trials, or \GTenHLValue{calls}, \GTenHLValue{quotes}, \GTenHLValue{invoice draws} in Versions 1--3.}}
+
+\newcommand{\COneInfiniteTwo}{%
+\COneStageMap{c1-waiting}{infinite-2}{Task 2 summary: mapping, support and PMF}{mapping}{$\GTenHLOutcome{\mathrm{S}},\GTenHLOutcome{\mathrm{FS}},\GTenHLOutcome{\mathrm{FFS}},\ldots\mapsto\GTenHLValue{1,2,3,\ldots}$ attempts.\\$\GTenHLValue{S_T}=\GTenHLValue{\{1,2,\ldots\}}$; one sequence per count, so $\GTenHLProbability{p_T(t)}=\GTenHLProbability{2^{-t}}$.}{mass}{Every mass is positive; $\sum_{\GTenHLValue{t}=1}^{m}\GTenHLProbability{2^{-t}}=1-\GTenHLProbability{2^{-m}}\longrightarrow1$.\\First eight masses total \GTenHLProbability{255/256}; omitted tail \GTenHLProbability{1/256}. Infinite support continues; no renormalization.}}
+
+\newcommand{\COneInfiniteThree}{%
+\COneStageMap{c1-waiting}{infinite-3}{Task 3 summary: requested probability}{mapping}{More than \GTenHLValue{3} attempts excludes counts \GTenHLValue{1,2,3}.}{event}{$\GTenHLProbability{P(}\GTenHLValue{T}>\GTenHLValue{3}\GTenHLProbability{)}=1-(\GTenHLProbability{1/2}+\GTenHLProbability{1/4}+\GTenHLProbability{1/8})=\GTenHLProbability{1/8}=\GTenHLProbability{0.1250}$.\\There is a \GTenHLProbability{12.5\%} chance of more than three calls, quotes or invoice draws.}}
+
+\newcommand{\COneCallsOne}{%
+\COneStageMap{c1-waiting}{calls-1}{Task 1 summary: outcomes and probabilities}{outcomes}{Complete call sequences: $\GTenHLOutcome{\mathrm{S}},\GTenHLOutcome{\mathrm{FS}},\GTenHLOutcome{\mathrm{FFS}},\ldots$; stop at the first sale.}{mapping}{Length $\GTenHLValue{t}$: $(\GTenHLProbability{1/2})^{\GTenHLValue{t}-1}(\GTenHLProbability{1/2})=\GTenHLProbability{2^{-t}}$.\\First three probabilities: $\GTenHLProbability{1/2},\GTenHLProbability{1/4},\GTenHLProbability{1/8}$; $\GTenHLValue{T}$ counts \GTenHLValue{calls} including the sale.}}
+
+\newcommand{\COneCallsTwo}{%
+\COneStageMap{c1-waiting}{calls-2}{Task 2 summary: mapping, support and PMF}{mapping}{The length-$\GTenHLValue{t}$ stopping sequence maps to $\GTenHLValue{T}=\GTenHLValue{t}$ \GTenHLValue{calls}.\\$\GTenHLValue{S_T}=\GTenHLValue{\{1,2,\ldots\}}$; $\GTenHLProbability{p_T(t)}=\GTenHLProbability{2^{-t}}$.}{mass}{Positive masses; partial sums $1-\GTenHLProbability{2^{-m}}\longrightarrow1$.\\First eight total \GTenHLProbability{255/256}; tail \GTenHLProbability{1/256}. Exact duration $\GTenHLSecond{D}$ in \GTenHLSecond{minutes} is continuous; its distribution is not supplied.}}
+
+\newcommand{\COneCallsThree}{%
+\COneStageMap{c1-waiting}{calls-3}{Task 3 summary: requested probability}{mapping}{Within three calls includes the third: select $\GTenHLValue{1,2,3}$ \GTenHLValue{calls}.}{event}{$\GTenHLProbability{P(}\GTenHLValue{T}\leq\GTenHLValue{3}\GTenHLProbability{)}=\GTenHLProbability{1/2}+\GTenHLProbability{1/4}+\GTenHLProbability{1/8}=\GTenHLProbability{7/8}=\GTenHLProbability{0.8750}$.\\The first sale occurs within three calls with probability \GTenHLProbability{87.5\%}.}}
+
+\newcommand{\COneDeliveryOne}{%
+\COneStageMap{c1-given}{delivery-1}{Task 1 summary: outcomes and probabilities}{outcomes}{\GTenHLOutcome{Early}, \GTenHLOutcome{on time}, \GTenHLOutcome{late}: mutually exclusive outcomes with $\GTenHLProbability{0.2,0.5,0.3}$.}{mapping}{Bonus $\GTenHLValue{B}$: $\GTenHLValue{2,2,-3}$ \GTenHLValue{USD}; lateness indicator $\GTenHLSecond{I}$: $\GTenHLSecond{0,0,1}$ (unitless).\\Outcome check: $\GTenHLProbability{0.2}+\GTenHLProbability{0.5}+\GTenHLProbability{0.3}=\GTenHLProbability{1}$.}}
+
+\newcommand{\COneDeliveryTwo}{%
+\COneStageMap{c1-given}{delivery-2}{Task 2 summary: mapping, support and PMF}{mapping}{$\GTenHLValue{S_B}=\GTenHLValue{\{-3,2\}}$ \GTenHLValue{USD}; $\GTenHLSecond{S_I}=\GTenHLSecond{\{0,1\}}$ (unitless).\\Early and on time give $\GTenHLValue{B}=\GTenHLValue{2}$ and $\GTenHLSecond{I}=\GTenHLSecond{0}$; late gives $\GTenHLValue{B}=\GTenHLValue{-3}$ and $\GTenHLSecond{I}=\GTenHLSecond{1}$.}{mass}{$\GTenHLProbability{p_B(2)}=\GTenHLProbability{p_I(0)}=\GTenHLProbability{0.2}+\GTenHLProbability{0.5}=\GTenHLProbability{0.7}$; $\GTenHLProbability{p_B(-3)}=\GTenHLProbability{p_I(1)}=\GTenHLProbability{0.3}$.\\Each PMF is non-negative and $\GTenHLProbability{0.7}+\GTenHLProbability{0.3}=\GTenHLProbability{1}$. Exact elapsed delivery time is continuous; no duration distribution is given.}}
+
+\newcommand{\COneDeliveryThree}{%
+\COneStageMap{c1-given}{delivery-3}{Task 3 summary: requested probability}{mapping}{Negative bonus: only $\GTenHLValue{B}=\GTenHLValue{-3}$ \GTenHLValue{USD}, the \GTenHLOutcome{late} outcome; also $\GTenHLSecond{I}=\GTenHLSecond{1}$.}{event}{$\GTenHLProbability{P(}\GTenHLValue{B}<\GTenHLValue{0}\GTenHLProbability{)}=\GTenHLProbability{p_B(-3)}=\GTenHLProbability{0.3000}$.\\A delivery incurs a \GTenHLValue{3 USD} deduction with probability \GTenHLProbability{30\%}.}}

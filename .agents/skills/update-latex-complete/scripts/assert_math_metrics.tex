@@ -1,0 +1,27 @@
+% Exact native-math box comparison for a caller-supplied LaTeX fixture.
+% Dependencies: LaTeX2e; load AFTER the document's preamble and before tests.
+% Usage: \input{path/to/assert_math_metrics.tex}
+%        \AssertMathMetrics{case label}{$native expression$}{$candidate$}
+% Arguments 2 and 3 are complete hbox contents (include math delimiters/style).
+% Tests width, height, depth in scaled points; emits MATH-METRICS PASS or a
+% PackageError (nonzero compiler exit with -halt-on-error) on the first failure.
+% Does not compare ink, internal glyph positions, atom classes, or colors.
+% Exercise surrounding operators/scripts and all relevant math styles; inspect
+% renders separately. No document-specific fonts, cases, or toggles are set here.
+\newsavebox{\MathMetricsReference}
+\newsavebox{\MathMetricsCandidate}
+\newcommand{\AssertMathMetrics}[3]{\begingroup
+  \sbox{\MathMetricsReference}{#2}%
+  \sbox{\MathMetricsCandidate}{#3}%
+  \ifdim\wd\MathMetricsReference=\wd\MathMetricsCandidate\else
+    \PackageError{math-metrics}{#1: width differs}{Compare the native and candidate boxes.}%
+  \fi
+  \ifdim\ht\MathMetricsReference=\ht\MathMetricsCandidate\else
+    \PackageError{math-metrics}{#1: height differs}{Compare the native and candidate boxes.}%
+  \fi
+  \ifdim\dp\MathMetricsReference=\dp\MathMetricsCandidate\else
+    \PackageError{math-metrics}{#1: depth differs}{Compare the native and candidate boxes.}%
+  \fi
+  \typeout{MATH-METRICS PASS: #1; wd=\the\wd\MathMetricsCandidate;
+    ht=\the\ht\MathMetricsCandidate; dp=\the\dp\MathMetricsCandidate}%
+  \endgroup}

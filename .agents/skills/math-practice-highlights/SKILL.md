@@ -5,6 +5,8 @@ description: Apply and validate semantic instructional highlights in mathematica
 
 # Math Practice Highlights
 
+When diagram styling changes structural connectors, apply this contract without redesigning graphs or expanding a highlighting-only task. Every structural connector, tree branch and dependency arrow shaft must use only horizontal/vertical segments with crisp 90-degree bends. Read [orthogonal routing](../math-summary-diagrams-home-practice/references/orthogonal-routing.md) when creating or adapting these lines; it covers ports, corridors, crossings and conflicts with essential mathematical geometry. Preserve source and assessment boundaries.
+
 Own the general highlighting workflow: document-wide application of an agreed semantic mapping, detailed markup mechanics, renderer integration, diagram styling, toggle behavior, and validation. Work in the native format; the LaTeX integration below is conditional guidance.
 
 ## Establish the tables and shared mapping

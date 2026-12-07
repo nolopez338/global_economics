@@ -1,78 +1,99 @@
-# C4 compact-card mathematical maps — validation
+# C4 orthogonal procedure diagrams — validation
 
-Validated 30 November 2026 using the current `math-summary-diagrams-home-practice` and `update-latex-complete` implementations.
+Validated 7 December 2026 with the current `math-summary-diagrams-home-practice` and `update-latex-complete` skills and their routing, deployment and verification resources.
 
 ## Changed delivery files
 
-- [Activity source](G10_T2_L1_C4_practice_activity.tex): explicit, content-sized `PracticeMap` layouts throughout introductory, symbolic and worked summaries.
-- [Matching PDF](G10_T2_L1_C4_practice_activity.pdf): 93 US Letter pages, with the original enabled-highlight setting retained (previous PDF: 102 pages).
-- [Document-specific support](G10_T2_L1_C4_procedure_diagrams.tex): an exact snapshot of canonical diagram library version 2.0.
-- This validation record.
+- [Activity source](G10_T2_L1_C4_practice_activity.tex): one explanatory sentence identifying genuine shared-input fork dots; mathematical content and navigation preserved.
+- [Map definitions](G10_T2_L1_C4_practice_maps.tex): updated the existing routes in place, including explicit fork corridors and junction dots; uses only C4-specific support.
+- [C4-specific helper](G10_T2_L1_C4_procedure_diagrams.tex): exact canonical v2.1 snapshot, replacing its unused v2.0 snapshot.
+- [Matching enabled PDF](G10_T2_L1_C4_practice_activity.pdf): 118 US Letter pages, original highlight setting retained.
+- This validation record, replacing the obsolete 47-map inventory with the current 22-map inventory.
 
-## Deployment and preservation
+## Diagram and helper inventory
 
-Inspected the deployed version 1.0 support file, its implementation and input references before migration. The Grade 10 directory's old filename was consumed by C4; the two Grade 11 activities resolve their own directory's deployed snapshot. The existing Grade 10 support file remains byte-for-byte unchanged. The new C4-specific filename has exactly one classroom-source consumer, this activity.
+There are **22 existing maps**: four detailed introductory maps, two reusable symbolic maps and 16 actual-value compact summaries. No required placement is missing; no map or map invocation was added or duplicated. All 198 stage-card contents, row declarations and four graph-node contents remain unchanged.
 
-No local mathematical or highlight definitions were moved into the neutral library. The activity retains its local graph helper, coordinated palette, legend customization, semantic wrappers, highlight toggle, preamble and navigation definitions. Immediate neighboring files were checked against before-task SHA-256 hashes and remained unchanged. Other concurrent workspace changes were left alone.
-
-The new support snapshot's SHA-256 is `AEE876CDFDEB6109BDE5E3F1ABDE5B9ECA99338642AD9E8A7458FC65136D59E6`, matching the skill asset. It is input by a relative filename beside the activity; no skill-directory search path, special `TEXINPUTS`, shell escape or externalization is used.
-
-## Family, case and dependency inventory
-
-The former 64 fixed-height diagrams are now 47 explicit maps. Combining each numerical model/mass pair and each worked expectation pair removes compulsory panels without deleting mathematical content. The symbolic expectation pair is also one map, with an explicit change from alternative columns to sign-case columns.
-
-| Family | Stage identities and dependencies | Layout and case handling |
+| Family | Stages and genuine dependencies | Cases |
 | --- | --- | --- |
-| Binomial model | Conditions → indicators and count | A short horizontal chain; conditions supply the binomial assumptions. |
-| Count-to-money map | Count masses → monetary transformations | Shared masses once above two or three alternative cards. Mapping retains probabilities; monetary outputs remain functions of the same count. |
-| Composite numerical model | Conditions → count → masses → monetary alternatives | One connected map combines the preceding two families; only the actual monetary alternatives branch. |
-| Distributions | Ordered support/PMF → real-threshold CDF | A horizontal count chain, followed by aligned monetary support/CDF rows. Increasing and decreasing cases preserve floor/ceiling direction, ordered money and degenerate endpoints. |
-| Events | Request → integer count event → probability/meaning | Numerical count requests use a separate three-card chain above parallel loss procedures; symbolic count requests and strict losses retain their own cases. No four-column template. |
-| Expectations | Initial averages → general formulas → own zero/strict signs → graph checks | Shared initial count mean above two or three numerical alternative columns. All four stages fit on one map page. In the symbolic map, a shared rule explicitly selects the sign of `b_i`; the lower columns are sign cases for any alternative, rather than numbered alternatives. |
+| Model | M1 trials/count → M2 shared count masses → M3 value maps → M4 ordered distributions → M5 strict losses | Shared masses fork into two or three monetary plans. Symbolic branches distinguish increasing/decreasing rules, keeping values attached to their probabilities. |
+| Expectation | E1 fixed rules/count mean → E2 initial expectations → E3 vary only p → E4 each plan’s own zero/signs → E5 graph/interpretation checks | Each monetary plan retains its own column and coefficients. Two detailed introductory maps also connect checks to paired genuine expectation graphs. No cross-plan joins or unsupported independence claims. |
 
-Arrows show the supplied assumptions, calculations, generalization or value–count association described locally. No arrows assert independent monetary outcomes, cross-alternative comparisons or unsupported joins. Existing individual graphs and their explanations remain in the worked reasoning before the summaries.
+The root inputs `G10_T2_L1_C4_practice_maps.tex`. That file formerly loaded shared `practice_procedure_diagrams_v2.tex` (v2.0), whose `PPConnect` used direct `to` edges. It now loads the C4-specific helper. The shared v1 and v2 deployments remain byte-identical to the starting copies. The C4-specific helper has only this activity’s map file as its classroom consumer. No absolute skill path, special TEXINPUTS, network, shell escape or externalization was introduced.
 
-## Insertion anchors and coverage
+## Required placement coverage
 
-Every numerical Task 1 summary follows the distribution/probability/loss reasoning; every Task 2 summary follows the expectation, sign and graph reasoning. Both remain before the original return navigation. Historical label names are intentionally retained.
+Detailed maps follow the corresponding introductory worked reasoning, compact maps follow every Task 1/Task 2 worked solution before its original return navigation, and symbolic maps follow the reusable written steps. Introductory explanations remain at `ex:intro-one` and `ex:intro-two` (PDF pages 4 and 18); the notation/procedure section begins at page 32, with written reusable steps on pages 34 and 36. Symbolic maps link back to the detailed introductions; compact maps retain their explanatory/procedure links.
 
-| Source context | Model-summary anchor; PDF pages | Expectation explanation/map anchor; PDF pages |
+| Existing macro | Stable insertion anchor | Enabled / disabled PDF page |
 | --- | --- | --- |
-| Introductory art-print stall | `diag:c4-art-model`; 6–8 | `diag:c4-art-decision`; explanation 11, map 12 |
-| Introductory livestream work | `diag:c4-internet-model`; 16–18 | `diag:c4-internet-decision`; explanation 21, map 22 |
-| Campus sticker sales | `diag:c4-inventory-model`; 34–36 | `diag:c4-inventory-decision`; 39 |
-| Campus fair / CV workshop | `diag:c4-coffee-model`; 43–45 | `diag:c4-coffee-decision`; 48 |
-| Freelance digital projects | `diag:c4-energy-model`; 52–54 | `diag:c4-energy-decision`; 57 |
-| Graduation photography | `diag:c4-manufacturing-model`; 61–63 | `diag:c4-manufacturing-decision`; 66 |
-| Advanced concert venues | `diag:c4-restaurant-model`; 72–74 | `diag:c4-restaurant-decision`; 79 |
-| Advanced fitness sessions | `diag:c4-agriculture-model`; 85–87 | `diag:c4-agriculture-decision`; 92 |
+| `CFourArtDetailedModel` | `c4-map-art-detailed-model` | 12 / 12 |
+| `CFourArtDetailedExpectation` | `c4-map-art-detailed-expectation` | 16 / 16 |
+| `CFourArtModel` | `c4-map-art-model` | 13 / 13 |
+| `CFourArtExpectation` | `c4-map-art-expectation` | 17 / 17 |
+| `CFourInternetDetailedModel` | `c4-map-internet-detailed-model` | 26 / 26 |
+| `CFourInternetDetailedExpectation` | `c4-map-internet-detailed-expectation` | 30 / 30 |
+| `CFourInternetModel` | `c4-map-internet-model` | 27 / 27 |
+| `CFourInternetExpectation` | `c4-map-internet-expectation` | 31 / 31 |
+| `CFourInventoryModel` | `c4-map-inventory-model` | 46 / 46 |
+| `CFourInventoryExpectation` | `c4-map-inventory-expectation` | 49 / 49 |
+| `CFourCoffeeModel` | `c4-map-coffee-model` | 58 / 58 |
+| `CFourCoffeeExpectation` | `c4-map-coffee-expectation` | 61 / 61 |
+| `CFourEnergyModel` | `c4-map-energy-model` | 70 / 70 |
+| `CFourEnergyExpectation` | `c4-map-energy-expectation` | 73 / 73 |
+| `CFourManufacturingModel` | `c4-map-manufacturing-model` | 82 / 82 |
+| `CFourManufacturingExpectation` | `c4-map-manufacturing-expectation` | 85 / 85 |
+| `CFourRestaurantModel` | `c4-map-restaurant-model` | 96 / 96 |
+| `CFourRestaurantExpectation` | `c4-map-restaurant-expectation` | 101 / 101 |
+| `CFourAgricultureModel` | `c4-map-agriculture-model` | 112 / 112 |
+| `CFourAgricultureExpectation` | `c4-map-agriculture-expectation` | 117 / 117 |
+| `CFourSymbolicModel` | `c4-symbolic-model` | 35 / 35 |
+| `CFourSymbolicExpectation` | `c4-symbolic-expectation` | 37 / 37 |
 
-The reusable symbolic procedure begins at `diag:c4-symbolic`, pages 25–29. Its seven maps follow the corresponding written steps. Introductory explanations remain linked through `ex:intro-one`, `ex:intro-two` and the four introductory diagram anchors. All 16 worked-solution anchors (`sol:c4-…-model` / `sol:c4-…-decision`) and original `secInicio`, task links and problem-list calls are preserved.
+## Connector geometry check
 
-Useful PDF entry points: [first detailed model](G10_T2_L1_C4_practice_activity.pdf#page=6), [first expectation map](G10_T2_L1_C4_practice_activity.pdf#page=12), [symbolic procedure](G10_T2_L1_C4_practice_activity.pdf#page=25), [advanced expectation map](G10_T2_L1_C4_practice_activity.pdf#page=92).
+Every sequential edge uses opposing cardinal ports and explicit projected midpoint waypoints. Shared-input forks leave south, turn into a reserved horizontal channel 2 mm below the shared card, and enter the target at north; row gaps are at least 4 mm. Small neutral dots mark genuine reuse junctions. Case-column edges stay within their own unobstructed corridors. No unrelated crossings, feedback routes, annotation leaders or joins occur in this activity.
+
+The starting PDF contained 180 structural strokes with **44 diagonal violations**. Both final variants contain **180 strokes / 540 transformed line segments, zero diagonal or curved shaft violations**, including entry and exit segments. The existing PDF path inspector audits the canonical gray shaft strokes, excluding filled arrowheads, card borders, junction dots and mathematical graphs. Source review found no additional noncanonical structural routes. Visual inspection separately checked complete paths, sharp bends, boundary-normal ports, arrowheads, dots and clearance from mathematics, highlights, headings and labels. Magnified entry/fork crops confirmed the small straight edge and junction geometry. No scaling, tiny type, negative spacing or rounded connector bends were introduced.
 
 ## Mathematical and source checks
 
-- Compared all 274 original card contents against the new stage cards, allowing only whitespace, manual line-break consolidation and commas between previously separate mass-list rows. Mathematical expressions, case names, explanations, semantic wrappers and units were retained.
-- Independently recomputed all eight numerical binomial models using exact rational arithmetic: normalization, 26 requested/loss probabilities and their four-decimal rounding, and 18 initial expectations and exact break-even roots.
-- Checked mapped payoffs, weighted expectations, zero substitutions, increasing/decreasing CDF inequalities at support values and intervening real thresholds, tails, and `p=0,1` endpoint distributions. Sign intervals and graph endpoints agree with the unchanged affine rules.
-- Preserved criterion wording, questions, supplied reasoning and solution visibility. No independent or assessed answers were added.
-- Checked all 53 source labels against actual PDF destinations in both variants. All 222 internal PDF link annotations resolve in each variant, covering contents, examples, task/solution links, problem lists and return navigation.
+Compared with the task’s starting copies: all equations, card/row/graph contents, labels, links, map calls, criterion wording, questions, worked reasoning, semantic wrappers, highlight toggle, four main sections and return-navigation calls are preserved. The root’s sole content addition is the fork-dot explanation on page 11. Independent/assessed work was not newly solved.
 
-## Build and visual verification
+Exact rational checks covered all eight binomial models and 18 monetary plans: PMF normalization and mass numerators; count and monetary CDF numerators; ordered value–mass correspondence for increasing/decreasing rules; all eight requested count-event fractions and rounding; all 18 strict-loss fractions and rounding; displayed initial expectations, weighted means, break-even roots, endpoint values and zero substitutions. Strict losses exclude zero USD; p=0/1 endpoint distributions and sign directions remain intact.
 
-Built from the activity directory using `latexmk -pdf -interaction=nonstopmode -halt-on-error`, with all auxiliaries in isolated task directories under `tmp/c4-compact-maps-20261130/`. Both enabled and disabled builds converged after multiple passes. Final logs contain no LaTeX/package errors, undefined references, duplicate destinations, missing-character warnings, overfull/underfull boxes or diagram-library warnings.
+## Compilation and navigation check
 
-Calibrated the design against the specified C3 reference page 5, “Task 1 summary: shared states and induced distributions.” Used normal document-size type, white individual cards, thin neutral gray outlines, subtle rounded corners and restrained connectors. No whole-map scaling, smaller diagram fonts, negative spacing or fixed-height stage containers were introduced.
+Built from the activity directory with `latexmk -pdf -interaction=nonstopmode -halt-on-error -file-line-error` and isolated output directories under `tmp/c4-orthogonal-20261207`. Both variants converged; the enabled build completed its reference-settling pass. Both final logs have no errors, undefined references, duplicate destinations, missing glyphs, overfull/underfull boxes or library warnings.
 
-Used the existing complete-update skill's `render_pdf_review.py` and `compare_pdf_rendering.py`; no new general-purpose validation asset was needed. Rendered all pages at 96 dpi. Reviewed the document overview on numbered contact sheets and every diagram page individually at normal reading size in enabled, disabled and enabled-grayscale states:
+Both PDFs have 118 pages and 235 named destinations. All 58 aux-bound source labels resolve. Internal links: **265 enabled / 264 disabled**, all valid; wrapping can split one visible link into multiple annotations. Contents, examples, symbolic/detailed explanation links, task/solution links, problem lists and return arrows retain their targets.
 
-`6–8, 12, 16–18, 22, 25–29, 34–36, 39, 43–45, 48, 52–54, 57, 61–63, 66, 72–74, 79, 85–87, 92`.
+## Enabled render check
 
-Also inspected affected introductory graph/explanation pages `10–11` and `20–21` individually. Repaired orphaned diagram headings, compulsory expectation-panel breaks, fragmented introductory explanations and ambiguous symbolic sign-case correspondence. Checked card wrapping, top alignment, complete connector paths, arrowheads, highlights, graph labels and return-arrow clearance. A magnified check confirmed the operators in the highlighted advanced expectation formulas remain visible.
+Rendered every final page at 100 dpi using the existing PDF review renderer. All 118 baseline enabled pages were reviewed on numbered contact sheets, and a zero-tolerance final pixel comparison confirmed **95 pages unchanged**. The only changed pages are page 11 and all 22 diagram pages listed above. All 23 changed final pages were inspected individually at normal reading size; every affected diagram’s complete routes, arrowheads, labels, cards, highlights and graph connections fit clearly.
 
-After the last repairs, pixel comparison at the same 96 dpi confirmed that 80 pages in each variant were identical to the earlier reviewed build. The 13 changed pages (`10–12, 20–22, 29, 39, 48, 57, 66, 79, 92`) were inspected again; the final grayscale rendering was inspected for these changes too. Both final variants remain 93 pages with matching physical dimensions. Inspection images, build logs, content/navigation audits and comparison reports are retained only in the task's temporary directory.
+The final PDF retains normal document-size type and the reference’s white compact cards with thin gray frames. The specified visual authority, C3 page 5 “Task 1 summary: shared states and induced distributions,” was inspected before accepting the layout.
 
-## Remaining limits
+## Disabled render check
 
-No known mathematical, connector, clipping or alignment issue remains in the reviewed output. Validation used PDFium rendering, including grayscale conversion; no physical printer proof was made. The ordinary repository preamble/highlight dependencies remain required. Introductory expectation explanations occupy the page before their full map to preserve readable type and a coherent one-page map. Disabled and grayscale variants are validation outputs, not additional delivery PDFs.
+Compiled an isolated copy with the actual `GTenHighlightsfalse` switch before the palette-dependent graph definitions. Rendered all 118 pages at 100 dpi, reviewed all 14 contact sheets, and inspected every one of the 22 diagram pages individually. Complete notation, values, case names, formulas, units, graph data and dependencies remain visible; routes and arrowheads retain clearance independently of highlight padding.
+
+## Grayscale render check
+
+Rendered the final enabled PDF in grayscale. Inspected every one of the 22 diagram pages individually at 100 dpi. Content, case identities, arrow directions, fork dots and borders remain understandable without color distinctions; no connector touches mathematical content or highlight regions. This is a digital render review, not a physical printer proof.
+
+## Isolated support and mathematical-geometry cases
+
+The current native routing fixtures compiled to four pages in each highlight mode with settled references and clean diagnostics. Both shaft audits passed (64 segments per variant). All four fixture pages were inspected in enabled, disabled and grayscale modes, including sequence, unequal-card fork/join, exterior feedback, horizontal ports, and crossings distinguished from junctions. The fixture builder also verified portable local asset lookup.
+
+A separate two-page actual-scaffold case preserved increasing and decreasing examples from `BreakEvenGraph` and `CFourMeanGraph`; both builds converged and all pages were inspected in enabled, disabled and grayscale modes. It explicitly records the genuine mathematical slope conflict without a staircase substitution.
+
+## Genuine mathematical slope conflicts and remaining limits
+
+The **18 original individual expectation graphs plus four detailed introductory mini-plots** genuinely slope with trial success probability. Their straight-line geometry, signs, endpoints, units and exact roots are unchanged. These remain an explicit conflict with a literal prohibition extending to mathematical graphs; they are preserved as requested. No structural connector conflict or unperformed requested variant check remains.
+
+## Isolation, evidence and validation assets
+
+The C4-specific helper SHA-256 is `AD6C1C3A7CBDE28E521837A5E622E69FBF89661881397FFBE64E3ACAD3405605`, matching the canonical v2.1 asset. Shared deployment hashes stayed unchanged. Concurrent edits to neighboring sources were observed and left untouched, so no claim is made that all neighboring sources stayed byte-identical. This task’s delivery-file writes are confined to the five files listed above.
+
+Builds, source snapshots, numerical inventory, path/link audits, renderings, comparison report and magnified crops are retained under `tmp/c4-orthogonal-20261207`. Existing fixture, path-inspection, PDF rendering, comparison and link-inspection helpers were reused. No new general-purpose validation asset was required or added. Disabled and grayscale outputs are review artifacts only.

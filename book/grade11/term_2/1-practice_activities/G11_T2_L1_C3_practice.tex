@@ -9,6 +9,31 @@
 \CoordinatedTermTwoPalette
 
 \input{G11_T2_L1_C3_practice_maps.tex}
+% Local routes: shared trunks represent genuine forks/joins, marked by dots.
+% Every waypoint is a cardinal projection; channels stay between adjacent rows.
+\newcommand{\CthreeFork}[3]{%
+  \coordinate (c3channel) at ($(\PPNode{#1}.south)!.5!(\PPNode{#2}.north)$);
+  \coordinate (c3junction) at (\PPNode{#1}.south |- c3channel);
+  \draw[ppd/sequence,-,sharp corners,shorten >=0pt]
+    (\PPNode{#1}.south) -- (c3junction);
+  \draw[ppd/sequence,sharp corners,shorten <=0pt]
+    (c3junction) -| (\PPNode{#2}.north);
+  \draw[ppd/sequence,sharp corners,shorten <=0pt]
+    (c3junction) -| (\PPNode{#3}.north);
+  \fill[gray!75] (c3junction) circle[radius=.8pt];}
+\newcommand{\CthreeJoin}[3]{%
+  % Use the lowest source boundary to keep the join below both cards.
+  \path let \p1=(\PPNode{#1}.south),\p2=(\PPNode{#2}.south),
+    \p3=(\PPNode{#3}.north) in
+    coordinate (c3channel) at (\x3,{(min(\y1,\y2)+\y3)/2});
+  \coordinate (c3junction) at (\PPNode{#3}.north |- c3channel);
+  \draw[ppd/sequence,-,sharp corners,shorten >=0pt]
+    (\PPNode{#1}.south) |- (c3junction);
+  \draw[ppd/sequence,-,sharp corners,shorten >=0pt]
+    (\PPNode{#2}.south) |- (c3junction);
+  \draw[ppd/sequence,sharp corners,shorten <=0pt]
+    (c3junction) -- (\PPNode{#3}.north);
+  \fill[gray!75] (c3junction) circle[radius=.8pt];}
 % Local longtable output repair: retain stretch without infinite shrink.
 % It affects layout glue only, including the existing multipage legends.
 \makeatletter
@@ -89,14 +114,15 @@
   title style={font=\normalsize},clip=true}}
 
 % Coordinates retain their original precision; only printed values are rounded.
-% Each call places a label separately and joins its nearest edge to the marker.
+% Labels leave a cardinal side horizontally, then approach the marker vertically.
 \newcommand{\CthreePointLabel}[7]{%
   \node[font=\scriptsize,inner sep=2pt,anchor=#7] (c3point#1)
     at (axis description cs:#5,#6) {% Keep coordinate highlights within the original label footprint.
       \tikzset{gten marker/.append style={inner xsep=.4mm}}%
       #1: $(#3,\,#4)$};
-  \draw[black!70,line width=.35pt,shorten <=2.5pt]
-    (axis cs:#2) -- (c3point#1);
+  \coordinate (c3marker#1) at (axis cs:#2);
+  \draw[black!70,line width=.35pt,sharp corners,line join=miter,shorten >=2.5pt]
+    (c3point#1.#7) -- (c3marker#1 |- c3point#1.#7) -- (c3marker#1);
 }
 % Companion normal panels share physical dimensions and both numerical scales.
 % Arguments: point ID, nominal confidence (%), rounded cutoff, coverage (%), role.
@@ -162,19 +188,22 @@
 \begin{document}
 \maketitle
 \setcounter{tocdepth}{1}\setcounter{secnumdepth}{2}
-\phantomsection\label{toc}\tableofcontents
+\phantomsection\label{toc}
+\tableofcontents
 \section*{Evaluated criteria}
 \begin{description}
 \item[\textbf{C3}] Identifies the components of a confidence interval, including point estimate, critical value, standard error, and margin of error, explaining how each component affects precision and reliability.
 \end{description}
 
-\subsection*{Key terms and highlight guide}\label{subsec:c3-key-terms}
+\clearpage
+\section{Introduction}\label{sec:c3-introduction}\label{sec:introduction}
+\subsection*{Highlight legend}\label{subsec:c3-key-terms}
 \phantomsection\label{tab:highlight-legend}
 \PracticeHighlightLegend{G11-T2-C3-coordinated}
 
 Greens connect sample quantities; violet marks population means and red marks population spread. Two blues distinguish \CtwoConfidence{confidence level} from \CtwoCritical{critical value}. Warm shades separate \CtwoSE{standard error}, \CtwoMoE{margin}, \CtwoEndpoint{endpoints} and \CtwoWidth{width}. Symbols and labels preserve these distinctions without color.
 
-\section{Introduction}\label{sec:c3-introduction}
+
 \textbf{Opening navigation:} \hyperref[subsec:c3-transport-example]{Example 1: vary sample size};
 \hyperref[subsec:c3-quick-check]{Example 2: vary confidence};
 \hyperref[tab:notation-reference]{detailed notation reference}.
@@ -183,7 +212,6 @@ Greens connect sample quantities; violet marks population means and red marks po
 
 \textbf{Controlled comparisons.} Hold $\CtwoPoint{\bar{x}}$ fixed to isolate changes in width. Actual sample means can change between samples; a new sample need not have the same centre.
 \secInicio[subsec:c3-key-terms][sec:c3-introduction]
-\clearpage
 \subsection{Example 1: sample size and transport spending}\label{subsec:c3-transport-example}
 For weekly household transport spending, suppose the known population SD is \CtwoSD{20} thousand COP. Keep the estimate at \CtwoPoint{60} thousand COP and confidence at \CtwoConfidence{95\%}, so $\CtwoCritical{z^*}=\CtwoCritical{1.960}$.
 With $\CtwoSize{n}=\CtwoSize{100}$, $\CtwoSE{\mathrm{SE}}=\CtwoSD{20}/\sqrt{\CtwoSize{100}}=\CtwoSE{2}$ and $\CtwoMoE{\mathrm{MoE}}=\CtwoCritical{1.960}(\CtwoSE{2})=\CtwoMoE{3.920}$ thousand COP.
@@ -202,14 +230,12 @@ With $\CtwoSize{n}=\CtwoSize{400}$, these become \CtwoSE{1} and \CtwoMoE{1.960} 
 \PPRow{\PPStageCard{geometry}{geometry-1}{\textbf{100 households}\\$\CtwoMoE{3.920}$\\$\CtwoEndpoint{L}=\CtwoPoint{60}-\CtwoMoE{3.920}=\CtwoEndpoint{56.080}$\\$\CtwoEndpoint{U}=\CtwoEndpoint{63.920}$\\$\CtwoWidth{W}=2(\CtwoMoE{3.920})=\CtwoWidth{7.840}$}
 \PPStageCard{geometry}{geometry-2}{\textbf{400 households}\\$\CtwoMoE{1.960}$\\$\CtwoEndpoint{L}=\CtwoPoint{60}-\CtwoMoE{1.960}=\CtwoEndpoint{58.040}$\\$\CtwoEndpoint{U}=\CtwoEndpoint{61.960}$\\$\CtwoWidth{W}=2(\CtwoMoE{1.960})=\CtwoWidth{3.920}$}}
 \PPRow{\PPStageCard[width=fit]{check}{check-shared}{$\CtwoSize{n}:100\to400$\enspace SE and margin halve; width halves.\enspace The centre and nominal confidence stay fixed.}}
-\PPConnect{controls-shared}{uncertainty-1}{}
-\PPConnect{controls-shared}{uncertainty-2}{}
+\CthreeFork{controls-shared}{uncertainty-1}{uncertainty-2}
 \PPConnect{uncertainty-1}{margin-1}{}
 \PPConnect{uncertainty-2}{margin-2}{}
 \PPConnect{margin-1}{geometry-1}{}
 \PPConnect{margin-2}{geometry-2}{}
-\PPConnect{geometry-1}{check-shared}{}
-\PPConnect{geometry-2}{check-shared}{}
+\CthreeJoin{geometry-1}{geometry-2}{check-shared}
 \end{PracticeMap}
 
 \clearpage
@@ -232,39 +258,17 @@ Use the same known $\CtwoSD{\sigma}=\CtwoSD{20}$ and fixed $\CtwoSize{n}=\CtwoSi
 \PPRow{\PPStageCard{geometry}{geometry-1}{\textbf{90 percent}\\$\CtwoMoE{3.290}$\\$\CtwoEndpoint{L}=\CtwoPoint{60}-\CtwoMoE{3.290}=\CtwoEndpoint{56.710}$\\$\CtwoEndpoint{U}=\CtwoEndpoint{63.290}$\\$\CtwoWidth{W}=2(\CtwoMoE{3.290})=\CtwoWidth{6.580}$}
 \PPStageCard{geometry}{geometry-2}{\textbf{99 percent}\\$\CtwoMoE{5.152}$\\$\CtwoEndpoint{L}=\CtwoPoint{60}-\CtwoMoE{5.152}=\CtwoEndpoint{54.848}$\\$\CtwoEndpoint{U}=\CtwoEndpoint{65.152}$\\$\CtwoWidth{W}=2(\CtwoMoE{5.152})=\CtwoWidth{10.304}$}}
 \PPRow{\PPStageCard[width=fit]{check}{check-shared}{Higher confidence selects a larger cutoff.\enspace The endpoints move outward; width rises and precision falls.}}
-\PPConnect{controls-shared}{uncertainty-1}{}
-\PPConnect{controls-shared}{uncertainty-2}{}
+\CthreeFork{controls-shared}{uncertainty-1}{uncertainty-2}
 \PPConnect{uncertainty-1}{margin-1}{}
 \PPConnect{uncertainty-2}{margin-2}{}
 \PPConnect{margin-1}{geometry-1}{}
 \PPConnect{margin-2}{geometry-2}{}
-\PPConnect{geometry-1}{check-shared}{}
-\PPConnect{geometry-2}{check-shared}{}
+\CthreeJoin{geometry-1}{geometry-2}{check-shared}
 \end{PracticeMap}
 
 \par\vspace{6mm}
 % END C3 DIAGRAMS: intro-confidence
 
-\subsection*{Relationships and critical values}
-\begin{gather*}
-\CtwoSE{\mathrm{SE}}(\CtwoSize{n})=\frac{\CtwoSD{\sigma}}{\sqrt{\CtwoSize{n}}},\qquad
-\CtwoMoE{\mathrm{MoE}}(\CtwoSize{n},\CtwoConfidence{C})=
-\CtwoCritical{z^*}(\CtwoConfidence{C})\frac{\CtwoSD{\sigma}}{\sqrt{\CtwoSize{n}}},\\[3pt]
-\CtwoCritical{z^*}(\CtwoConfidence{C})=\Phi^{-1}\!\left(\frac{1+\CtwoConfidence{C}}{2}\right),\qquad
-\text{interval}=\CtwoPoint{\bar{x}}\pm\CtwoMoE{\mathrm{MoE}},\qquad
-\CtwoWidth{W}=2\CtwoMoE{\mathrm{MoE}}.
-\end{gather*}
-$\Phi(z)$ is the fraction of the standard normal distribution to the left of $z$. Its inverse $\Phi^{-1}(p)$ asks which $z$ has fraction $p$ to its left. Thus the two tails outside $\pm z^*$ each have area $(1-C)/2$. You may use this table without evaluating an inverse function.
-
-\begin{center}\small
-\begin{tabular}{@{}lrrrrr@{}}\toprule
-\CthreeTableHeader[l]{\CtwoConfidence{Confidence}}{\CtwoConfidence{(\%)}}&\CthreeTableHeader{\CtwoConfidence{80}}{}&\CthreeTableHeader{\CtwoConfidence{85}}{}&\CthreeTableHeader{\CtwoConfidence{90}}{}&\CthreeTableHeader{\CtwoConfidence{92}}{}&\CthreeTableHeader{\CtwoConfidence{95}}{}\\
-\CtwoCritical{Approx. $z^*$}&\CtwoCritical{1.282}&\CtwoCritical{1.440}&\CtwoCritical{1.645}&\CtwoCritical{1.751}&\CtwoCritical{1.960}\\\midrule
-\CthreeTableHeader[l]{\CtwoConfidence{Confidence}}{\CtwoConfidence{(\%)}}&\CthreeTableHeader{\CtwoConfidence{96}}{}&\CthreeTableHeader{\CtwoConfidence{97}}{}&\CthreeTableHeader{\CtwoConfidence{98}}{}&\CthreeTableHeader{\CtwoConfidence{99}}{}&\CthreeTableHeader{\CtwoConfidence{99.9}}{}\\
-\CtwoCritical{Approx. $z^*$}&\CtwoCritical{2.054}&\CtwoCritical{2.170}&\CtwoCritical{2.326}&\CtwoCritical{2.576}&\CtwoCritical{3.291}\\\bottomrule
-\end{tabular}\end{center}
-\textbf{Rounding policy.} Use the supplied three-decimal critical values consistently for numerical decisions, retain unrounded square roots and intermediate results, and report calculated SE, margins, endpoints and widths to three decimals in the stated monetary unit (exact values may omit trailing zeros). Sample sizes are integers. Use decimal $C$ in formulas (95\% means 0.95), but percentage labels on confidence axes.
-\secInicio[subsec:c3-quick-check][sec:c3-introduction]
 % BEGIN C3 DIAGRAMS: intro-graph-design-budget
 
 \clearpage
@@ -295,14 +299,12 @@ The electricity data used later have $\CtwoSD{\sigma}=100$ and centre 120 thousa
 \PPStageCard{geometry}{geometry-2}{\textbf{Design B}\\$\CtwoMoE{12.880}$\\$\CtwoEndpoint{L}=\CtwoPoint{120}-\CtwoMoE{12.880}=\CtwoEndpoint{107.120}$\\$\CtwoEndpoint{U}=\CtwoEndpoint{132.880}$\\$\CtwoWidth{W}=2(\CtwoMoE{12.880})=\CtwoWidth{25.760}$}}
 \PPRow{\PPStageCard[width=fit]{compare}{compare-shared}{$\CtwoMoE{\mathrm{MoE}_B}/\CtwoMoE{\mathrm{MoE}_A}=(2.576/1.960)\times\sqrt{100/400}=1.314286\ldots\times0.5=0.657143\ldots<1$}}
 \PPRow{\PPStageCard[width=fit]{check}{check-shared}{B has 65.7\% of A\textquotesingle s margin.\enspace The SE reduction dominates the larger cutoff.\enspace B is narrower with higher nominal confidence.}}
-\PPConnect{controls-shared}{uncertainty-1}{}
-\PPConnect{controls-shared}{uncertainty-2}{}
+\CthreeFork{controls-shared}{uncertainty-1}{uncertainty-2}
 \PPConnect{uncertainty-1}{margin-1}{}
 \PPConnect{uncertainty-2}{margin-2}{}
 \PPConnect{margin-1}{geometry-1}{}
 \PPConnect{margin-2}{geometry-2}{}
-\PPConnect{geometry-1}{compare-shared}{}
-\PPConnect{geometry-2}{compare-shared}{}
+\CthreeJoin{geometry-1}{geometry-2}{compare-shared}
 \PPConnect{compare-shared}{check-shared}{}
 \end{PracticeMap}
 
@@ -358,6 +360,27 @@ $(1-\CtwoConfidence{C})/2$ & \HLTailArea{Each excluded tail} & \HighlightEffecti
 \bottomrule\end{longtable}\endgroup
 \secInicio[][sec:c3-introduction]
 \clearpage
+\subsection*{Relationships and critical values}
+\begin{gather*}
+\CtwoSE{\mathrm{SE}}(\CtwoSize{n})=\frac{\CtwoSD{\sigma}}{\sqrt{\CtwoSize{n}}},\qquad
+\CtwoMoE{\mathrm{MoE}}(\CtwoSize{n},\CtwoConfidence{C})=
+\CtwoCritical{z^*}(\CtwoConfidence{C})\frac{\CtwoSD{\sigma}}{\sqrt{\CtwoSize{n}}},\\[3pt]
+\CtwoCritical{z^*}(\CtwoConfidence{C})=\Phi^{-1}\!\left(\frac{1+\CtwoConfidence{C}}{2}\right),\qquad
+\text{interval}=\CtwoPoint{\bar{x}}\pm\CtwoMoE{\mathrm{MoE}},\qquad
+\CtwoWidth{W}=2\CtwoMoE{\mathrm{MoE}}.
+\end{gather*}
+$\Phi(z)$ is the fraction of the standard normal distribution to the left of $z$. Its inverse $\Phi^{-1}(p)$ asks which $z$ has fraction $p$ to its left. Thus the two tails outside $\pm z^*$ each have area $(1-C)/2$. You may use this table without evaluating an inverse function.
+
+\begin{center}\small
+\begin{tabular}{@{}lrrrrr@{}}\toprule
+\CthreeTableHeader[l]{\CtwoConfidence{Confidence}}{\CtwoConfidence{(\%)}}&\CthreeTableHeader{\CtwoConfidence{80}}{}&\CthreeTableHeader{\CtwoConfidence{85}}{}&\CthreeTableHeader{\CtwoConfidence{90}}{}&\CthreeTableHeader{\CtwoConfidence{92}}{}&\CthreeTableHeader{\CtwoConfidence{95}}{}\\
+\CtwoCritical{Approx. $z^*$}&\CtwoCritical{1.282}&\CtwoCritical{1.440}&\CtwoCritical{1.645}&\CtwoCritical{1.751}&\CtwoCritical{1.960}\\\midrule
+\CthreeTableHeader[l]{\CtwoConfidence{Confidence}}{\CtwoConfidence{(\%)}}&\CthreeTableHeader{\CtwoConfidence{96}}{}&\CthreeTableHeader{\CtwoConfidence{97}}{}&\CthreeTableHeader{\CtwoConfidence{98}}{}&\CthreeTableHeader{\CtwoConfidence{99}}{}&\CthreeTableHeader{\CtwoConfidence{99.9}}{}\\
+\CtwoCritical{Approx. $z^*$}&\CtwoCritical{2.054}&\CtwoCritical{2.170}&\CtwoCritical{2.326}&\CtwoCritical{2.576}&\CtwoCritical{3.291}\\\bottomrule
+\end{tabular}\end{center}
+\textbf{Rounding policy.} Use the supplied three-decimal critical values consistently for numerical decisions, retain unrounded square roots and intermediate results, and report calculated SE, margins, endpoints and widths to three decimals in the stated monetary unit (exact values may omit trailing zeros). Sample sizes are integers. Use decimal $C$ in formulas (95\% means 0.95), but percentage labels on confidence axes.
+\secInicio[subsec:c3-quick-check][sec:notation-and-procedure]
+
 \subsection{Reusable graphing procedure}
 These steps guide every investigation; they are not extra tasks in a problem.
 \begin{enumerate}[leftmargin=*,itemsep=7pt]
@@ -444,11 +467,11 @@ An analyst estimates the mean weekly grocery bill for households in a district.
 The known population SD is $\sigma=30$ thousand COP; assume the sampling and normal-model conditions in the Introduction. For controlled comparisons hold the sample mean at $\bar{x}=84$ thousand COP.
 The baseline $n=100$ gives $\mathrm{SE}=30/\sqrt{100}=3$ thousand COP.
 \QuestionsTasks[sec:general-worked]{
-{3}/{sol:c3-1-a}/{\textbf{Task 1 --- Sample-size graphs.} Hold $\sigma=30$ thousand COP and confidence at 95\% ($z^*=1.960$). Investigate integer sample sizes from 25 to 1600, using at least these seven values: 25, 50, 100, 200, 400, 900, 1600. Calculate SE and MoE in a supporting table, then construct SE vs $n$, MoE vs $n$, and MoE vs SE with labeled numerical axes and units.},
-{3}/{sol:c3-1-b}/{\textbf{Task 2 --- Confidence graphs.} Fix $n=100$ and $\sigma=30$ thousand COP. For all ten supplied confidence levels (80\%, 85\%, 90\%, 92\%, 95\%, 96\%, 97\%, 98\%, 99\%, 99.9\%), calculate a supporting table containing $C$, $z^*$ and MoE. Construct confidence level vs MoE, critical value vs MoE, and confidence level vs critical value. Use percentages on confidence axes and actual numerical spacing; distinguish plotted table points from theoretical curves.}
+{3-1}/{sol:c3-1-a}/{\textbf{Task 1 --- Sample-size graphs.} Hold $\sigma=30$ thousand COP and confidence at 95\% ($z^*=1.960$). Investigate integer sample sizes from 25 to 1600, using at least these seven values: 25, 50, 100, 200, 400, 900, 1600. Calculate SE and MoE in a supporting table, then construct SE vs $n$, MoE vs $n$, and MoE vs SE with labeled numerical axes and units.},
+{3-2}/{sol:c3-1-b}/{\textbf{Task 2 --- Confidence graphs.} Fix $n=100$ and $\sigma=30$ thousand COP. For all ten supplied confidence levels (80\%, 85\%, 90\%, 92\%, 95\%, 96\%, 97\%, 98\%, 99\%, 99.9\%), calculate a supporting table containing $C$, $z^*$ and MoE. Construct confidence level vs MoE, critical value vs MoE, and confidence level vs critical value. Use percentages on confidence axes and actual numerical spacing; distinguish plotted table points from theoretical curves.}
 }
 \clearpage
-\subsubsection*{Worked solution: Task 1 --- Sample-size graphs}\label{sol:c3-1-a}
+\subsubsection*{C3-1 -- Worked solution: Task 1 --- Sample-size graphs}\label{sol:c3-1-a}
 The \CtwoSD{population SD} is $\CtwoSD{30}$ thousand COP; \CtwoConfidence{95\%} fixes $\CtwoCritical{z^*}=\CtwoCritical{1.960}$. Therefore
 \[
 \CtwoSE{\mathrm{SE}}(\CtwoSize{n})=\frac{\CtwoSD{30}}{\sqrt{\CtwoSize{n}}},\qquad
@@ -495,9 +518,8 @@ The baseline $\CtwoSize{100}$, $\CtwoSize{400}$ and $\CtwoSize{1600}$ rows give 
 \end{tikzpicture}
 \par From $x=100$, move vertically to $y=3$ and place a circle. SE falls and flattens as sample size grows. Quadrupling $n$ halves SE.\par Seven table rows give seven circles; the curve guides the eye between integer sizes.}}
 \PPConnect{fixed-1}{equation-1}{}
-\PPConnect{equation-1}{table-1}{}
+\CthreeFork{equation-1}{table-1}{graph-1}
 \PPConnect[ppd/from anchor=east,ppd/to anchor=west]{table-1}{graph-1}{}
-\PPConnect{equation-1}{graph-1}{}
 \end{PracticeMap}
 \endgroup
 \end{landscape}
@@ -529,9 +551,8 @@ The baseline $\CtwoSize{100}$, $\CtwoSize{400}$ and $\CtwoSize{1600}$ rows give 
 \end{tikzpicture}
 \par From $x=100$, move vertically to $y=5.880$ and place a circle. MoE falls and flattens. Quadrupling $n$ halves MoE at fixed confidence.\par Seven table rows give seven circles; the curve guides the eye between integer sizes.}}
 \PPConnect{fixed-1}{equation-1}{}
-\PPConnect{equation-1}{table-1}{}
+\CthreeFork{equation-1}{table-1}{graph-1}
 \PPConnect[ppd/from anchor=east,ppd/to anchor=west]{table-1}{graph-1}{}
-\PPConnect{equation-1}{graph-1}{}
 \end{PracticeMap}
 \endgroup
 \end{landscape}
@@ -563,9 +584,8 @@ The baseline $\CtwoSize{100}$, $\CtwoSize{400}$ and $\CtwoSize{1600}$ rows give 
 \end{tikzpicture}
 \par From horizontal SE $=3$, move to vertical MoE~$=5.880$; mark the pair. A straight line has unitless slope $1.960$. Larger $n$ moves points toward the origin; no finite sample reaches it.\par Seven rows give seven circles on the fixed-confidence line.}}
 \PPConnect{fixed-1}{equation-1}{}
-\PPConnect{equation-1}{table-1}{}
+\CthreeFork{equation-1}{table-1}{graph-1}
 \PPConnect[ppd/from anchor=east,ppd/to anchor=west]{table-1}{graph-1}{}
-\PPConnect{equation-1}{graph-1}{}
 \end{PracticeMap}
 \endgroup
 \end{landscape}
@@ -583,14 +603,12 @@ The baseline $\CtwoSize{100}$, $\CtwoSize{400}$ and $\CtwoSize{1600}$ rows give 
 \PPRow{\PPStageCard{geometry}{geometry-1}{\textbf{Baseline}\\$\CtwoMoE{5.880}$\\$\CtwoEndpoint{L}=\CtwoPoint{84}-\CtwoMoE{5.880}=\CtwoEndpoint{78.120}$\\$\CtwoEndpoint{U}=\CtwoEndpoint{89.880}$\\$\CtwoWidth{W}=2(\CtwoMoE{5.880})=\CtwoWidth{11.760}$}
 \PPStageCard{geometry}{geometry-2}{\textbf{Fourfold sample}\\$\CtwoMoE{2.940}$\\$\CtwoEndpoint{L}=\CtwoPoint{84}-\CtwoMoE{2.940}=\CtwoEndpoint{81.060}$\\$\CtwoEndpoint{U}=\CtwoEndpoint{86.940}$\\$\CtwoWidth{W}=2(\CtwoMoE{2.940})=\CtwoWidth{5.880}$}}
 \PPRow{\PPStageCard[width=fit]{check}{check-shared}{Quadrupling $\CtwoSize{n}$ halves SE, margin and width.\enspace The centre and nominal coverage stay fixed; precision improves.}}
-\PPConnect{controls-shared}{uncertainty-1}{}
-\PPConnect{controls-shared}{uncertainty-2}{}
+\CthreeFork{controls-shared}{uncertainty-1}{uncertainty-2}
 \PPConnect{uncertainty-1}{margin-1}{}
 \PPConnect{uncertainty-2}{margin-2}{}
 \PPConnect{margin-1}{geometry-1}{}
 \PPConnect{margin-2}{geometry-2}{}
-\PPConnect{geometry-1}{check-shared}{}
-\PPConnect{geometry-2}{check-shared}{}
+\CthreeJoin{geometry-1}{geometry-2}{check-shared}
 \end{PracticeMap}
 
 \noindent The three complete graph-construction procedures are above: \hyperref[graph:c3-1-1]{Graph 1}, \hyperref[graph:c3-1-2]{Graph 2}, \hyperref[graph:c3-1-3]{Graph 3}.
@@ -600,7 +618,7 @@ The baseline $\CtwoSize{100}$, $\CtwoSize{400}$ and $\CtwoSize{1600}$ rows give 
 
 
 \clearpage
-\subsubsection*{Worked solution: Task 2 --- Confidence graphs}\label{sol:c3-1-b}
+\subsubsection*{C3-2 -- Worked solution: Task 2 --- Confidence graphs}\label{sol:c3-1-b}
 Now $\CtwoSize{n}=\CtwoSize{100}$ and $\CtwoSD{\sigma}=\CtwoSD{30}$ thousand COP are fixed, giving $\CtwoSE{\mathrm{SE}}=\CtwoSE{3}$ thousand COP. For each confidence setting,
 \[
 \CtwoMoE{\mathrm{MoE}}=\CtwoCritical{z^*}\times\CtwoSE{3}.
@@ -652,9 +670,8 @@ m nominal}$ (\%).\enspace $\mathrm{MoE}=z^*\mathrm{SE}$; $z^*=\mathrm{MoE}/\math
 \end{tikzpicture}
 \par Locate margin $x=5.880$, then height $y=95$; place the listed-confidence circle. Confidence rises nonlinearly toward $100\%$ as MoE grows; the horizontal axis uses monetary spacing.\par Ten circles use nominal labels; the curve uses normal coverage.}}
 \PPConnect{fixed-1}{equation-1}{}
-\PPConnect{equation-1}{table-1}{}
+\CthreeFork{equation-1}{table-1}{graph-1}
 \PPConnect[ppd/from anchor=east,ppd/to anchor=west]{table-1}{graph-1}{}
-\PPConnect{equation-1}{graph-1}{}
 \end{PracticeMap}
 \endgroup
 \end{landscape}
@@ -689,9 +706,8 @@ m nominal}$ (\%).\enspace $\mathrm{MoE}=z^*\mathrm{SE}$; $z^*=\mathrm{MoE}/\math
 \end{tikzpicture}
 \par Locate horizontal MoE~$=5.880$, then vertical $z^*=1.960$; place a circle. A straight line through the origin has slope $1/3$ per thousand COP. Higher listed confidence selects points farther along it.\par Ten rows give ten circles on the fixed-SE line.}}
 \PPConnect{fixed-1}{equation-1}{}
-\PPConnect{equation-1}{table-1}{}
+\CthreeFork{equation-1}{table-1}{graph-1}
 \PPConnect[ppd/from anchor=east,ppd/to anchor=west]{table-1}{graph-1}{}
-\PPConnect{equation-1}{graph-1}{}
 \end{PracticeMap}
 \endgroup
 \end{landscape}
@@ -726,9 +742,8 @@ m nominal}$ (\%).\enspace $\mathrm{MoE}=z^*\mathrm{SE}$; $z^*=\mathrm{MoE}/\math
 \end{tikzpicture}
 \par Locate $x=1.960$, then the nominal height $y=95$; place a circle. Confidence increases nonlinearly toward $100\%$ as the critical value grows.\par Ten circles use nominal labels; the curve uses normal coverage.}}
 \PPConnect{fixed-1}{equation-1}{}
-\PPConnect{equation-1}{table-1}{}
+\CthreeFork{equation-1}{table-1}{graph-1}
 \PPConnect[ppd/from anchor=east,ppd/to anchor=west]{table-1}{graph-1}{}
-\PPConnect{equation-1}{graph-1}{}
 \end{PracticeMap}
 \endgroup
 \clearpage
@@ -754,14 +769,12 @@ At fixed $\CtwoSize{n}=\CtwoSize{100}$, SE instead stays \CtwoSE{3.000} thousand
 \PPRow{\PPStageCard{geometry}{geometry-1}{\textbf{90 percent}\\$\CtwoMoE{4.935}$\\$\CtwoEndpoint{L}=\CtwoPoint{84}-\CtwoMoE{4.935}=\CtwoEndpoint{79.065}$\\$\CtwoEndpoint{U}=\CtwoEndpoint{88.935}$\\$\CtwoWidth{W}=2(\CtwoMoE{4.935})=\CtwoWidth{9.870}$}
 \PPStageCard{geometry}{geometry-2}{\textbf{99 percent}\\$\CtwoMoE{7.728}$\\$\CtwoEndpoint{L}=\CtwoPoint{84}-\CtwoMoE{7.728}=\CtwoEndpoint{76.272}$\\$\CtwoEndpoint{U}=\CtwoEndpoint{91.728}$\\$\CtwoWidth{W}=2(\CtwoMoE{7.728})=\CtwoWidth{15.456}$}}
 \PPRow{\PPStageCard[width=fit]{check}{check-shared}{Confidence rises; cutoff, margin and width rise.\enspace SE and centre stay fixed; precision falls while nominal coverage rises.}}
-\PPConnect{controls-shared}{uncertainty-1}{}
-\PPConnect{controls-shared}{uncertainty-2}{}
+\CthreeFork{controls-shared}{uncertainty-1}{uncertainty-2}
 \PPConnect{uncertainty-1}{margin-1}{}
 \PPConnect{uncertainty-2}{margin-2}{}
 \PPConnect{margin-1}{geometry-1}{}
 \PPConnect{margin-2}{geometry-2}{}
-\PPConnect{geometry-1}{check-shared}{}
-\PPConnect{geometry-2}{check-shared}{}
+\CthreeJoin{geometry-1}{geometry-2}{check-shared}
 \end{PracticeMap}
 
 \noindent The three complete graph-construction procedures are above: \hyperref[graph:c3-1-4]{Graph 1}, \hyperref[graph:c3-1-5]{Graph 2}, \hyperref[graph:c3-1-6]{Graph 3}.
@@ -774,11 +787,11 @@ A logistics analyst estimates mean freight cost per container on a route. The or
 The known population SD is $\sigma=80$ USD; assume the sampling and normal-model conditions in the Introduction. For controlled comparisons hold the sample mean at $\bar{x}=250$ USD.
 The baseline $n=100$ gives $\mathrm{SE}=80/\sqrt{100}=8$ USD.
 \QuestionsTasks[sec:general-worked]{
-{3}/{sol:c3-2-a}/{\textbf{Task 1 --- Sample-size graphs.} Hold $\sigma=80$ USD and confidence at 95\% ($z^*=1.960$). Investigate integer sample sizes from 25 to 1600, using at least these seven values: 25, 50, 100, 200, 400, 900, 1600. Calculate SE and MoE in a supporting table, then construct SE vs $n$, MoE vs $n$, and MoE vs SE with labeled numerical axes and units.},
-{3}/{sol:c3-2-b}/{\textbf{Task 2 --- Confidence graphs.} Fix $n=100$ and $\sigma=80$ USD. For all ten supplied confidence levels (80\%, 85\%, 90\%, 92\%, 95\%, 96\%, 97\%, 98\%, 99\%, 99.9\%), calculate a supporting table containing $C$, $z^*$ and MoE. Construct confidence level vs MoE, critical value vs MoE, and confidence level vs critical value. Use percentages on confidence axes and actual numerical spacing; distinguish plotted table points from theoretical curves.}
+{3-1}/{sol:c3-2-a}/{\textbf{Task 1 --- Sample-size graphs.} Hold $\sigma=80$ USD and confidence at 95\% ($z^*=1.960$). Investigate integer sample sizes from 25 to 1600, using at least these seven values: 25, 50, 100, 200, 400, 900, 1600. Calculate SE and MoE in a supporting table, then construct SE vs $n$, MoE vs $n$, and MoE vs SE with labeled numerical axes and units.},
+{3-2}/{sol:c3-2-b}/{\textbf{Task 2 --- Confidence graphs.} Fix $n=100$ and $\sigma=80$ USD. For all ten supplied confidence levels (80\%, 85\%, 90\%, 92\%, 95\%, 96\%, 97\%, 98\%, 99\%, 99.9\%), calculate a supporting table containing $C$, $z^*$ and MoE. Construct confidence level vs MoE, critical value vs MoE, and confidence level vs critical value. Use percentages on confidence axes and actual numerical spacing; distinguish plotted table points from theoretical curves.}
 }
 \clearpage
-\subsubsection*{Worked solution: Task 1 --- Sample-size graphs}\label{sol:c3-2-a}
+\subsubsection*{C3-1 -- Worked solution: Task 1 --- Sample-size graphs}\label{sol:c3-2-a}
 The \CtwoSD{population SD} is $\CtwoSD{80}$ USD; \CtwoConfidence{95\%} fixes $\CtwoCritical{z^*}=\CtwoCritical{1.960}$. Therefore
 \[
 \CtwoSE{\mathrm{SE}}(\CtwoSize{n})=\frac{\CtwoSD{80}}{\sqrt{\CtwoSize{n}}},\qquad
@@ -825,9 +838,8 @@ The baseline $\CtwoSize{100}$, $\CtwoSize{400}$ and $\CtwoSize{1600}$ rows give 
 \end{tikzpicture}
 \par From $x=100$, move vertically to $y=8$ and place a circle. SE falls and flattens as sample size grows. Quadrupling $n$ halves SE.\par Seven table rows give seven circles; the curve guides the eye between integer sizes.}}
 \PPConnect{fixed-1}{equation-1}{}
-\PPConnect{equation-1}{table-1}{}
+\CthreeFork{equation-1}{table-1}{graph-1}
 \PPConnect[ppd/from anchor=east,ppd/to anchor=west]{table-1}{graph-1}{}
-\PPConnect{equation-1}{graph-1}{}
 \end{PracticeMap}
 \endgroup
 \end{landscape}
@@ -859,9 +871,8 @@ The baseline $\CtwoSize{100}$, $\CtwoSize{400}$ and $\CtwoSize{1600}$ rows give 
 \end{tikzpicture}
 \par From $x=100$, move vertically to $y=15.680$ and place a circle. MoE falls and flattens. Quadrupling $n$ halves MoE at fixed confidence.\par Seven table rows give seven circles; the curve guides the eye between integer sizes.}}
 \PPConnect{fixed-1}{equation-1}{}
-\PPConnect{equation-1}{table-1}{}
+\CthreeFork{equation-1}{table-1}{graph-1}
 \PPConnect[ppd/from anchor=east,ppd/to anchor=west]{table-1}{graph-1}{}
-\PPConnect{equation-1}{graph-1}{}
 \end{PracticeMap}
 \endgroup
 \end{landscape}
@@ -893,9 +904,8 @@ The baseline $\CtwoSize{100}$, $\CtwoSize{400}$ and $\CtwoSize{1600}$ rows give 
 \end{tikzpicture}
 \par From horizontal SE $=8$, move to vertical MoE~$=15.680$; mark the pair. A straight line has unitless slope $1.960$. Larger $n$ moves points toward the origin; no finite sample reaches it.\par Seven rows give seven circles on the fixed-confidence line.}}
 \PPConnect{fixed-1}{equation-1}{}
-\PPConnect{equation-1}{table-1}{}
+\CthreeFork{equation-1}{table-1}{graph-1}
 \PPConnect[ppd/from anchor=east,ppd/to anchor=west]{table-1}{graph-1}{}
-\PPConnect{equation-1}{graph-1}{}
 \end{PracticeMap}
 \endgroup
 \end{landscape}
@@ -913,14 +923,12 @@ The baseline $\CtwoSize{100}$, $\CtwoSize{400}$ and $\CtwoSize{1600}$ rows give 
 \PPRow{\PPStageCard{geometry}{geometry-1}{\textbf{Baseline}\\$\CtwoMoE{15.680}$\\$\CtwoEndpoint{L}=\CtwoPoint{250}-\CtwoMoE{15.680}=\CtwoEndpoint{234.320}$\\$\CtwoEndpoint{U}=\CtwoEndpoint{265.680}$\\$\CtwoWidth{W}=2(\CtwoMoE{15.680})=\CtwoWidth{31.360}$}
 \PPStageCard{geometry}{geometry-2}{\textbf{Fourfold sample}\\$\CtwoMoE{7.840}$\\$\CtwoEndpoint{L}=\CtwoPoint{250}-\CtwoMoE{7.840}=\CtwoEndpoint{242.160}$\\$\CtwoEndpoint{U}=\CtwoEndpoint{257.840}$\\$\CtwoWidth{W}=2(\CtwoMoE{7.840})=\CtwoWidth{15.680}$}}
 \PPRow{\PPStageCard[width=fit]{check}{check-shared}{Quadrupling $\CtwoSize{n}$ halves SE, margin and width.\enspace The centre and nominal coverage stay fixed; precision improves.}}
-\PPConnect{controls-shared}{uncertainty-1}{}
-\PPConnect{controls-shared}{uncertainty-2}{}
+\CthreeFork{controls-shared}{uncertainty-1}{uncertainty-2}
 \PPConnect{uncertainty-1}{margin-1}{}
 \PPConnect{uncertainty-2}{margin-2}{}
 \PPConnect{margin-1}{geometry-1}{}
 \PPConnect{margin-2}{geometry-2}{}
-\PPConnect{geometry-1}{check-shared}{}
-\PPConnect{geometry-2}{check-shared}{}
+\CthreeJoin{geometry-1}{geometry-2}{check-shared}
 \end{PracticeMap}
 
 \noindent The three complete graph-construction procedures are above: \hyperref[graph:c3-2-1]{Graph 1}, \hyperref[graph:c3-2-2]{Graph 2}, \hyperref[graph:c3-2-3]{Graph 3}.
@@ -930,7 +938,7 @@ The baseline $\CtwoSize{100}$, $\CtwoSize{400}$ and $\CtwoSize{1600}$ rows give 
 
 
 \clearpage
-\subsubsection*{Worked solution: Task 2 --- Confidence graphs}\label{sol:c3-2-b}
+\subsubsection*{C3-2 -- Worked solution: Task 2 --- Confidence graphs}\label{sol:c3-2-b}
 Now $\CtwoSize{n}=\CtwoSize{100}$ and $\CtwoSD{\sigma}=\CtwoSD{80}$ USD are fixed, giving $\CtwoSE{\mathrm{SE}}=\CtwoSE{8}$ USD. For each confidence setting,
 \[
 \CtwoMoE{\mathrm{MoE}}=\CtwoCritical{z^*}\times\CtwoSE{8}.
@@ -982,9 +990,8 @@ m nominal}$ (\%).\enspace $\mathrm{MoE}=z^*\mathrm{SE}$; $z^*=\mathrm{MoE}/\math
 \end{tikzpicture}
 \par Locate margin $x=15.680$, then height $y=95$; place the listed-confidence circle. Confidence rises nonlinearly toward $100\%$ as MoE grows; the horizontal axis uses monetary spacing.\par Ten circles use nominal labels; the curve uses normal coverage.}}
 \PPConnect{fixed-1}{equation-1}{}
-\PPConnect{equation-1}{table-1}{}
+\CthreeFork{equation-1}{table-1}{graph-1}
 \PPConnect[ppd/from anchor=east,ppd/to anchor=west]{table-1}{graph-1}{}
-\PPConnect{equation-1}{graph-1}{}
 \end{PracticeMap}
 \endgroup
 \end{landscape}
@@ -1019,9 +1026,8 @@ m nominal}$ (\%).\enspace $\mathrm{MoE}=z^*\mathrm{SE}$; $z^*=\mathrm{MoE}/\math
 \end{tikzpicture}
 \par Locate horizontal MoE~$=15.680$, then vertical $z^*=1.960$; place a circle. A straight line through the origin has slope $1/8$ per USD. Higher listed confidence selects points farther along it.\par Ten rows give ten circles on the fixed-SE line.}}
 \PPConnect{fixed-1}{equation-1}{}
-\PPConnect{equation-1}{table-1}{}
+\CthreeFork{equation-1}{table-1}{graph-1}
 \PPConnect[ppd/from anchor=east,ppd/to anchor=west]{table-1}{graph-1}{}
-\PPConnect{equation-1}{graph-1}{}
 \end{PracticeMap}
 \endgroup
 \end{landscape}
@@ -1056,9 +1062,8 @@ m nominal}$ (\%).\enspace $\mathrm{MoE}=z^*\mathrm{SE}$; $z^*=\mathrm{MoE}/\math
 \end{tikzpicture}
 \par Locate $x=1.960$, then the nominal height $y=95$; place a circle. Confidence increases nonlinearly toward $100\%$ as the critical value grows.\par Ten circles use nominal labels; the curve uses normal coverage.}}
 \PPConnect{fixed-1}{equation-1}{}
-\PPConnect{equation-1}{table-1}{}
+\CthreeFork{equation-1}{table-1}{graph-1}
 \PPConnect[ppd/from anchor=east,ppd/to anchor=west]{table-1}{graph-1}{}
-\PPConnect{equation-1}{graph-1}{}
 \end{PracticeMap}
 \endgroup
 \clearpage
@@ -1084,14 +1089,12 @@ At fixed $\CtwoSize{n}=\CtwoSize{100}$, SE instead stays \CtwoSE{8.000} USD. Rai
 \PPRow{\PPStageCard{geometry}{geometry-1}{\textbf{90 percent}\\$\CtwoMoE{13.160}$\\$\CtwoEndpoint{L}=\CtwoPoint{250}-\CtwoMoE{13.160}=\CtwoEndpoint{236.840}$\\$\CtwoEndpoint{U}=\CtwoEndpoint{263.160}$\\$\CtwoWidth{W}=2(\CtwoMoE{13.160})=\CtwoWidth{26.320}$}
 \PPStageCard{geometry}{geometry-2}{\textbf{99 percent}\\$\CtwoMoE{20.608}$\\$\CtwoEndpoint{L}=\CtwoPoint{250}-\CtwoMoE{20.608}=\CtwoEndpoint{229.392}$\\$\CtwoEndpoint{U}=\CtwoEndpoint{270.608}$\\$\CtwoWidth{W}=2(\CtwoMoE{20.608})=\CtwoWidth{41.216}$}}
 \PPRow{\PPStageCard[width=fit]{check}{check-shared}{Confidence rises; cutoff, margin and width rise.\enspace SE and centre stay fixed; precision falls while nominal coverage rises.}}
-\PPConnect{controls-shared}{uncertainty-1}{}
-\PPConnect{controls-shared}{uncertainty-2}{}
+\CthreeFork{controls-shared}{uncertainty-1}{uncertainty-2}
 \PPConnect{uncertainty-1}{margin-1}{}
 \PPConnect{uncertainty-2}{margin-2}{}
 \PPConnect{margin-1}{geometry-1}{}
 \PPConnect{margin-2}{geometry-2}{}
-\PPConnect{geometry-1}{check-shared}{}
-\PPConnect{geometry-2}{check-shared}{}
+\CthreeJoin{geometry-1}{geometry-2}{check-shared}
 \end{PracticeMap}
 
 \noindent The three complete graph-construction procedures are above: \hyperref[graph:c3-2-4]{Graph 1}, \hyperref[graph:c3-2-5]{Graph 2}, \hyperref[graph:c3-2-6]{Graph 3}.
@@ -1108,7 +1111,7 @@ At fixed $\CtwoSize{n}=\CtwoSize{100}$, SE instead stays \CtwoSE{8.000} USD. Rai
 A business association estimates the town's mean monthly electricity cost per small shop. Known $\sigma=100$ thousand COP describes individual shops. Design A samples 100 shops at 95\% confidence; design B samples 400 shops at 99\% confidence. Samples are random and independent from a much larger population, and the sample mean is approximately normal. Hold both comparison means at 120 thousand COP.
 \QuestionsTasks[sec:advanced]{
 {3}/{sol:c3-3}/{Investigate which design produces the narrower interval when both sample size and confidence change. Calculate SE, MoE, endpoints and full width for each design. Plot both MoE vs $n$ curves on common numerical axes, mark the designs, and explain how the changes in sample size and confidence affect precision.}}
-\subsubsection*{Worked solution: competing design effects}\label{sol:c3-3}
+\subsubsection*{C3 -- Worked solution: competing design effects}\label{sol:c3-3}
 The model uses $\CtwoSE{\mathrm{SE}}=\CtwoSD{100}/\sqrt{\CtwoSize{n}}$ thousand COP and $\CtwoMoE{\mathrm{MoE}}=\CtwoCritical{z^*}\CtwoSE{\mathrm{SE}}$. Hence
 \begin{align*}
 \text{A: }\CtwoSE{\mathrm{SE}_A}&=\CtwoSD{100}/\sqrt{\CtwoSize{100}}=\CtwoSE{10},&
@@ -1147,8 +1150,8 @@ The margin ratio separates the opposing effects:
 \addplot[only marks,mark=square*,CthreeCriticalLine,mark size=3pt] coordinates {(400,12.88)};
 
 
-\CthreePointLabel{A}{100,19.6}{\CtwoSize{100}}{\CtwoMoE{19.600}}{0.24}{0.7}{east}
-\CthreePointLabel{B}{400,12.88}{\CtwoSize{400}}{\CtwoMoE{12.880}}{0.96}{0.49}{east}
+\CthreePointLabel{A}{100,19.6}{\CtwoSize{100}}{\CtwoMoE{19.600}}{0.22}{0.7}{east}
+\CthreePointLabel{B}{400,12.88}{\CtwoSize{400}}{\CtwoMoE{12.880}}{0.84}{0.49}{east}
 \end{axis}\end{tikzpicture}
 \end{minipage}\hfill
 \begin{minipage}[t]{.43\linewidth}\vspace{0pt}
@@ -1186,14 +1189,12 @@ B's larger sample halves SE from \CtwoSE{10} to \CtwoSE{5} thousand COP, while i
 \PPStageCard{geometry}{geometry-2}{\textbf{Design B}\\$\CtwoMoE{12.880}$\\$\CtwoEndpoint{L}=\CtwoPoint{120}-\CtwoMoE{12.880}=\CtwoEndpoint{107.120}$\\$\CtwoEndpoint{U}=\CtwoEndpoint{132.880}$\\$\CtwoWidth{W}=2(\CtwoMoE{12.880})=\CtwoWidth{25.760}$}}
 \PPRow{\PPStageCard[width=fit]{compare}{compare-shared}{$\CtwoMoE{\mathrm{MoE}_B}/\CtwoMoE{\mathrm{MoE}_A}=(2.576/1.960)\times\sqrt{100/400}=1.314286\ldots\times0.5=0.657143\ldots<1$}}
 \PPRow{\PPStageCard[width=fit]{check}{check-shared}{B is narrower: width falls from $39.200$ to $25.760$.\enspace Nominal coverage rises from $95\%$ to $99\%$.}}
-\PPConnect{controls-shared}{uncertainty-1}{}
-\PPConnect{controls-shared}{uncertainty-2}{}
+\CthreeFork{controls-shared}{uncertainty-1}{uncertainty-2}
 \PPConnect{uncertainty-1}{margin-1}{}
 \PPConnect{uncertainty-2}{margin-2}{}
 \PPConnect{margin-1}{geometry-1}{}
 \PPConnect{margin-2}{geometry-2}{}
-\PPConnect{geometry-1}{compare-shared}{}
-\PPConnect{geometry-2}{compare-shared}{}
+\CthreeJoin{geometry-1}{geometry-2}{compare-shared}
 \PPConnect{compare-shared}{check-shared}{}
 \end{PracticeMap}
 
@@ -1217,7 +1218,7 @@ B's larger sample halves SE from \CtwoSE{10} to \CtwoSE{5} thousand COP, while i
 A city estimates mean weekly household spending at local markets. Known population SD is $\sigma=40$ thousand COP. A survey costs 15,000 COP per household, with a sampling-only budget of 6,000,000 COP and no fixed costs. The target is MoE $\le4.500$ thousand COP. Use independent random sampling from a much larger population and the normal model. For displaying intervals, hold the comparison mean at 75 thousand COP.
 \QuestionsTasks[sec:advanced]{
 {3}/{sol:c3-5}/{Determine the highest feasible confidence level among the ten supplied levels when the full sampling budget is used. Use the budget, inequalities and a numerical graph to establish feasibility and show why the next higher listed confidence level cannot meet the target within the budget.}}
-\subsubsection*{Worked solution: confidence under a sampling budget}\label{sol:c3-5}
+\subsubsection*{C3 -- Worked solution: confidence under a sampling budget}\label{sol:c3-5}
 The cap is $\CtwoSize{n}\le6{,}000{,}000/15{,}000=\CtwoSize{400}$ households. For each confidence level the smallest possible margin under the cap occurs at $\CtwoSize{n}=\CtwoSize{400}$, where $\CtwoSE{\mathrm{SE}}=\CtwoSD{40}/\sqrt{\CtwoSize{400}}=\CtwoSE{2}$ thousand COP. The target therefore requires
 \[
 \CtwoCritical{z^*}\times\CtwoSE{2}\le\CtwoMoE{4.500}
@@ -1264,7 +1265,7 @@ The next listed confidence, \CtwoConfidence{98\%}, gives margin \CtwoMoE{4.652} 
 \CthreePointLabel{G}{4.3400000,97.0000000}{\CtwoMoE{4.340}}{\CtwoConfidence{97}}{0.57}{0.87}{east}
 \CthreePointLabel{H}{4.6520000,98.0000000}{\CtwoMoE{4.652}}{\CtwoConfidence{98}}{0.73}{0.76}{west}
 \CthreePointLabel{I}{5.1520000,99.0000000}{\CtwoMoE{5.152}}{\CtwoConfidence{99}}{0.78}{0.85}{west}
-\CthreePointLabel{J}{6.5820000,99.9000000}{\CtwoMoE{6.582}}{\CtwoConfidence{99.9}}{0.98}{0.9}{east}
+\CthreePointLabel{J}{6.5820000,99.9000000}{\CtwoMoE{6.582}}{\CtwoConfidence{99.9}}{0.93}{0.9}{east}
 \end{axis}
 \end{tikzpicture}
 \end{minipage}\hfill

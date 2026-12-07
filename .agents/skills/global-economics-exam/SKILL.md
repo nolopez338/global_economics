@@ -5,6 +5,8 @@ description: Author or adapt student-facing Global Economics exams in LaTeX, inc
 
 # Global Economics Exam
 
+Every structural connector, tree branch and dependency arrow shaft must use only horizontal/vertical segments with crisp 90-degree bends. Read [orthogonal routing](../math-summary-diagrams-home-practice/references/orthogonal-routing.md) when creating or adapting these lines; it covers ports, corridors, crossings and conflicts with essential mathematical geometry. Preserve source and assessment boundaries.
+
 1. Establish the grade, term, assessment designation and title, applicable teacher and school year, visible version ID (using the rules below), learning objective, and assessed criterion IDs and descriptions before authoring. Determine whether students answer on the sheet or on separate paper. Ask for missing grading or submission details when they affect the instructions.
 2. Write self-contained questions with the givens, units, assumptions, and directions students need to calculate, construct, or justify their answers. Place each table or figure beside the task it supports. Solve each question privately to verify that the data are consistent and the requested result is well-defined. Check feasible domains, boundary cases, and ties where relevant. Keep solutions out of the student copy.
 3. Assign points to each question by criterion. Mark separately scored tasks individually and roll their points up into the question heading. Build the score matrix from the final question list, including only assessed criteria. Reconcile every matrix entry and criterion total with the headings and scored tasks.

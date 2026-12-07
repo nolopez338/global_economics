@@ -5,6 +5,7 @@
 \input{highlights/highlights.tex}
 % \GTenHighlightsfalse % Uncomment to disable instructional highlights.
 \input{highlights/specific_highlights.tex}
+\input{c3_support/practice_procedure_diagrams.tex}
 \CoordinatedTermTwoPalette
 % Local semantic roles: indicator, success probability, complementary probability,
 % monetary consequence, transformation function, and expected monetary value. Shared rendering and toggle remain authoritative.
@@ -45,9 +46,9 @@
   \colorlet{CThreeCDFInk}{black}
 \fi
 \colorlet{CThreeShadowInk}{CThreeMassInk!32}
-\tikzset{c3arrow/.style={gray!75,line width=.35pt,-{Stealth[length=4pt]}},
+\tikzset{c3arrow/.style={gray!75,line width=.35pt,-{Stealth[length=4pt]},sharp corners,line join=miter,line cap=butt},
  c3card/.style={draw=gray!65,rounded corners=2pt,fill=white,inner sep=4pt},
- c3flow/.style={c3arrow,rounded corners=3pt}}
+ c3flow/.style={c3arrow,sharp corners,shorten <=1pt,shorten >=1pt}}
 % variable, state-0 value, state-1 value, initial p, units, value role.
 \newcommand{\CThreeDistributionPair}[6]{%
 \begingroup
@@ -99,10 +100,8 @@
 \coordinate (c3mass1) at (axis cs:\cThreeHigh,{\cThreeR/2});
 \end{axis}
 \begin{pgfonlayer}{background}
-\draw[c3arrow] (c3mass0) .. controls ([xshift=2mm]$(c3mass0)!.33!(c3shadow0)$)
- and ([xshift=2mm]$(c3mass0)!.67!(c3shadow0)$) .. (c3shadow0);
-\draw[c3arrow] (c3mass1) .. controls ([xshift=2mm]$(c3mass1)!.33!(c3shadow1)$)
- and ([xshift=2mm]$(c3mass1)!.67!(c3shadow1)$) .. (c3shadow1);
+\draw[c3arrow] (c3mass0) -- ++(-5mm,0) |- (c3shadow0);
+\draw[c3arrow] (c3mass1) -- ++(5mm,0) |- (c3shadow1);
 \end{pgfonlayer}
 \end{tikzpicture}\endgroup}
 % i, state-0 payoff, state-1 payoff, exact root, initial p.
@@ -159,14 +158,13 @@
 \end{axis}\end{tikzpicture}\endgroup}
 \newcommand{\CThreeGraphReading}{%
 \small\textbf{Same distribution: CDF above, PMF below.}
-Solid \HLProbability{stems} have filled endpoints. Pale dashed shadows translate
-each \HLProbability{mass} to its \HLCumulativeProbability{CDF jump}; thin arrows link their midpoints.
-Within a pair, horizontal limits and physical probability scales are identical.
-Open circles exclude an endpoint; filled circles include it, making each
-\HLCumulativeProbability{CDF} right-continuous. Between variables, arrows show the
-\TransformationFunction{induced distribution}: apply \TransformationFunction{$f_i$}
-to state values and retain their probabilities, rather than applying it to CDF heights.
-At $\SuccessProb{p}=\SuccessProb{0}$ or $\SuccessProb{1}$, zero-mass jumps disappear.}
+Solid \HLProbability{stems} have filled endpoints; pale dashed shadows reproduce their
+\HLCumulativeProbability{CDF jump} lengths, with orthogonal leaders linking midpoints.
+Each pair shares horizontal limits and physical probability scales.
+Open circles exclude endpoints; filled circles include them, so each CDF is right-continuous.
+Distribution arrows apply $\TransformationFunction{f_i}$ to state values and retain probabilities,
+never transform CDF heights. Solid/dashed state routes carry $\Indicator{X}=\Indicator{1}/\Indicator{0}$;
+dots mark forks. At $\SuccessProb{p}=\SuccessProb{0}$ or $\SuccessProb{1}$, zero-mass jumps disappear.}
 
 \newcommand{\CThreeTaskOne}{%
 \textbf{Task 1 --- Establish the binary model and monetary transformations.}
@@ -209,21 +207,21 @@ $A_2$: large print batch & \Money{-40} & \Money{120}\\
 
 \node[c3card,anchor=north,text width=6cm,align=center] (ind0) at (15,-1.05) {$\Indicator{X(\omega)}=\Indicator{0}$, for $\HLMathEvent{\omega\in E^c}$};
 
-\draw[c3flow] (ev1) -- (ind1);\draw[c3flow] (ev0) -- (ind0);
+\draw[c3flow] (ev1.south) -- (ind1.north);\draw[c3flow] (ev0.south) -- (ind0.north);
 \node[c3card,anchor=north,text width=16.2cm,align=center] (map1) at (9.5,-2.35) {\textbf{\Money{$Y_1$}: small print batch}\par
 $\Money{Y_1(\omega)}=\TransformationFunction{f_1}(\Indicator{X(\omega)})=\Money{f_1(1)}=\Money{60}\ \Money{\mathrm{USD}}$, for $\HLMathEvent{\omega\in E}$\par
 $\Money{Y_1(\omega)}=\TransformationFunction{f_1}(\Indicator{X(\omega)})=\Money{f_1(0)}=\Money{-20}\ \Money{\mathrm{USD}}$, for $\HLMathEvent{\omega\in E^c}$
 };
 
-\draw[c3flow] (ind1.west) -- (.15,-1.45) |- ([yshift=-7mm]map1.north west);
-\draw[c3flow,dashed] (ind0.east) -- (18.85,-1.45) |- ([yshift=-11.5mm]map1.north east);
+\draw[c3flow] (ind1.west) -- (.15,0 |- ind1.west) |- (map1.west);
+\draw[c3flow,dashed] (ind0.east) -- (18.85,0 |- ind0.east) |- (map1.east);
 \node[c3card,anchor=north,text width=16.2cm,align=center] (map2) at (9.5,-4.55) {\textbf{\Money{$Y_2$}: large print batch}\par
 $\Money{Y_2(\omega)}=\TransformationFunction{f_2}(\Indicator{X(\omega)})=\Money{f_2(1)}=\Money{120}\ \Money{\mathrm{USD}}$, for $\HLMathEvent{\omega\in E}$\par
 $\Money{Y_2(\omega)}=\TransformationFunction{f_2}(\Indicator{X(\omega)})=\Money{f_2(0)}=\Money{-40}\ \Money{\mathrm{USD}}$, for $\HLMathEvent{\omega\in E^c}$
 };
 
-\draw[c3flow] (ind1.west) -- (.15,-1.45) |- ([yshift=-7mm]map2.north west);
-\draw[c3flow,dashed] (ind0.east) -- (18.85,-1.45) |- ([yshift=-11.5mm]map2.north east);
+\draw[c3flow] (ind1.west) -- (.15,0 |- ind1.west) |- (map2.west);
+\draw[c3flow,dashed] (ind0.east) -- (18.85,0 |- ind0.east) |- (map2.east);
 \node[inner sep=1pt,anchor=north,text width=5.913333333333333cm,align=center] (head0) at (3.0666666666666664,-7.1) {$\Indicator{X}$};
 
 \node[c3card,anchor=north,text width=5.913333333333333cm,align=center] (cdf0) at (3.0666666666666664,-8.2) {$\HLCumulativeProbability{F_{X}(t)}$\par $\begin{cases}\HLCumulativeProbability{0},&t<\Indicator{0},\\\FailureProb{1-p},&\Indicator{0}\leq t<\Indicator{1},\\\HLCumulativeProbability{1},&t\geq \Indicator{1}.\end{cases}$};
@@ -242,10 +240,7 @@ $\Money{Y_2(\omega)}=\TransformationFunction{f_2}(\Indicator{X(\omega)})=\Money{
 
 \draw[c3flow] (cdf0.north) -- ++(0,.35) -| (cdf1.north);
 \draw[c3flow] (pmf0.south) -- ++(0,-.35) -| (pmf1.south);
-% The left return lane stays outside both payoff cards. A white halo
-% separates its crossing with the solid state-input connector.
-\draw[c3flow,preaction={draw=white,line width=2.5pt,-}]
- (map1.west) -- ++(-.55,0) |- (9.4,-6.65) -- (head1.north);
+
 \node[inner sep=1pt,anchor=north,text width=5.913333333333333cm,align=center] (head2) at (15.733333333333333,-7.1) {$\Money{Y_2}$ $\leftarrow\TransformationFunction{f_2}$};
 
 \node[c3card,anchor=north,text width=5.913333333333333cm,align=center] (cdf2) at (15.733333333333333,-8.2) {$\HLCumulativeProbability{F_{Y_2}(t)}$\par $\begin{cases}\HLCumulativeProbability{0},&t<\Money{-40},\\\FailureProb{1-p},&\Money{-40}\leq t<\Money{120},\\\HLCumulativeProbability{1},&t\geq \Money{120}.\end{cases}$};
@@ -256,71 +251,26 @@ $\Money{Y_2(\omega)}=\TransformationFunction{f_2}(\Indicator{X(\omega)})=\Money{
 
 \draw[c3flow] (cdf0.north) -- ++(0,.35) -| (cdf2.north);
 \draw[c3flow] (pmf0.south) -- ++(0,-.35) -| (pmf2.south);
-% Project the distribution heading onto the lower card edge for a clear exit.
-\draw[c3flow] (map2.south -| head2.north) -- (head2.north);
+
+\coordinate (c3out1) at ([yshift=-.6mm]map1.south);
+\coordinate (c3in1) at ([yshift=2mm]head1.north);
+\draw[c3flow] (map1.south) -- (c3out1) -- (0.55,0 |- c3out1) |- (c3in1) -- (head1.north);
+\coordinate (c3out2) at ([yshift=-.6mm]map2.south);
+\coordinate (c3in2) at ([yshift=4mm]head2.north);
+\draw[c3flow] (map2.south) -- (map2.south |- c3in2) -- (c3in2) -- (head2.north);
+\fill[gray!75] (.15,0 |- map1.west) circle[radius=.7pt];
+\fill[gray!75] (18.85,0 |- map1.east) circle[radius=.7pt];
+\coordinate (c3cdfFork) at ([yshift=3.5mm]cdf0.north);
+\coordinate (c3pmfFork) at ([yshift=-3.5mm]pmf0.south);
+\fill[gray!75] (cdf1.north |- c3cdfFork) circle[radius=.7pt];
+\fill[gray!75] (pmf1.south |- c3pmfFork) circle[radius=.7pt];
 \end{tikzpicture}\end{center}
 }
 \newcommand{\CThreeModelIntroOne}[1][]{%
 \clearpage\noindent\textbf{Task 1 summary: shared states and induced distributions.}\par\medskip
 \textbf{Numerical illustration: introductory example 1.}\par
 \begingroup\small\setlength{\parskip}{2pt}\tikzset{gten marker/.append style={inner xsep=.4mm,inner ysep=.2mm}}
-\ifstrempty{#1}{%
-\begin{center}\begin{tikzpicture}[x=1cm,y=1cm]
-\node[c3card,anchor=north,text width=7cm,align=center] (ev1) at (4,0) {$\HLMathEvent{E}$: \HLMathEvent{high demand}, $\SuccessProb{P}(\HLMathEvent{E})=\SuccessProb{p}$};
-
-\node[c3card,anchor=north,text width=7cm,align=center] (ev0) at (15,0) {$\HLMathEvent{E^c}$: \HLMathEvent{low demand}, $\FailureProb{P}(\HLMathEvent{E^c})=\FailureProb{1-p}$};
-
-\node[c3card,anchor=north,text width=6cm,align=center] (ind1) at (4,-1.2) {$\Indicator{X(\omega)}=\Indicator{1}$, for $\HLMathEvent{\omega\in E}$};
-
-\node[c3card,anchor=north,text width=6cm,align=center] (ind0) at (15,-1.2) {$\Indicator{X(\omega)}=\Indicator{0}$, for $\HLMathEvent{\omega\in E^c}$};
-
-\draw[c3flow] (ev1) -- (ind1);\draw[c3flow] (ev0) -- (ind0);
-\node[c3card,anchor=north,text width=16.2cm,align=center] (map1) at (9.5,-2.65) {\textbf{\Money{$Y_1$}: small print batch}\par 
-$\Money{Y_1(\omega)}=\TransformationFunction{f_1}(\Indicator{X(\omega)})=\Money{f_1(1)}=\Money{60}\ \Money{\mathrm{USD}}$, for $\HLMathEvent{\omega\in E}$\par 
-$\Money{Y_1(\omega)}=\TransformationFunction{f_1}(\Indicator{X(\omega)})=\Money{f_1(0)}=\Money{-20}\ \Money{\mathrm{USD}}$, for $\HLMathEvent{\omega\in E^c}$
-};
-
-\draw[c3flow] (ind1.west) -- (.15,-1.65) |- ([yshift=-7mm]map1.north west);
-\draw[c3flow,dashed] (ind0.east) -- (18.85,-1.65) |- ([yshift=-11.5mm]map1.north east);
-\node[c3card,anchor=north,text width=16.2cm,align=center] (map2) at (9.5,-4.45) {\textbf{\Money{$Y_2$}: large print batch}\par 
-$\Money{Y_2(\omega)}=\TransformationFunction{f_2}(\Indicator{X(\omega)})=\Money{f_2(1)}=\Money{120}\ \Money{\mathrm{USD}}$, for $\HLMathEvent{\omega\in E}$\par 
-$\Money{Y_2(\omega)}=\TransformationFunction{f_2}(\Indicator{X(\omega)})=\Money{f_2(0)}=\Money{-40}\ \Money{\mathrm{USD}}$, for $\HLMathEvent{\omega\in E^c}$
-};
-
-\draw[c3flow] (ind1.west) -- (.15,-1.65) |- ([yshift=-7mm]map2.north west);
-\draw[c3flow,dashed] (ind0.east) -- (18.85,-1.65) |- ([yshift=-11.5mm]map2.north east);
-\node[inner sep=1pt,anchor=north,text width=5.913333333333333cm,align=center] (head0) at (3.0666666666666664,-6.4) {$\Indicator{X}$};
-
-\node[c3card,anchor=north,text width=5.913333333333333cm,align=center] (cdf0) at (3.0666666666666664,-7.050000000000001) {$\HLCumulativeProbability{F_{X}(t)}$\par $\begin{cases}\HLCumulativeProbability{0},&t<\Indicator{0},\\\FailureProb{1-p},&\Indicator{0}\leq t<\Indicator{1},\\\HLCumulativeProbability{1},&t\geq \Indicator{1}.\end{cases}$};
-
-\node[c3card,anchor=north,text width=5.913333333333333cm,align=center] (pmf0) at (3.0666666666666664,-9.8) {$\HLProbability{m_{X}}$\par $\begin{array}{ll}\Indicator{0}:&\FailureProb{1-p}\\\Indicator{1}:&\SuccessProb{p}\end{array}$\par \HLProbability{zero elsewhere}};
-
-\node[inner sep=0pt,anchor=north,text width=5.913333333333333cm,align=center] (graph0) at (3.0666666666666664,-12.100000000000001) {\CThreeDistributionPair{X}{0}{1}{2/5}{unitless}{\Indicator}};
-
-\node[inner sep=1pt,anchor=north,text width=5.913333333333333cm,align=center] (head1) at (9.4,-6.4) {$\Money{Y_1}$ $\leftarrow\TransformationFunction{f_1}$};
-
-\node[c3card,anchor=north,text width=5.913333333333333cm,align=center] (cdf1) at (9.4,-7.050000000000001) {$\HLCumulativeProbability{F_{Y_1}(t)}$\par $\begin{cases}\HLCumulativeProbability{0},&t<\Money{-20},\\\FailureProb{1-p},&\Money{-20}\leq t<\Money{60},\\\HLCumulativeProbability{1},&t\geq \Money{60}.\end{cases}$};
-
-\node[c3card,anchor=north,text width=5.913333333333333cm,align=center] (pmf1) at (9.4,-9.8) {$\HLProbability{m_{Y_1}}$\par $\begin{array}{ll}\Money{-20}:&\FailureProb{1-p}\\\Money{60}:&\SuccessProb{p}\end{array}$\par \HLProbability{zero elsewhere}};
-
-\node[inner sep=0pt,anchor=north,text width=5.913333333333333cm,align=center] (graph1) at (9.4,-12.100000000000001) {\CThreeDistributionPair{Y_1}{-20}{60}{2/5}{\Money{USD}}{\Money}};
-
-\draw[c3flow] (cdf0.north) -- ++(0,.27) -| (cdf1.north);
-\draw[c3flow] (pmf0.south) -- ++(0,-.30) -| (pmf1.south);
-\draw[c3flow] (map1.east) -- (18.28,-3.3) -- (18.28,-6.1000000000000005) -| (head1.north);
-\node[inner sep=1pt,anchor=north,text width=5.913333333333333cm,align=center] (head2) at (15.733333333333333,-6.4) {$\Money{Y_2}$ $\leftarrow\TransformationFunction{f_2}$};
-
-\node[c3card,anchor=north,text width=5.913333333333333cm,align=center] (cdf2) at (15.733333333333333,-7.050000000000001) {$\HLCumulativeProbability{F_{Y_2}(t)}$\par $\begin{cases}\HLCumulativeProbability{0},&t<\Money{-40},\\\FailureProb{1-p},&\Money{-40}\leq t<\Money{120},\\\HLCumulativeProbability{1},&t\geq \Money{120}.\end{cases}$};
-
-\node[c3card,anchor=north,text width=5.913333333333333cm,align=center] (pmf2) at (15.733333333333333,-9.8) {$\HLProbability{m_{Y_2}}$\par $\begin{array}{ll}\Money{-40}:&\FailureProb{1-p}\\\Money{120}:&\SuccessProb{p}\end{array}$\par \HLProbability{zero elsewhere}};
-
-\node[inner sep=0pt,anchor=north,text width=5.913333333333333cm,align=center] (graph2) at (15.733333333333333,-12.100000000000001) {\CThreeDistributionPair{Y_2}{-40}{120}{2/5}{\Money{USD}}{\Money}};
-
-\draw[c3flow] (cdf0.north) -- ++(0,.27) -| (cdf2.north);
-\draw[c3flow] (pmf0.south) -- ++(0,-.30) -| (pmf2.south);
-\draw[c3flow] (map2.east) -- (18.1,-5.1) -- (18.1,-5.98) -| (head2.north);
-\end{tikzpicture}\end{center}
-}{#1}
+\ifstrempty{#1}{\CThreeIntroOneSpacedDiagram}{#1}
 
 \textbf{Numerical graph illustration:} $\SuccessProb{p_0}=\SuccessProb{\frac{2}{5}}$. All displayed distribution formulas remain symbolic in $\SuccessProb{p}$.
 \par\CThreeGraphReading\par
@@ -337,7 +287,7 @@ For $0<\SuccessProb{p}<1$, $\Indicator{S_X}=\{\Indicator{0},\Indicator{1}\}$; at
 
 \node[c3card,anchor=north,text width=17cm,align=center] (formula) at (9.5,-1.2) {$\ExpectedValue{g_i}(\SuccessProb{p})=\ExpectedValue{\mathbb E}[\Money{Y_i}]=\SuccessProb{p}\Money{f_i(1)}+(\FailureProb{1-p})\Money{f_i(0)}$};
 
-\draw[c3flow] (inputs) -- (formula);
+\draw[c3flow] (inputs.south) -- (formula.north);
 \node[c3card,anchor=north,text width=8.8cm,align=center] (pay1) at (4.75,-2.7) {\textbf{\Money{$Y_1$}: small print batch}\par $\Money{f_1(0)}=\Money{-20},\quad\Money{f_1(1)}=\Money{60}\ \Money{\mathrm{USD}}$\par $\ExpectedValue{g_1}(\SuccessProb{p})=\Money{-20}+\Money{80}\SuccessProb{p}$};
 
 \draw[c3flow] (formula.south) -- ++(0,-.25) -| (pay1.north);
@@ -350,7 +300,7 @@ For $0<\SuccessProb{p}<1$, $\Indicator{S_X}=\{\Indicator{0},\Indicator{1}\}$; at
 \node[inner sep=0pt,anchor=north,text width=8.8cm,align=center] (eg1) at (4.75,-12.0) {\CThreeExpectationGraph{1}{-20}{60}{1/4}{2/5}};
 
 \draw[c3flow] (pay1.south) -- (initial1.north);
-\draw[c3flow] (initial1.south) -- (root1.north);
+\draw[c3flow] (pay1.west) -- ++(-2mm,0) |- (root1.west);
 \draw[c3flow] (root1.south) -- (sign1.north);
 \draw[c3flow] (sign1.south) -- (eg1.north);
 \node[c3card,anchor=north,text width=8.8cm,align=center] (pay2) at (14.25,-2.7) {\textbf{\Money{$Y_2$}: large print batch}\par $\Money{f_2(0)}=\Money{-40},\quad\Money{f_2(1)}=\Money{120}\ \Money{\mathrm{USD}}$\par $\ExpectedValue{g_2}(\SuccessProb{p})=\Money{-40}+\Money{160}\SuccessProb{p}$};
@@ -365,11 +315,11 @@ For $0<\SuccessProb{p}<1$, $\Indicator{S_X}=\{\Indicator{0},\Indicator{1}\}$; at
 \node[inner sep=0pt,anchor=north,text width=8.8cm,align=center] (eg2) at (14.25,-12.0) {\CThreeExpectationGraph{2}{-40}{120}{1/4}{2/5}};
 
 \draw[c3flow] (pay2.south) -- (initial2.north);
-\draw[c3flow] (initial2.south) -- (root2.north);
+\draw[c3flow] (pay2.west) -- ++(-2mm,0) |- (root2.west);
 \draw[c3flow] (root2.south) -- (sign2.north);
 \draw[c3flow] (sign2.south) -- (eg2.north);
 \end{tikzpicture}\end{center}
-The dashed horizontal line is \ExpectedValue{zero}; filled circles show endpoint payoffs and the exact root. The square marks the \ExpectedValue{initial expectation}. The $+$ and $-$ labels connect the graph to its strict sign intervals.
+The initial evaluation and break-even equation are parallel uses of the same payoff formula; the exterior branch bypasses the initial evaluation. The dashed horizontal line is \ExpectedValue{zero}; filled circles show endpoint payoffs and the exact root. The square marks the \ExpectedValue{initial expectation}. The $+$ and $-$ labels connect the graph to its strict sign intervals.
 \par \ExpectedValue{Positive expectation} means \ExpectedValue{expected net gain}; \ExpectedValue{negative expectation} means \ExpectedValue{expected net loss}; \ExpectedValue{zero expectation} means break-even. These are long-run averages per stated period, not guarantees of realized profit. Each branch uses its own payoffs and root.
 \endgroup
 }
@@ -400,21 +350,21 @@ $A_2$: mobile-data backup & \Money{60} & \Money{-10}\\
 
 \node[c3card,anchor=north,text width=6cm,align=center] (ind0) at (15,-1.2) {$\Indicator{X(\omega)}=\Indicator{0}$, for $\HLMathEvent{\omega\in E^c}$};
 
-\draw[c3flow] (ev1) -- (ind1);\draw[c3flow] (ev0) -- (ind0);
+\draw[c3flow] (ev1.south) -- (ind1.north);\draw[c3flow] (ev0.south) -- (ind0.north);
 \node[c3card,anchor=north,text width=16.2cm,align=center] (map1) at (9.5,-2.65) {\textbf{\Money{$Y_1$}: home internet alone}\par 
 $\Money{Y_1(\omega)}=\TransformationFunction{f_1}(\Indicator{X(\omega)})=\Money{f_1(1)}=\Money{-20}\ \Money{\mathrm{USD}}$, for $\HLMathEvent{\omega\in E}$\par 
 $\Money{Y_1(\omega)}=\TransformationFunction{f_1}(\Indicator{X(\omega)})=\Money{f_1(0)}=\Money{100}\ \Money{\mathrm{USD}}$, for $\HLMathEvent{\omega\in E^c}$
 };
 
-\draw[c3flow] (ind1.west) -- (.15,-1.65) |- ([yshift=-7mm]map1.north west);
-\draw[c3flow,dashed] (ind0.east) -- (18.85,-1.65) |- ([yshift=-11.5mm]map1.north east);
+\draw[c3flow] (ind1.west) -- (.15,0 |- ind1.west) |- (map1.west);
+\draw[c3flow,dashed] (ind0.east) -- (18.85,0 |- ind0.east) |- (map1.east);
 \node[c3card,anchor=north,text width=16.2cm,align=center] (map2) at (9.5,-4.45) {\textbf{\Money{$Y_2$}: mobile-data backup}\par 
 $\Money{Y_2(\omega)}=\TransformationFunction{f_2}(\Indicator{X(\omega)})=\Money{f_2(1)}=\Money{-10}\ \Money{\mathrm{USD}}$, for $\HLMathEvent{\omega\in E}$\par 
 $\Money{Y_2(\omega)}=\TransformationFunction{f_2}(\Indicator{X(\omega)})=\Money{f_2(0)}=\Money{60}\ \Money{\mathrm{USD}}$, for $\HLMathEvent{\omega\in E^c}$
 };
 
-\draw[c3flow] (ind1.west) -- (.15,-1.65) |- ([yshift=-7mm]map2.north west);
-\draw[c3flow,dashed] (ind0.east) -- (18.85,-1.65) |- ([yshift=-11.5mm]map2.north east);
+\draw[c3flow] (ind1.west) -- (.15,0 |- ind1.west) |- (map2.west);
+\draw[c3flow,dashed] (ind0.east) -- (18.85,0 |- ind0.east) |- (map2.east);
 \node[inner sep=1pt,anchor=north,text width=5.913333333333333cm,align=center] (head0) at (3.0666666666666664,-6.4) {$\Indicator{X}$};
 
 \node[c3card,anchor=north,text width=5.913333333333333cm,align=center] (cdf0) at (3.0666666666666664,-7.050000000000001) {$\HLCumulativeProbability{F_{X}(t)}$\par $\begin{cases}\HLCumulativeProbability{0},&t<\Indicator{0},\\\FailureProb{1-p},&\Indicator{0}\leq t<\Indicator{1},\\\HLCumulativeProbability{1},&t\geq \Indicator{1}.\end{cases}$};
@@ -433,7 +383,7 @@ $\Money{Y_2(\omega)}=\TransformationFunction{f_2}(\Indicator{X(\omega)})=\Money{
 
 \draw[c3flow] (cdf0.north) -- ++(0,.27) -| (cdf1.north);
 \draw[c3flow] (pmf0.south) -- ++(0,-.30) -| (pmf1.south);
-\draw[c3flow] (map1.east) -- (18.28,-3.3) -- (18.28,-6.1000000000000005) -| (head1.north);
+
 \node[inner sep=1pt,anchor=north,text width=5.913333333333333cm,align=center] (head2) at (15.733333333333333,-6.4) {$\Money{Y_2}$ $\leftarrow\TransformationFunction{f_2}$};
 
 \node[c3card,anchor=north,text width=5.913333333333333cm,align=center] (cdf2) at (15.733333333333333,-7.050000000000001) {$\HLCumulativeProbability{F_{Y_2}(t)}$\par $\begin{cases}\HLCumulativeProbability{0},&t<\Money{-10},\\\SuccessProb{p},&\Money{-10}\leq t<\Money{60},\\\HLCumulativeProbability{1},&t\geq \Money{60}.\end{cases}$};
@@ -444,7 +394,19 @@ $\Money{Y_2(\omega)}=\TransformationFunction{f_2}(\Indicator{X(\omega)})=\Money{
 
 \draw[c3flow] (cdf0.north) -- ++(0,.27) -| (cdf2.north);
 \draw[c3flow] (pmf0.south) -- ++(0,-.30) -| (pmf2.south);
-\draw[c3flow] (map2.east) -- (18.1,-5.1) -- (18.1,-5.98) -| (head2.north);
+
+\coordinate (c3out1) at ([yshift=-.6mm]map1.south);
+\coordinate (c3in1) at ([yshift=2mm]head1.north);
+\draw[c3flow] (map1.south) -- (c3out1) -- (0.55,0 |- c3out1) |- (c3in1) -- (head1.north);
+\coordinate (c3out2) at ([yshift=-.6mm]map2.south);
+\coordinate (c3in2) at ([yshift=4mm]head2.north);
+\draw[c3flow] (map2.south) -- (map2.south |- c3in2) -- (c3in2) -- (head2.north);
+\fill[gray!75] (.15,0 |- map1.west) circle[radius=.7pt];
+\fill[gray!75] (18.85,0 |- map1.east) circle[radius=.7pt];
+\coordinate (c3cdfFork) at ([yshift=2.7mm]cdf0.north);
+\coordinate (c3pmfFork) at ([yshift=-3mm]pmf0.south);
+\fill[gray!75] (cdf1.north |- c3cdfFork) circle[radius=.7pt];
+\fill[gray!75] (pmf1.south |- c3pmfFork) circle[radius=.7pt];
 \end{tikzpicture}\end{center}
 \textbf{Numerical graph illustration:} $\SuccessProb{p_0}=\SuccessProb{\frac{1}{10}}$. All displayed distribution formulas remain symbolic in $\SuccessProb{p}$.
 \par\textbf{CDF above, PMF below.} Filled stems translate to pale dashed jump shadows; thin arrows link equal physical lengths. Open and filled circles show excluded and included endpoints. Distribution arrows retain state probabilities while mapping values, rather than applying $\TransformationFunction{f_i}$ to CDF heights. See \hyperref[ex:intro-one]{Example 1}.\par
@@ -461,7 +423,7 @@ For $0<\SuccessProb{p}<1$, $\Indicator{S_X}=\{\Indicator{0},\Indicator{1}\}$; at
 
 \node[c3card,anchor=north,text width=17cm,align=center] (formula) at (9.5,-1.2) {$\ExpectedValue{g_i}(\SuccessProb{p})=\ExpectedValue{\mathbb E}[\Money{Y_i}]=\SuccessProb{p}\Money{f_i(1)}+(\FailureProb{1-p})\Money{f_i(0)}$};
 
-\draw[c3flow] (inputs) -- (formula);
+\draw[c3flow] (inputs.south) -- (formula.north);
 \node[c3card,anchor=north,text width=8.8cm,align=center] (pay1) at (4.75,-2.7) {\textbf{\Money{$Y_1$}: home internet alone}\par $\Money{f_1(0)}=\Money{100},\quad\Money{f_1(1)}=\Money{-20}\ \Money{\mathrm{USD}}$\par $\ExpectedValue{g_1}(\SuccessProb{p})=\Money{100}-\Money{120}\SuccessProb{p}$};
 
 \draw[c3flow] (formula.south) -- ++(0,-.25) -| (pay1.north);
@@ -474,7 +436,7 @@ For $0<\SuccessProb{p}<1$, $\Indicator{S_X}=\{\Indicator{0},\Indicator{1}\}$; at
 \node[inner sep=0pt,anchor=north,text width=8.8cm,align=center] (eg1) at (4.75,-12.0) {\CThreeExpectationGraph{1}{100}{-20}{5/6}{1/10}};
 
 \draw[c3flow] (pay1.south) -- (initial1.north);
-\draw[c3flow] (initial1.south) -- (root1.north);
+\draw[c3flow] (pay1.west) -- ++(-2mm,0) |- (root1.west);
 \draw[c3flow] (root1.south) -- (sign1.north);
 \draw[c3flow] (sign1.south) -- (eg1.north);
 \node[c3card,anchor=north,text width=8.8cm,align=center] (pay2) at (14.25,-2.7) {\textbf{\Money{$Y_2$}: mobile-data backup}\par $\Money{f_2(0)}=\Money{60},\quad\Money{f_2(1)}=\Money{-10}\ \Money{\mathrm{USD}}$\par $\ExpectedValue{g_2}(\SuccessProb{p})=\Money{60}-\Money{70}\SuccessProb{p}$};
@@ -489,11 +451,11 @@ For $0<\SuccessProb{p}<1$, $\Indicator{S_X}=\{\Indicator{0},\Indicator{1}\}$; at
 \node[inner sep=0pt,anchor=north,text width=8.8cm,align=center] (eg2) at (14.25,-12.0) {\CThreeExpectationGraph{2}{60}{-10}{6/7}{1/10}};
 
 \draw[c3flow] (pay2.south) -- (initial2.north);
-\draw[c3flow] (initial2.south) -- (root2.north);
+\draw[c3flow] (pay2.west) -- ++(-2mm,0) |- (root2.west);
 \draw[c3flow] (root2.south) -- (sign2.north);
 \draw[c3flow] (sign2.south) -- (eg2.north);
 \end{tikzpicture}\end{center}
-The dashed horizontal line is \ExpectedValue{zero}; filled circles show endpoint payoffs and the exact root. The square marks the \ExpectedValue{initial expectation}. The $+$ and $-$ labels connect the graph to its strict sign intervals.
+The initial evaluation and break-even equation are parallel uses of the same payoff formula; the exterior branch bypasses the initial evaluation. The dashed horizontal line is \ExpectedValue{zero}; filled circles show endpoint payoffs and the exact root. The square marks the \ExpectedValue{initial expectation}. The $+$ and $-$ labels connect the graph to its strict sign intervals.
 \par \ExpectedValue{Positive expectation} means \ExpectedValue{expected net gain}; \ExpectedValue{negative expectation} means \ExpectedValue{expected net loss}; \ExpectedValue{zero expectation} means break-even. These are long-run averages per stated period, not guarantees of realized profit. Each branch uses its own payoffs and root.
 \endgroup
 }
@@ -518,21 +480,21 @@ $A_2$: premium sticker pack & \Money{-20} & \Money{180}\\
 
 \node[c3card,anchor=north,text width=6cm,align=center] (ind0) at (15,-1.2) {$\Indicator{X(\omega)}=\Indicator{0}$, for $\HLMathEvent{\omega\in E^c}$};
 
-\draw[c3flow] (ev1) -- (ind1);\draw[c3flow] (ev0) -- (ind0);
+\draw[c3flow] (ev1.south) -- (ind1.north);\draw[c3flow] (ev0.south) -- (ind0.north);
 \node[c3card,anchor=north,text width=16.2cm,align=center] (map1) at (9.5,-2.65) {\textbf{\Money{$Y_1$}: basic sticker pack}\par 
 $\Money{Y_1(\omega)}=\TransformationFunction{f_1}(\Indicator{X(\omega)})=\Money{f_1(1)}=\Money{80}\ \Money{\mathrm{USD}}$, for $\HLMathEvent{\omega\in E}$\par 
 $\Money{Y_1(\omega)}=\TransformationFunction{f_1}(\Indicator{X(\omega)})=\Money{f_1(0)}=\Money{-40}\ \Money{\mathrm{USD}}$, for $\HLMathEvent{\omega\in E^c}$
 };
 
-\draw[c3flow] (ind1.west) -- (.15,-1.65) |- ([yshift=-7mm]map1.north west);
-\draw[c3flow,dashed] (ind0.east) -- (18.85,-1.65) |- ([yshift=-11.5mm]map1.north east);
+\draw[c3flow] (ind1.west) -- (.15,0 |- ind1.west) |- (map1.west);
+\draw[c3flow,dashed] (ind0.east) -- (18.85,0 |- ind0.east) |- (map1.east);
 \node[c3card,anchor=north,text width=16.2cm,align=center] (map2) at (9.5,-4.45) {\textbf{\Money{$Y_2$}: premium sticker pack}\par 
 $\Money{Y_2(\omega)}=\TransformationFunction{f_2}(\Indicator{X(\omega)})=\Money{f_2(1)}=\Money{180}\ \Money{\mathrm{USD}}$, for $\HLMathEvent{\omega\in E}$\par 
 $\Money{Y_2(\omega)}=\TransformationFunction{f_2}(\Indicator{X(\omega)})=\Money{f_2(0)}=\Money{-20}\ \Money{\mathrm{USD}}$, for $\HLMathEvent{\omega\in E^c}$
 };
 
-\draw[c3flow] (ind1.west) -- (.15,-1.65) |- ([yshift=-7mm]map2.north west);
-\draw[c3flow,dashed] (ind0.east) -- (18.85,-1.65) |- ([yshift=-11.5mm]map2.north east);
+\draw[c3flow] (ind1.west) -- (.15,0 |- ind1.west) |- (map2.west);
+\draw[c3flow,dashed] (ind0.east) -- (18.85,0 |- ind0.east) |- (map2.east);
 \node[inner sep=1pt,anchor=north,text width=5.913333333333333cm,align=center] (head0) at (3.0666666666666664,-6.4) {$\Indicator{X}$};
 
 \node[c3card,anchor=north,text width=5.913333333333333cm,align=center] (cdf0) at (3.0666666666666664,-7.050000000000001) {$\HLCumulativeProbability{F_{X}(t)}$\par $\begin{cases}\HLCumulativeProbability{0},&t<\Indicator{0},\\\FailureProb{1-p},&\Indicator{0}\leq t<\Indicator{1},\\\HLCumulativeProbability{1},&t\geq \Indicator{1}.\end{cases}$};
@@ -551,7 +513,7 @@ $\Money{Y_2(\omega)}=\TransformationFunction{f_2}(\Indicator{X(\omega)})=\Money{
 
 \draw[c3flow] (cdf0.north) -- ++(0,.27) -| (cdf1.north);
 \draw[c3flow] (pmf0.south) -- ++(0,-.30) -| (pmf1.south);
-\draw[c3flow] (map1.east) -- (18.28,-3.3) -- (18.28,-6.1000000000000005) -| (head1.north);
+
 \node[inner sep=1pt,anchor=north,text width=5.913333333333333cm,align=center] (head2) at (15.733333333333333,-6.4) {$\Money{Y_2}$ $\leftarrow\TransformationFunction{f_2}$};
 
 \node[c3card,anchor=north,text width=5.913333333333333cm,align=center] (cdf2) at (15.733333333333333,-7.050000000000001) {$\HLCumulativeProbability{F_{Y_2}(t)}$\par $\begin{cases}\HLCumulativeProbability{0},&t<\Money{-20},\\\FailureProb{1-p},&\Money{-20}\leq t<\Money{180},\\\HLCumulativeProbability{1},&t\geq \Money{180}.\end{cases}$};
@@ -562,7 +524,19 @@ $\Money{Y_2(\omega)}=\TransformationFunction{f_2}(\Indicator{X(\omega)})=\Money{
 
 \draw[c3flow] (cdf0.north) -- ++(0,.27) -| (cdf2.north);
 \draw[c3flow] (pmf0.south) -- ++(0,-.30) -| (pmf2.south);
-\draw[c3flow] (map2.east) -- (18.1,-5.1) -- (18.1,-5.98) -| (head2.north);
+
+\coordinate (c3out1) at ([yshift=-.6mm]map1.south);
+\coordinate (c3in1) at ([yshift=2mm]head1.north);
+\draw[c3flow] (map1.south) -- (c3out1) -- (0.55,0 |- c3out1) |- (c3in1) -- (head1.north);
+\coordinate (c3out2) at ([yshift=-.6mm]map2.south);
+\coordinate (c3in2) at ([yshift=4mm]head2.north);
+\draw[c3flow] (map2.south) -- (map2.south |- c3in2) -- (c3in2) -- (head2.north);
+\fill[gray!75] (.15,0 |- map1.west) circle[radius=.7pt];
+\fill[gray!75] (18.85,0 |- map1.east) circle[radius=.7pt];
+\coordinate (c3cdfFork) at ([yshift=2.7mm]cdf0.north);
+\coordinate (c3pmfFork) at ([yshift=-3mm]pmf0.south);
+\fill[gray!75] (cdf1.north |- c3cdfFork) circle[radius=.7pt];
+\fill[gray!75] (pmf1.south |- c3pmfFork) circle[radius=.7pt];
 \end{tikzpicture}\end{center}
 \textbf{Numerical graph illustration:} $\SuccessProb{p_0}=\SuccessProb{\frac{2}{5}}$. All displayed distribution formulas remain symbolic in $\SuccessProb{p}$.
 \par\textbf{CDF above, PMF below.} Filled stems translate to pale dashed jump shadows; thin arrows link equal physical lengths. Open and filled circles show excluded and included endpoints. Distribution arrows retain state probabilities while mapping values, rather than applying $\TransformationFunction{f_i}$ to CDF heights. See \hyperref[ex:intro-one]{Example 1}.\par
@@ -579,7 +553,7 @@ For $0<\SuccessProb{p}<1$, $\Indicator{S_X}=\{\Indicator{0},\Indicator{1}\}$; at
 
 \node[c3card,anchor=north,text width=17cm,align=center] (formula) at (9.5,-1.2) {$\ExpectedValue{g_i}(\SuccessProb{p})=\ExpectedValue{\mathbb E}[\Money{Y_i}]=\SuccessProb{p}\Money{f_i(1)}+(\FailureProb{1-p})\Money{f_i(0)}$};
 
-\draw[c3flow] (inputs) -- (formula);
+\draw[c3flow] (inputs.south) -- (formula.north);
 \node[c3card,anchor=north,text width=8.8cm,align=center] (pay1) at (4.75,-2.7) {\textbf{\Money{$Y_1$}: basic sticker pack}\par $\Money{f_1(0)}=\Money{-40},\quad\Money{f_1(1)}=\Money{80}\ \Money{\mathrm{USD}}$\par $\ExpectedValue{g_1}(\SuccessProb{p})=\Money{-40}+\Money{120}\SuccessProb{p}$};
 
 \draw[c3flow] (formula.south) -- ++(0,-.25) -| (pay1.north);
@@ -592,7 +566,7 @@ For $0<\SuccessProb{p}<1$, $\Indicator{S_X}=\{\Indicator{0},\Indicator{1}\}$; at
 \node[inner sep=0pt,anchor=north,text width=8.8cm,align=center] (eg1) at (4.75,-12.0) {\CThreeExpectationGraph{1}{-40}{80}{1/3}{2/5}};
 
 \draw[c3flow] (pay1.south) -- (initial1.north);
-\draw[c3flow] (initial1.south) -- (root1.north);
+\draw[c3flow] (pay1.west) -- ++(-2mm,0) |- (root1.west);
 \draw[c3flow] (root1.south) -- (sign1.north);
 \draw[c3flow] (sign1.south) -- (eg1.north);
 \node[c3card,anchor=north,text width=8.8cm,align=center] (pay2) at (14.25,-2.7) {\textbf{\Money{$Y_2$}: premium sticker pack}\par $\Money{f_2(0)}=\Money{-20},\quad\Money{f_2(1)}=\Money{180}\ \Money{\mathrm{USD}}$\par $\ExpectedValue{g_2}(\SuccessProb{p})=\Money{-20}+\Money{200}\SuccessProb{p}$};
@@ -607,11 +581,11 @@ For $0<\SuccessProb{p}<1$, $\Indicator{S_X}=\{\Indicator{0},\Indicator{1}\}$; at
 \node[inner sep=0pt,anchor=north,text width=8.8cm,align=center] (eg2) at (14.25,-12.0) {\CThreeExpectationGraph{2}{-20}{180}{1/10}{2/5}};
 
 \draw[c3flow] (pay2.south) -- (initial2.north);
-\draw[c3flow] (initial2.south) -- (root2.north);
+\draw[c3flow] (pay2.west) -- ++(-2mm,0) |- (root2.west);
 \draw[c3flow] (root2.south) -- (sign2.north);
 \draw[c3flow] (sign2.south) -- (eg2.north);
 \end{tikzpicture}\end{center}
-The dashed horizontal line is \ExpectedValue{zero}; filled circles show endpoint payoffs and the exact root. The square marks the \ExpectedValue{initial expectation}. The $+$ and $-$ labels connect the graph to its strict sign intervals.
+The initial evaluation and break-even equation are parallel uses of the same payoff formula; the exterior branch bypasses the initial evaluation. The dashed horizontal line is \ExpectedValue{zero}; filled circles show endpoint payoffs and the exact root. The square marks the \ExpectedValue{initial expectation}. The $+$ and $-$ labels connect the graph to its strict sign intervals.
 \par \ExpectedValue{Positive expectation} means \ExpectedValue{expected net gain}; \ExpectedValue{negative expectation} means \ExpectedValue{expected net loss}; \ExpectedValue{zero expectation} means break-even. These are long-run averages per stated period, not guarantees of realized profit. Each branch uses its own payoffs and root.
 \endgroup
 }
@@ -636,21 +610,21 @@ $A_2$: online CV workshop & \Money{100} & \Money{-20}\\
 
 \node[c3card,anchor=north,text width=6cm,align=center] (ind0) at (15,-1.2) {$\Indicator{X(\omega)}=\Indicator{0}$, for $\HLMathEvent{\omega\in E^c}$};
 
-\draw[c3flow] (ev1) -- (ind1);\draw[c3flow] (ev0) -- (ind0);
+\draw[c3flow] (ev1.south) -- (ind1.north);\draw[c3flow] (ev0.south) -- (ind0.north);
 \node[c3card,anchor=north,text width=16.2cm,align=center] (map1) at (9.5,-2.65) {\textbf{\Money{$Y_1$}: portrait sessions}\par 
 $\Money{Y_1(\omega)}=\TransformationFunction{f_1}(\Indicator{X(\omega)})=\Money{f_1(1)}=\Money{100}\ \Money{\mathrm{USD}}$, for $\HLMathEvent{\omega\in E}$\par 
 $\Money{Y_1(\omega)}=\TransformationFunction{f_1}(\Indicator{X(\omega)})=\Money{f_1(0)}=\Money{-40}\ \Money{\mathrm{USD}}$, for $\HLMathEvent{\omega\in E^c}$
 };
 
-\draw[c3flow] (ind1.west) -- (.15,-1.65) |- ([yshift=-7mm]map1.north west);
-\draw[c3flow,dashed] (ind0.east) -- (18.85,-1.65) |- ([yshift=-11.5mm]map1.north east);
+\draw[c3flow] (ind1.west) -- (.15,0 |- ind1.west) |- (map1.west);
+\draw[c3flow,dashed] (ind0.east) -- (18.85,0 |- ind0.east) |- (map1.east);
 \node[c3card,anchor=north,text width=16.2cm,align=center] (map2) at (9.5,-4.45) {\textbf{\Money{$Y_2$}: online CV workshop}\par 
 $\Money{Y_2(\omega)}=\TransformationFunction{f_2}(\Indicator{X(\omega)})=\Money{f_2(1)}=\Money{-20}\ \Money{\mathrm{USD}}$, for $\HLMathEvent{\omega\in E}$\par 
 $\Money{Y_2(\omega)}=\TransformationFunction{f_2}(\Indicator{X(\omega)})=\Money{f_2(0)}=\Money{100}\ \Money{\mathrm{USD}}$, for $\HLMathEvent{\omega\in E^c}$
 };
 
-\draw[c3flow] (ind1.west) -- (.15,-1.65) |- ([yshift=-7mm]map2.north west);
-\draw[c3flow,dashed] (ind0.east) -- (18.85,-1.65) |- ([yshift=-11.5mm]map2.north east);
+\draw[c3flow] (ind1.west) -- (.15,0 |- ind1.west) |- (map2.west);
+\draw[c3flow,dashed] (ind0.east) -- (18.85,0 |- ind0.east) |- (map2.east);
 \node[inner sep=1pt,anchor=north,text width=5.913333333333333cm,align=center] (head0) at (3.0666666666666664,-6.4) {$\Indicator{X}$};
 
 \node[c3card,anchor=north,text width=5.913333333333333cm,align=center] (cdf0) at (3.0666666666666664,-7.050000000000001) {$\HLCumulativeProbability{F_{X}(t)}$\par $\begin{cases}\HLCumulativeProbability{0},&t<\Indicator{0},\\\FailureProb{1-p},&\Indicator{0}\leq t<\Indicator{1},\\\HLCumulativeProbability{1},&t\geq \Indicator{1}.\end{cases}$};
@@ -669,7 +643,7 @@ $\Money{Y_2(\omega)}=\TransformationFunction{f_2}(\Indicator{X(\omega)})=\Money{
 
 \draw[c3flow] (cdf0.north) -- ++(0,.27) -| (cdf1.north);
 \draw[c3flow] (pmf0.south) -- ++(0,-.30) -| (pmf1.south);
-\draw[c3flow] (map1.east) -- (18.28,-3.3) -- (18.28,-6.1000000000000005) -| (head1.north);
+
 \node[inner sep=1pt,anchor=north,text width=5.913333333333333cm,align=center] (head2) at (15.733333333333333,-6.4) {$\Money{Y_2}$ $\leftarrow\TransformationFunction{f_2}$};
 
 \node[c3card,anchor=north,text width=5.913333333333333cm,align=center] (cdf2) at (15.733333333333333,-7.050000000000001) {$\HLCumulativeProbability{F_{Y_2}(t)}$\par $\begin{cases}\HLCumulativeProbability{0},&t<\Money{-20},\\\SuccessProb{p},&\Money{-20}\leq t<\Money{100},\\\HLCumulativeProbability{1},&t\geq \Money{100}.\end{cases}$};
@@ -680,7 +654,19 @@ $\Money{Y_2(\omega)}=\TransformationFunction{f_2}(\Indicator{X(\omega)})=\Money{
 
 \draw[c3flow] (cdf0.north) -- ++(0,.27) -| (cdf2.north);
 \draw[c3flow] (pmf0.south) -- ++(0,-.30) -| (pmf2.south);
-\draw[c3flow] (map2.east) -- (18.1,-5.1) -- (18.1,-5.98) -| (head2.north);
+
+\coordinate (c3out1) at ([yshift=-.6mm]map1.south);
+\coordinate (c3in1) at ([yshift=2mm]head1.north);
+\draw[c3flow] (map1.south) -- (c3out1) -- (0.55,0 |- c3out1) |- (c3in1) -- (head1.north);
+\coordinate (c3out2) at ([yshift=-.6mm]map2.south);
+\coordinate (c3in2) at ([yshift=4mm]head2.north);
+\draw[c3flow] (map2.south) -- (map2.south |- c3in2) -- (c3in2) -- (head2.north);
+\fill[gray!75] (.15,0 |- map1.west) circle[radius=.7pt];
+\fill[gray!75] (18.85,0 |- map1.east) circle[radius=.7pt];
+\coordinate (c3cdfFork) at ([yshift=2.7mm]cdf0.north);
+\coordinate (c3pmfFork) at ([yshift=-3mm]pmf0.south);
+\fill[gray!75] (cdf1.north |- c3cdfFork) circle[radius=.7pt];
+\fill[gray!75] (pmf1.south |- c3pmfFork) circle[radius=.7pt];
 \end{tikzpicture}\end{center}
 \textbf{Numerical graph illustration:} $\SuccessProb{p_0}=\SuccessProb{\frac{1}{2}}$. All displayed distribution formulas remain symbolic in $\SuccessProb{p}$.
 \par\textbf{CDF above, PMF below.} Filled stems translate to pale dashed jump shadows; thin arrows link equal physical lengths. Open and filled circles show excluded and included endpoints. Distribution arrows retain state probabilities while mapping values, rather than applying $\TransformationFunction{f_i}$ to CDF heights. See \hyperref[ex:intro-one]{Example 1}.\par
@@ -697,7 +683,7 @@ For $0<\SuccessProb{p}<1$, $\Indicator{S_X}=\{\Indicator{0},\Indicator{1}\}$; at
 
 \node[c3card,anchor=north,text width=17cm,align=center] (formula) at (9.5,-1.2) {$\ExpectedValue{g_i}(\SuccessProb{p})=\ExpectedValue{\mathbb E}[\Money{Y_i}]=\SuccessProb{p}\Money{f_i(1)}+(\FailureProb{1-p})\Money{f_i(0)}$};
 
-\draw[c3flow] (inputs) -- (formula);
+\draw[c3flow] (inputs.south) -- (formula.north);
 \node[c3card,anchor=north,text width=8.8cm,align=center] (pay1) at (4.75,-2.7) {\textbf{\Money{$Y_1$}: portrait sessions}\par $\Money{f_1(0)}=\Money{-40},\quad\Money{f_1(1)}=\Money{100}\ \Money{\mathrm{USD}}$\par $\ExpectedValue{g_1}(\SuccessProb{p})=\Money{-40}+\Money{140}\SuccessProb{p}$};
 
 \draw[c3flow] (formula.south) -- ++(0,-.25) -| (pay1.north);
@@ -710,7 +696,7 @@ For $0<\SuccessProb{p}<1$, $\Indicator{S_X}=\{\Indicator{0},\Indicator{1}\}$; at
 \node[inner sep=0pt,anchor=north,text width=8.8cm,align=center] (eg1) at (4.75,-12.0) {\CThreeExpectationGraph{1}{-40}{100}{2/7}{1/2}};
 
 \draw[c3flow] (pay1.south) -- (initial1.north);
-\draw[c3flow] (initial1.south) -- (root1.north);
+\draw[c3flow] (pay1.west) -- ++(-2mm,0) |- (root1.west);
 \draw[c3flow] (root1.south) -- (sign1.north);
 \draw[c3flow] (sign1.south) -- (eg1.north);
 \node[c3card,anchor=north,text width=8.8cm,align=center] (pay2) at (14.25,-2.7) {\textbf{\Money{$Y_2$}: online CV workshop}\par $\Money{f_2(0)}=\Money{100},\quad\Money{f_2(1)}=\Money{-20}\ \Money{\mathrm{USD}}$\par $\ExpectedValue{g_2}(\SuccessProb{p})=\Money{100}-\Money{120}\SuccessProb{p}$};
@@ -725,11 +711,11 @@ For $0<\SuccessProb{p}<1$, $\Indicator{S_X}=\{\Indicator{0},\Indicator{1}\}$; at
 \node[inner sep=0pt,anchor=north,text width=8.8cm,align=center] (eg2) at (14.25,-12.0) {\CThreeExpectationGraph{2}{100}{-20}{5/6}{1/2}};
 
 \draw[c3flow] (pay2.south) -- (initial2.north);
-\draw[c3flow] (initial2.south) -- (root2.north);
+\draw[c3flow] (pay2.west) -- ++(-2mm,0) |- (root2.west);
 \draw[c3flow] (root2.south) -- (sign2.north);
 \draw[c3flow] (sign2.south) -- (eg2.north);
 \end{tikzpicture}\end{center}
-The dashed horizontal line is \ExpectedValue{zero}; filled circles show endpoint payoffs and the exact root. The square marks the \ExpectedValue{initial expectation}. The $+$ and $-$ labels connect the graph to its strict sign intervals.
+The initial evaluation and break-even equation are parallel uses of the same payoff formula; the exterior branch bypasses the initial evaluation. The dashed horizontal line is \ExpectedValue{zero}; filled circles show endpoint payoffs and the exact root. The square marks the \ExpectedValue{initial expectation}. The $+$ and $-$ labels connect the graph to its strict sign intervals.
 \par \ExpectedValue{Positive expectation} means \ExpectedValue{expected net gain}; \ExpectedValue{negative expectation} means \ExpectedValue{expected net loss}; \ExpectedValue{zero expectation} means break-even. These are long-run averages per stated period, not guarantees of realized profit. Each branch uses its own payoffs and root.
 \endgroup
 }
@@ -754,21 +740,21 @@ $A_2$: short video edits & \Money{-60} & \Money{60}\\
 
 \node[c3card,anchor=north,text width=6cm,align=center] (ind0) at (15,-1.2) {$\Indicator{X(\omega)}=\Indicator{0}$, for $\HLMathEvent{\omega\in E^c}$};
 
-\draw[c3flow] (ev1) -- (ind1);\draw[c3flow] (ev0) -- (ind0);
+\draw[c3flow] (ev1.south) -- (ind1.north);\draw[c3flow] (ev0.south) -- (ind0.north);
 \node[c3card,anchor=north,text width=16.2cm,align=center] (map1) at (9.5,-2.65) {\textbf{\Money{$Y_1$}: social-media graphics}\par 
 $\Money{Y_1(\omega)}=\TransformationFunction{f_1}(\Indicator{X(\omega)})=\Money{f_1(1)}=\Money{90}\ \Money{\mathrm{USD}}$, for $\HLMathEvent{\omega\in E}$\par 
 $\Money{Y_1(\omega)}=\TransformationFunction{f_1}(\Indicator{X(\omega)})=\Money{f_1(0)}=\Money{-30}\ \Money{\mathrm{USD}}$, for $\HLMathEvent{\omega\in E^c}$
 };
 
-\draw[c3flow] (ind1.west) -- (.15,-1.65) |- ([yshift=-7mm]map1.north west);
-\draw[c3flow,dashed] (ind0.east) -- (18.85,-1.65) |- ([yshift=-11.5mm]map1.north east);
+\draw[c3flow] (ind1.west) -- (.15,0 |- ind1.west) |- (map1.west);
+\draw[c3flow,dashed] (ind0.east) -- (18.85,0 |- ind0.east) |- (map1.east);
 \node[c3card,anchor=north,text width=16.2cm,align=center] (map2) at (9.5,-4.45) {\textbf{\Money{$Y_2$}: short video edits}\par 
 $\Money{Y_2(\omega)}=\TransformationFunction{f_2}(\Indicator{X(\omega)})=\Money{f_2(1)}=\Money{60}\ \Money{\mathrm{USD}}$, for $\HLMathEvent{\omega\in E}$\par 
 $\Money{Y_2(\omega)}=\TransformationFunction{f_2}(\Indicator{X(\omega)})=\Money{f_2(0)}=\Money{-60}\ \Money{\mathrm{USD}}$, for $\HLMathEvent{\omega\in E^c}$
 };
 
-\draw[c3flow] (ind1.west) -- (.15,-1.65) |- ([yshift=-7mm]map2.north west);
-\draw[c3flow,dashed] (ind0.east) -- (18.85,-1.65) |- ([yshift=-11.5mm]map2.north east);
+\draw[c3flow] (ind1.west) -- (.15,0 |- ind1.west) |- (map2.west);
+\draw[c3flow,dashed] (ind0.east) -- (18.85,0 |- ind0.east) |- (map2.east);
 \node[inner sep=1pt,anchor=north,text width=5.913333333333333cm,align=center] (head0) at (3.0666666666666664,-6.4) {$\Indicator{X}$};
 
 \node[c3card,anchor=north,text width=5.913333333333333cm,align=center] (cdf0) at (3.0666666666666664,-7.050000000000001) {$\HLCumulativeProbability{F_{X}(t)}$\par $\begin{cases}\HLCumulativeProbability{0},&t<\Indicator{0},\\\FailureProb{1-p},&\Indicator{0}\leq t<\Indicator{1},\\\HLCumulativeProbability{1},&t\geq \Indicator{1}.\end{cases}$};
@@ -787,7 +773,7 @@ $\Money{Y_2(\omega)}=\TransformationFunction{f_2}(\Indicator{X(\omega)})=\Money{
 
 \draw[c3flow] (cdf0.north) -- ++(0,.27) -| (cdf1.north);
 \draw[c3flow] (pmf0.south) -- ++(0,-.30) -| (pmf1.south);
-\draw[c3flow] (map1.east) -- (18.28,-3.3) -- (18.28,-6.1000000000000005) -| (head1.north);
+
 \node[inner sep=1pt,anchor=north,text width=5.913333333333333cm,align=center] (head2) at (15.733333333333333,-6.4) {$\Money{Y_2}$ $\leftarrow\TransformationFunction{f_2}$};
 
 \node[c3card,anchor=north,text width=5.913333333333333cm,align=center] (cdf2) at (15.733333333333333,-7.050000000000001) {$\HLCumulativeProbability{F_{Y_2}(t)}$\par $\begin{cases}\HLCumulativeProbability{0},&t<\Money{-60},\\\FailureProb{1-p},&\Money{-60}\leq t<\Money{60},\\\HLCumulativeProbability{1},&t\geq \Money{60}.\end{cases}$};
@@ -798,7 +784,19 @@ $\Money{Y_2(\omega)}=\TransformationFunction{f_2}(\Indicator{X(\omega)})=\Money{
 
 \draw[c3flow] (cdf0.north) -- ++(0,.27) -| (cdf2.north);
 \draw[c3flow] (pmf0.south) -- ++(0,-.30) -| (pmf2.south);
-\draw[c3flow] (map2.east) -- (18.1,-5.1) -- (18.1,-5.98) -| (head2.north);
+
+\coordinate (c3out1) at ([yshift=-.6mm]map1.south);
+\coordinate (c3in1) at ([yshift=2mm]head1.north);
+\draw[c3flow] (map1.south) -- (c3out1) -- (0.55,0 |- c3out1) |- (c3in1) -- (head1.north);
+\coordinate (c3out2) at ([yshift=-.6mm]map2.south);
+\coordinate (c3in2) at ([yshift=4mm]head2.north);
+\draw[c3flow] (map2.south) -- (map2.south |- c3in2) -- (c3in2) -- (head2.north);
+\fill[gray!75] (.15,0 |- map1.west) circle[radius=.7pt];
+\fill[gray!75] (18.85,0 |- map1.east) circle[radius=.7pt];
+\coordinate (c3cdfFork) at ([yshift=2.7mm]cdf0.north);
+\coordinate (c3pmfFork) at ([yshift=-3mm]pmf0.south);
+\fill[gray!75] (cdf1.north |- c3cdfFork) circle[radius=.7pt];
+\fill[gray!75] (pmf1.south |- c3pmfFork) circle[radius=.7pt];
 \end{tikzpicture}\end{center}
 \textbf{Numerical graph illustration:} $\SuccessProb{p_0}=\SuccessProb{\frac{1}{4}}$. All displayed distribution formulas remain symbolic in $\SuccessProb{p}$.
 \par\textbf{CDF above, PMF below.} Filled stems translate to pale dashed jump shadows; thin arrows link equal physical lengths. Open and filled circles show excluded and included endpoints. Distribution arrows retain state probabilities while mapping values, rather than applying $\TransformationFunction{f_i}$ to CDF heights. See \hyperref[ex:intro-one]{Example 1}.\par
@@ -815,7 +813,7 @@ For $0<\SuccessProb{p}<1$, $\Indicator{S_X}=\{\Indicator{0},\Indicator{1}\}$; at
 
 \node[c3card,anchor=north,text width=17cm,align=center] (formula) at (9.5,-1.2) {$\ExpectedValue{g_i}(\SuccessProb{p})=\ExpectedValue{\mathbb E}[\Money{Y_i}]=\SuccessProb{p}\Money{f_i(1)}+(\FailureProb{1-p})\Money{f_i(0)}$};
 
-\draw[c3flow] (inputs) -- (formula);
+\draw[c3flow] (inputs.south) -- (formula.north);
 \node[c3card,anchor=north,text width=8.8cm,align=center] (pay1) at (4.75,-2.7) {\textbf{\Money{$Y_1$}: social-media graphics}\par $\Money{f_1(0)}=\Money{-30},\quad\Money{f_1(1)}=\Money{90}\ \Money{\mathrm{USD}}$\par $\ExpectedValue{g_1}(\SuccessProb{p})=\Money{-30}+\Money{120}\SuccessProb{p}$};
 
 \draw[c3flow] (formula.south) -- ++(0,-.25) -| (pay1.north);
@@ -828,7 +826,7 @@ For $0<\SuccessProb{p}<1$, $\Indicator{S_X}=\{\Indicator{0},\Indicator{1}\}$; at
 \node[inner sep=0pt,anchor=north,text width=8.8cm,align=center] (eg1) at (4.75,-12.0) {\CThreeExpectationGraph{1}{-30}{90}{1/4}{1/4}};
 
 \draw[c3flow] (pay1.south) -- (initial1.north);
-\draw[c3flow] (initial1.south) -- (root1.north);
+\draw[c3flow] (pay1.west) -- ++(-2mm,0) |- (root1.west);
 \draw[c3flow] (root1.south) -- (sign1.north);
 \draw[c3flow] (sign1.south) -- (eg1.north);
 \node[c3card,anchor=north,text width=8.8cm,align=center] (pay2) at (14.25,-2.7) {\textbf{\Money{$Y_2$}: short video edits}\par $\Money{f_2(0)}=\Money{-60},\quad\Money{f_2(1)}=\Money{60}\ \Money{\mathrm{USD}}$\par $\ExpectedValue{g_2}(\SuccessProb{p})=\Money{-60}+\Money{120}\SuccessProb{p}$};
@@ -843,11 +841,11 @@ For $0<\SuccessProb{p}<1$, $\Indicator{S_X}=\{\Indicator{0},\Indicator{1}\}$; at
 \node[inner sep=0pt,anchor=north,text width=8.8cm,align=center] (eg2) at (14.25,-12.0) {\CThreeExpectationGraph{2}{-60}{60}{1/2}{1/4}};
 
 \draw[c3flow] (pay2.south) -- (initial2.north);
-\draw[c3flow] (initial2.south) -- (root2.north);
+\draw[c3flow] (pay2.west) -- ++(-2mm,0) |- (root2.west);
 \draw[c3flow] (root2.south) -- (sign2.north);
 \draw[c3flow] (sign2.south) -- (eg2.north);
 \end{tikzpicture}\end{center}
-The dashed horizontal line is \ExpectedValue{zero}; filled circles show endpoint payoffs and the exact root. The square marks the \ExpectedValue{initial expectation}. The $+$ and $-$ labels connect the graph to its strict sign intervals.
+The initial evaluation and break-even equation are parallel uses of the same payoff formula; the exterior branch bypasses the initial evaluation. The dashed horizontal line is \ExpectedValue{zero}; filled circles show endpoint payoffs and the exact root. The square marks the \ExpectedValue{initial expectation}. The $+$ and $-$ labels connect the graph to its strict sign intervals.
 \par \ExpectedValue{Positive expectation} means \ExpectedValue{expected net gain}; \ExpectedValue{negative expectation} means \ExpectedValue{expected net loss}; \ExpectedValue{zero expectation} means break-even. These are long-run averages per stated period, not guarantees of realized profit. Each branch uses its own payoffs and root.
 \endgroup
 }
@@ -868,25 +866,25 @@ $A_2$: edited photo package & \Money{-100} & \Money{500}\\
 
 \node[c3card,anchor=north,text width=7cm,align=center] (ev0) at (15,0) {$\HLMathEvent{E^c}$: \HLMathEvent{the ceremony is cancelled}, $\FailureProb{P}(\HLMathEvent{E^c})=\FailureProb{1-p}$};
 
-\node[c3card,anchor=north,text width=6cm,align=center] (ind1) at (4,-1.2) {$\Indicator{X(\omega)}=\Indicator{1}$, for $\HLMathEvent{\omega\in E}$};
+\node[c3card,anchor=north,text width=6cm,align=center] (ind1) at (4,-1.5) {$\Indicator{X(\omega)}=\Indicator{1}$, for $\HLMathEvent{\omega\in E}$};
 
-\node[c3card,anchor=north,text width=6cm,align=center] (ind0) at (15,-1.2) {$\Indicator{X(\omega)}=\Indicator{0}$, for $\HLMathEvent{\omega\in E^c}$};
+\node[c3card,anchor=north,text width=6cm,align=center] (ind0) at (15,-1.5) {$\Indicator{X(\omega)}=\Indicator{0}$, for $\HLMathEvent{\omega\in E^c}$};
 
-\draw[c3flow] (ev1) -- (ind1);\draw[c3flow] (ev0) -- (ind0);
+\draw[c3flow] (ev1.south) -- (ind1.north);\draw[c3flow] (ev0.south) -- (ind0.north);
 \node[c3card,anchor=north,text width=16.2cm,align=center] (map1) at (9.5,-2.65) {\textbf{\Money{$Y_1$}: basic photo package}\par 
 $\Money{Y_1(\omega)}=\TransformationFunction{f_1}(\Indicator{X(\omega)})=\Money{f_1(1)}=\Money{200}\ \Money{\mathrm{USD}}$, for $\HLMathEvent{\omega\in E}$\par 
 $\Money{Y_1(\omega)}=\TransformationFunction{f_1}(\Indicator{X(\omega)})=\Money{f_1(0)}=\Money{-100}\ \Money{\mathrm{USD}}$, for $\HLMathEvent{\omega\in E^c}$
 };
 
-\draw[c3flow] (ind1.west) -- (.15,-1.65) |- ([yshift=-7mm]map1.north west);
-\draw[c3flow,dashed] (ind0.east) -- (18.85,-1.65) |- ([yshift=-11.5mm]map1.north east);
+\draw[c3flow] (ind1.west) -- (.15,0 |- ind1.west) |- (map1.west);
+\draw[c3flow,dashed] (ind0.east) -- (18.85,0 |- ind0.east) |- (map1.east);
 \node[c3card,anchor=north,text width=16.2cm,align=center] (map2) at (9.5,-4.45) {\textbf{\Money{$Y_2$}: edited photo package}\par 
 $\Money{Y_2(\omega)}=\TransformationFunction{f_2}(\Indicator{X(\omega)})=\Money{f_2(1)}=\Money{500}\ \Money{\mathrm{USD}}$, for $\HLMathEvent{\omega\in E}$\par 
 $\Money{Y_2(\omega)}=\TransformationFunction{f_2}(\Indicator{X(\omega)})=\Money{f_2(0)}=\Money{-100}\ \Money{\mathrm{USD}}$, for $\HLMathEvent{\omega\in E^c}$
 };
 
-\draw[c3flow] (ind1.west) -- (.15,-1.65) |- ([yshift=-7mm]map2.north west);
-\draw[c3flow,dashed] (ind0.east) -- (18.85,-1.65) |- ([yshift=-11.5mm]map2.north east);
+\draw[c3flow] (ind1.west) -- (.15,0 |- ind1.west) |- (map2.west);
+\draw[c3flow,dashed] (ind0.east) -- (18.85,0 |- ind0.east) |- (map2.east);
 \node[inner sep=1pt,anchor=north,text width=5.913333333333333cm,align=center] (head0) at (3.0666666666666664,-6.4) {$\Indicator{X}$};
 
 \node[c3card,anchor=north,text width=5.913333333333333cm,align=center] (cdf0) at (3.0666666666666664,-7.050000000000001) {$\HLCumulativeProbability{F_{X}(t)}$\par $\begin{cases}\HLCumulativeProbability{0},&t<\Indicator{0},\\\FailureProb{1-p},&\Indicator{0}\leq t<\Indicator{1},\\\HLCumulativeProbability{1},&t\geq \Indicator{1}.\end{cases}$};
@@ -905,7 +903,7 @@ $\Money{Y_2(\omega)}=\TransformationFunction{f_2}(\Indicator{X(\omega)})=\Money{
 
 \draw[c3flow] (cdf0.north) -- ++(0,.27) -| (cdf1.north);
 \draw[c3flow] (pmf0.south) -- ++(0,-.30) -| (pmf1.south);
-\draw[c3flow] (map1.east) -- (18.28,-3.3) -- (18.28,-6.1000000000000005) -| (head1.north);
+
 \node[inner sep=1pt,anchor=north,text width=5.913333333333333cm,align=center] (head2) at (15.733333333333333,-6.4) {$\Money{Y_2}$ $\leftarrow\TransformationFunction{f_2}$};
 
 \node[c3card,anchor=north,text width=5.913333333333333cm,align=center] (cdf2) at (15.733333333333333,-7.050000000000001) {$\HLCumulativeProbability{F_{Y_2}(t)}$\par $\begin{cases}\HLCumulativeProbability{0},&t<\Money{-100},\\\FailureProb{1-p},&\Money{-100}\leq t<\Money{500},\\\HLCumulativeProbability{1},&t\geq \Money{500}.\end{cases}$};
@@ -916,7 +914,19 @@ $\Money{Y_2(\omega)}=\TransformationFunction{f_2}(\Indicator{X(\omega)})=\Money{
 
 \draw[c3flow] (cdf0.north) -- ++(0,.27) -| (cdf2.north);
 \draw[c3flow] (pmf0.south) -- ++(0,-.30) -| (pmf2.south);
-\draw[c3flow] (map2.east) -- (18.1,-5.1) -- (18.1,-5.98) -| (head2.north);
+
+\coordinate (c3out1) at ([yshift=-.6mm]map1.south);
+\coordinate (c3in1) at ([yshift=2mm]head1.north);
+\draw[c3flow] (map1.south) -- (c3out1) -- (0.55,0 |- c3out1) |- (c3in1) -- (head1.north);
+\coordinate (c3out2) at ([yshift=-.6mm]map2.south);
+\coordinate (c3in2) at ([yshift=4mm]head2.north);
+\draw[c3flow] (map2.south) -- (map2.south |- c3in2) -- (c3in2) -- (head2.north);
+\fill[gray!75] (.15,0 |- map1.west) circle[radius=.7pt];
+\fill[gray!75] (18.85,0 |- map1.east) circle[radius=.7pt];
+\coordinate (c3cdfFork) at ([yshift=2.7mm]cdf0.north);
+\coordinate (c3pmfFork) at ([yshift=-3mm]pmf0.south);
+\fill[gray!75] (cdf1.north |- c3cdfFork) circle[radius=.7pt];
+\fill[gray!75] (pmf1.south |- c3pmfFork) circle[radius=.7pt];
 \end{tikzpicture}\end{center}
 \textbf{Numerical graph illustration:} $\SuccessProb{p_0}=\SuccessProb{\frac{3}{5}}$. All displayed distribution formulas remain symbolic in $\SuccessProb{p}$.
 \par\textbf{CDF above, PMF below.} Filled stems translate to pale dashed jump shadows; thin arrows link equal physical lengths. Open and filled circles show excluded and included endpoints. Distribution arrows retain state probabilities while mapping values, rather than applying $\TransformationFunction{f_i}$ to CDF heights. See \hyperref[ex:intro-one]{Example 1}.\par
@@ -933,7 +943,7 @@ For $0<\SuccessProb{p}<1$, $\Indicator{S_X}=\{\Indicator{0},\Indicator{1}\}$; at
 
 \node[c3card,anchor=north,text width=17cm,align=center] (formula) at (9.5,-1.2) {$\ExpectedValue{g_i}(\SuccessProb{p})=\ExpectedValue{\mathbb E}[\Money{Y_i}]=\SuccessProb{p}\Money{f_i(1)}+(\FailureProb{1-p})\Money{f_i(0)}$};
 
-\draw[c3flow] (inputs) -- (formula);
+\draw[c3flow] (inputs.south) -- (formula.north);
 \node[c3card,anchor=north,text width=8.8cm,align=center] (pay1) at (4.75,-2.7) {\textbf{\Money{$Y_1$}: basic photo package}\par $\Money{f_1(0)}=\Money{-100},\quad\Money{f_1(1)}=\Money{200}\ \Money{\mathrm{USD}}$\par $\ExpectedValue{g_1}(\SuccessProb{p})=\Money{-100}+\Money{300}\SuccessProb{p}$};
 
 \draw[c3flow] (formula.south) -- ++(0,-.25) -| (pay1.north);
@@ -946,7 +956,7 @@ For $0<\SuccessProb{p}<1$, $\Indicator{S_X}=\{\Indicator{0},\Indicator{1}\}$; at
 \node[inner sep=0pt,anchor=north,text width=8.8cm,align=center] (eg1) at (4.75,-12.0) {\CThreeExpectationGraph{1}{-100}{200}{1/3}{3/5}};
 
 \draw[c3flow] (pay1.south) -- (initial1.north);
-\draw[c3flow] (initial1.south) -- (root1.north);
+\draw[c3flow] (pay1.west) -- ++(-2mm,0) |- (root1.west);
 \draw[c3flow] (root1.south) -- (sign1.north);
 \draw[c3flow] (sign1.south) -- (eg1.north);
 \node[c3card,anchor=north,text width=8.8cm,align=center] (pay2) at (14.25,-2.7) {\textbf{\Money{$Y_2$}: edited photo package}\par $\Money{f_2(0)}=\Money{-100},\quad\Money{f_2(1)}=\Money{500}\ \Money{\mathrm{USD}}$\par $\ExpectedValue{g_2}(\SuccessProb{p})=\Money{-100}+\Money{600}\SuccessProb{p}$};
@@ -961,11 +971,11 @@ For $0<\SuccessProb{p}<1$, $\Indicator{S_X}=\{\Indicator{0},\Indicator{1}\}$; at
 \node[inner sep=0pt,anchor=north,text width=8.8cm,align=center] (eg2) at (14.25,-12.0) {\CThreeExpectationGraph{2}{-100}{500}{1/6}{3/5}};
 
 \draw[c3flow] (pay2.south) -- (initial2.north);
-\draw[c3flow] (initial2.south) -- (root2.north);
+\draw[c3flow] (pay2.west) -- ++(-2mm,0) |- (root2.west);
 \draw[c3flow] (root2.south) -- (sign2.north);
 \draw[c3flow] (sign2.south) -- (eg2.north);
 \end{tikzpicture}\end{center}
-The dashed horizontal line is \ExpectedValue{zero}; filled circles show endpoint payoffs and the exact root. The square marks the \ExpectedValue{initial expectation}. The $+$ and $-$ labels connect the graph to its strict sign intervals.
+The initial evaluation and break-even equation are parallel uses of the same payoff formula; the exterior branch bypasses the initial evaluation. The dashed horizontal line is \ExpectedValue{zero}; filled circles show endpoint payoffs and the exact root. The square marks the \ExpectedValue{initial expectation}. The $+$ and $-$ labels connect the graph to its strict sign intervals.
 \par \ExpectedValue{Positive expectation} means \ExpectedValue{expected net gain}; \ExpectedValue{negative expectation} means \ExpectedValue{expected net loss}; \ExpectedValue{zero expectation} means break-even. These are long-run averages per stated period, not guarantees of realized profit. Each branch uses its own payoffs and root.
 \endgroup
 }
@@ -991,69 +1001,88 @@ $A_3$: large hired room & \Money{-100} & \Money{400}\\
 
 \node[c3card,anchor=north,text width=6cm,align=center] (ind0) at (15,-1.2) {$\Indicator{X(\omega)}=\Indicator{0}$, for $\HLMathEvent{\omega\in E^c}$};
 
-\draw[c3flow] (ev1) -- (ind1);\draw[c3flow] (ev0) -- (ind0);
+\draw[c3flow] (ev1.south) -- (ind1.north);\draw[c3flow] (ev0.south) -- (ind0.north);
 \node[c3card,anchor=north,text width=16.2cm,align=center] (map1) at (9.5,-2.65) {\textbf{\Money{$Y_1$}: small hired room}\par 
 $\Money{Y_1(\omega)}=\TransformationFunction{f_1}(\Indicator{X(\omega)})=\Money{f_1(1)}=\Money{100}\ \Money{\mathrm{USD}}$, for $\HLMathEvent{\omega\in E}$\par 
 $\Money{Y_1(\omega)}=\TransformationFunction{f_1}(\Indicator{X(\omega)})=\Money{f_1(0)}=\Money{-80}\ \Money{\mathrm{USD}}$, for $\HLMathEvent{\omega\in E^c}$
 };
 
-\draw[c3flow] (ind1.west) -- (.15,-1.65) |- ([yshift=-7mm]map1.north west);
-\draw[c3flow,dashed] (ind0.east) -- (18.85,-1.65) |- ([yshift=-11.5mm]map1.north east);
+\draw[c3flow] (ind1.west) -- (.15,0 |- ind1.west) |- (map1.west);
+\draw[c3flow,dashed] (ind0.east) -- (18.85,0 |- ind0.east) |- (map1.east);
 \node[c3card,anchor=north,text width=16.2cm,align=center] (map2) at (9.5,-4.45) {\textbf{\Money{$Y_2$}: student-union room}\par 
 $\Money{Y_2(\omega)}=\TransformationFunction{f_2}(\Indicator{X(\omega)})=\Money{f_2(1)}=\Money{220}\ \Money{\mathrm{USD}}$, for $\HLMathEvent{\omega\in E}$\par 
 $\Money{Y_2(\omega)}=\TransformationFunction{f_2}(\Indicator{X(\omega)})=\Money{f_2(0)}=\Money{-20}\ \Money{\mathrm{USD}}$, for $\HLMathEvent{\omega\in E^c}$
 };
 
-\draw[c3flow] (ind1.west) -- (.15,-1.65) |- ([yshift=-7mm]map2.north west);
-\draw[c3flow,dashed] (ind0.east) -- (18.85,-1.65) |- ([yshift=-11.5mm]map2.north east);
+\draw[c3flow] (ind1.west) -- (.15,0 |- ind1.west) |- (map2.west);
+\draw[c3flow,dashed] (ind0.east) -- (18.85,0 |- ind0.east) |- (map2.east);
 \node[c3card,anchor=north,text width=16.2cm,align=center] (map3) at (9.5,-6.25) {\textbf{\Money{$Y_3$}: large hired room}\par 
 $\Money{Y_3(\omega)}=\TransformationFunction{f_3}(\Indicator{X(\omega)})=\Money{f_3(1)}=\Money{400}\ \Money{\mathrm{USD}}$, for $\HLMathEvent{\omega\in E}$\par 
 $\Money{Y_3(\omega)}=\TransformationFunction{f_3}(\Indicator{X(\omega)})=\Money{f_3(0)}=\Money{-100}\ \Money{\mathrm{USD}}$, for $\HLMathEvent{\omega\in E^c}$
 };
 
-\draw[c3flow] (ind1.west) -- (.15,-1.65) |- ([yshift=-7mm]map3.north west);
-\draw[c3flow,dashed] (ind0.east) -- (18.85,-1.65) |- ([yshift=-11.5mm]map3.north east);
-\node[inner sep=1pt,anchor=north,text width=4.33cm,align=center] (head0) at (2.275,-8.2) {$\Indicator{X}$};
+\draw[c3flow] (ind1.west) -- (.15,0 |- ind1.west) |- (map3.west);
+\draw[c3flow,dashed] (ind0.east) -- (18.85,0 |- ind0.east) |- (map3.east);
+\node[inner sep=1pt,anchor=north,text width=4.33cm,align=center] (head0) at (2.275,-8.85) {$\Indicator{X}$};
 
-\node[c3card,anchor=north,text width=4.33cm,align=center] (cdf0) at (2.275,-8.85) {$\HLCumulativeProbability{F_{X}(t)}$\par $\begin{cases}\HLCumulativeProbability{0},&t<\Indicator{0},\\\FailureProb{1-p},&\Indicator{0}\leq t<\Indicator{1},\\\HLCumulativeProbability{1},&t\geq \Indicator{1}.\end{cases}$};
+\node[c3card,anchor=north,text width=4.33cm,align=center] (cdf0) at (2.275,-9.5) {$\HLCumulativeProbability{F_{X}(t)}$\par $\begin{cases}\HLCumulativeProbability{0},&t<\Indicator{0},\\\FailureProb{1-p},&\Indicator{0}\leq t<\Indicator{1},\\\HLCumulativeProbability{1},&t\geq \Indicator{1}.\end{cases}$};
 
-\node[c3card,anchor=north,text width=4.33cm,align=center] (pmf0) at (2.275,-11.6) {$\HLProbability{m_{X}}$\par $\begin{array}{ll}\Indicator{0}:&\FailureProb{1-p}\\\Indicator{1}:&\SuccessProb{p}\end{array}$\par \HLProbability{zero elsewhere}};
+\node[c3card,anchor=north,text width=4.33cm,align=center] (pmf0) at (2.275,-12.25) {$\HLProbability{m_{X}}$\par $\begin{array}{ll}\Indicator{0}:&\FailureProb{1-p}\\\Indicator{1}:&\SuccessProb{p}\end{array}$\par \HLProbability{zero elsewhere}};
 
-\node[inner sep=0pt,anchor=north,text width=4.33cm,align=center] (graph0) at (2.275,-13.899999999999999) {\CThreeDistributionPair{X}{0}{1}{9/25}{unitless}{\Indicator}};
+\node[inner sep=0pt,anchor=north,text width=4.33cm,align=center] (graph0) at (2.275,-14.549999999999999) {\CThreeDistributionPair{X}{0}{1}{9/25}{unitless}{\Indicator}};
 
-\node[inner sep=1pt,anchor=north,text width=4.33cm,align=center] (head1) at (7.025,-8.2) {$\Money{Y_1}$ $\leftarrow\TransformationFunction{f_1}$};
+\node[inner sep=1pt,anchor=north,text width=4.33cm,align=center] (head1) at (7.025,-8.85) {$\Money{Y_1}$ $\leftarrow\TransformationFunction{f_1}$};
 
-\node[c3card,anchor=north,text width=4.33cm,align=center] (cdf1) at (7.025,-8.85) {$\HLCumulativeProbability{F_{Y_1}(t)}$\par $\begin{cases}\HLCumulativeProbability{0},&t<\Money{-80},\\\FailureProb{1-p},&\Money{-80}\leq t<\Money{100},\\\HLCumulativeProbability{1},&t\geq \Money{100}.\end{cases}$};
+\node[c3card,anchor=north,text width=4.33cm,align=center] (cdf1) at (7.025,-9.5) {$\HLCumulativeProbability{F_{Y_1}(t)}$\par $\begin{cases}\HLCumulativeProbability{0},&t<\Money{-80},\\\FailureProb{1-p},&\Money{-80}\leq t<\Money{100},\\\HLCumulativeProbability{1},&t\geq \Money{100}.\end{cases}$};
 
-\node[c3card,anchor=north,text width=4.33cm,align=center] (pmf1) at (7.025,-11.6) {$\HLProbability{m_{Y_1}}$\par $\begin{array}{ll}\Money{-80}:&\FailureProb{1-p}\\\Money{100}:&\SuccessProb{p}\end{array}$\par \HLProbability{zero elsewhere}};
+\node[c3card,anchor=north,text width=4.33cm,align=center] (pmf1) at (7.025,-12.25) {$\HLProbability{m_{Y_1}}$\par $\begin{array}{ll}\Money{-80}:&\FailureProb{1-p}\\\Money{100}:&\SuccessProb{p}\end{array}$\par \HLProbability{zero elsewhere}};
 
-\node[inner sep=0pt,anchor=north,text width=4.33cm,align=center] (graph1) at (7.025,-13.899999999999999) {\CThreeDistributionPair{Y_1}{-80}{100}{9/25}{\Money{USD}}{\Money}};
+\node[inner sep=0pt,anchor=north,text width=4.33cm,align=center] (graph1) at (7.025,-14.549999999999999) {\CThreeDistributionPair{Y_1}{-80}{100}{9/25}{\Money{USD}}{\Money}};
 
 \draw[c3flow] (cdf0.north) -- ++(0,.27) -| (cdf1.north);
 \draw[c3flow] (pmf0.south) -- ++(0,-.30) -| (pmf1.south);
-\draw[c3flow] (map1.east) -- (18.46,-3.3) -- (18.46,-7.8999999999999995) -| (head1.north);
-\node[inner sep=1pt,anchor=north,text width=4.33cm,align=center] (head2) at (11.775,-8.2) {$\Money{Y_2}$ $\leftarrow\TransformationFunction{f_2}$};
 
-\node[c3card,anchor=north,text width=4.33cm,align=center] (cdf2) at (11.775,-8.85) {$\HLCumulativeProbability{F_{Y_2}(t)}$\par $\begin{cases}\HLCumulativeProbability{0},&t<\Money{-20},\\\FailureProb{1-p},&\Money{-20}\leq t<\Money{220},\\\HLCumulativeProbability{1},&t\geq \Money{220}.\end{cases}$};
+\node[inner sep=1pt,anchor=north,text width=4.33cm,align=center] (head2) at (11.775,-8.85) {$\Money{Y_2}$ $\leftarrow\TransformationFunction{f_2}$};
 
-\node[c3card,anchor=north,text width=4.33cm,align=center] (pmf2) at (11.775,-11.6) {$\HLProbability{m_{Y_2}}$\par $\begin{array}{ll}\Money{-20}:&\FailureProb{1-p}\\\Money{220}:&\SuccessProb{p}\end{array}$\par \HLProbability{zero elsewhere}};
+\node[c3card,anchor=north,text width=4.33cm,align=center] (cdf2) at (11.775,-9.5) {$\HLCumulativeProbability{F_{Y_2}(t)}$\par $\begin{cases}\HLCumulativeProbability{0},&t<\Money{-20},\\\FailureProb{1-p},&\Money{-20}\leq t<\Money{220},\\\HLCumulativeProbability{1},&t\geq \Money{220}.\end{cases}$};
 
-\node[inner sep=0pt,anchor=north,text width=4.33cm,align=center] (graph2) at (11.775,-13.899999999999999) {\CThreeDistributionPair{Y_2}{-20}{220}{9/25}{\Money{USD}}{\Money}};
+\node[c3card,anchor=north,text width=4.33cm,align=center] (pmf2) at (11.775,-12.25) {$\HLProbability{m_{Y_2}}$\par $\begin{array}{ll}\Money{-20}:&\FailureProb{1-p}\\\Money{220}:&\SuccessProb{p}\end{array}$\par \HLProbability{zero elsewhere}};
+
+\node[inner sep=0pt,anchor=north,text width=4.33cm,align=center] (graph2) at (11.775,-14.549999999999999) {\CThreeDistributionPair{Y_2}{-20}{220}{9/25}{\Money{USD}}{\Money}};
 
 \draw[c3flow] (cdf0.north) -- ++(0,.27) -| (cdf2.north);
 \draw[c3flow] (pmf0.south) -- ++(0,-.30) -| (pmf2.south);
-\draw[c3flow] (map2.east) -- (18.28,-5.1) -- (18.28,-7.779999999999999) -| (head2.north);
-\node[inner sep=1pt,anchor=north,text width=4.33cm,align=center] (head3) at (16.525,-8.2) {$\Money{Y_3}$ $\leftarrow\TransformationFunction{f_3}$};
 
-\node[c3card,anchor=north,text width=4.33cm,align=center] (cdf3) at (16.525,-8.85) {$\HLCumulativeProbability{F_{Y_3}(t)}$\par $\begin{cases}\HLCumulativeProbability{0},&t<\Money{-100},\\\FailureProb{1-p},&\Money{-100}\leq t<\Money{400},\\\HLCumulativeProbability{1},&t\geq \Money{400}.\end{cases}$};
+\node[inner sep=1pt,anchor=north,text width=4.33cm,align=center] (head3) at (16.525,-8.85) {$\Money{Y_3}$ $\leftarrow\TransformationFunction{f_3}$};
 
-\node[c3card,anchor=north,text width=4.33cm,align=center] (pmf3) at (16.525,-11.6) {$\HLProbability{m_{Y_3}}$\par $\begin{array}{ll}\Money{-100}:&\FailureProb{1-p}\\\Money{400}:&\SuccessProb{p}\end{array}$\par \HLProbability{zero elsewhere}};
+\node[c3card,anchor=north,text width=4.33cm,align=center] (cdf3) at (16.525,-9.5) {$\HLCumulativeProbability{F_{Y_3}(t)}$\par $\begin{cases}\HLCumulativeProbability{0},&t<\Money{-100},\\\FailureProb{1-p},&\Money{-100}\leq t<\Money{400},\\\HLCumulativeProbability{1},&t\geq \Money{400}.\end{cases}$};
 
-\node[inner sep=0pt,anchor=north,text width=4.33cm,align=center] (graph3) at (16.525,-13.899999999999999) {\CThreeDistributionPair{Y_3}{-100}{400}{9/25}{\Money{USD}}{\Money}};
+\node[c3card,anchor=north,text width=4.33cm,align=center] (pmf3) at (16.525,-12.25) {$\HLProbability{m_{Y_3}}$\par $\begin{array}{ll}\Money{-100}:&\FailureProb{1-p}\\\Money{400}:&\SuccessProb{p}\end{array}$\par \HLProbability{zero elsewhere}};
+
+\node[inner sep=0pt,anchor=north,text width=4.33cm,align=center] (graph3) at (16.525,-14.549999999999999) {\CThreeDistributionPair{Y_3}{-100}{400}{9/25}{\Money{USD}}{\Money}};
 
 \draw[c3flow] (cdf0.north) -- ++(0,.27) -| (cdf3.north);
 \draw[c3flow] (pmf0.south) -- ++(0,-.30) -| (pmf3.south);
-\draw[c3flow] (map3.east) -- (18.1,-6.9) -- (18.1,-7.659999999999999) -| (head3.north);
+
+\coordinate (c3out1) at ([yshift=-.6mm]map1.south);
+\coordinate (c3in1) at ([yshift=2mm]head1.north);
+\draw[c3flow] (map1.south) -- (c3out1) -- (0.55,0 |- c3out1) |- (c3in1) -- (head1.north);
+\coordinate (c3out2) at ([yshift=-.6mm]map2.south);
+\coordinate (c3in2) at ([yshift=4mm]head2.north);
+\draw[c3flow] (map2.south) -- (c3out2) -- (0.8500000000000001,0 |- c3out2) |- (c3in2) -- (head2.north);
+\coordinate (c3out3) at ([yshift=-.6mm]map3.south);
+\coordinate (c3in3) at ([yshift=6mm]head3.north);
+\draw[c3flow] (map3.south) -- (map3.south |- c3in3) -- (c3in3) -- (head3.north);
+\fill[gray!75] (.15,0 |- map1.west) circle[radius=.7pt];
+\fill[gray!75] (18.85,0 |- map1.east) circle[radius=.7pt];
+\fill[gray!75] (.15,0 |- map2.west) circle[radius=.7pt];
+\fill[gray!75] (18.85,0 |- map2.east) circle[radius=.7pt];
+\coordinate (c3cdfFork) at ([yshift=2.7mm]cdf0.north);
+\coordinate (c3pmfFork) at ([yshift=-3mm]pmf0.south);
+\fill[gray!75] (cdf1.north |- c3cdfFork) circle[radius=.7pt];
+\fill[gray!75] (pmf1.south |- c3pmfFork) circle[radius=.7pt];
+\fill[gray!75] (cdf2.north |- c3cdfFork) circle[radius=.7pt];
+\fill[gray!75] (pmf2.south |- c3pmfFork) circle[radius=.7pt];
 \end{tikzpicture}\end{center}
 \textbf{Numerical graph illustration:} $\SuccessProb{p_0}=\SuccessProb{\frac{9}{25}}$. All displayed distribution formulas remain symbolic in $\SuccessProb{p}$.
 \par\textbf{CDF above, PMF below.} Filled stems translate to pale dashed jump shadows; thin arrows link equal physical lengths. Open and filled circles show excluded and included endpoints. Distribution arrows retain state probabilities while mapping values, rather than applying $\TransformationFunction{f_i}$ to CDF heights. See \hyperref[ex:intro-one]{Example 1}.\par
@@ -1070,7 +1099,7 @@ For $0<\SuccessProb{p}<1$, $\Indicator{S_X}=\{\Indicator{0},\Indicator{1}\}$; at
 
 \node[c3card,anchor=north,text width=17cm,align=center] (formula) at (9.5,-1.2) {$\ExpectedValue{g_i}(\SuccessProb{p})=\ExpectedValue{\mathbb E}[\Money{Y_i}]=\SuccessProb{p}\Money{f_i(1)}+(\FailureProb{1-p})\Money{f_i(0)}$};
 
-\draw[c3flow] (inputs) -- (formula);
+\draw[c3flow] (inputs.south) -- (formula.north);
 \node[c3card,anchor=north,text width=5.633333333333333cm,align=center] (pay1) at (3.1666666666666665,-2.7) {\textbf{\Money{$Y_1$}: small hired room}\par $\Money{f_1(0)}=\Money{-80},\quad\Money{f_1(1)}=\Money{100}\ \Money{\mathrm{USD}}$\par $\ExpectedValue{g_1}(\SuccessProb{p})=\Money{-80}+\Money{180}\SuccessProb{p}$};
 
 \draw[c3flow] (formula.south) -- ++(0,-.25) -| (pay1.north);
@@ -1083,7 +1112,7 @@ For $0<\SuccessProb{p}<1$, $\Indicator{S_X}=\{\Indicator{0},\Indicator{1}\}$; at
 \node[inner sep=0pt,anchor=north,text width=5.633333333333333cm,align=center] (eg1) at (3.1666666666666665,-12.0) {\CThreeExpectationGraph{1}{-80}{100}{4/9}{9/25}};
 
 \draw[c3flow] (pay1.south) -- (initial1.north);
-\draw[c3flow] (initial1.south) -- (root1.north);
+\draw[c3flow] (pay1.west) -- ++(-2mm,0) |- (root1.west);
 \draw[c3flow] (root1.south) -- (sign1.north);
 \draw[c3flow] (sign1.south) -- (eg1.north);
 \node[c3card,anchor=north,text width=5.633333333333333cm,align=center] (pay2) at (9.5,-2.7) {\textbf{\Money{$Y_2$}: student-union room}\par $\Money{f_2(0)}=\Money{-20},\quad\Money{f_2(1)}=\Money{220}\ \Money{\mathrm{USD}}$\par $\ExpectedValue{g_2}(\SuccessProb{p})=\Money{-20}+\Money{240}\SuccessProb{p}$};
@@ -1098,7 +1127,7 @@ For $0<\SuccessProb{p}<1$, $\Indicator{S_X}=\{\Indicator{0},\Indicator{1}\}$; at
 \node[inner sep=0pt,anchor=north,text width=5.633333333333333cm,align=center] (eg2) at (9.5,-12.0) {\CThreeExpectationGraph{2}{-20}{220}{1/12}{9/25}};
 
 \draw[c3flow] (pay2.south) -- (initial2.north);
-\draw[c3flow] (initial2.south) -- (root2.north);
+\draw[c3flow] (pay2.west) -- ++(-2mm,0) |- (root2.west);
 \draw[c3flow] (root2.south) -- (sign2.north);
 \draw[c3flow] (sign2.south) -- (eg2.north);
 \node[c3card,anchor=north,text width=5.633333333333333cm,align=center] (pay3) at (15.833333333333332,-2.7) {\textbf{\Money{$Y_3$}: large hired room}\par $\Money{f_3(0)}=\Money{-100},\quad\Money{f_3(1)}=\Money{400}\ \Money{\mathrm{USD}}$\par $\ExpectedValue{g_3}(\SuccessProb{p})=\Money{-100}+\Money{500}\SuccessProb{p}$};
@@ -1113,11 +1142,11 @@ For $0<\SuccessProb{p}<1$, $\Indicator{S_X}=\{\Indicator{0},\Indicator{1}\}$; at
 \node[inner sep=0pt,anchor=north,text width=5.633333333333333cm,align=center] (eg3) at (15.833333333333332,-12.0) {\CThreeExpectationGraph{3}{-100}{400}{1/5}{9/25}};
 
 \draw[c3flow] (pay3.south) -- (initial3.north);
-\draw[c3flow] (initial3.south) -- (root3.north);
+\draw[c3flow] (pay3.west) -- ++(-2mm,0) |- (root3.west);
 \draw[c3flow] (root3.south) -- (sign3.north);
 \draw[c3flow] (sign3.south) -- (eg3.north);
 \end{tikzpicture}\end{center}
-The dashed horizontal line is \ExpectedValue{zero}; filled circles show endpoint payoffs and the exact root. The square marks the \ExpectedValue{initial expectation}. The $+$ and $-$ labels connect the graph to its strict sign intervals.
+The initial evaluation and break-even equation are parallel uses of the same payoff formula; the exterior branch bypasses the initial evaluation. The dashed horizontal line is \ExpectedValue{zero}; filled circles show endpoint payoffs and the exact root. The square marks the \ExpectedValue{initial expectation}. The $+$ and $-$ labels connect the graph to its strict sign intervals.
 \par \ExpectedValue{Positive expectation} means \ExpectedValue{expected net gain}; \ExpectedValue{negative expectation} means \ExpectedValue{expected net loss}; \ExpectedValue{zero expectation} means break-even. These are long-run averages per stated period, not guarantees of realized profit. Each branch uses its own payoffs and root.
 \endgroup
 }
@@ -1143,69 +1172,88 @@ $A_3$: circuit sessions & \Money{-150} & \Money{150}\\
 
 \node[c3card,anchor=north,text width=6cm,align=center] (ind0) at (15,-1.2) {$\Indicator{X(\omega)}=\Indicator{0}$, for $\HLMathEvent{\omega\in E^c}$};
 
-\draw[c3flow] (ev1) -- (ind1);\draw[c3flow] (ev0) -- (ind0);
+\draw[c3flow] (ev1.south) -- (ind1.north);\draw[c3flow] (ev0.south) -- (ind0.north);
 \node[c3card,anchor=north,text width=16.2cm,align=center] (map1) at (9.5,-2.65) {\textbf{\Money{$Y_1$}: walking group}\par 
 $\Money{Y_1(\omega)}=\TransformationFunction{f_1}(\Indicator{X(\omega)})=\Money{f_1(1)}=\Money{90}\ \Money{\mathrm{USD}}$, for $\HLMathEvent{\omega\in E}$\par 
 $\Money{Y_1(\omega)}=\TransformationFunction{f_1}(\Indicator{X(\omega)})=\Money{f_1(0)}=\Money{-70}\ \Money{\mathrm{USD}}$, for $\HLMathEvent{\omega\in E^c}$
 };
 
-\draw[c3flow] (ind1.west) -- (.15,-1.65) |- ([yshift=-7mm]map1.north west);
-\draw[c3flow,dashed] (ind0.east) -- (18.85,-1.65) |- ([yshift=-11.5mm]map1.north east);
+\draw[c3flow] (ind1.west) -- (.15,0 |- ind1.west) |- (map1.west);
+\draw[c3flow,dashed] (ind0.east) -- (18.85,0 |- ind0.east) |- (map1.east);
 \node[c3card,anchor=north,text width=16.2cm,align=center] (map2) at (9.5,-4.45) {\textbf{\Money{$Y_2$}: dance sessions}\par 
 $\Money{Y_2(\omega)}=\TransformationFunction{f_2}(\Indicator{X(\omega)})=\Money{f_2(1)}=\Money{190}\ \Money{\mathrm{USD}}$, for $\HLMathEvent{\omega\in E}$\par 
 $\Money{Y_2(\omega)}=\TransformationFunction{f_2}(\Indicator{X(\omega)})=\Money{f_2(0)}=\Money{-30}\ \Money{\mathrm{USD}}$, for $\HLMathEvent{\omega\in E^c}$
 };
 
-\draw[c3flow] (ind1.west) -- (.15,-1.65) |- ([yshift=-7mm]map2.north west);
-\draw[c3flow,dashed] (ind0.east) -- (18.85,-1.65) |- ([yshift=-11.5mm]map2.north east);
+\draw[c3flow] (ind1.west) -- (.15,0 |- ind1.west) |- (map2.west);
+\draw[c3flow,dashed] (ind0.east) -- (18.85,0 |- ind0.east) |- (map2.east);
 \node[c3card,anchor=north,text width=16.2cm,align=center] (map3) at (9.5,-6.25) {\textbf{\Money{$Y_3$}: circuit sessions}\par 
 $\Money{Y_3(\omega)}=\TransformationFunction{f_3}(\Indicator{X(\omega)})=\Money{f_3(1)}=\Money{150}\ \Money{\mathrm{USD}}$, for $\HLMathEvent{\omega\in E}$\par 
 $\Money{Y_3(\omega)}=\TransformationFunction{f_3}(\Indicator{X(\omega)})=\Money{f_3(0)}=\Money{-150}\ \Money{\mathrm{USD}}$, for $\HLMathEvent{\omega\in E^c}$
 };
 
-\draw[c3flow] (ind1.west) -- (.15,-1.65) |- ([yshift=-7mm]map3.north west);
-\draw[c3flow,dashed] (ind0.east) -- (18.85,-1.65) |- ([yshift=-11.5mm]map3.north east);
-\node[inner sep=1pt,anchor=north,text width=4.33cm,align=center] (head0) at (2.275,-8.2) {$\Indicator{X}$};
+\draw[c3flow] (ind1.west) -- (.15,0 |- ind1.west) |- (map3.west);
+\draw[c3flow,dashed] (ind0.east) -- (18.85,0 |- ind0.east) |- (map3.east);
+\node[inner sep=1pt,anchor=north,text width=4.33cm,align=center] (head0) at (2.275,-8.85) {$\Indicator{X}$};
 
-\node[c3card,anchor=north,text width=4.33cm,align=center] (cdf0) at (2.275,-8.85) {$\HLCumulativeProbability{F_{X}(t)}$\par $\begin{cases}\HLCumulativeProbability{0},&t<\Indicator{0},\\\FailureProb{1-p},&\Indicator{0}\leq t<\Indicator{1},\\\HLCumulativeProbability{1},&t\geq \Indicator{1}.\end{cases}$};
+\node[c3card,anchor=north,text width=4.33cm,align=center] (cdf0) at (2.275,-9.5) {$\HLCumulativeProbability{F_{X}(t)}$\par $\begin{cases}\HLCumulativeProbability{0},&t<\Indicator{0},\\\FailureProb{1-p},&\Indicator{0}\leq t<\Indicator{1},\\\HLCumulativeProbability{1},&t\geq \Indicator{1}.\end{cases}$};
 
-\node[c3card,anchor=north,text width=4.33cm,align=center] (pmf0) at (2.275,-11.6) {$\HLProbability{m_{X}}$\par $\begin{array}{ll}\Indicator{0}:&\FailureProb{1-p}\\\Indicator{1}:&\SuccessProb{p}\end{array}$\par \HLProbability{zero elsewhere}};
+\node[c3card,anchor=north,text width=4.33cm,align=center] (pmf0) at (2.275,-12.25) {$\HLProbability{m_{X}}$\par $\begin{array}{ll}\Indicator{0}:&\FailureProb{1-p}\\\Indicator{1}:&\SuccessProb{p}\end{array}$\par \HLProbability{zero elsewhere}};
 
-\node[inner sep=0pt,anchor=north,text width=4.33cm,align=center] (graph0) at (2.275,-13.899999999999999) {\CThreeDistributionPair{X}{0}{1}{1/2}{unitless}{\Indicator}};
+\node[inner sep=0pt,anchor=north,text width=4.33cm,align=center] (graph0) at (2.275,-14.549999999999999) {\CThreeDistributionPair{X}{0}{1}{1/2}{unitless}{\Indicator}};
 
-\node[inner sep=1pt,anchor=north,text width=4.33cm,align=center] (head1) at (7.025,-8.2) {$\Money{Y_1}$ $\leftarrow\TransformationFunction{f_1}$};
+\node[inner sep=1pt,anchor=north,text width=4.33cm,align=center] (head1) at (7.025,-8.85) {$\Money{Y_1}$ $\leftarrow\TransformationFunction{f_1}$};
 
-\node[c3card,anchor=north,text width=4.33cm,align=center] (cdf1) at (7.025,-8.85) {$\HLCumulativeProbability{F_{Y_1}(t)}$\par $\begin{cases}\HLCumulativeProbability{0},&t<\Money{-70},\\\FailureProb{1-p},&\Money{-70}\leq t<\Money{90},\\\HLCumulativeProbability{1},&t\geq \Money{90}.\end{cases}$};
+\node[c3card,anchor=north,text width=4.33cm,align=center] (cdf1) at (7.025,-9.5) {$\HLCumulativeProbability{F_{Y_1}(t)}$\par $\begin{cases}\HLCumulativeProbability{0},&t<\Money{-70},\\\FailureProb{1-p},&\Money{-70}\leq t<\Money{90},\\\HLCumulativeProbability{1},&t\geq \Money{90}.\end{cases}$};
 
-\node[c3card,anchor=north,text width=4.33cm,align=center] (pmf1) at (7.025,-11.6) {$\HLProbability{m_{Y_1}}$\par $\begin{array}{ll}\Money{-70}:&\FailureProb{1-p}\\\Money{90}:&\SuccessProb{p}\end{array}$\par \HLProbability{zero elsewhere}};
+\node[c3card,anchor=north,text width=4.33cm,align=center] (pmf1) at (7.025,-12.25) {$\HLProbability{m_{Y_1}}$\par $\begin{array}{ll}\Money{-70}:&\FailureProb{1-p}\\\Money{90}:&\SuccessProb{p}\end{array}$\par \HLProbability{zero elsewhere}};
 
-\node[inner sep=0pt,anchor=north,text width=4.33cm,align=center] (graph1) at (7.025,-13.899999999999999) {\CThreeDistributionPair{Y_1}{-70}{90}{1/2}{\Money{USD}}{\Money}};
+\node[inner sep=0pt,anchor=north,text width=4.33cm,align=center] (graph1) at (7.025,-14.549999999999999) {\CThreeDistributionPair{Y_1}{-70}{90}{1/2}{\Money{USD}}{\Money}};
 
 \draw[c3flow] (cdf0.north) -- ++(0,.27) -| (cdf1.north);
 \draw[c3flow] (pmf0.south) -- ++(0,-.30) -| (pmf1.south);
-\draw[c3flow] (map1.east) -- (18.46,-3.3) -- (18.46,-7.8999999999999995) -| (head1.north);
-\node[inner sep=1pt,anchor=north,text width=4.33cm,align=center] (head2) at (11.775,-8.2) {$\Money{Y_2}$ $\leftarrow\TransformationFunction{f_2}$};
 
-\node[c3card,anchor=north,text width=4.33cm,align=center] (cdf2) at (11.775,-8.85) {$\HLCumulativeProbability{F_{Y_2}(t)}$\par $\begin{cases}\HLCumulativeProbability{0},&t<\Money{-30},\\\FailureProb{1-p},&\Money{-30}\leq t<\Money{190},\\\HLCumulativeProbability{1},&t\geq \Money{190}.\end{cases}$};
+\node[inner sep=1pt,anchor=north,text width=4.33cm,align=center] (head2) at (11.775,-8.85) {$\Money{Y_2}$ $\leftarrow\TransformationFunction{f_2}$};
 
-\node[c3card,anchor=north,text width=4.33cm,align=center] (pmf2) at (11.775,-11.6) {$\HLProbability{m_{Y_2}}$\par $\begin{array}{ll}\Money{-30}:&\FailureProb{1-p}\\\Money{190}:&\SuccessProb{p}\end{array}$\par \HLProbability{zero elsewhere}};
+\node[c3card,anchor=north,text width=4.33cm,align=center] (cdf2) at (11.775,-9.5) {$\HLCumulativeProbability{F_{Y_2}(t)}$\par $\begin{cases}\HLCumulativeProbability{0},&t<\Money{-30},\\\FailureProb{1-p},&\Money{-30}\leq t<\Money{190},\\\HLCumulativeProbability{1},&t\geq \Money{190}.\end{cases}$};
 
-\node[inner sep=0pt,anchor=north,text width=4.33cm,align=center] (graph2) at (11.775,-13.899999999999999) {\CThreeDistributionPair{Y_2}{-30}{190}{1/2}{\Money{USD}}{\Money}};
+\node[c3card,anchor=north,text width=4.33cm,align=center] (pmf2) at (11.775,-12.25) {$\HLProbability{m_{Y_2}}$\par $\begin{array}{ll}\Money{-30}:&\FailureProb{1-p}\\\Money{190}:&\SuccessProb{p}\end{array}$\par \HLProbability{zero elsewhere}};
+
+\node[inner sep=0pt,anchor=north,text width=4.33cm,align=center] (graph2) at (11.775,-14.549999999999999) {\CThreeDistributionPair{Y_2}{-30}{190}{1/2}{\Money{USD}}{\Money}};
 
 \draw[c3flow] (cdf0.north) -- ++(0,.27) -| (cdf2.north);
 \draw[c3flow] (pmf0.south) -- ++(0,-.30) -| (pmf2.south);
-\draw[c3flow] (map2.east) -- (18.28,-5.1) -- (18.28,-7.779999999999999) -| (head2.north);
-\node[inner sep=1pt,anchor=north,text width=4.33cm,align=center] (head3) at (16.525,-8.2) {$\Money{Y_3}$ $\leftarrow\TransformationFunction{f_3}$};
 
-\node[c3card,anchor=north,text width=4.33cm,align=center] (cdf3) at (16.525,-8.85) {$\HLCumulativeProbability{F_{Y_3}(t)}$\par $\begin{cases}\HLCumulativeProbability{0},&t<\Money{-150},\\\FailureProb{1-p},&\Money{-150}\leq t<\Money{150},\\\HLCumulativeProbability{1},&t\geq \Money{150}.\end{cases}$};
+\node[inner sep=1pt,anchor=north,text width=4.33cm,align=center] (head3) at (16.525,-8.85) {$\Money{Y_3}$ $\leftarrow\TransformationFunction{f_3}$};
 
-\node[c3card,anchor=north,text width=4.33cm,align=center] (pmf3) at (16.525,-11.6) {$\HLProbability{m_{Y_3}}$\par $\begin{array}{ll}\Money{-150}:&\FailureProb{1-p}\\\Money{150}:&\SuccessProb{p}\end{array}$\par \HLProbability{zero elsewhere}};
+\node[c3card,anchor=north,text width=4.33cm,align=center] (cdf3) at (16.525,-9.5) {$\HLCumulativeProbability{F_{Y_3}(t)}$\par $\begin{cases}\HLCumulativeProbability{0},&t<\Money{-150},\\\FailureProb{1-p},&\Money{-150}\leq t<\Money{150},\\\HLCumulativeProbability{1},&t\geq \Money{150}.\end{cases}$};
 
-\node[inner sep=0pt,anchor=north,text width=4.33cm,align=center] (graph3) at (16.525,-13.899999999999999) {\CThreeDistributionPair{Y_3}{-150}{150}{1/2}{\Money{USD}}{\Money}};
+\node[c3card,anchor=north,text width=4.33cm,align=center] (pmf3) at (16.525,-12.25) {$\HLProbability{m_{Y_3}}$\par $\begin{array}{ll}\Money{-150}:&\FailureProb{1-p}\\\Money{150}:&\SuccessProb{p}\end{array}$\par \HLProbability{zero elsewhere}};
+
+\node[inner sep=0pt,anchor=north,text width=4.33cm,align=center] (graph3) at (16.525,-14.549999999999999) {\CThreeDistributionPair{Y_3}{-150}{150}{1/2}{\Money{USD}}{\Money}};
 
 \draw[c3flow] (cdf0.north) -- ++(0,.27) -| (cdf3.north);
 \draw[c3flow] (pmf0.south) -- ++(0,-.30) -| (pmf3.south);
-\draw[c3flow] (map3.east) -- (18.1,-6.9) -- (18.1,-7.659999999999999) -| (head3.north);
+
+\coordinate (c3out1) at ([yshift=-.6mm]map1.south);
+\coordinate (c3in1) at ([yshift=2mm]head1.north);
+\draw[c3flow] (map1.south) -- (c3out1) -- (0.55,0 |- c3out1) |- (c3in1) -- (head1.north);
+\coordinate (c3out2) at ([yshift=-.6mm]map2.south);
+\coordinate (c3in2) at ([yshift=4mm]head2.north);
+\draw[c3flow] (map2.south) -- (c3out2) -- (0.8500000000000001,0 |- c3out2) |- (c3in2) -- (head2.north);
+\coordinate (c3out3) at ([yshift=-.6mm]map3.south);
+\coordinate (c3in3) at ([yshift=6mm]head3.north);
+\draw[c3flow] (map3.south) -- (map3.south |- c3in3) -- (c3in3) -- (head3.north);
+\fill[gray!75] (.15,0 |- map1.west) circle[radius=.7pt];
+\fill[gray!75] (18.85,0 |- map1.east) circle[radius=.7pt];
+\fill[gray!75] (.15,0 |- map2.west) circle[radius=.7pt];
+\fill[gray!75] (18.85,0 |- map2.east) circle[radius=.7pt];
+\coordinate (c3cdfFork) at ([yshift=2.7mm]cdf0.north);
+\coordinate (c3pmfFork) at ([yshift=-3mm]pmf0.south);
+\fill[gray!75] (cdf1.north |- c3cdfFork) circle[radius=.7pt];
+\fill[gray!75] (pmf1.south |- c3pmfFork) circle[radius=.7pt];
+\fill[gray!75] (cdf2.north |- c3cdfFork) circle[radius=.7pt];
+\fill[gray!75] (pmf2.south |- c3pmfFork) circle[radius=.7pt];
 \end{tikzpicture}\end{center}
 \textbf{Numerical graph illustration:} $\SuccessProb{p_0}=\SuccessProb{\frac{1}{2}}$. All displayed distribution formulas remain symbolic in $\SuccessProb{p}$.
 \par\textbf{CDF above, PMF below.} Filled stems translate to pale dashed jump shadows; thin arrows link equal physical lengths. Open and filled circles show excluded and included endpoints. Distribution arrows retain state probabilities while mapping values, rather than applying $\TransformationFunction{f_i}$ to CDF heights. See \hyperref[ex:intro-one]{Example 1}.\par
@@ -1222,7 +1270,7 @@ For $0<\SuccessProb{p}<1$, $\Indicator{S_X}=\{\Indicator{0},\Indicator{1}\}$; at
 
 \node[c3card,anchor=north,text width=17cm,align=center] (formula) at (9.5,-1.2) {$\ExpectedValue{g_i}(\SuccessProb{p})=\ExpectedValue{\mathbb E}[\Money{Y_i}]=\SuccessProb{p}\Money{f_i(1)}+(\FailureProb{1-p})\Money{f_i(0)}$};
 
-\draw[c3flow] (inputs) -- (formula);
+\draw[c3flow] (inputs.south) -- (formula.north);
 \node[c3card,anchor=north,text width=5.633333333333333cm,align=center] (pay1) at (3.1666666666666665,-2.7) {\textbf{\Money{$Y_1$}: walking group}\par $\Money{f_1(0)}=\Money{-70},\quad\Money{f_1(1)}=\Money{90}\ \Money{\mathrm{USD}}$\par $\ExpectedValue{g_1}(\SuccessProb{p})=\Money{-70}+\Money{160}\SuccessProb{p}$};
 
 \draw[c3flow] (formula.south) -- ++(0,-.25) -| (pay1.north);
@@ -1235,7 +1283,7 @@ For $0<\SuccessProb{p}<1$, $\Indicator{S_X}=\{\Indicator{0},\Indicator{1}\}$; at
 \node[inner sep=0pt,anchor=north,text width=5.633333333333333cm,align=center] (eg1) at (3.1666666666666665,-12.0) {\CThreeExpectationGraph{1}{-70}{90}{7/16}{1/2}};
 
 \draw[c3flow] (pay1.south) -- (initial1.north);
-\draw[c3flow] (initial1.south) -- (root1.north);
+\draw[c3flow] (pay1.west) -- ++(-2mm,0) |- (root1.west);
 \draw[c3flow] (root1.south) -- (sign1.north);
 \draw[c3flow] (sign1.south) -- (eg1.north);
 \node[c3card,anchor=north,text width=5.633333333333333cm,align=center] (pay2) at (9.5,-2.7) {\textbf{\Money{$Y_2$}: dance sessions}\par $\Money{f_2(0)}=\Money{-30},\quad\Money{f_2(1)}=\Money{190}\ \Money{\mathrm{USD}}$\par $\ExpectedValue{g_2}(\SuccessProb{p})=\Money{-30}+\Money{220}\SuccessProb{p}$};
@@ -1250,7 +1298,7 @@ For $0<\SuccessProb{p}<1$, $\Indicator{S_X}=\{\Indicator{0},\Indicator{1}\}$; at
 \node[inner sep=0pt,anchor=north,text width=5.633333333333333cm,align=center] (eg2) at (9.5,-12.0) {\CThreeExpectationGraph{2}{-30}{190}{3/22}{1/2}};
 
 \draw[c3flow] (pay2.south) -- (initial2.north);
-\draw[c3flow] (initial2.south) -- (root2.north);
+\draw[c3flow] (pay2.west) -- ++(-2mm,0) |- (root2.west);
 \draw[c3flow] (root2.south) -- (sign2.north);
 \draw[c3flow] (sign2.south) -- (eg2.north);
 \node[c3card,anchor=north,text width=5.633333333333333cm,align=center] (pay3) at (15.833333333333332,-2.7) {\textbf{\Money{$Y_3$}: circuit sessions}\par $\Money{f_3(0)}=\Money{-150},\quad\Money{f_3(1)}=\Money{150}\ \Money{\mathrm{USD}}$\par $\ExpectedValue{g_3}(\SuccessProb{p})=\Money{-150}+\Money{300}\SuccessProb{p}$};
@@ -1265,23 +1313,25 @@ For $0<\SuccessProb{p}<1$, $\Indicator{S_X}=\{\Indicator{0},\Indicator{1}\}$; at
 \node[inner sep=0pt,anchor=north,text width=5.633333333333333cm,align=center] (eg3) at (15.833333333333332,-12.0) {\CThreeExpectationGraph{3}{-150}{150}{1/2}{1/2}};
 
 \draw[c3flow] (pay3.south) -- (initial3.north);
-\draw[c3flow] (initial3.south) -- (root3.north);
+\draw[c3flow] (pay3.west) -- ++(-2mm,0) |- (root3.west);
 \draw[c3flow] (root3.south) -- (sign3.north);
 \draw[c3flow] (sign3.south) -- (eg3.north);
 \end{tikzpicture}\end{center}
-The dashed horizontal line is \ExpectedValue{zero}; filled circles show endpoint payoffs and the exact root. The square marks the \ExpectedValue{initial expectation}. The $+$ and $-$ labels connect the graph to its strict sign intervals.
+The initial evaluation and break-even equation are parallel uses of the same payoff formula; the exterior branch bypasses the initial evaluation. The dashed horizontal line is \ExpectedValue{zero}; filled circles show endpoint payoffs and the exact root. The square marks the \ExpectedValue{initial expectation}. The $+$ and $-$ labels connect the graph to its strict sign intervals.
 \par \ExpectedValue{Positive expectation} means \ExpectedValue{expected net gain}; \ExpectedValue{negative expectation} means \ExpectedValue{expected net loss}; \ExpectedValue{zero expectation} means break-even. These are long-run averages per stated period, not guarantees of realized profit. Each branch uses its own payoffs and root.
 \endgroup
 }
+\input{c3_support/symbolic_maps.tex}
 \begin{document}
 \maketitle
 \setcounter{tocdepth}{1}
 \setcounter{secnumdepth}{2}
 \phantomsection\label{toc}
 \tableofcontents
-\section*{Evaluated criterion}
-\addcontentsline{toc}{section}{Evaluated criterion}
-\textbf{C3:} Models binary economic outcomes with Bernoulli random variables, interpreting success and failure in contexts such as default, gain, loss, or claim occurrence.
+\section*{Evaluated criteria}
+\begin{description}
+\item[\textbf{C3}] Models binary economic outcomes with Bernoulli random variables, interpreting success and failure in contexts such as default, gain, loss, or claim occurrence.
+\end{description}
 
 \textbf{How to practise.} Attempt each C3 task before opening its linked worked solution.
 Use the return arrows for the contents, the problem, and its problem list.
@@ -1295,7 +1345,8 @@ All variables in a problem are functions of the same $X$; separate analyses do
 not imply statistical independence.
 
 
-\clearpage\section*{Highlight legend}
+\clearpage\section{Introduction}\label{sec:introduction}\label{sec:t2-c3-introduction}
+\subsection*{Highlight legend}
 \phantomsection\label{tab:highlight-legend}
 \PracticeHighlightLegend{G10-T2-C3-coordinated}
 
@@ -1303,12 +1354,14 @@ The two probability treatments distinguish an \HLMathEvent{event} from its \HLMa
 the same model. Labels and units preserve meaning without color.
 See the \hyperref[tab:notation-reference]{detailed notation reference}.
 
-\clearpage\section{Introduction}\label{sec:t2-c3-introduction}
 \subsection{Introductory example 1: campus art-print stall}\label{ex:intro-one}
 \CThreePlain{\CThreeStatementIntroOne}
-\CThreePlain{\CThreeIntroTaskOne}
-\CThreePlain{\CThreeIntroTaskTwo}
+\QuestionsTasks[sec:t2-c3-introduction]{
+{3-1}/{sol:c3-intro-one-model}/{\CThreePlain{\CThreeIntroTaskOne}},
+{3-2}/{sol:c3-intro-one-decision}/{\CThreePlain{\CThreeIntroTaskTwo}}
+}
 
+\subsubsection*{C3-1 --- Worked explanation}\label{sol:c3-intro-one-model}
 \paragraph{Worked explanation --- highlighted statement.}
 \CThreeStatementIntroOne
 \CThreeIntroTaskOne
@@ -1361,7 +1414,10 @@ negative value, 0.6 from that value up to (excluding) its positive value,
 and 1 from its positive value onward.
 For $i=1,2$, $\HLMathEvent{\{Y_i<0\}}=\HLMathEvent{\{X=0\}}=\HLMathEvent{E^c}$ has probability $1-p$, initially 0.6.
 \CThreeModelIntroOne[\CThreeIntroOneSpacedDiagram]
+\enlargethispage{\baselineskip}
+\secInicio[ex:intro-one][sec:t2-c3-introduction]
 \clearpage
+\subsubsection*{C3-2 --- Worked explanation}\label{sol:c3-intro-one-decision}
 \CThreeIntroTaskTwo
 \paragraph{Initial expected values.}
 \textbf{$Y_1$: initial expectation.}
@@ -1399,13 +1455,17 @@ Solving $\ExpectedValue{\mathbb E}[\Money{Y_2}]>0$ gives $p\in\left(\frac{1}{4},
 Solving $\ExpectedValue{\mathbb E}[\Money{Y_2}]<0$ gives $p\in\left[0,\frac{1}{4}\right)$ (\ExpectedValue{expected net loss}).
 At $p=\frac{1}{4}$ the \ExpectedValue{expectation} is \ExpectedValue{zero} (break-even).
 \CThreeExpectIntroOne
-
+\secInicio[ex:intro-one][sec:t2-c3-introduction]
 \clearpage
+
 \subsection{Introductory example 2: freelance livestream work}\label{ex:intro-two}
 \CThreePlain{\CThreeStatementIntroTwo}
-\CThreePlain{\CThreeIntroTaskOne}
-\CThreePlain{\CThreeIntroTaskTwo}
+\QuestionsTasks[sec:t2-c3-introduction]{
+{3-1}/{sol:c3-intro-two-model}/{\CThreePlain{\CThreeIntroTaskOne}},
+{3-2}/{sol:c3-intro-two-decision}/{\CThreePlain{\CThreeIntroTaskTwo}}
+}
 
+\subsubsection*{C3-1 --- Worked explanation}\label{sol:c3-intro-two-model}
 \paragraph{Worked explanation --- highlighted statement.}
 \CThreeStatementIntroTwo
 \CThreeIntroTaskOne
@@ -1426,7 +1486,9 @@ Each CDF is 0 below its negative value, $p$ between its ordered values,
 and 1 at or above its positive value. For each variable,
 $\HLMathEvent{\{Y_i<0\}}=\HLMathEvent{\{X=1\}}=\HLMathEvent{E}$, so $P(Y_i<0)=p=0.1$ initially.
 \CThreeModelIntroTwo
+\secInicio[ex:intro-two][sec:t2-c3-introduction]
 \clearpage
+\subsubsection*{C3-2 --- Worked explanation}\label{sol:c3-intro-two-decision}
 \CThreeIntroTaskTwo
 \paragraph{Initial expected values.}
 \textbf{$Y_1$: initial expectation.}
@@ -1464,8 +1526,10 @@ Solving $\ExpectedValue{\mathbb E}[\Money{Y_2}]>0$ gives $p\in\left[0,\frac{6}{7
 Solving $\ExpectedValue{\mathbb E}[\Money{Y_2}]<0$ gives $p\in\left(\frac{6}{7},1\right]$ (\ExpectedValue{expected net loss}).
 At $p=\frac{6}{7}$ the \ExpectedValue{expectation} is \ExpectedValue{zero} (break-even).
 \CThreeExpectIntroTwo
+\secInicio[ex:intro-two][sec:t2-c3-introduction]
+\clearpage
 
-\clearpage\subsection{Binary models and distributions}
+\subsection{Binary models and distributions}
 One observation in a stated period gives two mutually exclusive and exhaustive
 states. Write $X\sim\operatorname{Bernoulli}(p)$, $0\leq p\leq1$.
 The support is a set of numerical values with \emph{positive} probability:
@@ -1586,7 +1650,7 @@ For ordered amounts $\Money{a}<\Money{b}$ and $\HLProbability{q}=\HLProbability{
 Here $\HLProbability{q}=\FailureProb{1-p}$ if $\Money{a}=\Money{f_i(0)}$, and $\HLProbability{q}=\SuccessProb{p}$ if $\Money{a}=\Money{f_i(1)}$.
 Check total mass \HLProbability{1}, \HLCumulativeProbability{right continuity}, units and opposite strict payoff signs.
 
-\CThreeModelIntroOne
+\CThreeSymbolicModel
 \clearpage
 \textbf{Task 2 --- Individual \ExpectedValue{expected values}.}
 \begin{enumerate}
@@ -1600,9 +1664,9 @@ Use $\SuccessProb{p_i^*}=-\Money{f_i(0)}/[\Money{f_i(1)}-\Money{f_i(0)}]$. For a
 Equality is \ExpectedValue{break-even}. Group corresponding steps across alternatives before moving to the next subtask.
 Each analysis uses its own \Money{payoffs} and threshold; all alternatives share $\Indicator{X}$.
 
-\CThreeExpectIntroOne
+\CThreeSymbolicExpectation
 \enlargethispage{\baselineskip}
-\secInicio[][sec:t2-c3-introduction]
+\secInicio[][sec:t2-c3-notation]
 \clearpage
 \section{General Worked Problems}\label{sec:t2-c3-general}
 Each problem applies C3 through one Bernoulli model and analyses each monetary \ExpectedValue{expectation} against zero separately.
@@ -1613,12 +1677,12 @@ Each problem applies C3 through one Bernoulli model and analyses each monetary \
 \subsection{Campus sticker sales for one weekend}\label{prob:c3-inventory}
 \CThreePlain{\CThreeStatementInventory}
 \QuestionsTasks[sec:t2-c3-general]{
-{3}/{sol:c3-inventory-model}/{\CThreePlain{\CThreeTaskOne}
+{3-1}/{sol:c3-inventory-model}/{\CThreePlain{\CThreeTaskOne}
 },
-{3}/{sol:c3-inventory-decision}/{\CThreePlain{\CThreeTaskTwo}
+{3-2}/{sol:c3-inventory-decision}/{\CThreePlain{\CThreeTaskTwo}
 }
 }
-\needspace{16\baselineskip}\subsubsection*{Task 1 --- Worked solution}\label{sol:c3-inventory-model}
+\needspace{16\baselineskip}\subsubsection*{C3-1 --- Task 1 --- Worked solution}\label{sol:c3-inventory-model}
 \paragraph{Highlighted problem statement.}
 \CThreeStatementInventory
 \CThreeTaskOne
@@ -1718,7 +1782,7 @@ For premium sticker pack, loss occurs on $\HLMathEvent{E^c}$: its initial probab
 }
 \CThreeModelInventory
 \secInicio[prob:c3-inventory][sec:t2-c3-general]
-\clearpage\subsubsection*{Task 2 --- Worked solution}\label{sol:c3-inventory-decision}
+\clearpage\subsubsection*{C3-2 --- Task 2 --- Worked solution}\label{sol:c3-inventory-decision}
 \CThreeTaskTwo
 
 Keep the \HLMathEvent{event}, its \HLMathEvent{complement} and the indicator from Task 1.
@@ -1825,12 +1889,12 @@ not a guarantee of realized profit. At break-even, zero expectation coexists wit
 \subsection{Campus fair or online CV workshop}\label{prob:c3-coffee}
 \CThreePlain{\CThreeStatementCoffee}
 \QuestionsTasks[sec:t2-c3-general]{
-{3}/{sol:c3-coffee-model}/{\CThreePlain{\CThreeTaskOne}
+{3-1}/{sol:c3-coffee-model}/{\CThreePlain{\CThreeTaskOne}
 },
-{3}/{sol:c3-coffee-decision}/{\CThreePlain{\CThreeTaskTwo}
+{3-2}/{sol:c3-coffee-decision}/{\CThreePlain{\CThreeTaskTwo}
 }
 }
-\needspace{16\baselineskip}\subsubsection*{Task 1 --- Worked solution}\label{sol:c3-coffee-model}
+\needspace{16\baselineskip}\subsubsection*{C3-1 --- Task 1 --- Worked solution}\label{sol:c3-coffee-model}
 \paragraph{Highlighted problem statement.}
 \CThreeStatementCoffee
 \CThreeTaskOne
@@ -1930,7 +1994,7 @@ For online CV workshop, loss occurs on $\HLMathEvent{E}$: its initial probabilit
 }
 \CThreeModelCoffee
 \secInicio[prob:c3-coffee][sec:t2-c3-general]
-\clearpage\subsubsection*{Task 2 --- Worked solution}\label{sol:c3-coffee-decision}
+\clearpage\subsubsection*{C3-2 --- Task 2 --- Worked solution}\label{sol:c3-coffee-decision}
 \CThreeTaskTwo
 
 Keep the \HLMathEvent{event}, its \HLMathEvent{complement} and the indicator from Task 1.
@@ -2038,12 +2102,12 @@ not a guarantee of realized profit. At break-even, zero expectation coexists wit
 \subsection{Freelance digital projects for one month}\label{prob:c3-energy}
 \CThreePlain{\CThreeStatementEnergy}
 \QuestionsTasks[sec:t2-c3-general]{
-{3}/{sol:c3-energy-model}/{\CThreePlain{\CThreeTaskOne}
+{3-1}/{sol:c3-energy-model}/{\CThreePlain{\CThreeTaskOne}
 },
-{3}/{sol:c3-energy-decision}/{\CThreePlain{\CThreeTaskTwo}
+{3-2}/{sol:c3-energy-decision}/{\CThreePlain{\CThreeTaskTwo}
 }
 }
-\needspace{16\baselineskip}\subsubsection*{Task 1 --- Worked solution}\label{sol:c3-energy-model}
+\needspace{16\baselineskip}\subsubsection*{C3-1 --- Task 1 --- Worked solution}\label{sol:c3-energy-model}
 \paragraph{Highlighted problem statement.}
 \CThreeStatementEnergy
 \CThreeTaskOne
@@ -2143,7 +2207,7 @@ For short video edits, loss occurs on $\HLMathEvent{E^c}$: its initial probabili
 }
 \CThreeModelEnergy
 \secInicio[prob:c3-energy][sec:t2-c3-general]
-\clearpage\subsubsection*{Task 2 --- Worked solution}\label{sol:c3-energy-decision}
+\clearpage\subsubsection*{C3-2 --- Task 2 --- Worked solution}\label{sol:c3-energy-decision}
 \CThreeTaskTwo
 
 Keep the \HLMathEvent{event}, its \HLMathEvent{complement} and the indicator from Task 1.
@@ -2250,12 +2314,12 @@ not a guarantee of realized profit. At break-even, zero expectation coexists wit
 \subsection{Graduation photography for one quarter}\label{prob:c3-manufacturing}
 \CThreePlain{\CThreeStatementManufacturing}
 \QuestionsTasks[sec:t2-c3-general]{
-{3}/{sol:c3-manufacturing-model}/{\CThreePlain{\CThreeTaskOne}
+{3-1}/{sol:c3-manufacturing-model}/{\CThreePlain{\CThreeTaskOne}
 },
-{3}/{sol:c3-manufacturing-decision}/{\CThreePlain{\CThreeTaskTwo}
+{3-2}/{sol:c3-manufacturing-decision}/{\CThreePlain{\CThreeTaskTwo}
 }
 }
-\needspace{16\baselineskip}\subsubsection*{Task 1 --- Worked solution}\label{sol:c3-manufacturing-model}
+\needspace{16\baselineskip}\subsubsection*{C3-1 --- Task 1 --- Worked solution}\label{sol:c3-manufacturing-model}
 \paragraph{Highlighted problem statement.}
 \CThreeStatementManufacturing
 \CThreeTaskOne
@@ -2355,7 +2419,7 @@ For edited photo package, loss occurs on $\HLMathEvent{E^c}$: its initial probab
 }
 \CThreeModelManufacturing
 \secInicio[prob:c3-manufacturing][sec:t2-c3-general]
-\clearpage\subsubsection*{Task 2 --- Worked solution}\label{sol:c3-manufacturing-decision}
+\clearpage\subsubsection*{C3-2 --- Task 2 --- Worked solution}\label{sol:c3-manufacturing-decision}
 \CThreeTaskTwo
 
 Keep the \HLMathEvent{event}, its \HLMathEvent{complement} and the indicator from Task 1.
@@ -2466,12 +2530,12 @@ Each problem applies C3 through one Bernoulli model and analyses each monetary \
 \subsection{Campus concert: three venue choices, two states}\label{prob:c3-restaurant}
 \CThreePlain{\CThreeStatementRestaurant}
 \QuestionsTasks[sec:t2-c3-advanced]{
-{3}/{sol:c3-restaurant-model}/{\CThreePlain{\CThreeTaskOne}
+{3-1}/{sol:c3-restaurant-model}/{\CThreePlain{\CThreeTaskOne}
 },
-{3}/{sol:c3-restaurant-decision}/{\CThreePlain{\CThreeTaskTwo}
+{3-2}/{sol:c3-restaurant-decision}/{\CThreePlain{\CThreeTaskTwo}
 }
 }
-\needspace{16\baselineskip}\subsubsection*{Task 1 --- Worked solution}\label{sol:c3-restaurant-model}
+\needspace{16\baselineskip}\subsubsection*{C3-1 --- Task 1 --- Worked solution}\label{sol:c3-restaurant-model}
 \paragraph{Highlighted problem statement.}
 \CThreeStatementRestaurant
 \CThreeTaskOne
@@ -2614,7 +2678,7 @@ For large hired room, loss occurs on $\HLMathEvent{E^c}$: its initial probabilit
 \end{minipage}\par
 \CThreeModelRestaurant
 \secInicio[prob:c3-restaurant][sec:t2-c3-advanced]
-\clearpage\subsubsection*{Task 2 --- Worked solution}\label{sol:c3-restaurant-decision}
+\clearpage\subsubsection*{C3-2 --- Task 2 --- Worked solution}\label{sol:c3-restaurant-decision}
 \CThreeTaskTwo
 
 Keep the \HLMathEvent{event}, its \HLMathEvent{complement} and the indicator from Task 1.
@@ -2768,12 +2832,12 @@ not a guarantee of realized profit. At break-even, zero expectation coexists wit
 \subsection{Student fitness sessions: three break-even thresholds}\label{prob:c3-agriculture}
 \CThreePlain{\CThreeStatementAgriculture}
 \QuestionsTasks[sec:t2-c3-advanced]{
-{3}/{sol:c3-agriculture-model}/{\CThreePlain{\CThreeTaskOne}
+{3-1}/{sol:c3-agriculture-model}/{\CThreePlain{\CThreeTaskOne}
 },
-{3}/{sol:c3-agriculture-decision}/{\CThreePlain{\CThreeTaskTwo}
+{3-2}/{sol:c3-agriculture-decision}/{\CThreePlain{\CThreeTaskTwo}
 }
 }
-\needspace{16\baselineskip}\subsubsection*{Task 1 --- Worked solution}\label{sol:c3-agriculture-model}
+\needspace{16\baselineskip}\subsubsection*{C3-1 --- Task 1 --- Worked solution}\label{sol:c3-agriculture-model}
 \paragraph{Highlighted problem statement.}
 \CThreeStatementAgriculture
 \CThreeTaskOne
@@ -2916,7 +2980,7 @@ For circuit sessions, loss occurs on $\HLMathEvent{E^c}$: its initial probabilit
 \end{minipage}\par
 \CThreeModelAgriculture
 \secInicio[prob:c3-agriculture][sec:t2-c3-advanced]
-\clearpage\subsubsection*{Task 2 --- Worked solution}\label{sol:c3-agriculture-decision}
+\clearpage\subsubsection*{C3-2 --- Task 2 --- Worked solution}\label{sol:c3-agriculture-decision}
 \CThreeTaskTwo
 
 Keep the \HLMathEvent{event}, its \HLMathEvent{complement} and the indicator from Task 1.

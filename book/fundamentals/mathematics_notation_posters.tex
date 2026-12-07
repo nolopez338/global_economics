@@ -4,13 +4,14 @@
 % EDIT MAP
 % Content: block 4, in page/section order; each row keeps its examples nearby.
 % Typography/palettes/default spacing: block 2. All pt/mm values are LOGICAL
-% A3 dimensions unless explicitly marked physical; printing applies 5/6 once.
+% canvas dimensions unless explicitly marked physical; the Folio mapping below
+% applies one uniform scale at shipout.
 % Highlights and measured table geometry: block 3. Preserve trailing % signs:
 % they suppress real inter-cell glue, especially around overlay/measurement boxes.
 % Local groups in block 4 deliberately override defaults; do not lift their
 % settings into shared defaults. Native TikZ graphs remain beside their context.
 \documentclass{article}
-\usepackage[a3paper,portrait,hmargin=6mm,top=7mm,bottom=7mm]{geometry}
+\usepackage[paperwidth=297mm,paperheight=454.235294mm,portrait,hmargin=6mm,top=6.15mm,bottom=6mm]{geometry}
 \usepackage{pgfpages}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
@@ -25,17 +26,23 @@
 % ==========================================================================
 % 2. SHARED SETTINGS: GEOMETRY, PALETTES, TYPOGRAPHY, SPACING
 % ==========================================================================
-% Retain the A3 composition as the logical typesetting canvas; the physical
-% output below is exactly 250 x 350 mm. Fonts below account for the 5/6 scale.
-% Uniform 5/6 scaling: 297 x 420 mm becomes 247.5 x 350 mm.
-% Centering adds 1.25 mm at each side to absorb the aspect-ratio difference.
-\pgfpagesdeclarelayout{poster-board-eighth}{}{%
+% Keep the original 297 mm logical width and 6 mm horizontal margins.
+% Logical canvas: 297 x 454.235294 mm. At the unchanged uniform scale
+% 215.9/297 = 0.726936027, it maps to 215.9 x 330.2 mm (612 x 936 PDF pt).
+% Center is the physical sheet center; there is no extra unmapped top/bottom
+% band. Logical top=6.15 mm accounts for the title's visible glyph bearing;
+% the visible target is the existing 6 mm horizontal margin x scale = 4.362 mm.
+% Every page has its own measured spacing allocation below. No typography,
+% graph dimensions, horizontal widths, or mathematical coordinates are scaled
+% independently. Page-local groups retain all measured-cell dispatch overrides.
+\pgfpagesdeclarelayout{poster-folio}{}{%
   \pgfpagesphysicalpageoptions{logical pages=1,
-    physical width=250mm,physical height=350mm}%
-  \pgfpageslogicalpageoptions{1}{scale=0.833333333,
-    center=\pgfpoint{125mm}{175mm}}%
+    physical width=8.5in,physical height=13in}%
+  \pgfpageslogicalpageoptions{1}{original width=297mm,original height=454.235294mm,
+    scale=0.726936027,
+    center=\pgfpoint{4.25in}{6.5in}}%
 }
-\pgfpagesuselayout{poster-board-eighth}
+\pgfpagesuselayout{poster-folio}
 \pagestyle{empty}
 % Use scalable mathematical operators at the reference text sizes.
 \input{omxlmex.fd}
@@ -61,8 +68,8 @@
 \setlength{\parskip}{0pt}
 \setlength{\arrayrulewidth}{0.3pt}
 % Central typography controls, explicitly applied in table cells.
-% Printed sizes are 5/6 of these logical sizes: body 10.83 pt,
-% examples 10.67 pt, symbols 11.67 pt, table labels/notes 10.33 pt.
+% Folio sizes are about 0.726936 of these logical TeX-point sizes: body
+% 9.45 pt, examples 9.30 pt, symbols 10.18 pt, labels/notes 9.01 pt.
 \newcommand{\TitleFont}{\fontsize{27}{30}\selectfont\bfseries}
 \newcommand{\KickerFont}{\fontsize{13}{15}\selectfont\bfseries}
 \newcommand{\HeadingFont}{\fontsize{17}{20}\selectfont\bfseries}
@@ -145,6 +152,44 @@
   \raisebox{\dimexpr\FractionAxis-\FractionRule/2\relax}[0pt][0pt]{%
     \makebox[0pt][l]{\hspace{\nulldelimiterspace}%
       \highlightbackground{#1}{\rule{\FractionBarWidth}{\FractionRule}}}}%
+  \endgroup}
+
+% A zero-width marker straddles a juxtaposition boundary. The native factors
+% remain separate math atoms; no kern or extra horizontal glue is introduced.
+\newcommand{\notationjuxtaposition}{\mathopen{%
+  \ifPosterHighlights\mathpalette\highlightbackground{\vphantom{(}\kern0.2pt}\fi}}
+% Measure the native radical and radicand in the current style. One L-shaped
+% background covers the radical/index column and the overbar band only; its
+% open lower-right region leaves the radicand clear. The overlay has zero
+% dimensions; the untouched native sqrt below supplies ALL ink and metrics.
+\newsavebox{\RadicalMeasure}
+\newsavebox{\RadicalPlainMeasure}
+\newsavebox{\RadicandMeasure}
+\newlength{\RadicandStart}
+\newlength{\RadicalLeft}
+\newlength{\RadicalTop}
+\newcommand{\notationroot}[2][]{%
+  \mathopen{\ifPosterHighlights\mathpalette\notationrootbackground{{#1}{#2}}\fi}%
+  \ifstrempty{#1}{\sqrt{#2}}{\sqrt[#1]{#2}}}
+\newcommand{\notationrootbackground}[2]{\notationrootmeasure{#1}#2}
+\newcommand{\notationrootmeasure}[3]{\begingroup
+  \sbox{\RadicalMeasure}{$\mathsurround=0pt #1\ifstrempty{#2}{\sqrt{#3}}{\sqrt[#2]{#3}}$}%
+  \sbox{\RadicalPlainMeasure}{$\mathsurround=0pt #1\sqrt{#3}$}%
+  \sbox{\RadicandMeasure}{$\mathsurround=0pt #1#3$}%
+  \setlength{\RadicandStart}{\dimexpr\wd\RadicalMeasure-\wd\RadicandMeasure-0.5pt\relax}%
+  \setlength{\RadicalLeft}{\dimexpr\wd\RadicalMeasure-\wd\RadicalPlainMeasure\relax}%
+  \ifdim\RadicalLeft>0pt\setlength{\RadicalLeft}{0pt}\fi
+  \setlength{\RadicalTop}{\ht\RadicalPlainMeasure}%
+  \raisebox{0pt}[0pt][0pt]{\makebox[0pt][l]{%
+    \tikz[baseline=0pt]{\path[fill=PosterAccent!12,fill opacity=0.65,
+      draw=none,rounded corners=0.6pt]
+      (\dimexpr\RadicalLeft-1.2pt\relax,\dimexpr-\dp\RadicalMeasure-1pt\relax)
+      -- (\RadicandStart,\dimexpr-\dp\RadicalMeasure-1pt\relax)
+      -- (\RadicandStart,\dimexpr\RadicalTop-1.2pt\relax)
+      -- (\dimexpr\wd\RadicalMeasure+1.2pt\relax,\dimexpr\RadicalTop-1.2pt\relax)
+      -- (\dimexpr\wd\RadicalMeasure+1.2pt\relax,\dimexpr\RadicalTop+1.2pt\relax)
+      -- (\dimexpr\RadicalLeft-1.2pt\relax,\dimexpr\RadicalTop+1.2pt\relax)
+      -- cycle;}}}%
   \endgroup}
 
 
@@ -386,20 +431,48 @@
 % ==========================================================================
 % PAGE A-1: FOUNDATIONS
 % ==========================================================================
+% A-1 spacing budget: General notation and its measured logical rows;
+% Sets/Number systems and notes; both Greek groups and constants; local gaps.
+\begingroup
+% Reserve invisible minipage depth and trailing glue beyond the visible rule.
+% This changes the page goal only; it does not move or stretch any content.
+\enlargethispage{3mm}
+\patchcmd{\posterheader}{\vspace{2mm}}{\vspace{2.8mm}}{}{
+  \PackageError{notation-posters}{Cannot set A-1 header clearance}{}}
+\patchcmd{\posterheader}{\vspace{3mm}}{\vspace{4mm}}{}{
+  \PackageError{notation-posters}{Cannot set A-1 header clearance}{}}
+\patchcmd{\sectionheading}{\vspace{0.4mm}}{\vspace{0.6mm}}{}{
+  \PackageError{notation-posters}{Cannot set A-1 heading clearance}{}}
+\patchcmd{\sectionheading}{\vspace{0.8mm}}{\vspace{1.2mm}}{}{
+  \PackageError{notation-posters}{Cannot set A-1 heading clearance}{}}
+% Add symmetric clearance AFTER measuring the tallest cell of each logical
+% row. Pair/triple text columns and every composite math column all consume
+% these same enlarged boxes through pairstrut; native math baselines stay put.
+\apptocmd{\measurelogicalrow}{%
+  \global\ht#2=\dimexpr\ht#2+0.32mm\relax%
+  \global\dp#2=\dimexpr\dp#2+0.32mm\relax%
+}{}{\PackageError{notation-posters}{Cannot set A-1 logical-row clearance}{}}
+% The context frame has 0.65 mm internal top/bottom clearance and 1.4 mm after it.
+\patchcmd{\examplecontexts}{\ExampleFont\color{PosterInk}}{\vspace{0.65mm}\ExampleFont\color{PosterInk}}{}{
+  \PackageError{notation-posters}{Cannot set A-1 context clearance}{}}
+\patchcmd{\examplecontexts}{#1\par}{#1\par\vspace{0.65mm}}{}{
+  \PackageError{notation-posters}{Cannot set A-1 context clearance}{}}
+\patchcmd{\examplecontexts}{\vspace{0.7mm}}{\vspace{1.4mm}}{}{
+  \PackageError{notation-posters}{Cannot set A-1 context clearance}{}}
 \selectposterpalette{A}
 \posterheader{A-1\quad FOUNDATIONS}
 \begingroup
 \begingroup
 % General notation uses two independently headed tables in reading order.
-\setlength{\RowPadding}{1.1mm}
+\setlength{\RowPadding}{1.8mm}
 \renewcommand{\MeasuredLineStretch}{1}
 \renewcommand{\SymbolColumnFraction}{.26}
 \renewcommand{\MeaningColumnFraction}{.33}
 {\HeadingFont\color{PosterAccent}General notation\par}
-\vspace{0.4mm}{\color{PosterInk}\hrule height 0.5pt}\vspace{0.4mm}
+\vspace{0.7mm}{\color{PosterInk}\hrule height 0.5pt}\vspace{1.8mm}
 \noindent\begin{minipage}[t]{.49\linewidth}
 % Balance the shorter left table using cell clearance only.
-\setlength{\RowPadding}{0.9mm}
+\setlength{\RowPadding}{1.8mm}
 \vspace{0pt}
 \notationtable{
 \tripleentries%
@@ -446,7 +519,7 @@
 \notationrow
   {\begin{gathered}ab=a(b)\\{}=a\mathbin{\notationhighlight{\cdot}} b=a\mathbin{\notationhighlight{\times}} b\end{gathered}}
   {Multiplication: \\ \meaningexplanation{juxtaposition, parentheses, dot, or cross}}
-  {\examplemath{3x&=3\mathbin{\notationhighlight{\cdot}} x=3\mathbin{\notationhighlight{\times}} x\\2(4)&=2\mathbin{\notationhighlight{\cdot}}4=2\mathbin{\notationhighlight{\times}}4}}
+  {\examplemath{3\notationjuxtaposition x&=3\mathbin{\notationhighlight{\cdot}} x=3\mathbin{\notationhighlight{\times}} x\\2\notationjuxtaposition(4)&=2\mathbin{\notationhighlight{\cdot}}4=2\mathbin{\notationhighlight{\times}}4}}
 \notationrow
   {\begin{gathered}\notationfraction{a}{b}=a\notationhighlight{/}b\\{}=a\mathbin{\notationhighlight{\div}} b\end{gathered}}
   {Division: \\ \meaningexplanation{fraction, slash, or division sign ($b\neq0$)}}
@@ -477,14 +550,14 @@
   }
 \pairedentrieswithcolumns{r@{}E}%
   {% Logical entry: symbol, meaning, example
-    {\notationhighlight{\sqrt{a}}=a^{\notationhighlight{1/2}}}%
+    {\notationroot{a}=a^{\notationhighlight{1/2}}}%
     {Square root \quad \> \meaningexplanation{$a\geq0$}}%
-    {\notationhighlight{\sqrt9}&=3\text{ (not }\pm3\text{)}}%
+    {\notationroot{9}&=3\text{ (not }\pm3\text{)}}%
   }%
   {% Logical entry: symbol, meaning, example
-    {\sqrt[\notationhighlight{3}]{a}=a^{\notationhighlight{1/3}}}%
+    {\notationroot[3]{a}=a^{\notationhighlight{1/3}}}%
     {Cube root \qquad \! \meaningexplanation{$a\in\mathbb R$}}%
-    {\sqrt[\notationhighlight{3}]{-8}&=-2}%
+    {\notationroot[3]{-8}&=-2}%
   }
 \pairedentrieswithcolumns{l}%
   {% Logical entry: symbol, meaning, example
@@ -493,14 +566,14 @@
     {\begin{array}[t]{@{}r@{}l@{}}2^{\notationhighlight{4}}&{}=2\cdot2\cdot2\cdot2=16\\(-2)^{\notationhighlight{5}}&{}=-32\end{array}}%
   }%
   {% Logical entry: symbol, meaning, example
-    {\sqrt[\notationhighlight{n}]{a}=a^{1/\notationhighlight{n}}}%
+    {\notationroot[n]{a}=a^{1/\notationhighlight{n}}}%
     {$n$th root}%
-    {\begin{array}[t]{@{}r@{}l@{}}\sqrt[\notationhighlight{4}]{16}&{}=\> \> \> 16^{\frac1{\notationhighlight{4}}} \quad  =2\\\sqrt[\notationhighlight{5}]{-32}&{}=(-32)^{\frac1{\notationhighlight{5}}}=-2\end{array}}%
+    {\begin{array}[t]{@{}r@{}l@{}}\notationroot[4]{16}&{}=\> \> \> 16^{\frac1{\notationhighlight{4}}} \quad  =2\\\notationroot[5]{-32}&{}=(-32)^{\frac1{\notationhighlight{5}}}=-2\end{array}}%
   }
 }
 \end{minipage}\par\vspace{0mm}
 \endgroup
-\vspace{3mm}
+\vspace{4mm}
 \compacttables
 \renewcommand{\MeaningColumnFraction}{.35}
 % Shared heading row keeps both titles and their column rules aligned.
@@ -515,8 +588,8 @@
 \noindent\begin{minipage}[t]{.49\linewidth}\vspace{0pt}
 \renewcommand{\ContextHeading}{Example guide}
 \examplecontexts{$U$: Universal set \quad $U=\{1,2,3,4\}$ \> | \> $A=\{1,2\}$ \> | \> $B=\{2,3\}$}
-% Fit the complement and its note using local cell clearance only.
-\setlength{\RowPadding}{1mm}
+% Fit the expanded predicate explanation using local cell clearance only.
+\setlength{\RowPadding}{0.65mm}
 \notationtable{
 \notationrow
   {\mathopen{\notationhighlight{\{}}a,b,c\mathclose{\notationhighlight{\}}}}
@@ -535,7 +608,7 @@
   }
 \notationrow
   {\{x\mathrel{\notationhighlight{\mathord{:}}}p(x)\}}
-  {\conceptmeaning{Set-builder notation}{\meaningexplanation{Select elements satisfying $p(x)$}}}
+  {\conceptmeaning{Set-builder notation}{\meaningexplanation{Property $p(x)$ is true or false for each eligible $x$ (binary truth, not two inputs). Membership means $p(x)$ is true. In $U$, $p(x):x\leq2$ holds for $2$, but not $3$.}}}
   {\examplemath[l]{A=\{x\in U\mathrel{\notationhighlight{\mathord{:}}}x\leq2\}\\B=\{x\in U\mathrel{\notationhighlight{\mathord{:}}}1<x<4\}\\\varnothing=\{x\in U\mathrel{\notationhighlight{\mathord{:}}}x>4\}}}
 \pairedentries%
   {% Logical entry: symbol, meaning, example
@@ -578,15 +651,15 @@
   {A^{\notationhighlight{c}} \text{ or } A^{\notationhighlight{\prime}}}
   {\conceptmeaning{Complement}{\meaningexplanation{In $U$, outside $A$}}}
   {\examplemath{A^{\notationhighlight{c}}&=\{3,4\} \quad\>\>\>\>\>\> \{1\}^{\notationhighlight{c}} =  \{2,3,4\}\\B^{\notationhighlight{c}}&=\{1,4\} \quad\>\>\>\>\>\> \{1,2,3\}^{\notationhighlight{c}} =  \{4\}}}
-}\par\vspace{1mm}
+}\par\vspace{1.8mm}
 {\FooterFont \qquad\qquad $2$ is an element of $A$ \qquad | \qquad $\{2\}$ is a subset of $A$\par}
 \end{minipage}\hfill
 \begin{minipage}[t]{.49\linewidth}\vspace{0pt}
 % Transfer three percent of this table from to Meaning.
 \renewcommand{\SymbolColumnFraction}{.19}
 \renewcommand{\MeaningColumnFraction}{.38}
-% Fit the expanded number-system reference without changing typography.
-\setlength{\RowPadding}{1mm}
+% Balance the expanded polar-form explanation without changing typography.
+\setlength{\RowPadding}{0.85mm}
 \notationtable{
 \pairedentries%
   {% Logical entry: symbol, meaning, example
@@ -619,9 +692,9 @@
   {\conceptmeaning{Complex numbers}{\meaningexplanation{$a+bi$; $a,b\in\mathbb R$, $i^2=-1$}}}
   {\examplemath{2+3i&\in\notationhighlight{\mathbb C}}}
 \notationrow
-  {\begin{gathered}[t]z=\\\notationhighlight{r}(\cos\notationhighlight{\theta}\\{}+i\sin\notationhighlight{\theta})\end{gathered}}
-  {\conceptmeaning{Polar form:}{\meaningexplanation{$z=a+bi$:\\ $\notationhighlight{r}=|z|=\sqrt{a^2+b^2}$;\\ $\notationhighlight{\theta}$: argument in radians ($z\ne0$).}}}
-  {\examplemath[l]{1+i=\notationhighlight{\sqrt{2}}(\cos(\notationhighlight{\pi/4})\\{}+i\sin(\notationhighlight{\pi/4}));\\\notationhighlight{r}=\notationhighlight{\sqrt2},\quad\notationhighlight{\theta}=\notationhighlight{\pi/4}}}
+  {z=\notationhighlight{r}e^{i\notationhighlight{\theta}}}
+  {\conceptmeaning{Polar form:}{\meaningexplanation{$z=a+bi$:\\ $\notationhighlight{r}=|z|=\sqrt{a^2+b^2}$;\\ $\notationhighlight{\theta}$: argument in radians ($z\ne0$).\\ Equivalently,\\ $z=\notationhighlight{r}(\cos\notationhighlight{\theta}+i\sin\notationhighlight{\theta})$.}}}
+  {\examplemath[l]{1+i=\notationhighlight{\sqrt{2}}e^{i\notationhighlight{\pi/4}};\\\notationhighlight{r}=\notationhighlight{\sqrt2},\quad\notationhighlight{\theta}=\notationhighlight{\pi/4}}}
 \pairedentries%
   {% Logical entry: symbol, meaning, example
     {\mathbb R^{\notationhighlight{2}}}%
@@ -663,10 +736,10 @@
   {-\notationhighlight{\infty}\;|\;\notationhighlight{\infty}}
   {Negative | Positive infinity}
   {\qquad \examplemath[l]{(-\notationhighlight{\infty},0)\quad|\quad[0,\notationhighlight{\infty})}}
-}\vspace{1mm}
+}\vspace{1.8mm}
 {\FooterFont Intervals assume $a<b$. Some texts include $0$ in $\mathbb N$\par}
 \end{minipage}\par
-\par\vspace{3mm}
+\par\vspace{4mm}
 \compacttables
 % --- Greek symbols and constants ---
 \sectionheading{Greek symbols and constants}
@@ -689,7 +762,9 @@
 \noindent\begin{minipage}[t]{.49\linewidth}
 \vspace{0pt}
 \setlength{\tabcolsep}{0.25mm}
-\setlength{\RowPadding}{0.9mm}
+% Match the added Greek/constant table extents: seven rows x 0.406 mm
+% and four rows x 0.7105 mm, preserving their aligned closing rules.
+\setlength{\RowPadding}{1.943mm}
 % Read down the left group, then the right group: six letters each.
 \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X>{\centering\arraybackslash}p{.176\linewidth}>{\centering\arraybackslash}p{.176\linewidth}@{\hspace{0.7mm}{\color{lightgray}\vrule width 1.5pt}\hspace{0.7mm}}>{\raggedright\arraybackslash}X>{\centering\arraybackslash}p{.176\linewidth}>{\centering\arraybackslash}p{.176\linewidth}@{}}
 \greekhead&\greekhead\\\hline
@@ -703,7 +778,7 @@
 \end{minipage}\hfill
 \begin{minipage}[t]{.49\linewidth}
 \vspace{0pt}
-\setlength{\RowPadding}{1.1mm}
+\setlength{\RowPadding}{1.80525mm}
 \begin{tabularx}{\linewidth}{@{}>{\centering\arraybackslash}p{.16\linewidth}>{\raggedright\arraybackslash}p{.26\linewidth}>{\raggedright\arraybackslash}X@{}}
 \paddedcell{\centering\TableHeadFont Constant}&
 \paddedcell{\TableHeadFont Name}&
@@ -717,21 +792,38 @@
 \paddedcell{\centering\SymbolFont $\notationhighlight{i}$}&
 \paddedcell{\DefinitionFont Imaginary unit}&
 \paddedcell{\DefinitionFont $\notationhighlight{i}^2=-1$\par \meaningexplanation{$a+b\notationhighlight{i}$; $a,b\in\mathbb R$}}\\\hline
-\end{tabularx}\par\vspace{0.8mm}
+\end{tabularx}\par\vspace{1.2mm}
 \end{minipage}
 \endgroup
 {\color{PosterInk}\hrule height 0.5pt}\vspace{0.7mm}
 \endgroup
 \newpage
+% Flush the held A-1 sheet before its local helpers are restored.
+\pgfshipoutphysicalpage
+\makeatletter\global\pgf@holdingphysicalpagefalse\makeatother
+\endgroup
 % ==========================================================================
 % PAGE A-2: FUNCTIONS AND PROBABILITY
 % ==========================================================================
 \selectposterpalette{A}
+% A-2 spacing budget: function cells/graphs, synchronized reference rows,
+% probability contexts, tall reference cells, and nested independence rows.
+\ifpgfphysicalpageempty\else\pgfshipoutphysicalpage\fi
+\begingroup
+% Allow the complete table's invisible depth after its final visible rule.
+\enlargethispage{3mm}
+\patchcmd{\posterheader}{\vspace{2mm}}{\vspace{2.3mm}}{}{}
+\patchcmd{\posterheader}{\vspace{3mm}}{\vspace{3.5mm}}{}{}
+% Heading gaps and all table clearances below are logical dimensions.
+\renewcommand{\sectionheading}[1]{%
+  {\HeadingFont\color{PosterAccent}#1\par}%
+  \vspace{0.6mm}{\color{PosterInk}\hrule height 0.5pt}\vspace{1.3mm}%
+}
 \posterheader{A-2\quad FUNCTIONS AND PROBABILITY}
 \begingroup
 \compacttables
 \begingroup
-% Compact spacing and balanced columns apply only to this middle poster.
+% Measured spacing and balanced columns apply only to this poster.
 \setlength{\RowPadding}{0.8mm}
 \renewcommand{\SymbolColumnFraction}{.24}
 \renewcommand{\MeaningColumnFraction}{.38}
@@ -739,7 +831,8 @@
 \sectionheading{Function notation}
 \begingroup
 \setlength{\tabcolsep}{0.5mm}
-\setlength{\RowPadding}{0.1mm}
+\setlength{\RowPadding}{0.8mm}
+\setlength{\parskip}{0.25mm}
 \renewcommand{\arraystretch}{1}
 \renewcommand{\ExampleLineStretch}{1.02}
 \arrayrulecolor{PosterRule}
@@ -766,9 +859,9 @@ $\displaystyle p(x)=\begin{cases}
 $p(-2)=\notationhighlight{2}$\par
 $p(0)=\notationhighlight{0}$\par
 $p(2)=\notationhighlight{4}$
-\end{minipage}\par}&
+\end{minipage}\par}}&
 % Native TikZ coordinates retain the numerical values from Function value below.
-% Labels remain 9 pt at the physical 5/6 page size; only local graph units grow.
+% Labels use the same uniform Folio mapping as the surrounding text and graphs.
 % Quiet projections are drawn first so curves and marked points stay prominent.
 \paddedcell{\ExampleFont $f(x)=x^2$\par
   \begin{tikzpicture}[font=\fontsize{10.8}{12}\selectfont,
@@ -888,6 +981,13 @@ $p(2)=\notationhighlight{4}$
   {$\mathop{\notationhighlight{\mathord{\operatorname{codom}}}}(g)=\notationhighlight{\mathbb R}$}
   {$\mathop{\notationhighlight{\mathord{\operatorname{codom}}}}(\beta)=\notationhighlight{\mathbb R}$}
 \comparisonrow
+  {\mathop{\notationhighlight{\mathord{\operatorname{range}}}}(h)}
+  {Range}
+  {Only attained outputs}
+  {$\mathop{\notationhighlight{\mathord{\operatorname{range}}}}(f)=\notationhighlight{[0,\infty)}$}
+  {$\mathop{\notationhighlight{\mathord{\operatorname{range}}}}(g)=\notationhighlight{[0,\infty)}$}
+  {$\mathop{\notationhighlight{\mathord{\operatorname{range}}}}(\beta)=\notationhighlight{\mathbb R}$}
+\comparisonrow
   {x\mathrel{\notationhighlight{\mathord{\mapsto}}} h(x)}
   {Mapping rule}
   {$\mapsto$ maps inputs\enspace $\to$ links sets}
@@ -898,19 +998,14 @@ $p(2)=\notationhighlight{4}$
   {\notationhighlight{h(x)}}
   {Function value}
   {Output at input $x$}
-  {\examplemath[l]{f\mathopen{\notationhighlight{(}}3\mathclose{\notationhighlight{)}}=3^2=\notationhighlight{9}\\f\mathopen{\notationhighlight{(}}-2\mathclose{\notationhighlight{)}}=(-2)^2=\notationhighlight{4}}}
-  {\examplemath[l]{g\mathopen{\notationhighlight{(}}9\mathclose{\notationhighlight{)}}=\sqrt{9}=\notationhighlight{3}\\g\mathopen{\notationhighlight{(}}16\mathclose{\notationhighlight{)}}=\sqrt{16}=\notationhighlight{4}}}
-  {\examplemath[l]{\beta\mathopen{\notationhighlight{(}}3\mathclose{\notationhighlight{)}}=2(3)+1=\notationhighlight{7}\\\beta\mathopen{\notationhighlight{(}}-1\mathclose{\notationhighlight{)}}=2(-1)+1=\notationhighlight{-1}}}
-\comparisonrow
-  {\mathop{\notationhighlight{\mathord{\operatorname{range}}}}(h)}
-  {Range}
-  {Only attained outputs}
-  {$\mathop{\notationhighlight{\mathord{\operatorname{range}}}}(f)=\notationhighlight{[0,\infty)}$}
-  {$\mathop{\notationhighlight{\mathord{\operatorname{range}}}}(g)=\notationhighlight{[0,\infty)}$}
-  {$\mathop{\notationhighlight{\mathord{\operatorname{range}}}}(\beta)=\notationhighlight{\mathbb R}$}
+  {\examplemath[l]{\notationhighlight{f(3)}=3^2=\notationhighlight{9}\\\notationhighlight{f(-2)}=(-2)^2=\notationhighlight{4}}}
+  {\examplemath[l]{\notationhighlight{g(9)}=\sqrt{9}=\notationhighlight{3}\\\notationhighlight{g(16)}=\sqrt{16}=\notationhighlight{4}}}
+  % Measure the signed result in its existing empty-atom/minus context:
+  % extend only the background to cover the 1; retain the printed math spacing.
+  {\examplemath[l]{\notationhighlight{\beta(3)}=2(3)+1=\notationhighlight{7}\\\notationhighlight{\beta(-1)}=2(-1)+1=\ifPosterHighlights\mathpalette\highlightbackground{{}-1}\fi-1}}
 \end{tabularx}\par
 \endgroup
-\vspace{2mm}
+\vspace{3.1mm}
 % --- Probability and events ---
 \sectionheading{Probability and events}
 \begingroup
@@ -923,9 +1018,11 @@ $p(2)=\notationhighlight{4}$
 \begingroup
 \setlength{\fboxsep}{0.5mm}
 \setlength{\fboxrule}{0.35pt}
+\renewcommand{\subrowcell}[1]{\begingroup
+  \setlength{\RowPadding}{0.25mm}\centeredcell{#1}\endgroup}
 \noindent\fcolorbox{PosterAccent}{PosterAccent!10}{%
   \begin{minipage}{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}
-  \ExampleFont\color{PosterInk}%
+  \vspace{0.6mm}\ExampleFont\color{PosterInk}%
   % Cancel the frame inset to retain the main table's column origins.
   \makebox[\linewidth][l]{%
   \hspace*{\dimexpr-\fboxsep-\fboxrule\relax}%
@@ -933,14 +1030,14 @@ $p(2)=\notationhighlight{4}$
   \multicolumn{2}{@{}p{\dimexpr\SymbolWidth+\MeaningWidth+2\tabcolsep\relax}}{%
     \begin{minipage}[t]{\linewidth}\raggedright
     {\centering\textbf{Example contexts}\par}
-    \vspace{0.5mm}
+    \vspace{1.05mm}
     \textbf{Fractions, decimals, and percentages can express the same probability:}\par
-    \vspace{0.5mm}
+    \vspace{1.05mm}
     {\centering
     $\displaystyle P(A)=\frac{1}{2}=0.5=50\%$\par
-    \vspace{0.5mm}
+    \vspace{1.05mm}
     $\displaystyle P(F)=\frac{3}{4}=0.75=75\%$\par}
-    \vspace{0.5mm}
+    \vspace{1.05mm}
     Divide the numerator by the denominator to obtain the decimal representation.
     Multiply the decimal by $100$ to obtain the percentage.\par
     \end{minipage}}&
@@ -968,16 +1065,26 @@ $p(2)=\notationhighlight{4}$
   $J=\{\mathrm{TT}\}$&No heads
   \end{tabularx}\endgroup
   \end{minipage}
-  \end{tabular}}\par
+  \end{tabular}}\par\vspace{0.6mm}
   \end{minipage}}\par
 \endgroup
-\vspace{0.7mm}
-% Compact this table locally so the complete probability poster stays on one page.
-\setlength{\RowPadding}{0.15mm}
+\vspace{1.5mm}
+% Content-measured heights retain extra room for fractions and multiline cells.
+\setlength{\RowPadding}{0.831mm}
 \renewcommand{\arraystretch}{1}
 \renewcommand{\ExampleLineStretch}{1.02}
 \arrayrulecolor{PosterRule}
 % Separate notation and definitions beside the two original experiment columns.
+% Measure symbol cells too: the final fractions exceed a single text line.
+\newcommand{\independencesymbolcell}[1]{%
+  \sbox{\CellContent}{#1}%
+  \raisebox{\dimexpr(\dp\CellContent-\ht\CellContent)/2\relax}%
+    [\dimexpr(\ht\CellContent+\dp\CellContent)/2+0.8mm\relax]%
+    [\dimexpr(\ht\CellContent+\dp\CellContent)/2+0.8mm\relax]%
+    {\usebox{\CellContent}}%
+}
+\newcommand{\independencesubrowcell}[1]{\begingroup
+  \setlength{\RowPadding}{0.4mm}\centeredcell{#1}\endgroup}
 \newcommand{\probabilityrow}[5]{%
   \paddedcell{\centering\SymbolFont\ensuremath{\displaystyle #1}}&%
   \paddedcell{\DefinitionFont\conceptmeaning{\if\relax\detokenize{#2}\relax\else#2:\fi}{\meaningexplanation{#3}}}&%
@@ -1072,8 +1179,10 @@ $p(2)=\notationhighlight{4}$
   \meaningexplanation{The product rule at left defines independence.}\par
   \meaningexplanation{Knowing one does not change the other's probability.}}}&
 \multicolumn{2}{p{\dimexpr2\ExampleWidth+2\tabcolsep\relax}@{}}{\paddedcell{\ExampleFont\raggedright
-  \textbf{Coin example: independence}\par
+  \textbf{Coin example: independence}\par\vspace{1mm}
   \begingroup
+  \let\contextcell\independencesymbolcell
+  \let\subrowcell\independencesubrowcell
   \begin{tabularx}{\linewidth}{@{}>{\collectcell\contextcell}l<{\endcollectcell}>{\collectcell\subrowcell}X<{\endcollectcell}@{}}
   \textbf{Symbol}&\textbf{Meaning}\\
   $E_1=\{\mathrm{HH},\mathrm{HT}\}$&First toss is heads\\
@@ -1089,20 +1198,47 @@ $p(2)=\notationhighlight{4}$
 \endgroup
 \endgroup
 \newpage
+\pgfshipoutphysicalpage
+\makeatletter\global\pgf@holdingphysicalpagefalse\makeatother
+\endgroup
 % ==========================================================================
 % PAGE B-1: SEQUENCES AND SUMMATION
 % ==========================================================================
 \selectposterpalette{B}
-\posterheader{B-1\quad SEQUENCES AND SUMMATION}
 \begingroup
+% B-1 spacing budget: sequence and sum rows independently, contexts,
+% stacked expansions, indexed-term labels, parallel worked panels, and footer.
+\patchcmd{\posterheader}{\vspace{2mm}}{\vspace{2.5mm}}{}{}
+\patchcmd{\posterheader}{\vspace{3mm}}{\vspace{3.5mm}}{}{}
+\posterheader{B-1\quad SEQUENCES AND SUMMATION}
 \compacttables
+% Page-local clearance only; retain context widths, typography and native math.
+\renewcommand{\sectionheading}[1]{%
+  {\HeadingFont\color{PosterAccent}#1\par}%
+  \vspace{0.9mm}{\color{PosterInk}\hrule height 0.5pt}\vspace{1.5mm}%
+}
+\renewcommand{\examplecontexts}[1]{%
+  \begingroup
+  \setlength{\fboxsep}{0.5mm}%
+  \setlength{\fboxrule}{0.35pt}%
+  \noindent\fcolorbox{PosterAccent}{PosterAccent!10}{%
+    \begin{minipage}{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}
+      \vspace{0.7mm}%
+      \ExampleFont\color{PosterInk}%
+      {\centering\textbf{\ContextHeading}\par}\vspace{0.7mm}%
+      #1\par\vspace{0.7mm}%
+    \end{minipage}}\par
+  \endgroup
+  \vspace{1.5mm}%
+}
+\renewcommand{\ExampleLineStretch}{1.22}
 % --- Sequences and subscripts ---
 \sectionheading{Sequences and subscripts}
 \renewcommand{\ContextHeading}{Reading guide}
 \examplecontexts{A \textbf{sequence} is an ordered list of indexed terms. Parentheses show sequences; braces show sets. Here all indices start at $i=1$, and $n\in\mathbb N$, $n\geq1$. Read each row across to compare the three sequences.}
 \begingroup
 \setlength{\tabcolsep}{0.8mm}
-\setlength{\RowPadding}{0.95mm}
+\setlength{\RowPadding}{1.57mm}
 \renewcommand{\arraystretch}{1}
 \arrayrulecolor{PosterRule}
 % Local row helpers serve sequences and partial sums.
@@ -1168,10 +1304,12 @@ $p(2)=\notationhighlight{4}$
   {$(1,1,4)\ne(1,4)$}
   {$(1,1,2)\ne(1,2)$}
 \end{tabularx}\par
-\vspace{0.5mm}
+\vspace{1.5mm}
 {\FooterFont An index is not multiplication or an exponent. Sets ignore order and repetition sequences do not.\par}
-\vspace{3mm}
+\vspace{4.3mm}
 % --- Summation and partial sums ---
+\setlength{\RowPadding}{1.67mm}
+\renewcommand{\ExampleLineStretch}{1.3}
 \sectionheading{Summation and partial sums}
 \renewcommand{\ContextHeading}{From terms to their sum}
 \examplecontexts{A \textbf{series} is a sum of sequence terms. The symbol $\mathop{\notationhighlight{\mathord{\sum}}}\displaylimits$ adds the summand as its index runs through consecutive integers between the bounds, \textbf{inclusive}. A partial sum adds finitely many terms.\par
@@ -1190,23 +1328,23 @@ In $S_{n}^{(\notationhighlight{a})}$, $S_{m}^{(\notationhighlight{b})}$, and $S_
   {\sum_{\notationhighlight{i}=\notationhighlight{1}}^{\notationhighlight{n}}f(\notationhighlight{i})}
   {Bounds and index}
   {Lower bound $1$; upper bound $n,m,l$; local index $i$.}
-  {$\sum_{\notationhighlight{i}=\notationhighlight{1}}^{\notationhighlight{n}}a_{\notationhighlight{i}}$\par\vspace{1.8mm}Start: $a_{\notationhighlight{1}}$ | End: $a_{\notationhighlight{n}}$}
-  {$\sum_{\notationhighlight{i}=\notationhighlight{1}}^{\notationhighlight{m}}b_{\notationhighlight{i}}$\par\vspace{1.8mm}Start: $b_{\notationhighlight{1}}$ | End: $b_{\notationhighlight{m}}$}
-  {$\sum_{\notationhighlight{i}=\notationhighlight{1}}^{\notationhighlight{l}}c_{\notationhighlight{i}}$\par\vspace{1.8mm}Start: $c_{\notationhighlight{1}}$ | End: $c_{\notationhighlight{l}}$}
+  {$\sum_{\notationhighlight{i}=\notationhighlight{1}}^{\notationhighlight{n}}a_{\notationhighlight{i}}$\par\vspace{2.1mm}Start: $a_{\notationhighlight{1}}$ | End: $a_{\notationhighlight{n}}$}
+  {$\sum_{\notationhighlight{i}=\notationhighlight{1}}^{\notationhighlight{m}}b_{\notationhighlight{i}}$\par\vspace{2.1mm}Start: $b_{\notationhighlight{1}}$ | End: $b_{\notationhighlight{m}}$}
+  {$\sum_{\notationhighlight{i}=\notationhighlight{1}}^{\notationhighlight{l}}c_{\notationhighlight{i}}$\par\vspace{2.1mm}Start: $c_{\notationhighlight{1}}$ | End: $c_{\notationhighlight{l}}$}
 \comparisonrow
   {\notationhighlight{S}_{n}}
   {Partial sum of the first $n$ terms}
   {Add through index $n$, $m$, or $l$.}
-  {$\notationhighlight{S}_{n}^{(a)}=\sum_{i=1}^{n}a_{i}$\par\vspace{1.8mm}\qquad\! $=a_{1}+\cdots+a_{n}$}
-  {$\notationhighlight{S}_{m}^{(b)}=\sum_{i=1}^{m}b_{i}$\par\vspace{1.8mm}\qquad\! $=b_{1}+\cdots+b_{m}$}
-  {$\notationhighlight{S}_{l}^{(c)}=\sum_{i=1}^{l}c_{i}$\par\vspace{1.8mm}\qquad\! $=c_{1}+\cdots+c_{l}$}
+  {$\notationhighlight{S}_{n}^{(a)}=\sum_{i=1}^{n}a_{i}$\par\vspace{2.1mm}\qquad\! $=a_{1}+\cdots+a_{n}$}
+  {$\notationhighlight{S}_{m}^{(b)}=\sum_{i=1}^{m}b_{i}$\par\vspace{2.1mm}\qquad\! $=b_{1}+\cdots+b_{m}$}
+  {$\notationhighlight{S}_{l}^{(c)}=\sum_{i=1}^{l}c_{i}$\par\vspace{2.1mm}\qquad\! $=c_{1}+\cdots+c_{l}$}
 \comparisonrow
   {\notationhighlight{a}_{4}\text{ vs }\notationhighlight{S}_{4}}
   {Fourth term versus fourth partial sum}
   {One term vs. four-term sum.}
-  {$\notationhighlight{a}_{4}=\notationhighlight{8}$\par\vspace{1.8mm} $\notationhighlight{S}_{4}^{(a)}=2+4+6+8=\notationhighlight{20}$}
-  {$\notationhighlight{b}_{4}=\notationhighlight{16}$\par\vspace{1.8mm} $\notationhighlight{S}_{4}^{(b)}=1+4+9+16=\notationhighlight{30}$}
-  {$\notationhighlight{c}_{4}=\notationhighlight{8}$\par\vspace{1.8mm} $\notationhighlight{S}_{4}^{(c)}=1+2+4+8=\notationhighlight{15}$}
+  {$\notationhighlight{a}_{4}=\notationhighlight{8}$\par\vspace{2.1mm} $\notationhighlight{S}_{4}^{(a)}=2+4+6+8=\notationhighlight{20}$}
+  {$\notationhighlight{b}_{4}=\notationhighlight{16}$\par\vspace{2.1mm} $\notationhighlight{S}_{4}^{(b)}=1+4+9+16=\notationhighlight{30}$}
+  {$\notationhighlight{c}_{4}=\notationhighlight{8}$\par\vspace{2.1mm} $\notationhighlight{S}_{4}^{(c)}=1+2+4+8=\notationhighlight{15}$}
 \comparisonrow
   {\notationhighlight{i},\notationhighlight{j},\notationhighlight{k}}
   {Index renaming}
@@ -1216,7 +1354,7 @@ In $S_{n}^{(\notationhighlight{a})}$, $S_{m}^{(\notationhighlight{b})}$, and $S_
   {\examplemath[l]{S_{4}^{(c)}=\sum_{\notationhighlight{i}=1}^{4}c_{\notationhighlight{i}}=15\\{}\qquad\!=\sum_{\notationhighlight{j}=1}^{4}c_{\notationhighlight{j}}=15\\{}\qquad\!=\sum_{\notationhighlight{k}=1}^{4}c_{\notationhighlight{k}}=15}}
 \end{tabularx}\par
 \endgroup
-\vspace{3mm}
+\vspace{4.3mm}
 % --- Worked summation examples ---
 \sectionheading{Worked summation examples}
 % Label only the first expansion. Reserve the full stack depth, including
@@ -1224,9 +1362,9 @@ In $S_{n}^{(\notationhighlight{a})}$, $S_{m}^{(\notationhighlight{b})}$, and $S_
 \newcommand{\indexedterm}[3]{\mathord{\vtop{\offinterlineskip
   \halign{\hfil##\hfil\cr
     $\mathsurround=0pt #1$\cr
-    \noalign{\kern3.5pt}$\mathsurround=0pt\scriptscriptstyle\uparrow$\cr
-    \noalign{\kern1.5pt}$\mathsurround=0pt\scriptstyle\notationhighlight{#2=#3}$\cr}}}}
-\setlength{\RowPadding}{1.5mm}
+    \noalign{\kern4.2pt}$\mathsurround=0pt\scriptscriptstyle\uparrow$\cr
+    \noalign{\kern1.8pt}$\mathsurround=0pt\scriptstyle\notationhighlight{#2=#3}$\cr}}}}
+\setlength{\RowPadding}{2.4mm}
 \renewcommand{\ExampleLineStretch}{1.3}
 \renewcommand{\SymbolColumnFraction}{.23}
 \renewcommand{\MeaningColumnFraction}{.35}
@@ -1238,11 +1376,11 @@ In $S_{n}^{(\notationhighlight{a})}$, $S_{m}^{(\notationhighlight{b})}$, and $S_
 \notationrow
   {\displaystyle\sum_{\notationhighlight{k=1}}^{3}k^{\notationhighlight{2}}}
   {\conceptmeaning{Sum of squares}{\meaningexplanation{Square $k$ for\\ $\notationhighlight{k=1,2,3}$}}}
-  {\examplemath[l]{\indexedterm{1^{\notationhighlight{2}}}{k}{1}+\indexedterm{2^{\notationhighlight{2}}}{k}{2}+\indexedterm{3^{\notationhighlight{2}}}{k}{3}\\[1.8mm]{}=1+4+9=14}}
+  {\examplemath[l]{\indexedterm{1^{\notationhighlight{2}}}{k}{1}+\indexedterm{2^{\notationhighlight{2}}}{k}{2}+\indexedterm{3^{\notationhighlight{2}}}{k}{3}\\[2.1mm]{}=1+4+9=14}}
 \notationrow
   {\displaystyle\sum_{\notationhighlight{j=0}}^{3}2^{j}}
   {\conceptmeaning{Starting at zero}{\meaningexplanation{Powers of $2$;\\ $\notationhighlight{j=0,1,2,3}$}}}
-  {\examplemath[l]{\indexedterm{2^{\notationhighlight{0}}}{j}{0}+\indexedterm{2^{1}}{j}{1}+\indexedterm{2^{2}}{j}{2}+\indexedterm{2^{3}}{j}{3}\\[1.8mm]{}=1+2+4+8=15}}
+  {\examplemath[l]{\indexedterm{2^{\notationhighlight{0}}}{j}{0}+\indexedterm{2^{1}}{j}{1}+\indexedterm{2^{2}}{j}{2}+\indexedterm{2^{3}}{j}{3}\\[2.1mm]{}=1+2+4+8=15}}
 }{
 \notationrow
   {\displaystyle\sum_{\notationhighlight{i=3}}^{5}i}
@@ -1251,85 +1389,115 @@ In $S_{n}^{(\notationhighlight{a})}$, $S_{m}^{(\notationhighlight{b})}$, and $S_
 \notationrow
   {\displaystyle\sum_{\notationhighlight{j=2}}^{4}b_{\notationhighlight{j}}}
   {\conceptmeaning{Sequence terms}{\meaningexplanation{$b_{\notationhighlight{j}}=\notationhighlight{j}^2$;\\ $\notationhighlight{j=2,3,4}$}}}
-  {\examplemath[l]{\indexedterm{b_{\notationhighlight{2}}}{j}{2}+\indexedterm{b_{\notationhighlight{3}}}{j}{3}+\indexedterm{b_{\notationhighlight{4}}}{j}{4}\\[1.8mm]{}=(\notationhighlight{2})^2+(\notationhighlight{3})^2+(\notationhighlight{4})^2\\[1.8mm]{}=4+9+16=29}}
+  {\examplemath[l]{\indexedterm{b_{\notationhighlight{2}}}{j}{2}+\indexedterm{b_{\notationhighlight{3}}}{j}{3}+\indexedterm{b_{\notationhighlight{4}}}{j}{4}\\[2.1mm]{}=(\notationhighlight{2})^2+(\notationhighlight{3})^2+(\notationhighlight{4})^2\\[2.1mm]{}=4+9+16=29}}
 \notationrow
   {\displaystyle\sum_{\notationhighlight{k=1}}^{4}(2\notationhighlight{k}+1)}
   {\conceptmeaning{Linear summand}{\meaningexplanation{$\notationhighlight{k=1,\ldots,4}$; add $2\notationhighlight{k}+1$}}}
-  {\examplemath[l]{\indexedterm{(2(\notationhighlight{1})+1)}{k}{1}+\indexedterm{(2(\notationhighlight{2})+1)}{k}{2}\\[1.8mm]{}\quad+\indexedterm{(2(\notationhighlight{3})+1)}{k}{3}+\indexedterm{(2(\notationhighlight{4})+1)}{k}{4}\\[1.8mm]{}=3+5+7+9=24}}
+  {\examplemath[l]{\indexedterm{(2(\notationhighlight{1})+1)}{k}{1}+\indexedterm{(2(\notationhighlight{2})+1)}{k}{2}\\[2.1mm]{}\quad+\indexedterm{(2(\notationhighlight{3})+1)}{k}{3}+\indexedterm{(2(\notationhighlight{4})+1)}{k}{4}\\[2.1mm]{}=3+5+7+9=24}}
 }
 \endgroup
-{\color{PosterInk}\hrule height 0.5pt}\vspace{0.7mm}
+\vspace{1mm}
+{\color{PosterInk}\hrule height 0.5pt}\vspace{1.5mm}
 {\FooterFont Symbols acquire meaning from their mathematical context. State the starting index and label the sequence in every partial sum.\par}
-\endgroup
 \newpage
+\endgroup
 % ==========================================================================
 % PAGE B-2: LIMITS AND CALCULUS
 % ==========================================================================
+% Flush B-1 before entering B-2's independent spacing group.
+\pgfshipoutphysicalpage
+\makeatletter\global\pgf@holdingphysicalpagefalse\makeatother
+\begingroup
+% B-2 spacing budget: limits reference rows, differentiated table header/body
+% padding, tall integral cells, picture captions, reference rows, and footer.
+\patchcmd{\posterheader}{\vspace{2mm}}{\vspace{2.2mm}}{}{}
+\patchcmd{\posterheader}{\vspace{3mm}}{\vspace{3.3mm}}{}{}
 \selectposterpalette{B}
 \posterheader{B-2\quad LIMITS AND CALCULUS}
 \begingroup
+% Page-local rhythm: measured cell padding is independent of heading gaps.
+\renewcommand{\sectionheading}[1]{%
+  {\HeadingFont\color{PosterAccent}#1\par}%
+  \vspace{0.8mm}{\color{PosterInk}\hrule height 0.5pt}\vspace{1.3mm}%
+}
+% Retain the context box's horizontal inset and exact text width; add only
+% vertical clearance inside it, between its heading and text, and below it.
+\renewcommand{\examplecontexts}[1]{%
+  \begingroup
+  \setlength{\fboxsep}{0.5mm}%
+  \setlength{\fboxrule}{0.35pt}%
+  \noindent\fcolorbox{PosterAccent}{PosterAccent!10}{%
+    \begin{minipage}{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}
+      \vspace{0.8mm}%
+      \ExampleFont\color{PosterInk}%
+      {\centering\textbf{\ContextHeading}\par}\vspace{0.8mm}%
+      #1\par\vspace{0.8mm}%
+    \end{minipage}}\par
+  \endgroup
+  \vspace{1.3mm}%
+}
 % The densest poster needs slightly smaller body/example type; symbols and
 % headings retain the common sizes and no table is scaled.
 \renewcommand{\DefinitionFont}{\fontsize{12.6}{14.4}\selectfont}
 \renewcommand{\ExampleFont}{\fontsize{12.4}{14.4}\selectfont}
-\setlength{\RowPadding}{0.20mm}
+\setlength{\RowPadding}{1mm}
 % Local column proportions reserve room for wrapped calculus examples.
 \renewcommand{\SymbolColumnFraction}{.25}
 \renewcommand{\MeaningColumnFraction}{.34}
 % Body notationrow uses centeredcell directly; paddedcell remains a separate
-% dispatch hook so headers/references keep 0.20 mm while body clearance varies.
+% dispatch hook so notation headers keep 0.8 mm while body clearance varies.
 % These definitions and all smaller calculus fonts are confined to this page.
 \newcommand{\calculusrowpadding}[1]{%
   \setlength{\RowPadding}{#1}%
-  \renewcommand{\paddedcell}[1]{{\setlength{\RowPadding}{0.20mm}\centeredcell{##1}}}%
+  \renewcommand{\paddedcell}[1]{{\setlength{\RowPadding}{0.8mm}\centeredcell{##1}}}%
 }
-% --- Limits and approaching values: read the numbered columns left to right ---
+% --- Limits and approaching values: left table, then right table ---
 \sectionheading{Limits and approaching values}
 \begingroup
-\setlength{\tabcolsep}{2mm}
-\arrayrulecolor{PosterRule}
-% Three measured cells give the progression a visible order; no table scaling.
-\begin{tabularx}{\linewidth}{@{}p{.25\linewidth}p{.37\linewidth}X@{}}
-\paddedcell{\TableHeadFont 1. Approaching an input}&
-\paddedcell{\TableHeadFont 2. Approaching an output}&
-\paddedcell{\TableHeadFont 3. Distinguish special cases}\\\hline
-\paddedcell{\DefinitionFont
-  $x\mathrel{\notationhighlight{\mathord{\to}}}a$: inputs get arbitrarily close to $a$; this is different from $x=a$.\par\vspace{1.5mm}
-  $x\mathrel{\notationhighlight{\mathord{\to}}}2$: $x$ approaches $2$; $x=2$ is exact.\par\vspace{2mm}
-  \textbf{Read the two sides together:}\par
-  $x\to a^{\notationhighlight{-}}$: approach from $x<a$.\par
-  $x\to a^{\notationhighlight{+}}$: approach from $x>a$.\par\vspace{1.5mm}
-  For example, $x\to2^{\notationhighlight{-}}$ uses $x<2$; $x\to2^{\notationhighlight{+}}$ uses $x>2$.\par\vspace{1.5mm}
-  \meaningexplanation{$a^-$ and $a^+$ show the approach side, not the sign of $f(x)$.}}
-&\paddedcell{\DefinitionFont
-  {\centering\SymbolFont $\displaystyle
-    \mathop{\notationhighlight{\mathord{\lim}}}\limits_{x\to a}f(x)=L$\par}
-  Read: input $x$ approaches $a$; output $f(x)$ approaches $L\in\mathbb R$.\par\vspace{0.6mm}
-  Use nearby domain inputs $x\ne a$; $f(a)$ may differ from $L$ or be undefined.\par\vspace{0.6mm}
-  \textbf{Both sides must agree:}\par
-  $\lim_{x\to a^-}f(x)=L=\lim_{x\to a^+}f(x)$\par
-  means the two-sided limit is $L$.\par\vspace{0.6mm}
-  \ExampleFont
-  $\mathop{\notationhighlight{\mathord{\lim}}}_{x\to2^-}x^2=4=\mathop{\notationhighlight{\mathord{\lim}}}_{x\to2^+}x^2$, so $\mathop{\notationhighlight{\mathord{\lim}}}_{x\to2}x^2=4$\par\vspace{0.6mm}
-  $\lim_{x\to1}\frac{x^2-1}{x-1}=2$: the quotient equals $x+1$ for $x\ne1$, but is undefined at $x=1$.}
-&\paddedcell{\DefinitionFont
-  \textbf{Unequal one-sided limits:}\par
-  For $g(x)=|x|/x$, $x\ne0$,\par
-  $\lim_{x\to0^-}g(x)=-1\ne1=\lim_{x\to0^+}g(x)$\par
-  The two-sided limit does not exist ($\notationhighlight{\text{DNE}}$).\par\vspace{0.6mm}
-  \textbf{Inputs without bound:}\par
-  $x\to\notationhighlight{+\infty}$ or $x\to\notationhighlight{-\infty}$: no finite target $a$.\par
-  $\lim_{x\to+\infty}\frac1x=0=\lim_{x\to-\infty}\frac1x$\par\vspace{0.6mm}
-  \textbf{Outputs without bound:}\par
-  $f(x)\to\notationhighlight{+\infty}$ or $f(x)\to\notationhighlight{-\infty}$: infinite-limit statements, not finite real limits.\par
-  \ExampleFont $\lim_{x\to a}\frac1{(x-a)^2}=+\infty$;\par
-  $\lim_{x\to0^+}\frac1x=+\infty$, $\lim_{x\to0^-}\frac1x=-\infty$}
-\\\hline
-\end{tabularx}\par
+\calculusrowpadding{0.7mm}
+\renewcommand{\SymbolColumnFraction}{.22}
+\renewcommand{\MeaningColumnFraction}{.36}
+\noindent\begin{minipage}[t]{.49\linewidth}\vspace{0pt}
+\notationtable{
+\notationrow
+  {x\mathrel{\notationhighlight{\mathord{\to}}}a}
+  {\conceptmeaning{Approaching an input}{\meaningexplanation{Arbitrarily close to finite $a$; $x=a$ is exact.}}}
+  {$x\mathrel{\notationhighlight{\mathord{\to}}}2$: $x$ approaches $2$.\par $x=2$: exactly $2$.}
+\notationrow
+  {\begin{gathered}x\to a^{\notationhighlight{-}}\\x\to a^{\notationhighlight{+}}\end{gathered}}
+  {\conceptmeaning{Left and right approach}{\meaningexplanation{Left: $x<a$; right: $x>a$. Superscripts show the input side, not the output sign.}}}
+  {$x\to2^{\notationhighlight{-}}$: use $x<2$.\par $x\to2^{\notationhighlight{+}}$: use $x>2$.}
+\notationrow
+  {\begin{gathered}\mathop{\notationhighlight{\mathord{\lim}}}\limits_{x\to a}f(x)\\{}=L\end{gathered}}
+  {\conceptmeaning{Finite limit}{\meaningexplanation{Outputs approach $L\in\mathbb R$ for nearby domain inputs $x\ne a$. Both sides must agree. $f(a)$ may differ or be undefined.}}}
+  {\examplemath[l]{\mathop{\notationhighlight{\mathord{\lim}}}_{x\to2^-}x^2=4=\mathop{\notationhighlight{\mathord{\lim}}}_{x\to2^+}x^2;\\\mathop{\notationhighlight{\mathord{\lim}}}_{x\to2}x^2=4.}\par
+   $\lim_{x\to1}\frac{x^2-1}{x-1}=2$:\par
+   quotient $=x+1$ for $x\ne1$; undefined at $x=1$.}
+}
+\end{minipage}\hfill
+\begin{minipage}[t]{.49\linewidth}\vspace{0pt}
+\notationtable{
+\notationrow
+  {\begin{gathered}\lim_{x\to a^-}f(x)\\{}\ne\lim_{x\to a^+}f(x)\\\notationhighlight{\text{DNE}}\end{gathered}}
+  {\conceptmeaning{Unequal one-sided limits}{\meaningexplanation{The two-sided limit does not exist (DNE).}}}
+  {For $g(x)=|x|/x$, $x\ne0$:\par
+   \examplemath[l]{\lim_{x\to0^-}g(x)=-1;\\\lim_{x\to0^+}g(x)=1.}\par
+   $-1\ne1$: two-sided limit DNE.}
+\notationrow
+  {\begin{gathered}x\to\notationhighlight{+\infty}\\x\to\notationhighlight{-\infty}\end{gathered}}
+  {\conceptmeaning{Inputs without bound}{\meaningexplanation{Inputs increase or decrease without bound; no finite target $a$.}}}
+  {\examplemath[l]{\lim_{x\to+\infty}\frac1x=0;\\\lim_{x\to-\infty}\frac1x=0.}}
+\notationrow
+  {\begin{gathered}f(x)\to\notationhighlight{+\infty}\\f(x)\to\notationhighlight{-\infty}\end{gathered}}
+  {\conceptmeaning{Outputs without bound}{\meaningexplanation{Outputs grow without bound positively or negatively. An infinite-limit statement is not a finite real limit.}}}
+  {\examplemath[l]{\lim_{x\to a}\frac1{(x-a)^2}=+\infty;\\\lim_{x\to0^+}\frac1x=+\infty;\\\lim_{x\to0^-}\frac1x=-\infty.}}
+}
+\end{minipage}\par
 \endgroup
-\vspace{2mm}
+\vspace{2.5mm}
 % --- Change and derivatives ---
 \sectionheading{Change and derivatives}
+\calculusrowpadding{0.8mm}
 \renewcommand{\ContextHeading}{A derivative is a limit}
 \examplecontexts{Instantaneous change:
 $\displaystyle f^{\notationhighlight{\prime}}(a)=\lim_{h\to0}\frac{f(a+h)-f(a)}h$, $h\ne0$; the two-sided limit must be finite.
@@ -1362,9 +1530,10 @@ For $f(x)=x^2$: $f'(a)=\lim_{h\to0}(2a+h)=2a$}
   {\conceptmeaning{Second derivative}{\meaningexplanation{Derivative of the first derivative.}}}
   {$y=f(x)=x^2$:\par $\begin{gathered}f^{\notationhighlight{\prime\prime}}(x)=\dfrac{d^{\notationhighlight{2}}y}{dx^{\notationhighlight{2}}}=2\end{gathered}$}
 }
-\end{minipage}\par\vspace{2mm}
+\end{minipage}\par\vspace{2.5mm}
 % --- Integrals and evaluation ---
 \sectionheading{Integrals and evaluation}
+\calculusrowpadding{0.9mm}
 \noindent\begin{minipage}[t]{.49\linewidth}\vspace{0pt}
 \notationtable{
 \notationrow
@@ -1401,10 +1570,12 @@ For $f(x)=x^2$: $f'(a)=\lim_{h\to0}(2a+h)=2a$}
 }
 \end{minipage}\par
 
-\par\vspace{2mm}
+\par\vspace{2.5mm}
 % --- Three complementary calculus pictures: definitions above, pictures below ---
 \sectionheading{Calculus in pictures}
-\noindent\begin{minipage}[t]{.325\linewidth}\vspace{0pt}
+\begingroup
+% Explanatory paragraph clearance is set inside each graph panel.
+\noindent\begin{minipage}[t]{.325\linewidth}\vspace{0pt}\setlength{\parskip}{0.8mm}
 {\TableHeadFont Derivative: secant to tangent\par}
 \ExampleFont $f(x)=x^2$, $a=1$; pictured $h=0.6$.\par
 % Derivative graph: Q=(1+h,f(1+h)); secant y=(2+h)x-(1+h).
@@ -1446,7 +1617,7 @@ For $f(x)=x^2$: $f'(a)=\lim_{h\to0}(2a+h)=2a$}
 $Q=(1+h,(1+h)^2)$; $\Delta y=f(1+h)-f(1)$\par
 Solid secant slope $\frac{\Delta y}h=2+h\to2$ as $h\to0$, $h\ne0$, from either side. $Q\to P$; dashed tangent: $y=2x-1$, $f'(1)=2$.
 \end{minipage}\hfill
-\begin{minipage}[t]{.31\linewidth}\vspace{0pt}
+\begin{minipage}[t]{.31\linewidth}\vspace{0pt}\setlength{\parskip}{0.8mm}
 {\TableHeadFont Indefinite integral: a family\par}
 \ExampleFont $\displaystyle\int2x\,dx=x^2+C$\par
 % Antiderivative graph: three translations, identified by their constants.
@@ -1467,7 +1638,7 @@ Solid secant slope $\frac{\Delta y}h=2+h\to2$ as $h\to0$, $h\ne0$, from either s
 \end{tikzpicture}\par
 All curves have derivative $2x$: $\frac{d}{dx}(x^2+C)=2x$. The indefinite integral is a \textbf{family of functions}; changing $C$ shifts a curve vertically.
 \end{minipage}\hfill
-\begin{minipage}[t]{.325\linewidth}\vspace{0pt}
+\begin{minipage}[t]{.325\linewidth}\vspace{0pt}\setlength{\parskip}{0.8mm}
 {\TableHeadFont Definite integral: accumulation\par}
 \ExampleFont $\displaystyle\int_1^2 2x\,dx=3$\par
 % Definite-integral graph: exact trapezoid under y=2x, 1<=x<=2.
@@ -1491,12 +1662,15 @@ All curves have derivative $2x$: $\frac{d}{dx}(x^2+C)=2x$. The indefinite integr
   \end{scope}
 \end{tikzpicture}\par
 On $[1,2]$, $2x\ge0$: the integral equals shaded area $\frac12(2+4)(2-1)=3$. In general, area below the axis counts negatively in \textbf{signed accumulation}.
-\end{minipage}\par\vspace{2mm}
+\end{minipage}\par\vspace{2.5mm}
+\endgroup
 % --- Relevant examples ---
 \sectionheading{Relevant examples}
 \begingroup
 \setlength{\tabcolsep}{1mm}
-\setlength{\RowPadding}{0.45mm}
+\setlength{\RowPadding}{1mm}
+% Reference-only padding; the notation-table header/body dispatch stays local.
+\renewcommand{\paddedcell}[1]{\centeredcell{#1}}
 \renewcommand{\arraystretch}{1}
 \arrayrulecolor{PosterRule}
 \newcommand{\calculusrow}[3]{%
@@ -1540,9 +1714,13 @@ On $[1,2]$, $2x\ge0$: the integral equals shaded area $\frac12(2+4)(2-1)=3$. In 
   {\begin{gathered}\sec^2 x=\\\frac1{\cos^2 x}\end{gathered}}
   {-\ln|\cos x|+C}
 \end{tabularx}
-\end{minipage}\par\vspace{0.8mm}
+\end{minipage}\par\vspace{1.8mm}
 \endgroup
-{\color{PosterInk}\hrule height 0.5pt}\vspace{0.7mm}
+{\color{PosterInk}\hrule height 0.5pt}\vspace{1.2mm}
 {\FooterFont Limits describe approaching behavior; derivatives describe local change; definite integrals describe signed accumulation.\par}
+\endgroup
+\newpage
+\pgfshipoutphysicalpage
+\makeatletter\global\pgf@holdingphysicalpagefalse\makeatother
 \endgroup
 \end{document}

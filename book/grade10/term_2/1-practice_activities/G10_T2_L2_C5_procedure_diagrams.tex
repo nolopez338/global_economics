@@ -1,0 +1,185 @@
+% C5-only integration; neighboring activities retain their deployed helpers.
+\input{c5_support/practice_procedure_diagrams.tex}
+\newcommand{\CFiveMapBlock}[2]{%
+  \par\medskip\noindent\begin{minipage}{\linewidth}
+    \textbf{#1}\par\smallskip #2%
+  % Keep the shared return-navigation white box below the final card border.
+  \end{minipage}\par\nopagebreak\addvspace{5mm}\nopagebreak}
+\PPDeclareFamily{cFiveExact}{%
+  \PPStage{model}{Define and check the model}%
+  \PPStage{sequence}{Translate the stopping sequence}%
+  \PPStage{calculate}{Calculate the exact probability}%
+  \PPStage{check}{Check and interpret}}
+\PPDeclareFamily{cFiveCutoff}{%
+  \PPStage{model}{Define and check the model}%
+  \PPStage{after}{After the cutoff: all trials fail}%
+  \PPStage{by}{By the cutoff: use the complement}%
+  \PPStage{check}{Check and interpret}}
+\PPDeclareFamily{cFiveWindow}{%
+  \PPStage{model}{Define and check the model}%
+  \PPStage{tails}{Calculate the two tails}%
+  \PPStage{window}{Subtract to isolate the window}%
+  \PPStage{condition}{Condition on the observed wait}%
+  \PPStage{check}{Check and interpret}}
+
+% Only cardinal ports; the canonical helper reserves midpoint channels.
+\newcommand{\CFiveExactEdges}{%
+  \PPConnect{model}{sequence}{}%
+  \PPConnect{sequence}{calculate}{}%
+  \PPConnect{calculate}{check}{}}
+\newcommand{\CFiveCutoffEdges}{%
+  \PPConnect{model}{after}{}%
+  \PPConnect{after}{by}{}%
+  \PPConnect{by}{check}{}}
+\newcommand{\CFiveWindowEdges}{%
+  \PPConnect{model}{tails}{}%
+  \PPConnect{tails}{window}{}%
+  \PPConnect{window}{condition}{}%
+  \PPConnect{condition}{check}{}}
+
+\newcommand{\CFiveExactIntroduction}{%
+\begin{PracticeMap}[mode=detailed]{cFiveExact}
+  \PPRow{\PPStageCard{model}{model}{%
+    $\GTenHLValue{T}$: call number of the first purchase; support $\{1,2,\ldots\}$ calls.\\
+    Independent purchase/no-purchase calls; constant $\HLSuccessProbability{p}=\HLSuccessProbability{0.2}$.\\
+    Failure probability $\HLComplementProbability{1-p}=\HLComplementProbability{0.8}$; stop at the first purchase.}}
+  \PPRow{\PPStageCard[width=fit]{sequence}{sequence}{%
+    $T=4$ means FFFS: $4-1=3$ failed calls, then one purchase.\\
+    $\GTenHLValue{F}=T-1=\GTenHLValue{3}$ failed calls.}}
+  \PPRow{\PPStageCard{calculate}{calculate}{%
+    Rule: $P(T=t)=(1-p)^{t-1}p$.\\
+    Substitute: $P(T=4)=(0.8)^3(0.2)=0.512(0.2)=\HLProbability{0.1024}$.}}
+  \PPRow{\PPStageCard[width=fit]{check}{check}{%
+    $0\leq0.1024\leq1$; probability is unitless.\\
+    The first purchase occurs on call 4, after exactly 3 failed calls.}}
+  \CFiveExactEdges
+\end{PracticeMap}}
+
+\newcommand{\CFiveCutoffIntroduction}{%
+\begin{PracticeMap}[mode=detailed]{cFiveCutoff}
+  \PPRow{\PPStageCard{model}{model}{%
+    $\GTenHLValue{T}$: attempt number of the first completed payment.\\
+    Independent binary attempts; constant $\HLSuccessProbability{p}=\HLSuccessProbability{0.7}$; stop at success.\\
+    $\HLComplementProbability{1-p}=\HLComplementProbability{0.3}$; cutoff $m=3$ attempts.}}
+  \PPRow{\PPStageCard[width=fit]{after}{after}{%
+    $T>3$: attempts 1, 2 and 3 all fail; no success factor is required.\\
+    $P(T>3)=(1-p)^3=(0.3)^3=\HLProbability{0.0270}$.}}
+  \PPRow{\PPStageCard[width=fit]{by}{by}{%
+    $T\leq3$: the first payment completes on attempt 1, 2 or 3.\\
+    $P(T\leq3)=1-P(T>3)=1-0.027=\HLCumulativeProbability{0.9730}$.}}
+  \PPRow{\PPStageCard[width=fit]{check}{check}{%
+    $0.027+0.973=1$; both probabilities are unitless.\\
+    By includes attempt 3; after excludes it.}}
+  \CFiveCutoffEdges
+\end{PracticeMap}}
+
+\newcommand{\CFiveWindowIntroduction}{%
+\begin{PracticeMap}[mode=detailed]{cFiveWindow}
+  \PPRow{\PPStageCard{model}{model}{%
+    $T$: total trials until first success; support $\{1,2,\ldots\}$ trials.\\
+    Independent binary trials; constant $p=0.3$, $1-p=0.7$; stop at success.\\
+    Window $2<T\leq5$; observed wait for the conditional question: $T>2$.}}
+  \PPRow{\PPStageCard[width=fit]{tails}{tails}{%
+    $P(T>2)=0.7^2=0.49$; $P(T>5)=0.7^5=0.16807$.}}
+  \PPRow{\PPStageCard[width=fit]{window}{window}{%
+    $P(2<T\leq5)=P(T>2)-P(T>5)$\\
+    $=0.49-0.16807=0.32193\approx\HLProbability{0.3219}$.}}
+  \PPRow{\PPStageCard[width=fit]{condition}{condition}{%
+    $P(T\leq5\mid T>2)=0.32193/0.49=\HLCumulativeProbability{0.6570}$.\\
+    Independence check: next $5-2=3$ trials give $1-0.7^3=0.657$.}}
+  \PPRow{\PPStageCard[width=fit]{check}{check}{%
+    $0.32193\leq0.49$; the window includes trials 3, 4 and 5.\\
+    Conditioning changes the information and the probability denominator.}}
+  \CFiveWindowEdges
+\end{PracticeMap}}
+
+\newcommand{\CFiveExactSymbolic}{%
+\begin{PracticeMap}[mode=symbolic]{cFiveExact}
+  \PPRow{\PPStageCard{model}{model}{%
+    $T\in\{1,2,\ldots\}$ trials; $0<p<1$; independent binary trials,\\
+    constant success probability $p$; stop at the first success.}}
+  \PPRow{\PPStageCard[width=fit]{sequence}{sequence}{%
+    Exact event $T=t$: $t-1$ failures, then success; $F=t-1$.}}
+  \PPRow{\PPStageCard[width=fit]{calculate}{calculate}{%
+    $P(T=t)=(1-p)^{t-1}p$; substitute the given $p$ and integer $t\geq1$.}}
+  \PPRow{\PPStageCard[width=fit]{check}{check}{%
+    Result in $[0,1]$, unitless; interpret the successful trial and failed trials.}}
+  \CFiveExactEdges
+\end{PracticeMap}}
+
+\newcommand{\CFiveCutoffSymbolic}{%
+\begin{PracticeMap}[mode=symbolic]{cFiveCutoff}
+  \PPRow{\PPStageCard{model}{model}{%
+    Geometric total-trial count $T$; independent binary trials, constant $0<p<1$.\\
+    Translate any cost limit into an integer trial cutoff $m$ before calculating.}}
+  \PPRow{\PPStageCard[width=fit]{after}{after}{%
+    $T>m$: all first $m$ trials fail; $P(T>m)=(1-p)^m$.}}
+  \PPRow{\PPStageCard[width=fit]{by}{by}{%
+    $T\leq m$: use the complementary event; $P(T\leq m)=1-(1-p)^m$.}}
+  \PPRow{\PPStageCard[width=fit]{check}{check}{%
+    $P(T>m)+P(T\leq m)=1$; check endpoints, units and context.}}
+  \CFiveCutoffEdges
+\end{PracticeMap}}
+
+\newcommand{\CFiveWindowSymbolic}{%
+\begin{PracticeMap}[mode=symbolic]{cFiveWindow}
+  \PPRow{\PPStageCard{model}{model}{%
+    Same geometric assumptions; integers $0\leq a<b$; window $a<T\leq b$.\\
+    For the conditional question, the information is $T>a$.}}
+  \PPRow{\PPStageCard[width=fit]{tails}{tails}{%
+    $P(T>a)=(1-p)^a$; $P(T>b)=(1-p)^b$.}}
+  \PPRow{\PPStageCard[width=fit]{window}{window}{%
+    $P(a<T\leq b)=(1-p)^a-(1-p)^b$; trials $a+1,\ldots,b$.}}
+  \PPRow{\PPStageCard[width=fit]{condition}{condition}{%
+    $P(T\leq b\mid T>a)=\dfrac{P(a<T\leq b)}{P(T>a)}=1-(1-p)^{b-a}$.}}
+  \PPRow{\PPStageCard[width=fit]{check}{check}{%
+    Check the denominator is positive; retain exact values until final rounding.\\
+    Compare with success in the next $b-a$ independent trials.}}
+  \CFiveWindowEdges
+\end{PracticeMap}}
+
+% Compact cards retain actual inputs, substitutions, intermediates and checks.
+% Arguments: p, failure probability, t, failure count, failure power, result, interpretation.
+\newcommand{\CFiveExactSummary}[7]{%
+\begin{PracticeMap}[mode=compact]{cFiveExact}
+  \PPRow{\PPStageCard{model}{model}{%
+    Independent binary trials; constant $p=#1$, $1-p=#2$; stop at success.\\
+    $T\in\{1,2,\ldots\}$ trials; requested $t=#3$.}}
+  \PPRow{\PPStageCard[width=fit]{sequence}{sequence}{%
+    $T=#3$: $#4$ failures, then success; $F=T-1=#4$.}}
+  \PPRow{\PPStageCard[width=fit]{calculate}{calculate}{%
+    $P(T=#3)=(1-p)^{#3-1}p=(#2)^{#4}(#1)$\\
+    $=#5(#1)=\HLProbability{#6}$.}}
+  \PPRow{\PPStageCard{check}{check}{%
+    $0\leq#6\leq1$; probability is unitless. #7}}
+  \CFiveExactEdges
+\end{PracticeMap}}
+
+% Arguments: p, failure probability, m, tail expression/value, by expression/value, interpretation.
+\newcommand{\CFiveCutoffSummary}[6]{%
+\begin{PracticeMap}[mode=compact]{cFiveCutoff}
+  \PPRow{\PPStageCard{model}{model}{%
+    Independent binary trials; constant $p=#1$, $1-p=#2$; stop at success.\\
+    $T\in\{1,2,\ldots\}$ trials; cutoff $m=#3$.}}
+  \PPRow{\PPStageCard[width=fit]{after}{after}{$P(T>#3)=(1-p)^{#3}=#4$.}}
+  \PPRow{\PPStageCard[width=fit]{by}{by}{$P(T\leq#3)=1-(1-p)^{#3}=#5$.}}
+  \PPRow{\PPStageCard{check}{check}{%
+    Complementary probabilities sum to 1; both are unitless and in $[0,1]$. #6}}
+  \CFiveCutoffEdges
+\end{PracticeMap}}
+
+\newcommand{\CFiveWindowSummary}{%
+\begin{PracticeMap}[mode=compact]{cFiveWindow}
+  \PPRow{\PPStageCard{model}{model}{%
+    Independent binary trials; constant $p=0.3$, $1-p=0.7$; stop at success.\\
+    $T\in\{1,2,\ldots\}$ trials; $2<T\leq5$; condition $T>2$.}}
+  \PPRow{\PPStageCard[width=fit]{tails}{tails}{%
+    $P(T>2)=0.7^2=0.49$; $P(T>5)=0.7^5=0.16807$.}}
+  \PPRow{\PPStageCard[width=fit]{window}{window}{%
+    $P(2<T\leq5)=0.49-0.16807=0.32193\approx\HLProbability{0.3219}$.}}
+  \PPRow{\PPStageCard[width=fit]{condition}{condition}{%
+    $P(T\leq5\mid T>2)=0.32193/0.49=\HLCumulativeProbability{0.6570}$.}}
+  \PPRow{\PPStageCard[width=fit]{check}{check}{%
+    Next $5-2=3$ trials: $1-0.7^3=0.657$; probabilities are unitless.}}
+  \CFiveWindowEdges
+\end{PracticeMap}}

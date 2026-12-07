@@ -5,6 +5,8 @@ description: Analyze, author, integrate and validate printable mathematical proc
 
 # Printable Mathematical Summary Diagrams
 
+Every structural connector, tree branch and dependency arrow shaft must use only horizontal/vertical segments with crisp 90-degree bends. Read [orthogonal routing](references/orthogonal-routing.md) when creating or adapting these lines; it covers ports, corridors, crossings and conflicts with essential mathematical geometry. Preserve source and assessment boundaries.
+
 Own diagram analysis, design, authoring, integration mechanics and diagram-specific validation. The calling authoring skill owns source selection, instructional scope, document structure, teaching sequence, which procedures require diagrams, required locations and overall final verification. Do not invoke the caller again or require a separate agent: invocation means reading this file and following its workflow within the current task.
 
 ## Input and workflow

@@ -44,6 +44,8 @@ Keep helpers local and narrowly scoped: no automatic downloads, document modific
 
 - [PDF navigation inspection](scripts/inspect_pdf_links.py): validate named destinations and internal PDF links; optionally check standard LaTeX aux label/page bindings. Requires Python and pypdf; run `python inspect_pdf_links.py document.pdf --aux document.aux --report report.json`. CLI help documents outputs, failures and limits. External URLs and visible link placement still require separate review; Arabic aux page numbers are compared to physical PDF pages.
 
+- [Native math metrics assertions](scripts/assert_math_metrics.tex): input this helper in an isolated LaTeX fixture to compare caller-supplied native and overlay expressions with exact width, height, and depth assertions. Its source documents invocation, failures, and limits. Test the relevant styles, fonts, toggles, surrounding operators, and scripts; use rendered comparisons as well to check internal glyph positions and ink.
+
 ## Delivery
 
 Link the revised `.tex` and verified matching PDF. Summarize the change, checks actually performed, remaining issues or unperformed checks, and any validation assets added or improved. Never call a document fully verified when compilation, relevant consumer checks, or visual inspection could not run. Do not deliver a stale PDF as matching revised source.

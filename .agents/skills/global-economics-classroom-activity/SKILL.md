@@ -5,6 +5,8 @@ description: Create and maintain printable student classroom activities in LaTeX
 
 # Global Economics Classroom Activities
 
+Every structural connector, tree branch and dependency arrow shaft must use only horizontal/vertical segments with crisp 90-degree bends. Read [orthogonal routing](../math-summary-diagrams-home-practice/references/orthogonal-routing.md) when creating or adapting these lines; it covers ports, corridors, crossings and conflicts with essential mathematical geometry. Preserve source and assessment boundaries.
+
 ## Scope
 
 Create and maintain the printable student activity only. Its required worked example includes a complete solution within the activity. A separate appended solutions section is outside this skill's responsibility and belongs to a different solution-authoring skill. Do not add or author that section. When updating a source with existing appended solutions, preserve their content and appearance, including their own formatting; scope activity styles to the printable portion and verify preservation after compilation.

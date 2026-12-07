@@ -1,0 +1,191 @@
+% C2-only maps. The separately named v2.1 snapshot isolates other activities.
+\input{G10_T2_L1_C2_diagram_support.tex}
+\PPDeclareFamily{ctwo-pmf}{
+ \PPStage{given}{Define outcomes and values}
+ \PPStage{model}{Apply the model}
+ \PPStage{mass}{Group equal values}
+ \PPStage{check}{PMF check}}
+\PPDeclareFamily{ctwo-cdf}{
+ \PPStage{given}{Sort the support}
+ \PPStage{sum}{Accumulate masses}
+ \PPStage{intervals}{Assign cutoff intervals}
+ \PPStage{check}{CDF check}}
+\PPDeclareFamily{ctwo-link}{
+ \PPStage{mass}{Point mass}
+ \PPStage{jump}{Cumulative jump}}
+% All map edges mean calculation/dependence, not temporal causation.
+\newcommand{\CTwoMapBlock}[2]{\par\medskip\noindent
+ \begin{minipage}{\linewidth}\textbf{#1}\par #2\end{minipage}\par
+ \nopagebreak\medskip\nopagebreak}
+\newcommand{\CTwoPMFMap}[3]{%
+ \begin{PracticeMap}{ctwo-pmf}
+  \PPRow{\PPStageCard{model}{model}{#1}}
+  \PPRow{\PPStageCard{mass}{mass}{#2}}
+  \PPRow{\PPStageCard{check}{check}{#3}}
+  \PPConnect{model}{mass}{}\PPConnect{mass}{check}{}
+ \end{PracticeMap}}
+\newcommand{\CTwoCDFMap}[4]{%
+ \begin{PracticeMap}{ctwo-cdf}
+  \PPRow{\PPStageCard{given}{given}{#1}}
+  \PPRow{\PPStageCard{sum}{sum}{#2}}
+  \PPRow{\PPStageCard{intervals}{intervals}{#3\\#4}}
+  \PPConnect{given}{sum}{}\PPConnect{sum}{intervals}{}
+ \end{PracticeMap}}
+\newcommand{\CTwoPMFSummary}[1]{\csname CTwoPMF-#1\endcsname}
+\newcommand{\CTwoCDFSummary}[1]{\csname CTwoCDF-#1\endcsname}
+\newcommand{\CTwoJumpSummary}[3]{%
+ \par\smallskip\noindent\begin{minipage}{\linewidth}
+ \textbf{Correspondence summary: #1}\par
+ \begin{PracticeMap}{ctwo-link}
+  \PPRow{\PPStageCard[width=fit]{mass}{mass}{$\cTwoMassHL{p_X(#2)}=\cTwoMassHL{#3}$}
+   \PPStageCard[width=fit]{jump}{jump}{$\cTwoCDFHL{F_X(#2)}-\cTwoCDFHL{F_X(#2^-)}=\cTwoMassHL{#3}$}}
+  \PPConnect[ppd/from anchor=east,ppd/to anchor=west]{mass}{jump}{}
+ \end{PracticeMap}\end{minipage}\par\nopagebreak}
+\newcommand{\CTwoIntroPMF}{%
+\CTwoMapBlock{Detailed map: payment-fee PMF\phantomsection\label{map:ctwo-pmf-intro}}{%
+Arrows carry the stated outcome probabilities into grouping and verification.
+Cash, debit and credit are mutually exclusive complete outcomes; $X$ is a fee in USD.
+\begin{PracticeMap}[mode=detailed]{ctwo-pmf}
+  \PPRow{\PPCard{cash}{\cTwoOutcome{Cash}: $\cTwoMassHL{0.25}$\\$\cTwoValue{X}=\cTwoValue{0\text{ USD}}$}
+  \PPCard{cards}{\cTwoOutcome{Debit, credit}: $\cTwoMassHL{0.45},\ \cTwoMassHL{0.30}$\\Both give $\cTwoValue{X}=\cTwoValue{1\text{ USD}}$}}
+ \PPRow{\PPStageCard{mass}{cashmass}{$\cTwoMassHL{p_X(0)}=\cTwoMassHL{0.25}$}
+  \PPStageCard{mass}{cardmass}{$\cTwoMassHL{p_X(1)}=\cTwoMassHL{0.45}+\cTwoMassHL{0.30}=\cTwoMassHL{0.75}$}}
+ \PPRow{\PPStageCard{check}{check}{$\cTwoValue{S_X}=\cTwoValue{\{0,1\}}$; $\cTwoMassHL{p_X(x)}=\cTwoMassHL{0}$ elsewhere.\\
+  $0.25\geq0$, $0.75\geq0$; $0.25+0.75=1$. Plot isolated masses at 0 and 1 USD.}}
+ \PPConnect{cash}{cashmass}{}\PPConnect{cards}{cardmass}{}
+ % Both masses genuinely combine in the total-mass check. The dot marks
+ % a join, unlike the undotted axis crossings in the stacked graph figures.
+ \coordinate (ctwo-total-join) at ([yshift=3.5mm]\PPNode{check}.north);
+ \draw[ppd/sequence,-,sharp corners] (\PPNode{cashmass}.south) |- (ctwo-total-join);
+ \draw[ppd/sequence,-,sharp corners] (\PPNode{cardmass}.south) |- (ctwo-total-join);
+ \fill[gray!75] (ctwo-total-join) circle[radius=1.2pt];
+ \draw[ppd/sequence,sharp corners] (ctwo-total-join) -- (\PPNode{check}.north);
+\end{PracticeMap}
+The two contributions combine only in the total-mass check.
+\hyperref[map:ctwo-pmf-rule]{Reusable PMF procedure}.}}
+\newcommand{\CTwoIntroCDF}{%
+\CTwoMapBlock{Detailed map: refund-request CDF\phantomsection\label{map:ctwo-cdf-intro}}{%
+Here $x$ is a real cutoff in requests. Each arrow supplies the next calculation;
+$H_i$ denotes the accumulated probability after the $i$th supported count.
+\begin{PracticeMap}[mode=detailed]{ctwo-cdf}
+ \PPRow{\PPStageCard{given}{given}{$\cTwoValue{(x_1,x_2,x_3)}=\cTwoValue{(0,1,2)}$ requests\\
+ $\cTwoMassHL{(p_1,p_2,p_3)}=\cTwoMassHL{(0.20,0.50,0.30)}$; probabilities are unitless.}}
+ \PPRow{\PPStageCard{sum}{sum}{$H_1=0.20$; $H_2=0.20+0.50=0.70$; $H_3=0.70+0.30=1$.}}
+ \PPRow{\PPStageCard{intervals}{intervals}{$\cTwoCDFHL{F_X(x)}=\begin{cases}0,&x<0,\\0.20,&0\leq x<1,\\0.70,&1\leq x<2,\\1,&x\geq2.\end{cases}$}}
+ \PPRow{\PPStageCard{check}{check}{Heights $0,0.20,0.70,1$ do not decrease.\\
+ Filled left endpoints include each new mass; open right endpoints exclude it.\\
+ Jumps $0.20,0.50,0.30$ reproduce the PMF; the tails have limits 0 and 1.}}
+ \PPConnect{given}{sum}{}\PPConnect{sum}{intervals}{}\PPConnect{intervals}{check}{}
+\end{PracticeMap}
+For example, $\cTwoCDFHL{F_X(1.5)}=\cTwoCDFHL{0.70}$ includes zero or one request.
+\hyperref[map:ctwo-cdf-rule]{Reusable CDF procedure}.}}
+\newcommand{\CTwoSymbolicMaps}{%
+\CTwoMapBlock{Symbolic map: constructing the PMF\phantomsection\label{map:ctwo-pmf-rule}}{%
+The stages below restate Task 1; see the \hyperref[map:ctwo-pmf-intro]{detailed payment-fee map}.
+\begin{PracticeMap}[mode=symbolic]{ctwo-pmf}
+ \PPRow{\PPStageCard{given}{given}{Complete outcomes $\cTwoOutcome{\omega}$; probabilities $P(\omega)$;\\
+ numerical rule $\cTwoValue{X(\omega)}$ and units.}}
+ \PPRow{\PPStageCard{model}{model}{Find $P(\omega)$ using justified independence, counting, conditioning or a recurrence.\\
+ Apply the full value rule, including any fixed cost, bonus, waiver or cap.}}
+ \PPRow{\PPStageCard{mass}{mass}{$\cTwoMassHL{p_X(a)}=\sum_{\omega:\,X(\omega)=a}P(\omega)$; sort distinct $\cTwoValue{a\in S_X}$.}}
+ \PPRow{\PPStageCard{check}{check}{$p_X(a)\geq0$; $\sum_{a\in S_X}p_X(a)=1$; zero elsewhere.\\
+ Table and isolated bars/stems use actual support spacing.}}
+ \PPConnect{given}{model}{}\PPConnect{model}{mass}{}\PPConnect{mass}{check}{}
+\end{PracticeMap}
+Counting, \hyperref[prob:maintenance]{conditional mixtures}, \hyperref[prob:calls]{memory-state recurrences}
+and \hyperref[prob:reserve]{reflection counting} change the model stage, not the grouping rule.}
+\CTwoMapBlock{Symbolic map: constructing the CDF\phantomsection\label{map:ctwo-cdf-rule}}{%
+The stages below restate Task 2; see the \hyperref[map:ctwo-cdf-intro]{detailed refund-request map}.
+\begin{PracticeMap}[mode=symbolic]{ctwo-cdf}
+ \PPRow{\PPStageCard{given}{given}{$\cTwoValue{x_1<x_2<\cdots<x_m}$; $p_i=p_X(x_i)$.}}
+ \PPRow{\PPStageCard{sum}{sum}{$H_0=0$; $H_i=H_{i-1}+p_i$ for $i=1,\ldots,m$.}}
+ \PPRow{\PPStageCard{intervals}{intervals}{$F_X(x)=0$ for $x<x_1$; $F_X(x)=H_i$ on $[x_i,x_{i+1})$;\\
+ $F_X(x)=1$ for $x\geq x_m$. Filled left/open right endpoints.}}
+ \PPRow{\PPStageCard{check}{check}{$H_i-H_{i-1}=p_i$; nondecreasing and right-continuous; limits 0 and 1.\\
+ For infinite support, use $F_X(x)=\sum_{a\leq x}p_X(a)$ and verify the limit;\\
+ a finite preview is not a terminal tail.}}
+ \PPConnect{given}{sum}{}\PPConnect{sum}{intervals}{}\PPConnect{intervals}{check}{}
+\end{PracticeMap}}}
+
+\expandafter\newcommand\csname CTwoPMF-payment-intro\endcsname{\CTwoMapBlock{Task 1 summary: Payment fee}{\CTwoPMFMap{Cash gives 0 USD; debit and credit give 1 USD.\\$p_X(1)=0.45+0.30=0.75$; $p_X(0)=0.25$.}{$\cTwoValue{(0,1)}$ USD\\$\cTwoMassHL{(0.25,0.75)}$ (matching masses); zero elsewhere.}{All masses are nonnegative; $0.25+0.75=1$.\\Table and isolated bars/stems use these values and their actual numerical gaps.}}}
+\expandafter\newcommand\csname CTwoCDF-payment-intro\endcsname{\CTwoMapBlock{Task 2 summary: Payment fee}{\CTwoCDFMap{$\cTwoValue{(0,1)}$ USD\\$\cTwoMassHL{(0.25,0.75)}$ (matching masses)}{$H_1=0.25$; $H_2=0.25+0.75=1$}{Height $H_i$ applies from the $i$th supported value up to, but excluding, the next.\\$F_X(x)=0$ below 0; $F_X(x)=1$ from 1 USD onward.}{Filled left/open right endpoints; each jump equals its PMF mass.}}}
+
+\expandafter\newcommand\csname CTwoPMF-fees\endcsname{\CTwoMapBlock{Task 1 summary: School shop fees}{\CTwoPMFMap{Cash, debit, credit, wallet: probabilities $0.1,0.2,0.3,0.4$.\\Fees $0,1,1,2$ USD; $p_X(1)=0.2+0.3=0.5$.}{$\cTwoValue{(0,1,2)}$ USD\\$\cTwoMassHL{(0.1,0.5,0.4)}$ (matching masses); zero elsewhere.}{All masses are nonnegative; $0.1+0.5+0.4=1$.\\Table and isolated bars/stems use these values and their actual numerical gaps.}}}
+\expandafter\newcommand\csname CTwoCDF-fees\endcsname{\CTwoMapBlock{Task 2 summary: School shop fees}{\CTwoCDFMap{$\cTwoValue{(0,1,2)}$ USD\\$\cTwoMassHL{(0.1,0.5,0.4)}$ (matching masses)}{$H_1=0.1$; $H_2=0.1+0.5=0.6$\\$H_3=0.6+0.4=1$}{Height $H_i$ applies from the $i$th supported value up to, but excluding, the next.\\$F_X(x)=0$ below 0; $F_X(x)=1$ from 2 USD onward.}{Filled left/open right endpoints; each jump equals its PMF mass.}}}
+
+\expandafter\newcommand\csname CTwoPMF-bike\endcsname{\CTwoMapBlock{Task 1 summary: Bike late fees}{\CTwoPMFMap{The four delay categories have probabilities $0.1,0.2,0.3,0.4$.\\Fees $0,1,1,2$ USD; the two shorter late categories give $p_X(1)=0.2+0.3=0.5$.}{$\cTwoValue{(0,1,2)}$ USD\\$\cTwoMassHL{(0.1,0.5,0.4)}$ (matching masses); zero elsewhere.}{All masses are nonnegative; $0.1+0.5+0.4=1$.\\Table and isolated bars/stems use these values and their actual numerical gaps.}}}
+\expandafter\newcommand\csname CTwoCDF-bike\endcsname{\CTwoMapBlock{Task 2 summary: Bike late fees}{\CTwoCDFMap{$\cTwoValue{(0,1,2)}$ USD\\$\cTwoMassHL{(0.1,0.5,0.4)}$ (matching masses)}{$H_1=0.1$; $H_2=0.1+0.5=0.6$\\$H_3=0.6+0.4=1$}{Height $H_i$ applies from the $i$th supported value up to, but excluding, the next.\\$F_X(x)=0$ below 0; $F_X(x)=1$ from 2 USD onward.}{Filled left/open right endpoints; each jump equals its PMF mass.}}}
+
+\expandafter\newcommand\csname CTwoPMF-recycling\endcsname{\CTwoMapBlock{Task 1 summary: Recycling payments}{\CTwoPMFMap{Non-recyclable, paper, cardboard, plastic, steel, aluminium: $0.10,0.15,0.20,0.25,0.10,0.20$.\\Payments $0,2,2,5,5,9$ USD; $p_X(2)=0.15+0.20=0.35$; $p_X(5)=0.25+0.10=0.35$.}{$\cTwoValue{(0,2,5,9)}$ USD\\$\cTwoMassHL{(0.1,0.35,0.35,0.2)}$ (matching masses); zero elsewhere.}{All masses are nonnegative; $0.1+0.35+0.35+0.2=1$.\\Table and isolated bars/stems use these values and their actual numerical gaps.}}}
+\expandafter\newcommand\csname CTwoCDF-recycling\endcsname{\CTwoMapBlock{Task 2 summary: Recycling payments}{\CTwoCDFMap{$\cTwoValue{(0,2,5,9)}$ USD\\$\cTwoMassHL{(0.1,0.35,0.35,0.2)}$ (matching masses)}{$H_1=0.1$; $H_2=0.1+0.35=0.45$\\$H_3=0.45+0.35=0.8$; $H_4=0.8+0.2=1$}{Height $H_i$ applies from the $i$th supported value up to, but excluding, the next.\\$F_X(x)=0$ below 0; $F_X(x)=1$ from 9 USD onward.}{Filled left/open right endpoints; each jump equals its PMF mass.}}}
+
+\expandafter\newcommand\csname CTwoPMF-claims\endcsname{\CTwoMapBlock{Task 1 summary: Daily claims}{\CTwoPMFMap{Missing probability $=1-(0.25+0.20+0.15+0.10)=0.30$.\\For $k=0,1,2,3,4$ claims, $X=\min(2k,6)$ gives $0,2,4,6,6$ USD.\\$p_X(6)=0.15+0.10=0.25$.}{$\cTwoValue{(0,2,4,6)}$ USD\\$\cTwoMassHL{(0.25,0.20,0.30,0.25)}$ (matching masses); zero elsewhere.}{All masses are nonnegative; $0.25+0.20+0.30+0.25=1$.\\Table and isolated bars/stems use these values and their actual numerical gaps.}}}
+\expandafter\newcommand\csname CTwoCDF-claims\endcsname{\CTwoMapBlock{Task 2 summary: Daily claims}{\CTwoCDFMap{$\cTwoValue{(0,2,4,6)}$ USD\\$\cTwoMassHL{(0.25,0.20,0.30,0.25)}$ (matching masses)}{$H_1=0.25$; $H_2=0.25+0.20=0.45$\\$H_3=0.45+0.30=0.75$; $H_4=0.75+0.25=1$}{Height $H_i$ applies from the $i$th supported value up to, but excluding, the next.\\$F_X(x)=0$ below 0; $F_X(x)=1$ from 6 USD onward.}{Filled left/open right endpoints; each jump equals its PMF mass.}}}
+
+\expandafter\newcommand\csname CTwoPMF-notebooks\endcsname{\CTwoMapBlock{Task 1 summary: Notebook revenue}{\CTwoPMFMap{Three independent decisions: each complete B/N string has probability $(0.5)^3=0.125$.\\For $0,1,2,3$ buyers there are $1,3,3,1$ strings; revenue is $0,5,10,3(5)-3=12$ USD.}{$\cTwoValue{(0,5,10,12)}$ USD\\$\cTwoMassHL{(0.125,0.375,0.375,0.125)}$ (matching masses); zero elsewhere.}{All masses are nonnegative; $0.125+0.375+0.375+0.125=1$.\\Table and isolated bars/stems use these values and their actual numerical gaps.}}}
+\expandafter\newcommand\csname CTwoCDF-notebooks\endcsname{\CTwoMapBlock{Task 2 summary: Notebook revenue}{\CTwoCDFMap{$\cTwoValue{(0,5,10,12)}$ USD\\$\cTwoMassHL{(0.125,0.375,0.375,0.125)}$ (matching masses)}{$H_1=0.125$; $H_2=0.125+0.375=0.5$\\$H_3=0.5+0.375=0.875$; $H_4=0.875+0.125=1$}{Height $H_i$ applies from the $i$th supported value up to, but excluding, the next.\\$F_X(x)=0$ below 0; $F_X(x)=1$ from 12 USD onward.}{Filled left/open right endpoints; each jump equals its PMF mass.}}}
+
+\expandafter\newcommand\csname CTwoPMF-investment\endcsname{\CTwoMapBlock{Task 1 summary: Signed investment}{\CTwoPMFMap{Ordered return pairs use products: $(10,0):0.18$, $(10,4):0.12$, $(0,0):0.12$,\\$(0,4):0.08$, $(4,0):0.30$, $(4,4):0.20$.\\$X=u+v-4$ USD; $p_X(0)=0.08+0.30=0.38$.}{$\cTwoValue{(-4,0,4,6,10)}$ USD\\$\cTwoMassHL{(0.12,0.38,0.20,0.18,0.12)}$ (matching masses); zero elsewhere.}{All masses are nonnegative; $0.12+0.38+0.20+0.18+0.12=1$.\\Table and isolated bars/stems use these values and their actual numerical gaps.}}}
+\expandafter\newcommand\csname CTwoCDF-investment\endcsname{\CTwoMapBlock{Task 2 summary: Signed investment}{\CTwoCDFMap{$\cTwoValue{(-4,0,4,6,10)}$ USD\\$\cTwoMassHL{(0.12,0.38,0.20,0.18,0.12)}$ (matching masses)}{$H_1=0.12$; $H_2=0.12+0.38=0.5$\\$H_3=0.5+0.20=0.7$; $H_4=0.7+0.18=0.88$\\$H_5=0.88+0.12=1$}{Height $H_i$ applies from the $i$th supported value up to, but excluding, the next.\\$F_X(x)=0$ below -4; $F_X(x)=1$ from 10 USD onward.}{Filled left/open right endpoints; each jump equals its PMF mass.}}}
+
+\expandafter\newcommand\csname CTwoPMF-refund\endcsname{\CTwoMapBlock{Task 1 summary: Promotional refund}{\CTwoPMFMap{Probabilities $a,2a,3a$ correspond to $0,2,5$ USD.\\$a+2a+3a=1$ gives $a=1/6$, $2a=1/3$, $3a=1/2$.}{$\cTwoValue{(0,2,5)}$ USD\\$\cTwoMassHL{(1/6,1/3,1/2)}$ (matching masses); zero elsewhere.}{All masses are nonnegative; $1/6+1/3+1/2=1$.\\Table and isolated bars/stems use these values and their actual numerical gaps.}}}
+\expandafter\newcommand\csname CTwoCDF-refund\endcsname{\CTwoMapBlock{Task 2 summary: Promotional refund}{\CTwoCDFMap{$\cTwoValue{(0,2,5)}$ USD\\$\cTwoMassHL{(1/6,1/3,1/2)}$ (matching masses)}{$H_1=1/6$; $H_2=1/6+1/3=1/2$\\$H_3=1/2+1/2=1$}{Height $H_i$ applies from the $i$th supported value up to, but excluding, the next.\\$F_X(x)=0$ below 0; $F_X(x)=1$ from 5 USD onward.}{Filled left/open right endpoints; each jump equals its PMF mass.}}}
+
+\expandafter\newcommand\csname CTwoPMF-prize\endcsname{\CTwoMapBlock{Task 1 summary: Fundraising payout}{\CTwoPMFMap{$\binom{7}{3}=35$ equally likely selections; composition weight $\binom{3}{a}\binom{2}{b}\binom{2}{c}$.\\$X=\min\{10,2b+5c+3\mathbf1_{\{b\geq1,\,c\geq1\}}\}$ USD.\\Cap group: $12+2+3+2=19$ selections; other counts $1,6,3,6$.}{$\cTwoValue{(0,2,4,5,10)}$ USD\\$\cTwoMassHL{(1/35,6/35,3/35,6/35,19/35)}$ (matching masses); zero elsewhere.}{All masses are nonnegative; $1/35+6/35+3/35+6/35+19/35=1$.\\Table and isolated bars/stems use these values and their actual numerical gaps.}}}
+\expandafter\newcommand\csname CTwoCDF-prize\endcsname{\CTwoMapBlock{Task 2 summary: Fundraising payout}{\CTwoCDFMap{$\cTwoValue{(0,2,4,5,10)}$ USD\\$\cTwoMassHL{(1/35,6/35,3/35,6/35,19/35)}$ (matching masses)}{$H_1=1/35$; $H_2=1/35+6/35=7/35$\\$H_3=7/35+3/35=10/35$; $H_4=10/35+6/35=16/35$\\$H_5=16/35+19/35=1$}{Height $H_i$ applies from the $i$th supported value up to, but excluding, the next.\\$F_X(x)=0$ below 0; $F_X(x)=1$ from 10 USD onward.}{Filled left/open right endpoints; each jump equals its PMF mass.}}}
+
+\expandafter\newcommand\csname CTwoPMF-maintenance\endcsname{\CTwoMapBlock{Task 1 summary: Maintenance charge}{\CTwoPMFMap{$w(q-1/4)=1/4$ and $w(q-1/4)(q+1/4)=1/4$ give $q=3/4$, $w=1/2$.\\For $k=0,1,2,3$, routine counts have probabilities $(27,27,9,1)/64$; harsh: $(1,9,27,27)/64$.\\$X=\min\{6,\max(ck-1,0)\}$ USD, with $c=2$ routine or $c=5$ harsh.\\Mix with weights $1/2,1/2$: $p_X(0)=(27+1)/128$; $p_X(6)=(27+27)/128$.}{$\cTwoValue{(0,1,3,4,5,6)}$ USD\\$\cTwoMassHL{(28/128,27/128,9/128,9/128,1/128,54/128)}$ (matching masses); zero elsewhere.}{All masses are nonnegative; $28/128+27/128+9/128+9/128+1/128+54/128=1$.\\Table and isolated bars/stems use these values and their actual numerical gaps.}}}
+\expandafter\newcommand\csname CTwoCDF-maintenance\endcsname{\CTwoMapBlock{Task 2 summary: Maintenance charge}{\CTwoCDFMap{$\cTwoValue{(0,1,3,4,5,6)}$ USD\\$\cTwoMassHL{(28/128,27/128,9/128,9/128,1/128,54/128)}$ (matching masses)}{$H_1=28/128$; $H_2=28/128+27/128=55/128$\\$H_3=55/128+9/128=64/128$; $H_4=64/128+9/128=73/128$\\$H_5=73/128+1/128=74/128$; $H_6=74/128+54/128=1$}{Height $H_i$ applies from the $i$th supported value up to, but excluding, the next.\\$F_X(x)=0$ below 0; $F_X(x)=1$ from 6 USD onward.}{Filled left/open right endpoints; each jump equals its PMF mass. No jump at 2 USD; $F_X(3)=64/128=1/2$.}}}
+
+\expandafter\newcommand\csname CTwoPMF-reserve\endcsname{\CTwoMapBlock{Task 1 summary: Opening reserve}{\CTwoPMFMap{$X=-\min_{0\leq j\leq10}b_j$ USD; $\binom{10}{5}=252$ equally likely R/P strings.\\First-visit swaps count $N_k=\binom{10}{5-k}$ for $1\leq k\leq5$; $N_0=252$, $N_6=0$.\\$(N_0,\ldots,N_6)=(252,210,120,45,10,1,0)$; $p_X(k)=(N_k-N_{k+1})/252$.}{$\cTwoValue{(0,1,2,3,4,5)}$ USD\\$\cTwoMassHL{(42/252,90/252,75/252,35/252,9/252,1/252)}$ (matching masses); zero elsewhere.}{All masses are nonnegative; $42/252+90/252+75/252+35/252+9/252+1/252=1$.\\Table and isolated bars/stems use these values and their actual numerical gaps.}}}
+\expandafter\newcommand\csname CTwoCDF-reserve\endcsname{\CTwoMapBlock{Task 2 summary: Opening reserve}{\CTwoCDFMap{$\cTwoValue{(0,1,2,3,4,5)}$ USD\\$\cTwoMassHL{(42/252,90/252,75/252,35/252,9/252,1/252)}$ (matching masses)}{$H_1=42/252$; $H_2=42/252+90/252=132/252$\\$H_3=132/252+75/252=207/252$; $H_4=207/252+35/252=242/252$\\$H_5=242/252+9/252=251/252$; $H_6=251/252+1/252=1$}{Height $H_i$ applies from the $i$th supported value up to, but excluding, the next.\\$F_X(x)=0$ below 0; $F_X(x)=1$ from 5 USD onward.}{Filled left/open right endpoints; each jump equals its PMF mass. $F_X(2.5)=207/252=23/28$.}}}
+
+\expandafter\newcommand\csname CTwoPMF-calls\endcsname{%
+\CTwoMapBlock{Task 1 summary: waiting for SNS}{\CTwoPMFMap
+ {Independent S/N calls have probabilities $1/2,1/2$; states A: none, B: S, C: SN.\\
+ $(a_0,b_0,c_0)=(1,0,0)$; $a_{n+1}=a_n+c_n$, $b_{n+1}=a_n+b_n$, $c_{n+1}=b_n$.}
+ {$\cTwoValue{S_X}=\cTwoValue{\{3,4,5,\ldots\}}$ calls; $\cTwoMassHL{p_X(n)}=c_{n-1}/2^n$ for integer $n\geq3$.\\
+ $p_X(3)=1/8$, $p_X(4)=2/16=1/8$, $p_X(5)=3/32$; zero otherwise.}
+ {$R_n=(a_n+b_n+c_n)/2^n$; $R_n-R_{n+1}=p_X(n+1)$.\\
+ $0\leq R_{3m}\leq(7/8)^m\to0$, so total mass is 1.\\
+ Preview through 10: $673/1024$; omitted mass $351/1024$, without rescaling.}}}
+\expandafter\newcommand\csname CTwoCDF-calls\endcsname{%
+\CTwoMapBlock{Task 2 summary: waiting for SNS}{\CTwoCDFMap
+ {$\cTwoValue{S_X}=\cTwoValue{\{3,4,5,\ldots\}}$ calls; $m=\lfloor x\rfloor$.}
+ {$\cTwoCDFHL{F_X(x)}=1-R_m$ for $x\geq3$; $F_X(x)=0$ for $x<3$.\\
+ $(a_{10},b_{10},c_{10})=(114,151,86)$; $F_X(10)=1-351/1024=673/1024$.}
+ {For $m=3,\ldots,10$, heights are\\$1/8,1/4,11/32,27/64,63/128,71/128,39/64,673/1024$ on $[m,m+1)$.}
+ {$F_X(5.8)=11/32$; jumps $R_{m-1}-R_m=p_X(m)$.\\
+ Right-continuous; limit 1, never attained at a finite cutoff.}}}
+\newcommand{\CTwoCallsContinuation}{%
+\CTwoMapBlock{Task 1 intermediate summary: memory and first completion}{%
+\begin{PracticeMap}{ctwo-pmf}
+ \PPRow{\PPCard{memory}{\textbf{Retain relevant memory}\\
+ A remembers none; B remembers S; C remembers SN. Each next symbol has probability $1/2$.}}
+ \PPRow{\PPCard{recurrence}{\textbf{Count surviving strings}\\
+ $a_{n+1}=a_n+c_n$, $b_{n+1}=a_n+b_n$, $c_{n+1}=b_n$; $(a_0,b_0,c_0)=(1,0,0)$.}}
+ \PPRow{\PPCard{completion}{\textbf{Identify first completion}\\
+ Only C followed by S stops: $p_X(n)=c_{n-1}/2^n$ for $n\geq3$ calls.\\
+ The continuation below computes masses and proves their sum is 1.}}
+ \PPConnect{memory}{recurrence}{}\PPConnect{recurrence}{completion}{}
+\end{PracticeMap}}}
+\newcommand{\CTwoReserveContinuation}{%
+\CTwoMapBlock{Task 1 intermediate summary: reflection correspondence}{%
+\begin{PracticeMap}{ctwo-pmf}
+ \PPRow{\PPCard{reserve}{\textbf{Define the reserve event}\\
+ $X=-\min_j b_j$ USD; five R and five P; $252$ equally likely type strings.}}
+ \PPRow{\PPCard{swap}{\textbf{Build the reversible correspondence}\\
+ For $X\geq k$, swap R/P through the first visit to $-k$.\\
+ The image ends at $2k$; the inverse swaps through its first visit to $+k$.}}
+ \PPRow{\PPCard{target}{\textbf{Identify the counting target}\\
+ Images contain $5+k$ R and $5-k$ P.\\
+ The next part counts these images and subtracts nested tail counts.}}
+ \PPConnect{reserve}{swap}{}\PPConnect{swap}{target}{}
+\end{PracticeMap}}}
+\newcommand{\CTwoStemSummary}{%
+\CTwoMapBlock{Representation summary: the same two masses}{%
+\begin{PracticeMap}{ctwo-link}
+ \PPRow{\PPCard{bars}{Bars: $(0,0.25)$ and $(1,0.75)$; fee in USD.}}
+ \PPRow{\PPCard{stems}{Stems retain $p_X(0)=0.25$, $p_X(1)=0.75$ and the same axis scales.}}
+ \PPConnect{bars}{stems}{}
+\end{PracticeMap}}}

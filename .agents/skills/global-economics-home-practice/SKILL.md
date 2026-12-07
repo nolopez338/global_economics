@@ -5,6 +5,8 @@ description: Author or adapt student-facing LaTeX math practice activities for a
 
 # Global Economics Home Practice Activities
 
+Every structural connector, tree branch and dependency arrow shaft must use only horizontal/vertical segments with crisp 90-degree bends. Read [orthogonal routing](../math-summary-diagrams-home-practice/references/orthogonal-routing.md) when creating or adapting these lines; it covers ports, corridors, crossings and conflicts with essential mathematical geometry. Preserve source and assessment boundaries.
+
 1. Identify the grade, term, topic, target difficulty, criterion IDs and descriptions, and any supplied tasks, data, or solution requirements. Use the criterion wording from the brief and ask for missing wording when it is essential. When adapting an activity, use the source supplied for that adaptation.
 2. Start from the [LaTeX scaffold](assets/template_home_practice.tex) and use the [authoring guide](references/template_home_practice.md) for inputs, navigation, graphs, and builds. Keep the title, linked contents, **Evaluated criteria**, and brief instructions to attempt each task before opening its solution in the front matter, outside the numbered sequence. List the actual criterion IDs and descriptions and label nonconsecutive IDs explicitly.
 
@@ -16,12 +18,18 @@ Use these numbered top-level sections in this order for every activity, includin
 
 1. **Introduction** — Present the concise highlight legend as the very first instructional content, with only a brief heading or one-sentence lead-in before it. Then introduce the topic through at least two short, accessible introductory examples. Give enough context to understand the notation, quantities, units, and relationships used later. These motivating examples are distinct from the full problems in General Worked Problems. Where useful, add a quick check about a distinction or meaningful change.
 2. **Notation Reference and Practice Procedure** — Present the detailed notation reference, distinguishing general definitions from contextual meanings in concise bullets linked explicitly to the relevant introductory examples (for example, “Example 1: …”). Follow the table with a reusable procedure for choosing an approach, carrying out the reasoning, and interpreting or checking the result.
-3. **General Worked Problems** — Give students self-contained, criterion-linked problems with worked solutions. Supply the information, units, and constraints each task needs. Where the topic supports it, pair an initial application with a follow-up that changes a meaningful input, assumption, constraint, or representation. Ask students to explain how the change affects their reasoning and what conclusions the available information supports.
+3. **General Worked Problems** — Give students self-contained, criterion-linked problems with worked solutions. Supply the information, units, and constraints each task needs. An optional follow-up can change a meaningful input, assumption, constraint, or representation; ask students to explain how the change affects their reasoning and what conclusions the available information supports.
 4. **Advanced Problems** — Extend the same reasoning at a level appropriate to the brief. Ask students to coordinate ideas, compare cases or representations, or justify a conclusion under more demanding conditions.
 
 When distinct concepts, methods, or problem families benefit from separate treatment, replace **General Worked Problems** with two or more consecutive sections titled **General Worked Problems — [Descriptive Focus]**. Split when each group needs its own conceptual framing or approach. Place all groups between **Notation Reference and Practice Procedure** and **Advanced Problems**. This split is the sole permitted reason to add numbered top-level sections. All four stages are required, and **Advanced Problems** always comes last.
 
 Use subsections for material within a stage, including numbered problem subsections. Give each worked-problem group its own linked problem list. Keep requested independent practice in a distinct subsection within the appropriate stage, and place its solutions as specified in the brief.
+
+## Criterion-linked task identifiers
+
+When a criterion assesses multiple questions or tasks within one problem, use `C[n]-[i]`: `n` is the criterion suffix and `i` is that criterion's task index within the problem, starting at 1 (for example, C9-1, C9-2, C9-3). Use the identical identifier in the visible task label and corresponding worked-solution heading. For mixed criteria, number each criterion's tasks independently; a criterion used only once within the problem may retain its unsuffixed ID. Apply this rule in advanced problems too.
+
+`\QuestionsTasks` prepends `C` to its first field; it does not generate task indices. Pass explicit fields such as `{9-1}`, `{9-2}`, `{9-3}`, without `C`. The scaffold's three linked applications demonstrate the pattern, not a required task count: add or remove entries together with their matching solutions. A follow-up changing an input, assumption, constraint or representation remains a useful option; a second task need not be a follow-up. In **Evaluated criteria**, retain full criterion IDs and exact official wording: task indices do not create assessment criteria.
 
 ## Tables, highlights, and companion responsibilities
 
@@ -41,10 +49,13 @@ This skill decides which procedures require diagrams and owns their instructiona
 
 Pass source boundaries, procedure requirements, relevant content/values, semantic mapping and destination constraints to the companion. Receive integrated diagrams, support assets, insertion points and diagram-validation results; verify their required coverage during final document review.
 
+The scaffold includes a minimal active `PracticeMap` family in detailed, symbolic and compact variants to demonstrate these placements. Its illustrative calculation, stages and card count are adaptable examples, not a required mathematical model or a replacement for invoking the companion for full authoring or substantive adaptation. Generic solution placeholders still require their own actual-value diagrams when completed.
+
 ## Solutions and final checks
 
 - In each worked solution, connect the scenario to the mathematical model, state the rule or formula, show substitutions and intermediate reasoning as applicable, and interpret the result in context. Use equations, tables, graphs, or diagrams where they clarify the reasoning.
 - Recalculate results and check that the tasks address the listed criteria. Follow the guide to compile and inspect the layout and the contents, problem, task-to-solution, and return links. Check graphs against the calculations and remove unused placeholders and inputs.
+- Check repeated-criterion task indices within each problem, matching solution headings and links, independent numbering for mixed criteria, and official IDs without task indices and exact wording in **Evaluated criteria**.
 - Verify the numbered top-level headings in the source and compiled contents. Check that all four stages appear in order, **Advanced Problems** comes last, and any extra top-level sections come solely from replacing **General Worked Problems** with consecutive titled groups, each with its own linked problem list. Confirm the front matter is unnumbered and independent practice sits within its stage.
 - Confirm **Evaluated criteria** is visible and unnumbered in the rendered front matter, absent from the compiled contents and PDF outline, and has no contents or outline insertion command in the source or scaffold.
 

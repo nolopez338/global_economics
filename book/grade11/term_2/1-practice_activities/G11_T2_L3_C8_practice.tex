@@ -3,9 +3,9 @@
 \makeatother
 
 \input{preamble_exams.tex}
-\input{graphs/highlights.tex}
+\input{highlights/highlights.tex}
 % \GTenHighlightsfalse % Uncomment to disable instructional highlights.
-\input{graphs/specific_highlights.tex}
+\input{highlights/specific_highlights.tex}
 \CoordinatedTermTwoPalette
 \usepackage{needspace}
 \usepackage{titling}
@@ -24,29 +24,154 @@
 \author{}
 \date{}
 
+
+% Local v2 snapshot: the directory-wide v1 snapshot serves other activities.
+\input{c8_support/practice_procedure_diagrams.tex}
+\PPDeclareFamily{c8-mean-interval}{%
+  \PPStage{conditions}{Population and conditions}%
+  \PPStage{cutoff}{Select the reference cutoff}%
+  \PPStage{se}{Estimate the standard error}%
+  \PPStage{margin}{Calculate the margin}%
+  \PPStage{limits}{Construct and interpret the limits}}
+% Same family in detailed, symbolic and actual-value renderings.
+% Arrows indicate which information each calculation uses.
+\newcommand{\CEightSummary}[7]{%
+  \begin{PracticeMap}[mode=compact]{c8-mean-interval}
+    \PPRow{\PPStageCard{conditions}{data}{#1\\#2}}
+    \PPRow{\PPStageCard{cutoff}{critical}{#3}%
+           \PPStageCard{se}{error}{#4}}
+    \PPRow{\PPStageCard{margin}{margin}{#5}}
+    \PPRow{\PPStageCard{limits}{limits}{#6\\#7}}
+    \PPConnect{data}{critical}{}\PPConnect{data}{error}{}
+    \PPConnect{critical}{margin}{}\PPConnect{error}{margin}{}
+    \PPConnect{margin}{limits}{}
+  \end{PracticeMap}}
+\newcommand{\CEightExample}[2]{\textbullet\ \hyperref[#1]{#2}: }
 \begin{document}
 	\maketitle
 
 	\setcounter{tocdepth}{1}
 	\setcounter{secnumdepth}{2}
-	\phantomsection
-	\label{toc}
-	\tableofcontents
+	\phantomsection\label{toc}
+\tableofcontents
 
 	\section*{Evaluated criteria}
-	\begin{enumerate}[label=\textbf{C\arabic*},start=8]
-		\item Constructs confidence intervals for a population mean or population proportion with unknown variance using the Student's t-distribution, interpreting the result in finance and economics contexts.
-	\end{enumerate}
+	\begin{description}
+		\item[\textbf{C8}] Constructs confidence intervals for a population mean or population proportion with unknown variance using the Student's t-distribution, interpreting the result in finance and economics contexts.
+	\end{description}
 
-	\textbf{How to practise.} Try each task before opening its blue solution link. The arrows return to the contents, problem list or current problem.
+	\textbf{How to practise.} Try each task before opening its blue solution link. Use the notation reference to check symbols, show the conditions and units, and compare each changed case before checking the worked solution. The arrows return to the contents, problem list or current problem.
 
 
+
+\clearpage
+\section{Introduction}\label{sec:introduction}
 \subsection*{Highlight legend}
+
 \phantomsection\label{tab:highlight-legend}
 \PracticeHighlightLegend{G11-T2-C8-coordinated}
 Names, notation and units identify the roles even without color. Related shades connect related quantities; their definitions distinguish them.
 
-	\section{Worked Solution Examples}
+
+\textbf{Scope.} Here Student's $t$ estimates a population \emph{mean} when the population standard deviation is unknown. Use a quantitative response such as cost or time; proportions require a different model. In composite formulas each quantity keeps its own role: the sample mean, cutoff, standard error, margin and endpoints remain distinct.
+
+\clearpage
+\subsection{Introductory example 1: invoice checking costs}
+\label{ex:intro-one}
+A finance team randomly selects \HLObservationCount{16} invoices from \HLObservationCount{500} invoices issued last quarter. The checking costs are roughly symmetric with no unusual values. The \HLSampleMean{sample} \HLSampleMean{mean} is $\HLSampleMean{\bar x}=\HLSampleMean{24.00}$ dollars per invoice and the \HLSampleSD{sample} \HLSampleSD{SD} is $\HLSampleSD{s}=\HLSampleSD{4.00}$ dollars. The \HLPopulationMean{population} \HLPopulationMean{mean} $\HLPopulationMean{\mu}$ is the unknown average checking cost of all 500 invoices; the \HLPopulationSD{population} \HLPopulationSD{SD} $\HLPopulationSD{\sigma}$ is also unknown.
+
+Choose \HLConfidence{95\% confidence}, or $\HLConfidence{C}=\HLConfidence{0.95}$. The \HLObservationCount{sample} \HLObservationCount{size} $\HLObservationCount{n}=\HLObservationCount{16}$ gives \HLModelControl{degrees} \HLModelControl{of} \HLModelControl{freedom} $\HLModelControl{df}=\HLObservationCount{16}-1=\HLModelControl{15}$. A supplied Student's $t$ table gives the \HLCriticalValue{cutoff} $\HLCriticalValue{t^*}=\HLCriticalValue{2.131}$. The \HLStandardError{estimated} \HLStandardError{standard} \HLStandardError{error} is $\HLStandardError{\widehat{SE}}=\HLSampleSD{4}/\sqrt{\HLObservationCount{16}}=\HLStandardError{1.00}$ dollar; it estimates how much the sample mean varies across repeated samples. The \HLMarginOfError{margin} is $\HLMarginOfError{E}=\HLCriticalValue{2.131}\times\HLStandardError{1}=\HLMarginOfError{2.131}$ dollars. Thus $\HLSampleMean{24.00}\pm\HLMarginOfError{2.131}$ gives $[\HLIntervalBounds{21.87},\HLIntervalBounds{26.13}]$ dollars after rounding.
+
+We are \HLConfidence{95\% confident} that the population's average checking cost lies between these limits. Over repeated random samples under the model, about \HLConfidence{95\%} of intervals made this way would cover the fixed $\HLPopulationMean{\mu}$. This does not say that 95\% of individual invoices cost between the limits.
+
+\textbf{Example 1 procedure map.} Read downward; arrows carry inputs into calculations. The two middle cards use the same sample but describe different quantities. Costs, standard error, margin and limits are in dollars per invoice; confidence, cutoffs and degrees of freedom are unitless.
+\begin{PracticeMap}[mode=detailed]{c8-mean-interval}
+  \PPRow{\PPStageCard{conditions}{data}{Random sample: $\HLObservationCount{n}=\HLObservationCount{16}$, $\HLObservationCount{N}=\HLObservationCount{500}$; $16/500=3.2\%<10\%$.\\Roughly symmetric, no outliers; $\HLPopulationSD{\sigma}$ unknown.\\$\HLSampleMean{\bar x}=\HLSampleMean{24.00}$; $\HLSampleSD{s}=\HLSampleSD{4.00}$ dollars.}}
+  \PPRow{\PPStageCard{cutoff}{critical}{$\HLModelControl{df}=\HLObservationCount{16}-1=\HLModelControl{15}$\\$\HLConfidence{C}=\HLConfidence{0.95}$; each tail $\HLTailArea{0.025}$\\Table: $\HLCriticalValue{t^*}=\HLCriticalValue{2.131}$}%
+         \PPStageCard{se}{error}{Rule: $\HLStandardError{\widehat{SE}}=\HLSampleSD{s}/\sqrt{\HLObservationCount{n}}$\\Substitute: $\HLSampleSD{4.00}/\sqrt{\HLObservationCount{16}}$\\Result: $\HLStandardError{1.00}$ dollar}}
+  \PPRow{\PPStageCard{margin}{margin}{Rule: $\HLMarginOfError{E}=\HLCriticalValue{t^*}\times\HLStandardError{\widehat{SE}}$\\$\HLMarginOfError{E}=\HLCriticalValue{2.131}\times\HLStandardError{1.00}=\HLMarginOfError{2.131}$ dollars}}
+  \PPRow{\PPStageCard{limits}{limits}{$\HLIntervalBounds{L}=\HLSampleMean{24.00}-\HLMarginOfError{2.131}$; $\HLIntervalBounds{U}=\HLSampleMean{24.00}+\HLMarginOfError{2.131}$\\$[\HLIntervalBounds{21.87},\HLIntervalBounds{26.13}]$ dollars estimates the average cost of all 500 invoices.}}
+  \PPConnect{data}{critical}{}\PPConnect{data}{error}{}
+  \PPConnect{critical}{margin}{}\PPConnect{error}{margin}{}\PPConnect{margin}{limits}{}
+\end{PracticeMap}
+
+\clearpage
+\subsection{Introductory example 2: payment settlement delays}
+\label{ex:intro-two}
+A retailer randomly samples \HLObservationCount{9} payments from \HLObservationCount{300} payments processed last month. Settlement delays are roughly symmetric with no outliers. Here $\HLPopulationMean{\mu}$ is the mean delay of all 300 payments, $\HLSampleMean{\bar x}=\HLSampleMean{18.00}$ hours, and $\HLSampleSD{s}=\HLSampleSD{3.00}$ hours estimates the unknown $\HLPopulationSD{\sigma}$. At $\HLConfidence{C}=\HLConfidence{90\%}=\HLConfidence{0.90}$, $\HLModelControl{df}=\HLObservationCount{9}-1=\HLModelControl{8}$ and the supplied cutoff is $\HLCriticalValue{t^*}=\HLCriticalValue{1.860}$. Each excluded tail has area $\HLTailArea{\alpha/2}=(1-\HLConfidence{C})/2=\HLTailArea{0.05}$.
+
+The standard error is $\HLStandardError{1.00}$ hour, so the margin is $\HLMarginOfError{1.860}$ hours and the interval is $[\HLIntervalBounds{16.14},\HLIntervalBounds{19.86}]$ hours. We are \HLConfidence{90\% confident} that the population mean delay is within these limits. Since the upper limit is below the retailer's 20-hour benchmark, this interval supports a mean below 20 hours. It does not promise settlement within 20 hours for every payment.
+
+\textbf{Example 2 procedure map.} Follow the same dependence arrows as in \hyperref[ex:intro-one]{Example 1}; the response units are now hours. The sampling fraction supports approximate independence when sampling without replacement.
+\begin{PracticeMap}[mode=detailed]{c8-mean-interval}
+  \PPRow{\PPStageCard{conditions}{data}{Random sample: $\HLObservationCount{n}=\HLObservationCount{9}$, $\HLObservationCount{N}=\HLObservationCount{300}$; $9/300=3\%<10\%$.\\Roughly symmetric, no outliers; $\HLPopulationSD{\sigma}$ unknown.\\$\HLSampleMean{\bar x}=\HLSampleMean{18.00}$ h; $\HLSampleSD{s}=\HLSampleSD{3.00}$ h.}}
+  \PPRow{\PPStageCard{cutoff}{critical}{$\HLModelControl{df}=\HLObservationCount{9}-1=\HLModelControl{8}$\\$\HLConfidence{C}=\HLConfidence{0.90}$; each tail $\HLTailArea{0.05}$\\Table: $\HLCriticalValue{t^*}=\HLCriticalValue{1.860}$}%
+         \PPStageCard{se}{error}{Rule: $\HLStandardError{\widehat{SE}}=\HLSampleSD{s}/\sqrt{\HLObservationCount{n}}$\\$\HLSampleSD{3.00}/\sqrt{\HLObservationCount{9}}=\HLStandardError{1.00}$ h\\Spread of sample means, estimated}}
+  \PPRow{\PPStageCard{margin}{margin}{$\HLMarginOfError{E}=\HLCriticalValue{t^*}\times\HLStandardError{\widehat{SE}}$\\$\HLMarginOfError{E}=\HLCriticalValue{1.860}\times\HLStandardError{1.00}=\HLMarginOfError{1.860}$ h}}
+  \PPRow{\PPStageCard{limits}{limits}{$\HLIntervalBounds{L}=\HLSampleMean{18.00}-\HLMarginOfError{1.860}$; $\HLIntervalBounds{U}=\HLSampleMean{18.00}+\HLMarginOfError{1.860}$\\$[\HLIntervalBounds{16.14},\HLIntervalBounds{19.86}]$ h: mean delay; upper limit below 20 h.}}
+  \PPConnect{data}{critical}{}\PPConnect{data}{error}{}
+  \PPConnect{critical}{margin}{}\PPConnect{error}{margin}{}\PPConnect{margin}{limits}{}
+\end{PracticeMap}
+
+\textbf{Quick check.} Why is $s=3$ h larger than $\widehat{SE}=1$ h? The first describes individual delays; the second estimates the variability of an average of nine delays. Increasing confidence with the same data increases the cutoff and widens the interval.
+
+\clearpage
+\section{Notation Reference and Practice Procedure}
+\label{sec:notation-and-procedure}
+\subsection{Notation reference}\label{tab:notation-reference}
+Use the \hyperref[tab:highlight-legend]{opening legend} for a quick role check. In the formulas below, each symbol keeps its own highlight; operators and relation signs connect the roles.
+\begingroup
+\HighlightViewerLongtableFix
+\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{.17\linewidth}>{\raggedright\arraybackslash}p{.19\linewidth}>{\raggedright\arraybackslash}p{.29\linewidth}>{\raggedright\arraybackslash}p{\dimexpr.35\linewidth-6\tabcolsep\relax}@{}}
+\toprule\textbf{Symbol or notation} & \textbf{Concept} & \textbf{Definition} & \textbf{Meaning in the introductory examples}\\\midrule\endfirsthead
+\toprule\textbf{Symbol or notation} & \textbf{Concept} & \textbf{Definition} & \textbf{Meaning in the introductory examples}\\\midrule\endhead
+\midrule\multicolumn{4}{r}{Continued on the next page}\\\endfoot
+\bottomrule\endlastfoot
+$\HLPopulationMean{\mu}$ & \HLPopulationMean{Population} \HLPopulationMean{mean} & Fixed average of the quantitative response over the defined population. & \CEightExample{ex:intro-one}{Example 1} Average invoice checking cost.\par\CEightExample{ex:intro-two}{Example 2} Average settlement delay.\\[4pt]
+$\HLSampleMean{\bar x}$ & \HLSampleMean{Sample} \HLSampleMean{mean} & Average of the sampled observations; estimates $\HLPopulationMean{\mu}$ in the response units. & \CEightExample{ex:intro-one}{Example 1} $\HLSampleMean{24.00}$ dollars.\par\CEightExample{ex:intro-two}{Example 2} $\HLSampleMean{18.00}$ h.\\[4pt]
+$\HLPopulationSD{\sigma}$ & \HLPopulationSD{Population} \HLPopulationSD{SD} & Spread of individual population values, in the response units. & \CEightExample{ex:intro-one}{Example 1}\hyperref[ex:intro-two]{and Example 2}: unknown.\\[4pt]
+$\HLSampleSD{s}$ & \HLSampleSD{Sample} \HLSampleSD{SD} & Sample spread of individual observations; estimates $\HLPopulationSD{\sigma}$, using divisor $n-1$ in its squared form. & \CEightExample{ex:intro-one}{Example 1} $\HLSampleSD{4.00}$ dollars.\par\CEightExample{ex:intro-two}{Example 2} $\HLSampleSD{3.00}$ h.\\[4pt]
+$\HLObservationCount{n}$, $\HLObservationCount{N}$ & \HLObservationCount{Sample} \HLObservationCount{and} \HLObservationCount{population} \HLObservationCount{sizes} & Number sampled and total eligible number, respectively; positive integer counts. & \CEightExample{ex:intro-one}{Example 1} $\HLObservationCount{16}$ of $\HLObservationCount{500}$.\par\CEightExample{ex:intro-two}{Example 2} $\HLObservationCount{9}$ of $\HLObservationCount{300}$.\\[4pt]
+\HLPopulationGroup{Population} & \HLPopulationGroup{Target} \HLPopulationGroup{group} & All units in the stated time, place and eligibility scope. & \CEightExample{ex:intro-one}{Example 1} Last quarter's invoices.\par\CEightExample{ex:intro-two}{Example 2} Last month's payments.\\[4pt]
+$\HLObservationCount{n}/\HLObservationCount{N}$ & Sampling fraction & Share selected without replacement; at most 10\% supports approximate independence. & \CEightExample{ex:intro-one}{Example 1} $16/500=3.2\%$.\par\CEightExample{ex:intro-two}{Example 2} $9/300=3\%$.\\[4pt]
+$\HLModelControl{df}$\par $=\HLObservationCount{n}-1$ & \HLModelControl{Degrees} \HLModelControl{of} \HLModelControl{freedom} & Index selecting the one-sample Student's $t$ reference distribution. & \CEightExample{ex:intro-one}{Example 1} $\HLModelControl{15}$.\par\CEightExample{ex:intro-two}{Example 2} $\HLModelControl{8}$.\\[4pt]
+$\HLConfidence{C}$ & \HLConfidence{Confidence} \HLConfidence{level} & Chosen long-run coverage of the interval procedure under its assumptions; unitless. & \CEightExample{ex:intro-one}{Example 1} $\HLConfidence{95\%}$ or $\HLConfidence{0.95}$.\par\CEightExample{ex:intro-two}{Example 2} $\HLConfidence{90\%}$ or $\HLConfidence{0.90}$.\\[4pt]
+$\HLTailArea{\alpha}$, $\HLTailArea{\alpha/2}$ & \HLTailArea{Excluded} \HLTailArea{tail} \HLTailArea{areas} & $\HLTailArea{\alpha}=1-\HLConfidence{C}$; half lies in each tail of a two-sided reference distribution. & \CEightExample{ex:intro-one}{Example 1} $\HLTailArea{0.025}$ per tail.\par\CEightExample{ex:intro-two}{Example 2} $\HLTailArea{0.05}$ per tail.\\[4pt]
+$\HLCriticalValue{t^*}$, $\HLCriticalValue{z^*}$ & \HLCriticalValue{Reference} \HLCriticalValue{cutoff} & Positive unitless boundary enclosing central area $\HLConfidence{C}$; $t^*$ also depends on $df$. The normal cutoff $z^*$ assumes a different reference model. & \CEightExample{ex:intro-one}{Example 1} $\HLCriticalValue{t^*}=\HLCriticalValue{2.131}$.\par\CEightExample{ex:intro-two}{Example 2} $\HLCriticalValue{t^*}=\HLCriticalValue{1.860}$; use $t$ since $\sigma$ is unknown.\\[4pt]
+$\HLStandardError{\widehat{SE}}$ & \HLStandardError{Estimated} \HLStandardError{standard} \HLStandardError{error} & $\HLStandardError{\widehat{SE}}=\HLSampleSD{s}/\sqrt{\HLObservationCount{n}}$ estimates the spread of sample means. It has the response units. & \CEightExample{ex:intro-one}{Example 1} $\HLStandardError{1.00}$ dollar.\par\CEightExample{ex:intro-two}{Example 2} $\HLStandardError{1.00}$ h.\\[4pt]
+$\HLMarginOfError{E}$ & \HLMarginOfError{Margin} \HLMarginOfError{of} \HLMarginOfError{error} & Centre-to-limit distance: $\HLMarginOfError{E}$ equals\par $\HLCriticalValue{t^*}\times\HLStandardError{\widehat{SE}}$. & \CEightExample{ex:intro-one}{Example 1} $\HLMarginOfError{2.131}$ dollars.\par\CEightExample{ex:intro-two}{Example 2} $\HLMarginOfError{1.860}$ h.\\[4pt]
+$\HLIntervalBounds{L}$, $\HLIntervalBounds{U}$ & \HLIntervalBounds{Interval} \HLIntervalBounds{limits} & $\HLIntervalBounds{L}=\HLSampleMean{\bar x}-\HLMarginOfError{E}$; $\HLIntervalBounds{U}=\HLSampleMean{\bar x}+\HLMarginOfError{E}$. The interval estimates the population mean, in its units. & \CEightExample{ex:intro-one}{Example 1} $[\HLIntervalBounds{21.87},\HLIntervalBounds{26.13}]$ dollars.\par\CEightExample{ex:intro-two}{Example 2} $[\HLIntervalBounds{16.14},\HLIntervalBounds{19.86}]$ h.\\[4pt]
+Randomness, shape, outliers & Conditions & Check sampling design and approximate independence; small samples need roughly normal population shape, supported by symmetry and no strong outliers. & \CEightExample{ex:intro-one}{Example 1}\hyperref[ex:intro-two]{and Example 2}: random samples; roughly symmetric observations, no outliers.\\[4pt]
+Cost, budget, benchmark & Economic reference & A stated planning value against which the mean or interval is compared; retain its units. & \CEightExample{ex:intro-two}{Example 2} Compare the upper limit with 20 h.\\
+\end{longtable}
+\endgroup
+
+\subsection{Reusable practice procedure}\label{subsec:c8-procedure}
+\begin{enumerate}
+\item \textbf{Define and check.} State the population, the quantitative response, its units and $\HLPopulationMean{\mu}$. Check random selection, independence (for sampling without replacement, $n/N\leq0.10$) and shape/outliers, especially for small samples. Confirm that $\HLPopulationSD{\sigma}$ is unknown and that $\HLSampleSD{s}$ is available. Strong skew or outliers can make a small-sample $t$ interval unreliable; more arithmetic does not repair an unsuitable model.
+\item \textbf{Select $t^*$.} Compute $\HLModelControl{df}=\HLObservationCount{n}-1$. Use the supplied $t$ table at central confidence $\HLConfidence{C}$, leaving $\HLTailArea{\alpha}=1-\HLConfidence{C}$ outside and half in each tail. Do not use the row for $n$ or substitute a normal cutoff just because it is available.
+\item \textbf{Estimate and construct.} Calculate $\HLStandardError{\widehat{SE}}=\HLSampleSD{s}/\sqrt{\HLObservationCount{n}}$, then $\HLMarginOfError{E}=\HLCriticalValue{t^*}\times\HLStandardError{\widehat{SE}}$ and the limits $\HLSampleMean{\bar x}\pm\HLMarginOfError{E}$. Keep extra digits until the final limits; check that the interval is centred at $\HLSampleMean{\bar x}$ and has the response units.
+\item \textbf{Interpret and compare.} Name the population mean and confidence level. Compare both limits with the relevant benchmark; inclusion of a value means the interval has not ruled it out. At fixed $n,s$, higher confidence widens the interval. At fixed confidence and $s$, larger $n$ decreases both the estimated standard error and the $t$ cutoff. New samples may also change $\bar x$ and $s$. An interval for a mean does not give limits for individual observations.
+\end{enumerate}
+
+\clearpage
+\textbf{Symbolic procedure map.} This is the same family introduced in \hyperref[ex:intro-one]{Example 1} and \hyperref[ex:intro-two]{Example 2}. Follow the arrows from the checked data to the interval, then interpret its limits.
+\begin{PracticeMap}[mode=symbolic]{c8-mean-interval}
+\PPRow{\PPStageCard{conditions}{data}{Define $\HLPopulationMean{\mu}$ and response units; observe $\HLSampleMean{\bar x}$, $\HLSampleSD{s}$, $\HLObservationCount{n}$.\\Random, approximately independent; suitable shape, $\HLPopulationSD{\sigma}$ unknown.}}
+\PPRow{\PPStageCard{cutoff}{critical}{$\HLModelControl{df}=\HLObservationCount{n}-1$; choose $\HLConfidence{C}$\\Each tail: $\HLTailArea{\alpha/2}=(1-\HLConfidence{C})/2$\\Read $\HLCriticalValue{t^*}$ from the $t$ table}%
+       \PPStageCard{se}{error}{$\HLStandardError{\widehat{SE}}=\dfrac{\HLSampleSD{s}}{\sqrt{\HLObservationCount{n}}}$\\Response units; estimated spread of sample means}}
+\PPRow{\PPStageCard{margin}{margin}{$\HLMarginOfError{E}=\HLCriticalValue{t^*}\times\HLStandardError{\widehat{SE}}$; response units}}
+\PPRow{\PPStageCard{limits}{limits}{$[\HLIntervalBounds{L},\HLIntervalBounds{U}]=[\HLSampleMean{\bar x}-\HLMarginOfError{E},\HLSampleMean{\bar x}+\HLMarginOfError{E}]$\\Interpret confidence about $\HLPopulationMean{\mu}$; compare limits with the benchmark.}}
+\PPConnect{data}{critical}{}\PPConnect{data}{error}{}
+\PPConnect{critical}{margin}{}\PPConnect{error}{margin}{}\PPConnect{margin}{limits}{}
+\end{PracticeMap}
+\hyperref[tab:notation-reference]{Return to notation reference.}
+\secInicio[][sec:notation-and-procedure]
+
+\clearpage
+\section{General Worked Problems}\label{sec:general-worked}
+
 	\label{sec:worked-solution-examples}
 
 	\SectionProblemsTableOfContents{
@@ -61,7 +186,7 @@ Names, notation and units identify the roles even without color. Related shades 
 	\noindent
 	\begin{minipage}[t]{0.53\textwidth}
 	\vspace{0pt}
-	A logistics centre uses loading time to plan labour costs in a new dispatch lane. From a roster of 400 eligible loads for the month, it draws a simple random sample of 12 distinct loads. The times have a roughly symmetric dotplot with no unusual values. The sample gives $\bar x=84.60$ minutes and $s=6.80$ minutes. The population standard deviation is unknown.
+	A logistics centre uses loading time to plan labour costs in a new dispatch lane. From a roster of 400 eligible loads for the month, it draws a simple random sample of 12 distinct loads. The times have a roughly symmetric dotplot with no unusual values. The sample gives $\HLSampleMean{\bar x}=\HLSampleMean{84.60}$ minutes and $\HLSampleSD{s}=\HLSampleSD{6.80}$ minutes. The population standard deviation is unknown.
 	\end{minipage}
 	\hfill
 	\begin{minipage}[t]{0.43\textwidth}
@@ -79,73 +204,174 @@ Names, notation and units identify the roles even without color. Related shades 
 	\end{minipage}
 
 	\QuestionsTasks[sec:worked-solution-examples]{
-		{8}/{sol:c8-1-a}/
-		{Define $\mu$ and justify a one-sample Student's $t$ interval. Use the table to find the cutoff.},
-		{8}/{sol:c8-1-b}/
-		{Compute the standard error, margin of error and endpoints. Explain the result for the centre's labour planning.}
+		{8-1}/{sol:c8-1-a}/
+		{Define $\mu$ and justify a one-sample Student's $t$ interval. Use the table to find the cutoff for two-sided 95\% confidence.},
+		{8-2}/{sol:c8-1-b}/
+		{Compute the standard error, margin of error and endpoints. Explain the result for the centre's labour planning.},
+		{8-3}/{sol:c8-1-c}/{Using the same sample, construct a 90\% interval with the supplied cutoff. Compare its margin and limits with the 95\% interval, and explain the planning trade-off.}
 	}
 
 	\clearpage
 
-	\Needspace{5\baselineskip}
-	\phantomsection
+	\Needspace{8\baselineskip}
+	\subsubsection*{C8-1 -- Justify the method and read the t cutoff}
 	\label{sol:c8-1-a}
-	\subsubsection*{C8 -- Justify the method and read the t cutoff}
 
-	The parameter $\mu$ is the mean loading time of the 400 eligible loads. Sampling was random and $12/400=3\%$, supporting approximate independence. With a small sample, the roughly symmetric dotplot and lack of unusual values support the shape assumption. We estimate the unknown population SD using $s$, so the standardized statistic uses a Student's $t$ reference distribution under the model. As in the Term 1 table work, read the two tails together: $df=n-1=11$, and a central 95\% leaves 0.025 in each tail, giving $t^*=2.201$.
+	The \HLPopulationMean{parameter} $\HLPopulationMean{\mu}$ is the mean loading time of the 400 eligible loads. Sampling was random and $12/400=3\%$, supporting approximate independence. With a small sample, the roughly symmetric dotplot and lack of unusual values support the shape assumption. We estimate the unknown \HLPopulationSD{population SD} using $\HLSampleSD{s}$, so the standardized statistic uses a Student's $t$ reference distribution under the model. As in the Term 1 table work, read the two tails together: $\HLModelControl{df}=\HLObservationCount{n}-1=\HLModelControl{11}$, and a central \HLConfidence{95\%} leaves $\HLTailArea{0.025}$ in each tail, giving $\HLCriticalValue{t^*}=\HLCriticalValue{2.201}$.
 
-	\secInicio[prob:c8-1][sec:worked-solution-examples]
+	\begin{PracticeMap}[mode=compact]{c8-mean-interval}
+\PPRow{\PPStageCard{conditions}{data}{$\HLObservationCount{n}=\HLObservationCount{12}$ of $\HLObservationCount{400}$; $12/400=3\%$.\\Random, symmetric, no unusual values; $\HLPopulationSD{\sigma}$ unknown.}}
+\PPRow{\PPStageCard{cutoff}{critical}{$\HLModelControl{df}=\HLObservationCount{12}-1=\HLModelControl{11}$; $\HLConfidence{C}=\HLConfidence{95\%}$.\\$\HLTailArea{\alpha/2}=\HLTailArea{0.025}$; table gives $\HLCriticalValue{t^*}=\HLCriticalValue{2.201}$.}}
+\PPConnect{data}{critical}{}
+\end{PracticeMap}
+\secInicio[prob:c8-1][sec:general-worked]
 
-	\Needspace{5\baselineskip}
-	\phantomsection
+\clearpage
+	\subsubsection*{C8-2 -- Construct and interpret the t interval}
 	\label{sol:c8-1-b}
-	\subsubsection*{C8 -- Construct and interpret the t interval}
 
 	\[
-	\widehat{SE}=\frac{s}{\sqrt n}=\frac{6.80}{\sqrt{12}}\approx1.9630\text{ min},
-	\qquad E=2.201\left(\frac{6.80}{\sqrt{12}}\right)\approx4.3205\text{ min}.
+	\HLStandardError{\widehat{SE}}=\frac{\HLSampleSD{s}}{\sqrt{\HLObservationCount{n}}}=\frac{\HLSampleSD{6.80}}{\sqrt{\HLObservationCount{12}}}\approx\HLStandardError{1.9630}\text{ min},
+	\qquad \HLMarginOfError{E}=\HLCriticalValue{2.201}\left(\frac{\HLSampleSD{6.80}}{\sqrt{\HLObservationCount{12}}}\right)\approx\HLMarginOfError{4.3205}\text{ min}.
 	\]
-	The 95\% interval is $84.60\pm E$, or approximately $[80.28,88.92]$ minutes. We are 95\% confident the mean loading time for the eligible loads is in this range. This gives a range for the average loading time used in labour budgeting. Individual loads can take less or more time than these endpoints.
+	The \HLConfidence{95\%} interval is $\HLSampleMean{84.60}\pm\HLMarginOfError{E}$, or approximately $[\HLIntervalBounds{80.28},\HLIntervalBounds{88.92}]$ minutes. We are \HLConfidence{95\% confident} the mean loading time for the eligible loads is in this range. This gives a range for the average loading time used in labour budgeting. Individual loads can take less or more time than these endpoints.
 
-	\secInicio[prob:c8-1][sec:worked-solution-examples]
+	\CEightSummary
+{$\HLObservationCount{n}=\HLObservationCount{12}$; $\HLSampleMean{\bar x}=\HLSampleMean{84.60}$ min; $\HLSampleSD{s}=\HLSampleSD{6.80}$ min}
+{Random $12/400=3\%$; symmetric, no unusual values; $\sigma$ unknown.}
+{$\HLModelControl{df}=\HLModelControl{11}$; $\HLConfidence{C}=\HLConfidence{95\%}$\\$\HLCriticalValue{t^*}=\HLCriticalValue{2.201}$}
+{$\HLStandardError{\widehat{SE}}=\HLSampleSD{6.80}/\sqrt{\HLObservationCount{12}}$\\$\approx\HLStandardError{1.9630}$ min}
+{$\HLMarginOfError{E}=\HLCriticalValue{2.201}(\HLSampleSD{6.80}/\sqrt{\HLObservationCount{12}})\approx\HLMarginOfError{4.3205}$ min}
+{$\HLSampleMean{84.60}\pm\HLMarginOfError{4.3205}\longrightarrow[\HLIntervalBounds{80.28},\HLIntervalBounds{88.92}]$ min}
+{\HLConfidence{95\% confidence} about the mean loading time; supports average labour budgeting.}
+\secInicio[prob:c8-1][sec:general-worked]
 
-	\clearpage
+\clearpage
+\subsubsection*{C8-3 -- Follow-up: confidence versus precision}
+\label{sol:c8-1-c}
+Keep the same population, conditions and sample: $\HLObservationCount{n}=\HLObservationCount{12}$, $\HLSampleMean{\bar x}=\HLSampleMean{84.60}$ min and $\HLSampleSD{s}=\HLSampleSD{6.80}$ min. Therefore $\HLModelControl{df}=\HLModelControl{11}$ and $\HLStandardError{\widehat{SE}}\approx\HLStandardError{1.9630}$ min are unchanged. For \HLConfidence{90\% confidence}, use $\HLCriticalValue{t^*}=\HLCriticalValue{1.796}$:
+\[
+\HLMarginOfError{E}=\HLCriticalValue{1.796}\left(\frac{\HLSampleSD{6.80}}{\sqrt{\HLObservationCount{12}}}\right)\approx\HLMarginOfError{3.5255}\text{ min},\qquad
+[\HLIntervalBounds{L},\HLIntervalBounds{U}]\approx[\HLIntervalBounds{81.07},\HLIntervalBounds{88.13}]\text{ min}.
+\]
+The margin decreases by about $4.3205-3.5255=0.7950$ min, or $18.4\%$ of the original margin. Both intervals have centre 84.60 min. The narrower 90\% interval offers a more precise estimate for average labour planning but a lower long-run coverage rate. The data have not changed: choosing lower confidence alone does not improve the loading process or guarantee any individual loading time.
 
+\CEightSummary
+{$\HLObservationCount{n}=\HLObservationCount{12}$; $\HLSampleMean{\bar x}=\HLSampleMean{84.60}$ min; $\HLSampleSD{s}=\HLSampleSD{6.80}$ min}
+{Same random sample; $12/400=3\%$; symmetric, no unusual values.}
+{$\HLModelControl{df}=\HLModelControl{11}$; $\HLConfidence{C}=\HLConfidence{90\%}$\\$\HLCriticalValue{t^*}=\HLCriticalValue{1.796}$}
+{$\HLStandardError{\widehat{SE}}=\HLSampleSD{6.80}/\sqrt{\HLObservationCount{12}}$\\$\approx\HLStandardError{1.9630}$ min}
+{$\HLMarginOfError{E}=\HLCriticalValue{1.796}(\HLSampleSD{6.80}/\sqrt{\HLObservationCount{12}})\approx\HLMarginOfError{3.5255}$ min}
+{$\HLSampleMean{84.60}\pm\HLMarginOfError{3.5255}\longrightarrow[\HLIntervalBounds{81.07},\HLIntervalBounds{88.13}]$ min}
+{Smaller margin than $\HLMarginOfError{4.3205}$ min at \HLConfidence{95\%}; lower coverage.}
+\secInicio[prob:c8-1][sec:general-worked]
+
+\clearpage
 	% ----------------------------------------------------------------
 	\subsection{Customs processing for an export route (C8)}
 	\label{prob:c8-2}
 
-	An exporter draws a simple random sample without replacement of 18 shipments from 600 using one route last season. Customs processing times have a roughly symmetric sample distribution with no strong outliers. The mean is 42.30 hours and the sample SD is 5.10 hours. The population SD is unknown. For 90\% central area, use $t^*=1.740$ with 17 degrees of freedom and $z^*=1.645$ for the standard normal reference.
+	An exporter draws a simple random sample without replacement of 18 shipments from 600 using one route last season. Customs processing times have a roughly symmetric sample distribution with no strong outliers. The \HLSampleMean{mean} is \HLSampleMean{42.30} hours and the \HLSampleSD{sample SD} is \HLSampleSD{5.10} hours. The population SD is unknown. For 90\% central area, use $\HLCriticalValue{t^*}=\HLCriticalValue{1.740}$ with 17 degrees of freedom and $\HLCriticalValue{z^*}=\HLCriticalValue{1.645}$ for the standard normal reference.
 
 	\QuestionsTasks[sec:worked-solution-examples]{
-		{8}/{sol:c8-2-a}/
+		{8-1}/{sol:c8-2-a}/
 		{Identify the population mean, justify which critical value applies, and calculate a two-sided 90\% interval.},
-		{8}/{sol:c8-2-b}/
+		{8-2}/{sol:c8-2-b}/
 		{State the result in context and assess the claim that the route's population mean processing time is below 40 hours.}
 	}
 
-	\Needspace{5\baselineskip}
-	\phantomsection
+	\Needspace{8\baselineskip}
+	\subsubsection*{C8-1 -- Choose the cutoff and calculate the interval}
 	\label{sol:c8-2-a}
-	\subsubsection*{C8 -- Choose the cutoff and calculate the interval}
 
-	The target is $\mu$, the mean customs processing time of the 600 shipments on this route last season. Random selection, $18/600=3\%$, and the stated shape support the method. The procedure estimates the unknown $\sigma$ using $s$, so use the $t$ cutoff with $df=18-1=17$.
+	The target is $\HLPopulationMean{\mu}$, the mean customs processing time of the 600 shipments on this route last season. Random selection, $18/600=3\%$, and the stated shape support the method. The procedure estimates the unknown $\HLPopulationSD{\sigma}$ using $\HLSampleSD{s}$, so use the $t$ cutoff with $\HLModelControl{df}=\HLObservationCount{18}-1=\HLModelControl{17}$.
 	\[
-	\widehat{SE}=\frac{5.10}{\sqrt{18}}\approx1.2021\text{ h},\qquad
-	E=1.740\left(\frac{5.10}{\sqrt{18}}\right)\approx2.0916\text{ h}.
+	\HLStandardError{\widehat{SE}}=\frac{\HLSampleSD{5.10}}{\sqrt{\HLObservationCount{18}}}\approx\HLStandardError{1.2021}\text{ h},\qquad
+	\HLMarginOfError{E}=\HLCriticalValue{1.740}\left(\frac{\HLSampleSD{5.10}}{\sqrt{\HLObservationCount{18}}}\right)\approx\HLMarginOfError{2.0916}\text{ h}.
 	\]
-	The interval is $42.30\pm E$, or approximately $[40.21,44.39]$ hours.
+	The interval is $\HLSampleMean{42.30}\pm\HLMarginOfError{E}$, or approximately $[\HLIntervalBounds{40.21},\HLIntervalBounds{44.39}]$ hours.
 
-	\secInicio[prob:c8-2][sec:worked-solution-examples]
+	\CEightSummary
+{$\HLObservationCount{n}=\HLObservationCount{18}$; $\HLSampleMean{\bar x}=\HLSampleMean{42.30}$ h; $\HLSampleSD{s}=\HLSampleSD{5.10}$ h}
+{Random $18/600=3\%$; symmetric, no strong outliers; $\sigma$ unknown.}
+{$\HLModelControl{df}=\HLModelControl{17}$; $\HLConfidence{C}=\HLConfidence{90\%}$\\$\HLCriticalValue{t^*}=\HLCriticalValue{1.740}$}
+{$\HLStandardError{\widehat{SE}}=\HLSampleSD{5.10}/\sqrt{\HLObservationCount{18}}$\\$\approx\HLStandardError{1.2021}$ h}
+{$\HLMarginOfError{E}=\HLCriticalValue{1.740}(\HLSampleSD{5.10}/\sqrt{\HLObservationCount{18}})\approx\HLMarginOfError{2.0916}$ h}
+{$\HLSampleMean{42.30}\pm\HLMarginOfError{2.0916}\longrightarrow[\HLIntervalBounds{40.21},\HLIntervalBounds{44.39}]$ h}
+{\HLConfidence{90\% confidence} about last season's mean customs time.}
+\secInicio[prob:c8-2][sec:general-worked]
 
-	\Needspace{5\baselineskip}
-	\phantomsection
+\clearpage
+	\subsubsection*{C8-2 -- Interpret the interval for the exporter's schedule}
 	\label{sol:c8-2-b}
-	\subsubsection*{C8 -- Interpret the interval for the exporter's schedule}
 
-	We are 90\% confident that the mean customs processing time for the 600 shipments last season was about 40.21 to 44.39 hours. All values in the interval are above 40 hours, so the data give evidence that the season's population mean exceeds 40 hours. A schedule for individual shipments also needs to account for variability around that mean.
+	We are \HLConfidence{90\% confident} that the mean customs processing time for the 600 shipments last season was about $\HLIntervalBounds{40.21}$ to $\HLIntervalBounds{44.39}$ hours. All values in the interval are above 40 hours, so the data give evidence that the season's population mean exceeds 40 hours. A schedule for individual shipments also needs to account for variability around that mean.
 
-	\secInicio[prob:c8-2][sec:worked-solution-examples]
+	\CEightSummary
+{$\HLObservationCount{n}=\HLObservationCount{18}$; $\HLSampleMean{\bar x}=\HLSampleMean{42.30}$ h; $\HLSampleSD{s}=\HLSampleSD{5.10}$ h}
+{Random $18/600=3\%$; symmetric, no strong outliers; $\sigma$ unknown.}
+{$\HLModelControl{df}=\HLModelControl{17}$; $\HLConfidence{C}=\HLConfidence{90\%}$\\$\HLCriticalValue{t^*}=\HLCriticalValue{1.740}$}
+{$\HLStandardError{\widehat{SE}}=\HLSampleSD{5.10}/\sqrt{\HLObservationCount{18}}$\\$\approx\HLStandardError{1.2021}$ h}
+{$\HLMarginOfError{E}=\HLCriticalValue{1.740}(\HLSampleSD{5.10}/\sqrt{\HLObservationCount{18}})\approx\HLMarginOfError{2.0916}$ h}
+{$[\HLIntervalBounds{40.21},\HLIntervalBounds{44.39}]$ h; both limits exceed 40 h}
+{Evidence for a mean above 40 h; the claim of a mean below 40 h is not supported.}
+\secInicio[prob:c8-2][sec:general-worked]
 
 
+
+
+\clearpage
+\section{Advanced Problems}\label{sec:advanced}
+\SectionProblemsTableOfContents{\SectionProblemLink{prob:c8-advanced}{Customs scheduling: confidence and sample size (C8)}}
+\subsection{Customs scheduling: confidence and sample size (C8)}
+\label{prob:c8-advanced}
+The exporter in \hyperref[prob:c8-2]{the customs problem} wants \emph{95\% confidence} before planning around a 40-hour mean benchmark. Compare two cases. Case A reuses the original random sample: $n=18$, $\bar x=42.30$ h, $s=5.10$ h, with $t^*=2.110$ at $df=17$. Case B is a hypothetical new simple random sample of 36 of the same 600 shipments, also with $\bar x=42.30$ h and $s=5.10$ h, with $t^*=2.030$ at $df=35$. In both cases the observed times are roughly symmetric with no strong outliers and the population SD is unknown.
+\QuestionsTasks[sec:advanced]{
+{8}/{sol:c8-advanced}/{Construct both 95\% intervals. Compare their margins with each other and with the original 90\% interval. Assess whether each supports a mean above 40 hours. Explain why different confidence levels can give different benchmark conclusions, and justify why doubling the sample size does not halve the margin. State what the hypothetical comparison cannot guarantee about a real new sample.}
+}
+
+\subsubsection*{C8 -- Compare the evidence and justify the planning conclusion}
+\label{sol:c8-advanced}
+Both cases target the mean customs time for the same 600 shipments last season. The sampling fractions are $18/600=3\%$ and $36/600=6\%$, both below 10\%. Random sampling, the stated shape and lack of strong outliers support the model; the unknown $\sigma$ is estimated by $s$. Thus use $\bar x\pm t^*s/\sqrt n$ in both cases, with the correct degrees of freedom.
+
+\textbf{Case A: increase confidence with the original data.}
+\[
+\HLStandardError{\widehat{SE}_A}=\frac{\HLSampleSD{5.10}}{\sqrt{\HLObservationCount{18}}}\approx\HLStandardError{1.2021}\text{ h},\qquad
+\HLMarginOfError{E_A}=\HLCriticalValue{2.110}\left(\frac{\HLSampleSD{5.10}}{\sqrt{\HLObservationCount{18}}}\right)\approx\HLMarginOfError{2.5364}\text{ h}.
+\]
+The 95\% interval is approximately $[\HLIntervalBounds{39.76},\HLIntervalBounds{44.84}]$ h. It contains 40 h, so it does not rule out a population mean of 40 h. Compared with the original 90\% interval $[40.21,44.39]$ h, its higher coverage is obtained by a wider interval. The original interval's evidence above 40 h and this more cautious conclusion are compatible: they use different confidence requirements on the same data.
+
+\textbf{Case B: larger sample at the same 95\% confidence.}
+\[
+\HLStandardError{\widehat{SE}_B}=\frac{\HLSampleSD{5.10}}{\sqrt{\HLObservationCount{36}}}=\HLStandardError{0.8500}\text{ h},\qquad
+\HLMarginOfError{E_B}=\HLCriticalValue{2.030}\times\HLStandardError{0.8500}=\HLMarginOfError{1.7255}\text{ h}.
+\]
+Its interval is approximately $[\HLIntervalBounds{40.57},\HLIntervalBounds{44.03}]$ h. Both limits exceed 40 h, so at 95\% confidence this hypothetical sample supports a mean above 40 h. Its margin is smaller even than the original 90\% margin of 2.0916 h. With $s$ held fixed,
+\[
+\frac{\HLMarginOfError{E_B}}{\HLMarginOfError{E_A}}
+=\frac{\HLCriticalValue{2.030}}{\HLCriticalValue{2.110}}\sqrt{\frac{\HLObservationCount{18}}{\HLObservationCount{36}}}
+\approx0.6803.
+\]
+Doubling $n$ reduces the standard error by $1/\sqrt2$, while the cutoff also decreases slightly; the margin falls about 32.0\%, rather than 50\%. A real new sample need not have the same $\bar x$ or $s$, so it need not give these endpoints or the same benchmark conclusion. Neither case supplies a range for individual shipments, and neither supports a population mean below 40 h.
+
+\clearpage
+\textbf{Actual-value comparison map.} Shared scope and sample summaries enter two parallel cases; each arrow keeps its case until the final comparison.
+\begin{PracticeMap}[mode=compact]{c8-mean-interval}
+\PPRow{\PPStageCard{conditions}{data}{Same 600 shipments; $\HLSampleMean{\bar x}=\HLSampleMean{42.30}$ h, $\HLSampleSD{s}=\HLSampleSD{5.10}$ h; $\sigma$ unknown.\\Random samples; fractions 3\% and 6\%; symmetric, no strong outliers.}}
+\PPRow{\PPStageCard{cutoff}{cutoffA}{Case A: $\HLObservationCount{n}=\HLObservationCount{18}$, $\HLModelControl{df}=\HLModelControl{17}$\\$\HLConfidence{C}=\HLConfidence{95\%}$; $\HLCriticalValue{t^*}=\HLCriticalValue{2.110}$}%
+       \PPStageCard{cutoff}{cutoffB}{Case B: $\HLObservationCount{n}=\HLObservationCount{36}$, $\HLModelControl{df}=\HLModelControl{35}$\\$\HLConfidence{C}=\HLConfidence{95\%}$; $\HLCriticalValue{t^*}=\HLCriticalValue{2.030}$}}
+\PPRow{\PPStageCard{se}{seA}{$\HLStandardError{\widehat{SE}_A}=\HLSampleSD{5.10}/\sqrt{\HLObservationCount{18}}$\\$\approx\HLStandardError{1.2021}$ h}%
+       \PPStageCard{se}{seB}{$\HLStandardError{\widehat{SE}_B}=\HLSampleSD{5.10}/\sqrt{\HLObservationCount{36}}$\\$=\HLStandardError{0.8500}$ h}}
+\PPRow{\PPStageCard{margin}{marginA}{$\HLMarginOfError{E_A}=\HLCriticalValue{2.110}(\HLSampleSD{5.10}/\sqrt{\HLObservationCount{18}})$\\$\approx\HLMarginOfError{2.5364}$ h}%
+       \PPStageCard{margin}{marginB}{$\HLMarginOfError{E_B}=\HLCriticalValue{2.030}\times\HLStandardError{0.8500}$\\$=\HLMarginOfError{1.7255}$ h}}
+\PPRow{\PPStageCard{limits}{limitsA}{$\HLSampleMean{42.30}\pm\HLMarginOfError{2.5364}$ h\\$[\HLIntervalBounds{39.76},\HLIntervalBounds{44.84}]$ h\\Includes 40 h}%
+       \PPStageCard{limits}{limitsB}{$\HLSampleMean{42.30}\pm\HLMarginOfError{1.7255}$ h\\$[\HLIntervalBounds{40.57},\HLIntervalBounds{44.03}]$ h\\Entirely above 40 h}}
+\PPWide{compare}{Margins: 2.5364 h (A), 1.7255 h (B), 2.0916 h (original 90\%).\\$E_B/E_A\approx0.6803$; more data improve precision at fixed $s,C$.\\The new sample is hypothetical; individual shipment times remain variable.}
+\PPConnect{data}{cutoffA}{}\PPConnect{data}{cutoffB}{}
+\PPConnect{cutoffA}{seA}{}\PPConnect{cutoffB}{seB}{}
+\PPConnect{seA}{marginA}{}\PPConnect{seB}{marginB}{}
+\PPConnect{marginA}{limitsA}{}\PPConnect{marginB}{limitsB}{}
+\PPConnect{limitsA}{compare}{}\PPConnect{limitsB}{compare}{}
+\end{PracticeMap}
+\secInicio[prob:c8-advanced][sec:advanced]
 \end{document}

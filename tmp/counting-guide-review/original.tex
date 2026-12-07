@@ -1,0 +1,635 @@
+% Compile from book/fundamentals with pdfLaTeX (two passes or latexmk -pdf).
+% Teaching content and semantic extensions are local; shared styles are unchanged.
+\makeatletter
+\def\input@path{{./}{../preamble/}{book/preamble/}}
+\makeatother
+\input{preamble_exams.tex}
+\input{highlights/highlights.tex}
+% \GTenHighlightsfalse % Uncomment to disable instructional highlights.
+% Load the reference's role definitions, without loading its lesson/legend bodies.
+\HighlightRegistryPalette
+\HighlightRegistryRoles
+\input{highlights/highlights_tables.tex}
+\HighlightViewerLongtableFix
+\input{practice_procedure_diagrams.tex}
+\usepackage{needspace}
+\geometry{letterpaper,left=.7in,right=.7in,top=.6in,bottom=.65in}
+\linespread{1.08}
+\setlength{\parskip}{5pt}
+\setlength{\emergencystretch}{2em}
+\setlist[enumerate]{leftmargin=*,itemsep=5pt,topsep=4pt,parsep=0pt}
+\raggedbottom
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\hypersetup{pdftitle={Combinations: understanding n choose k},
+  pdfauthor={},linkcolor=taskLinkDarkBlue}
+
+% BC prefix: document-local semantics. n, k/X, p, complement and mass match C4.
+\newcommand{\BCN}[1]{\HLObservationCount{#1}}
+\newcommand{\BCK}[1]{\GTenHLValue{#1}}
+\newcommand{\BCP}[1]{\HLSuccessProbability{#1}}
+\newcommand{\BCF}[1]{\HLComplementProbability{#1}}
+\newcommand{\BCMass}[1]{\HLProbability{#1}}
+\colorlet{BCCombinationColor}{HighlightLiteral4}
+\colorlet{BCCombinationInk}{BCCombinationColor!65!black}
+\newcommand{\BCComb}[1]{\HighlightStroke{BCCombinationColor}{#1}}
+% Only the operator's parentheses use violet ink. The operands retain their
+% distinct shared roles; there are no nested highlight wrappers.
+\newcommand{\BCChooseParts}[2]{\begingroup
+  \ifGTenHighlights\color{BCCombinationInk}\fi
+  \binom{{\color{black}#1}}{{\color{black}#2}}\endgroup}
+\newcommand{\BCChoose}[2]{\BCChooseParts{\BCN{#1}}{\BCK{#2}}}
+\newcommand{\BCFactorSub}[2]{\frac{\BCN{#1}!}{\BCK{#2}!(\BCN{#1}-\BCK{#2})!}}
+% q's subscript is a count; P's subscript is the probability setting.
+\newcommand{\BCQ}[2]{\BCMass{q}_{\BCK{#1}}\BCMass{(}\BCP{#2}\BCMass{)}}
+\newcommand{\BCProb}[2]{\BCMass{P}_{\BCP{#1}}\BCMass{(}#2\BCMass{)}}
+\newcommand{\BCOneMinusP}{\BCF{(1}-\BCP{p}\BCF{)}}
+\newcommand{\BCBack}[1]{\par\hyperref[#1]{Return to the question}\par}
+\newcommand{\BCShortSummary}[1]{%
+  \begin{PracticeMap}[mode=compact]{bc-count}
+    \PPRow{\PPCard{summary}{#1}}
+  \end{PracticeMap}}
+\PPDeclareFamily{bc-count}{
+  \PPStage{identify}{Identify the selection}
+  \PPStage{ordered}{Count ordered lists}
+  \PPStage{remove}{Remove repeated listings}
+  \PPStage{interpret}{Interpret the count}}
+\PPDeclareFamily{bc-pattern}{
+  \PPStage{subset}{One selected subset}
+  \PPStage{pattern}{One corresponding pattern}
+  \PPStage{event}{The aggregate event}}
+\PPDeclareFamily{bc-probability}{
+  \PPStage{count}{Count patterns}
+  \PPStage{one}{Probability of one pattern}
+  \PPStage{all}{Probability of the aggregate event}}
+
+\begin{document}
+\begin{center}
+  {\LARGE\bfseries Combinations}\par
+  {\large Understanding \texorpdfstring{$\binom{n}{k}$}{n choose k}: ``\(n\) choose \(k\)''}\par
+  Grade 10 \textbullet\ Fundamentals companion
+\end{center}
+
+\section{Introduction: counting selections}\label{bc:intro}
+\subsection*{Highlight legend}\label{bc:legend}
+\begingroup
+\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.22}
+\begin{tabularx}{\linewidth}{@{}p{.23\linewidth}p{.25\linewidth}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Symbol or notation} & \textbf{Concept} & \textbf{Brief meaning}\\\midrule
+$\BCN{n}$ & \BCN{Fixed total} & All available trial positions.\\[3pt]
+$\BCK{k},\BCK{X}$ & \BCK{Success count} & A chosen count; the random count.\\[3pt]
+$\BCChoose{n}{k}$ & \BCComb{Combination count} & Number of selections of exactly $\BCK{k}$ positions.\\[3pt]
+$m!$ & Factorial & Product of integers from $m$ down to 1; $0!=1$.\\[3pt]
+$\BCP{p}$; $\BCF{1}-\BCP{p}$ & \BCP{Success}; \BCF{complement} & One-trial success and failure probabilities.\\[3pt]
+$\BCQ{k}{p}$ & \BCMass{Probability mass} & Probability of exactly $\BCK{k}$ successes.\\
+\bottomrule
+\end{tabularx}
+\endgroup
+
+Violet parentheses mark the combination operator; violet results are integer
+selection counts. Inside the notation, the total and selected count keep their
+own treatments. Factorials and intermediate ordered-list counts stay in plain
+black; their operands retain any relevant total/count role. Probability shades
+distinguish success, its complement, and the final mass. Labels and words carry
+the same meanings in grayscale and with highlights off.
+
+\textbf{Route through this guide:}
+\hyperref[bc:intro]{counting idea} $\longrightarrow$
+\hyperref[bc:reference]{notation and procedure} $\longrightarrow$
+\hyperref[bc:worked]{worked examples} $\longrightarrow$
+\hyperref[bc:practice]{practice} $\longrightarrow$
+\hyperref[bc:answers]{worked answers}.
+
+\subsection{What does ``choose'' count?}
+A \textbf{selection}, or \textbf{subset}, is a group taken from a collection.
+The objects are \textbf{distinct}: each has its own identity or label.
+Choosing \textbf{without replacement} means that an object can be selected
+at most once. A combination counts selections of \emph{exactly} the requested
+size when listing the same members in a different order creates no new group.
+
+We write $\BCChoose{n}{k}$, read ``$\BCN{n}$ choose $\BCK{k}$.''
+Here $\BCN{n}$ and $\BCK{k}$ are integers (whole numbers), with
+\[
+\BCN{n}\geq0,\qquad 0\leq\BCK{k}\leq\BCN{n}.
+\]
+The result is a \BCComb{dimensionless integer count}: it has no physical unit.
+The stacked notation has no fraction bar. It is not the fraction $n/k$, a
+probability, or the number of ways to arrange all $n$ objects in a row.
+
+\subsection{Example A: local art-print orders}\label{bc:art}
+A student serves \BCN{four customers over one weekend}. Each customer buys a
+premium print with initial probability $\BCP{2/5}$; otherwise, they buy nothing,
+with probability $\BCF{3/5}$. A premium purchase is called \textbf{success (S)};
+no purchase is \textbf{failure (F)}. The probability model in the activity
+assumes independent decisions with the same probability for each customer.
+Independence means that knowing other customers' decisions does not change
+the probability for a given customer.
+For now, we only count possible selections of customer positions.
+
+Label the positions $1,2,3,4$. A pattern records the result in that fixed
+left-to-right order. Braces $\{\ \}$ enclose a subset of selected positions.
+For \BCK{exactly two premium purchases}, all the possibilities are:
+\begin{center}
+\begin{tabular}{@{}ccc@{}}
+\toprule
+Selected success positions & Pattern at positions $1,2,3,4$ & Success count\\\midrule
+$\{1,2\}$ & SSFF & $\BCK{2}$\\
+$\{1,3\}$ & SFSF & $\BCK{2}$\\
+$\{1,4\}$ & SFFS & $\BCK{2}$\\
+$\{2,3\}$ & FSSF & $\BCK{2}$\\
+$\{2,4\}$ & FSFS & $\BCK{2}$\\
+$\{3,4\}$ & FFSS & $\BCK{2}$\\\bottomrule
+\end{tabular}
+\end{center}
+There are $\BCComb{6}$ subsets, so $\BCChoose{4}{2}=\BCComb{6}$.
+The subset $\{1,2\}$ is the same as $\{2,1\}$: both name customers 1 and 2.
+But $\{1,2\}$ and $\{1,3\}$ select different customers, so they are different
+subsets and give different patterns. We ignore the order in which selected
+labels are \emph{listed}; we keep the trial positions and their results fixed.
+
+\textbf{Three different objects.} A subset specifies \emph{which} positions
+succeed. Its corresponding pattern specifies S or F at \emph{every} labeled
+position. An \textbf{event} is a collection of possible outcomes: the aggregate
+event ``exactly two successes'' includes all six patterns in the table.
+SSFF and SFSF are distinct trial outcomes inside that same event.
+
+In the following map, the first arrow converts a subset into its pattern;
+the second shows that this pattern belongs to the larger event.
+\begin{PracticeMap}[mode=detailed]{bc-pattern}
+  \PPRow{\PPStageCard[width=fit]{subset}{subset}{$\{1,2\}=\{2,1\}$}}
+  \PPRow{\PPStageCard[width=fit]{pattern}{pattern}{SSFF at positions $1,2,3,4$}}
+  \PPRow{\PPStageCard{event}{event}{Exactly $\BCK{2}$ successes:
+    SSFF, SFSF, SFFS, FSSF, FSFS, FFSS\\
+    $\BCChoose{4}{2}=\BCComb{6}$ distinct patterns}}
+  \PPConnect{subset}{pattern}{}
+  \PPConnect{pattern}{event}{}
+\end{PracticeMap}
+
+\subsubsection*{Choosing all four: why the answer is one}\label{bc:all}
+\begin{tcolorbox}[colback=white,colframe=gray!65,boxrule=.4pt,arc=2pt]
+Selecting all $\BCN{4}$ customer positions gives just one subset,
+$\{1,2,3,4\}$, and one pattern, SSSS. Therefore
+\[
+\BCChoose{4}{4}=\BCComb{1},\qquad\text{not 4 or 24.}
+\]
+Four is the number of positions selected, not the number of selections.
+Reordering all four labels gives 24 lists of the same subset, not 24 subsets.
+\end{tcolorbox}
+
+Choosing \BCK{zero successes} gives the \textbf{empty subset}, written
+$\varnothing$ or $\{\}$: it contains no positions. Every customer then has F,
+so its pattern is FFFF. There is exactly one such subset, not zero:
+$\BCChoose{4}{0}=\BCComb{1}$.
+
+\begin{center}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Selected count $\BCK{k}$ & $\BCK{0}$ & $\BCK{1}$ & $\BCK{2}$ & $\BCK{3}$ & $\BCK{4}$\\
+Number $\BCChoose{4}{k}$ & $\BCComb{1}$ & $\BCComb{4}$ & $\BCComb{6}$ & $\BCComb{4}$ & $\BCComb{1}$\\\bottomrule
+\end{tabular}
+\end{center}
+For one success, choose its one position in four ways. For three successes,
+choose the one failure position in four ways. These explain the two outer 4s.
+
+\subsection{Example B: freelance livestream work}\label{bc:sessions}
+A freelancer has \BCN{three paid livestream sessions booked for one day}.
+A home-internet disruption has initial probability $\BCP{1/10}$ in each session;
+no disruption has probability $\BCF{9/10}$. The activity assumes independent
+sessions and the same disruption probability throughout the day.
+Here \textbf{success means a home-internet disruption}, the event being counted.
+``Success'' is a mathematical label and need not describe something desirable.
+
+Label the sessions $1,2,3$. For \BCK{exactly two disrupted sessions}:
+\begin{center}
+\begin{tabular}{@{}ccc@{}}
+\toprule
+Selected disrupted positions & Pattern at positions $1,2,3$ & Count\\\midrule
+$\{1,2\}$ & SSF & $\BCK{2}$\\
+$\{1,3\}$ & SFS & $\BCK{2}$\\
+$\{2,3\}$ & FSS & $\BCK{2}$\\\bottomrule
+\end{tabular}
+\end{center}
+Thus $\BCChoose{3}{2}=\BCComb{3}$. Each subset gives one distinct pattern;
+the event ``exactly two disruptions'' contains all three.
+Neither this count nor the customer count requires probabilities or independence.
+
+\section{Notation reference and calculation procedure}\label{bc:reference}
+\subsection*{Detailed notation reference}\label{bc:detailed}
+\begingroup\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.2}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{.18\linewidth}>{\raggedright\arraybackslash}p{.18\linewidth}>{\raggedright\arraybackslash}p{.27\linewidth}>{\raggedright\arraybackslash}p{\dimexpr.37\linewidth-6\tabcolsep\relax}@{}}
+\toprule
+\textbf{Symbol or notation} & \textbf{Concept} & \textbf{Definition} & \textbf{Meaning in the introductory examples}\\\midrule\endfirsthead
+\toprule
+\textbf{Symbol or notation} & \textbf{Concept} & \textbf{Definition} & \textbf{Meaning in the introductory examples}\\\midrule\endhead
+\midrule\multicolumn{4}{r}{Continued on the next page}\\\endfoot
+\bottomrule\endlastfoot
+$\BCN{n}$ & \BCN{Fixed total} & Integer number of distinct available positions, $\BCN{n}\geq0$. &
+\textbullet\ \hyperref[bc:art]{A}: $\BCN{4}$ customers per weekend.\par
+\textbullet\ \hyperref[bc:sessions]{B}: $\BCN{3}$ sessions per day.\\[5pt]
+$\BCK{k}$; $\BCK{X}$ & \BCK{Success count} & $\BCK{k}$ is a specified integer, $0\leq\BCK{k}\leq\BCN{n}$. $\BCK{X}$ is the count whose value depends on trial results (a random variable). &
+\textbullet\ A: premium purchases.\par\textbullet\ B: disrupted sessions.\par
+Both introductions consider $\BCK{k}=\BCK{2}$.\\[5pt]
+$\BCChoose{n}{k}$ & \BCComb{Combination}\par\BCComb{count} & Number of $\BCK{k}$-element subsets from $\BCN{n}$ distinct objects, without replacement. Listing order is ignored. &
+\textbullet\ A: $\BCChoose{4}{2}=\BCComb{6}$ subsets.\par
+\textbullet\ B: $\BCChoose{3}{2}=\BCComb{3}$ subsets.\\[5pt]
+$m!$ & Factorial & For integer $m\geq1$, $m!=m(m-1)\cdots1$; $0!=1$. Plain black marks the operation, not a probability or selection result. &
+\textbullet\ A: $2!$ orders of each selected pair; $4!$ orders when all four labels are listed.\par
+\textbullet\ B: $2!$ orders per pair.\\[5pt]
+$\{1,2\}$; S, F & Subset; pattern & Braces name selected labels. A pattern gives one S or F at each fixed position. &
+\textbullet\ A: $\{1,2\}$ gives SSFF.\par
+\textbullet\ B: $\{1,2\}$ gives SSF.\\[5pt]
+$\BCP{p}$;\par $\BCF{1}-\BCP{p}$ & \BCP{Success};\par \BCF{complement} & One-trial probabilities; $0\leq\BCP{p}\leq1$. The difference $1-p$ is the failure probability. &
+\textbullet\ A: initially $\BCP{2/5}$, $\BCF{3/5}$.\par
+\textbullet\ B: initially $\BCP{1/10}$, $\BCF{9/10}$.\\[5pt]
+$\BCQ{k}{p}$;\par $\BCMass{P}_{\BCP{p}}$ & \BCMass{Probability mass};\par probability setting & $q_k(p)$ means the probability of $X=k$ when the one-trial success probability is $p$. $P_p$ means ``probability under that setting.'' &
+\textbullet\ A: $X$ counts purchases.\par
+\textbullet\ B: $X$ counts disruptions.\par
+The \hyperref[bc:binomial]{formula connection} develops these probabilities later.\\
+\end{longtable}\endgroup
+The combination's parentheses carry the operator role, while $\BCN{n}$ and
+$\BCK{k}$ keep their own roles. Similarly, $q$ and its parentheses carry the
+mass role, the subscript $\BCK{k}$ keeps the count role, and its argument
+$\BCP{p}$ keeps the success-probability role. In $P_p$, the subscript identifies
+that probability setting. See also the \hyperref[bc:legend]{opening legend}.
+
+\subsection{Factorials: the prerequisite}\label{bc:factorials}
+For a positive integer $m$, ``$m$ factorial'' means multiply all integers
+from $m$ down to 1. The dots $\cdots$ mean continue the same decreasing pattern.
+\[
+1!=1,\qquad 2!=2\cdot1=2,\qquad 3!=3\cdot2\cdot1=6,
+\qquad 4!=4\cdot3\cdot2\cdot1=24.
+\]
+For example, three distinct labels can fill the first place in 3 ways, the
+second in 2 remaining ways, and the last in 1 way. Each first choice allows
+two continuations, so there are $3\cdot2\cdot1=6$ ordered lists. This is the
+\textbf{multiplication principle}: multiply the number of choices at successive
+steps when each earlier partial choice has the stated number of continuations.
+
+We define $\boldsymbol{0!=1}$. There is one empty list of zero labels.
+It is an empty object, not an absence of possible objects. Factorial is not
+multiplication by the exclamation mark, and $4!$ is not $4\cdot4$.
+
+\subsection{Why divide by a factorial?}\label{bc:derive}
+First count \textbf{ordered selections}: lists of $\BCK{k}$ distinct objects
+chosen from $\BCN{n}$ without replacement. For $1\leq\BCK{k}\leq\BCN{n}$,
+there are $\BCN{n}$ choices first, then $\BCN{n}-1$, continuing for
+$\BCK{k}$ factors down to $\BCN{n}-\BCK{k}+1$. Thus the ordered count is
+\[
+\BCN{n}(\BCN{n}-1)\cdots(\BCN{n}-\BCK{k}+1)
+=\frac{\BCN{n}!}{(\BCN{n}-\BCK{k})!}.
+\]
+The quotient cancels the trailing factors that do not belong to the first
+$\BCK{k}$ choices. If all objects are chosen, the denominator is $0!=1$.
+
+Every unordered subset has exactly $\BCK{k}!$ ordered lists of its members:
+choose its first listed member in $\BCK{k}$ ways, then the next in
+$\BCK{k}-1$ ways, and so on. All subsets have the same number of repeated
+listings. Dividing the ordered count by $\BCK{k}!$ counts each subset once:
+\[
+\boxed{\BCChoose{n}{k}=\frac{\BCN{n}!}{\BCK{k}!(\BCN{n}-\BCK{k})!}}.
+\]
+This is the \textbf{combination formula}. It gives a whole number because the
+ordered lists split into equal groups of $\BCK{k}!$ lists per subset.
+For $\BCK{k}=\BCK{0}$, reason separately: the only choice is the empty subset.
+The formula agrees, since $\BCN{n}!/(0!\,\BCN{n}!)=1$, even when $\BCN{n}=\BCN{0}$.
+
+\subsubsection*{Make the overcounting visible: four choose two}
+For the customers, the first selected label has 4 choices and the second has
+3 remaining choices: $4\cdot3=12$ ordered pairs. Parentheses below indicate
+\emph{ordered lists}; braces indicate unordered subsets.
+\begin{center}
+\begin{tabular}{@{}ccc@{}}
+\toprule
+Two different ordered lists & One unordered subset & Corresponding pattern\\\midrule
+$(1,2),(2,1)$ & $\{1,2\}$ & SSFF\\
+$(1,3),(3,1)$ & $\{1,3\}$ & SFSF\\
+$(1,4),(4,1)$ & $\{1,4\}$ & SFFS\\
+$(2,3),(3,2)$ & $\{2,3\}$ & FSSF\\
+$(2,4),(4,2)$ & $\{2,4\}$ & FSFS\\
+$(3,4),(4,3)$ & $\{3,4\}$ & FFSS\\\bottomrule
+\end{tabular}
+\end{center}
+Each subset occurs $2!=2$ times. Therefore $12/2=\BCComb{6}$ subsets.
+The arrows in this calculation map carry the ordered count to the division
+that removes repeated listings; they do not merge distinct S/F patterns.
+\begin{PracticeMap}[mode=detailed]{bc-count}
+  \PPRow{\PPStageCard[width=fit]{identify}{given}{Customers:
+    $\BCN{n}=\BCN{4}$, $\BCK{k}=\BCK{2}$}}
+  \PPRow{\PPStageCard[width=fit]{ordered}{ordered}{$4\cdot3=12$ ordered pairs}}
+  \PPRow{\PPStageCard[width=fit]{remove}{remove}{$12/2!=12/2=\BCComb{6}$ subsets}}
+  \PPConnect{given}{ordered}{}\PPConnect{ordered}{remove}{}
+\end{PracticeMap}
+
+\subsection{Reusable calculation procedure}\label{bc:procedure}
+\begin{enumerate}
+\item Identify the distinct objects and the requested size. Check that listing
+  order does not create a new selection, that nothing repeats, and that
+  $\BCN{n},\BCK{k}$ are integers with $\BCN{n}\geq0$ and $0\leq\BCK{k}\leq\BCN{n}$.
+\item For none or all, explain the one subset directly. Otherwise count ordered
+  lists with $\displaystyle\frac{\BCN{n}!}{(\BCN{n}-\BCK{k})!}$.
+\item Divide by $\BCK{k}!$ to remove the listings of each subset. Substitute
+  into $\BCChoose{n}{k}=\BCN{n}!/[\BCK{k}!(\BCN{n}-\BCK{k})!]$.
+\item Cancel common nonzero factors, calculate, and interpret the integer as
+  a number of selections. Where possible, check by listing or symmetry.
+\end{enumerate}
+\textbf{Procedure summary.} Arrows mean ``use this result in the next step.''
+The zero-selection case is handled directly before using the ordered-list route.
+\begin{PracticeMap}[mode=symbolic]{bc-count}
+  \PPRow{\PPStageCard{identify}{given}{Distinct objects; no replacement;
+    listing order ignored\\$\BCN{n}\geq0$, $0\leq\BCK{k}\leq\BCN{n}$; both integers}}
+  \PPRow{\PPStageCard{ordered}{ordered}{For $\BCK{k}\geq1$:
+    $\displaystyle\frac{\BCN{n}!}{(\BCN{n}-\BCK{k})!}$ ordered lists}}
+  \PPRow{\PPStageCard{remove}{remove}{Divide by $\BCK{k}!$:
+    $\displaystyle\BCChoose{n}{k}=\frac{\BCN{n}!}{\BCK{k}!(\BCN{n}-\BCK{k})!}$\\
+    If $\BCK{k}=\BCK{0}$: one empty subset; the same formula gives $\BCComb{1}$.}}
+  \PPRow{\PPStageCard{interpret}{result}{A dimensionless integer count of subsets}}
+  \PPConnect{given}{ordered}{}\PPConnect{ordered}{remove}{}\PPConnect{remove}{result}{}
+\end{PracticeMap}
+\hyperref[bc:derive]{Return to the derivation and the customer example.}
+
+\section{Worked examples and the binomial connection}\label{bc:worked}
+\subsection{Calculate the four introductory coefficients}
+\textbf{A: exactly two premium purchases.} Substitute the fixed total
+$\BCN{n}=\BCN{4}$ and selected count $\BCK{k}=\BCK{2}$. Cancel the common
+$2!$ factor, which is nonzero, and then divide by the two listings per pair:
+\[
+\BCChoose{4}{2}
+=\frac{\BCN{4}!}{\BCK{2}!(\BCN{4}-\BCK{2})!}
+=\frac{4\cdot3\cdot2!}{2!\cdot2!}
+=\frac{4\cdot3}{2\cdot1}=\BCComb{6}.
+\]
+The result counts six subsets, matching the six patterns already listed.
+
+\Needspace{7\baselineskip}
+\textbf{A: all four premium purchases.} Here $\BCN{n}=\BCN{4}$ and
+$\BCK{k}=\BCK{4}$. Use $4-4=0$ and $0!=1$, then cancel $4!$:
+\[
+\BCChoose{4}{4}
+=\frac{\BCN{4}!}{\BCK{4}!(\BCN{4}-\BCK{4})!}
+=\frac{4!}{4!\cdot0!}
+=\frac{24}{24\cdot1}=\BCComb{1}.
+\]
+All $4!=24$ ordered lists name the one subset $\{1,2,3,4\}$; SSSS is its
+one pattern. Dividing by $4!$ removes those repeated listings.
+
+\Needspace{7\baselineskip}
+\textbf{A: no premium purchases.} Now $\BCK{k}=\BCK{0}$, so $4-0=4$:
+\[
+\BCChoose{4}{0}
+=\frac{\BCN{4}!}{\BCK{0}!(\BCN{4}-\BCK{0})!}
+=\frac{4!}{0!\cdot4!}
+=\frac{24}{1\cdot24}=\BCComb{1}.
+\]
+The one selection is $\varnothing$ and its pattern is FFFF. The answer counts
+one empty subset; it does not count how many members are in that subset.
+
+\Needspace{7\baselineskip}
+\textbf{B: exactly two disrupted sessions.} For $\BCN{n}=\BCN{3}$ and
+$\BCK{k}=\BCK{2}$, the remaining number is $3-2=1$:
+\[
+\BCChoose{3}{2}
+=\frac{\BCN{3}!}{\BCK{2}!(\BCN{3}-\BCK{2})!}
+=\frac{3\cdot2\cdot1}{(2\cdot1)\cdot1}
+=\frac{6}{2}=\BCComb{3}.
+\]
+The $3\cdot2=6$ ordered pairs list each subset twice. The three subsets give
+SSF, SFS and FSS.
+
+\textbf{Worked calculation summary.} Each row keeps its selected count separate
+from its resulting number of subsets.
+\begin{center}
+\begin{tabular}{@{}cccc@{}}
+\toprule
+Context & Selected size & Factorial substitution & Subsets / patterns\\\midrule
+A & $\BCK{2}$ of $\BCN{4}$ & $\BCN{4}!/(\BCK{2}!2!)$ & $\BCComb{6}$\\[3pt]
+A & $\BCK{4}$ of $\BCN{4}$ & $\BCN{4}!/(\BCK{4}!0!)$ & $\BCComb{1}$: SSSS\\[3pt]
+A & $\BCK{0}$ of $\BCN{4}$ & $\BCN{4}!/(\BCK{0}!4!)$ & $\BCComb{1}$: FFFF\\[3pt]
+B & $\BCK{2}$ of $\BCN{3}$ & $\BCN{3}!/(\BCK{2}!1!)$ & $\BCComb{3}$\\\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Useful facts, with reasons}\label{bc:facts}
+\begin{itemize}
+\item $\BCChoose{n}{0}=\BCChoose{n}{n}=\BCComb{1}$: there is one way to select
+  nothing and one way to select everything. This includes $\BCN{n}=\BCN{0}$,
+  when both selections are the empty subset.
+\item $\BCChoose{n}{1}=\BCComb{n}$ for $\BCN{n}\geq1$: each distinct object gives
+  one singleton (one-member subset). The result $\BCComb{n}$ is numerically equal
+  to the total $\BCN{n}$; its treatment here emphasizes the combination result.
+\item $\BCChoose{n}{k}=\BCChooseParts{\BCN{n}}{\BCN{n}-\BCK{k}}$: choosing the selected positions fixes
+  the unselected positions, and choosing the unselected positions fixes the
+  selected ones. This reversible pairing is called \textbf{symmetry}.
+\end{itemize}
+In the symmetry expression, $n-k$ is the requested size on the right; its
+components still mean total $\BCN{n}$ minus selected count $\BCK{k}$.
+For four customers, selecting three success positions determines the one failure
+position: $\{1,2,3\}$ pairs with $\{4\}$. Thus
+$\BCChoose{4}{3}=\BCChoose{4}{1}=\BCComb{4}$, explaining the symmetric row
+$\BCComb{1},\BCComb{4},\BCComb{6},\BCComb{4},\BCComb{1}$.
+
+\subsection{A brief connection to the binomial formula}\label{bc:binomial}
+Return to the art-print setting: observe all $\BCN{n}=\BCN{4}$ customers over
+one weekend. Let $\BCK{X}$ be the \textbf{random number of premium purchases};
+``random'' means its value depends on the observed decisions. Let $\BCK{k}$
+be a specified possible value of that count. Let $\BCP{p}$ be the common
+one-customer premium-purchase probability, initially $\BCP{2/5}$.
+
+For independent trials, each with success probability $\BCP{p}$ and failure
+probability $\BCF{1}-\BCP{p}$, define
+\[
+\BCQ{k}{p}=\BCProb{p}{\BCK{X}=\BCK{k}}
+=\BCChoose{n}{k}\BCP{p}^{\BCK{k}}\BCOneMinusP^{\BCN{n}-\BCK{k}}.
+\]
+Here $\BCN{n}$ is the fixed total, $\BCK{k}$ is an integer from 0 to
+$\BCN{n}$, and $0\leq\BCP{p}\leq1$. The symbol $\BCMass{P}_{\BCP{p}}$
+means probability under the setting $\BCP{p}$. The quantity $\BCQ{k}{p}$
+is the \BCMass{probability mass}: the probability of the aggregate event
+``exactly $\BCK{k}$ successes.'' This matches the notation in the activity.
+
+A power means repeated multiplication: for example, $p^2=p\cdot p$.
+The factor $\BCP{p}^{\BCK{k}}$ supplies one success-probability factor for each
+of the $\BCK{k}$ successes. The factor $\BCOneMinusP^{\BCN{n}-\BCK{k}}$
+supplies one failure-probability factor for each remaining trial.
+A zero exponent means an empty product of probability factors, which equals 1.
+At $p=0$ or $p=1$, interpret any factor with zero exponent this way, including
+$0^0$ \emph{within this formula}.
+
+For one specified pattern, such as SSFF, independence lets us multiply its
+trial probabilities. The common value of $p$ means every pattern with the
+same success count has the same probability:
+\[
+\BCP{\frac25}\cdot\BCP{\frac25}\cdot\BCF{\frac35}\cdot\BCF{\frac35}
+=\left(\BCP{\frac25}\right)^{\BCK{2}}
+ \left(\BCF{\frac35}\right)^{2}
+=\BCMass{\frac{36}{625}}.
+\]
+Exactly two successes can occur in $\BCComb{6}$ distinct patterns. They cannot
+occur simultaneously, so add their probabilities. Six equal probabilities
+give six times one pattern's probability:
+\[
+\begin{aligned}
+\BCQ{2}{2/5}
+&=\BCChoose{4}{2}\left(\BCP{\frac25}\right)^{\BCK{2}}
+  \left(\BCF{\frac35}\right)^{2}\\
+&=\BCComb{6}\cdot\BCP{\frac4{25}}\cdot\BCF{\frac9{25}}
+=\BCMass{\frac{216}{625}}=\BCMass{0.3456}.
+\end{aligned}
+\]
+The count $\BCComb{6}$ answers ``how many patterns?'' The probability
+$\BCMass{0.3456}$ answers ``how likely is exactly two premium purchases?''
+A probability lies between 0 and 1; a combination count can exceed 1.
+Choosing positions needs neither probabilities nor independence. Multiplying
+trial probabilities and assigning the same product to every such pattern
+requires the independent, common-probability assumptions stated here.
+
+\textbf{Probability calculation summary.} The two inputs combine by counting
+six equally likely, mutually exclusive patterns, then adding their probabilities.
+\begin{PracticeMap}[mode=compact]{bc-probability}
+  \PPRow{
+    \PPStageCard{count}{count}{$\BCChoose{4}{2}=\BCComb{6}$}
+    \PPStageCard{one}{one}{$(\BCP{2/5})^{\BCK{2}}(\BCF{3/5})^2
+      =\BCMass{36/625}$}}
+  \PPRow{\PPStageCard{all}{all}{$\BCComb{6}\cdot\BCMass{\frac{36}{625}}
+    =\BCMass{\frac{216}{625}}=\BCMass{0.3456}$}}
+  \PPConnect{count}{all}{}\PPConnect{one}{all}{}
+\end{PracticeMap}
+
+\clearpage
+\section{Independent practice, worked answers and synthesis}\label{bc:practice}
+\subsection{Try all six questions first}\label{bc:questions}
+Use the same four customer positions $1,2,3,4$ and three session positions
+$1,2,3$ from Examples A and B. Show reasoning, not just a calculator result.
+The complete \hyperref[bc:answers]{worked answers} follow the question set.
+\begin{enumerate}[label=\textbf{\arabic*.}]
+\item \label{bc:q1}\textbf{Read the notation.} Read $\BCChoose{4}{1}$ aloud.
+  What does each number mean for the customers, and what does the whole
+  notation count? \hyperref[bc:a1]{Answer~1}
+\item \label{bc:q2}\textbf{Same selection or different outcome?} For the
+  customers, compare $\{1,3\}$, $\{3,1\}$ and $\{1,4\}$. Which names give
+  the same subset? Write the corresponding patterns and explain whether
+  SFSF and SFFS are the same outcome. \hyperref[bc:a2]{Answer~2}
+\item \label{bc:q3}\textbf{None and all.} Calculate $\BCChoose{4}{0}$ and
+  $\BCChoose{4}{4}$ using factorials. Name the subset and pattern in each case.
+  \hyperref[bc:a3]{Answer~3}
+\item \label{bc:q4}\textbf{Calculate and check.} Find $\BCChoose{3}{1}$ for
+  disrupted sessions and $\BCChoose{4}{3}$ for premium purchases using
+  factorials. Check each answer by choosing the complementary positions.
+  \hyperref[bc:a4]{Answer~4}
+\item \label{bc:q5}\textbf{Explain the overcounting.} A student calculates
+  $3\cdot2=6$ ways to choose exactly two disrupted sessions. List the
+  ordered pairs that lead to this result, group repeated listings, and
+  explain which divisor gives the combination count.
+  \hyperref[bc:a5]{Answer~5}
+\item \label{bc:q6}\textbf{Count or probability?} For customers with
+  independent premium-purchase probability $2/5$, a student says,
+  ``$\binom42=6$, so the probability of exactly two purchases is 6.''
+  Explain the error. Give the probability of one specified two-success
+  pattern and of exactly two successes. Which part of your reasoning would
+  still hold without the independence assumption?
+  \hyperref[bc:a6]{Answer~6}
+\end{enumerate}
+
+\clearpage
+\subsection{Worked answers}\label{bc:answers}
+\textbf{Check after attempting the complete question set.}
+\hyperref[bc:questions]{Return to all six questions.}
+
+\subsubsection*{Answer 1: reading and interpreting}\label{bc:a1}
+Read ``four choose one.'' The $\BCN{4}$ is the fixed total of customer
+positions; the $\BCK{1}$ is the number selected as premium purchasers.
+The expression counts single-position subsets. They are $\{1\}$, $\{2\}$,
+$\{3\}$ and $\{4\}$, so $\BCChoose{4}{1}=\BCComb{4}$.
+\BCShortSummary{Four customer positions $\longrightarrow$ select one:
+  $\BCChoose{4}{1}=\BCComb{4}$ subsets}
+\BCBack{bc:q1}
+
+\subsubsection*{Answer 2: labels are not trial positions}\label{bc:a2}
+$\{1,3\}=\{3,1\}$: both select positions 1 and 3, giving SFSF.
+$\{1,4\}$ selects positions 1 and 4, giving SFFS. SFSF and SFFS are
+different outcomes: positions 3 and 4 have different results. Both belong
+to the aggregate event ``exactly $\BCK{2}$ successes.''
+\BCShortSummary{$\{1,3\}=\{3,1\}\ \longleftrightarrow\ \text{SFSF}$;
+  $\{1,4\}\ \longleftrightarrow\ \text{SFFS}$\\
+  Two distinct patterns; the same success count $\BCK{2}$.}
+\BCBack{bc:q2}
+
+\subsubsection*{Answer 3: boundary cases}\label{bc:a3}
+Use $0!=1$ and $4!=24$; cancel equal nonzero factors:
+\[
+\BCChoose{4}{0}=\BCFactorSub{4}{0}=\frac{24}{1\cdot24}=\BCComb{1},
+\qquad
+\BCChoose{4}{4}=\BCFactorSub{4}{4}=\frac{24}{24\cdot1}=\BCComb{1}.
+\]
+The first selects $\varnothing$, giving FFFF; the second selects
+$\{1,2,3,4\}$, giving SSSS. Each is one subset even though their sizes differ.
+\BCShortSummary{Select $\BCK{0}$: $\varnothing\leftrightarrow\text{FFFF}$,
+  $\BCComb{1}$ subset.\qquad Select $\BCK{4}$:
+  $\{1,2,3,4\}\leftrightarrow\text{SSSS}$, $\BCComb{1}$ subset.}
+\BCBack{bc:q3}
+
+\subsubsection*{Answer 4: computation and symmetry}\label{bc:a4}
+For the three sessions, expand $3!$ and cancel $2!$:
+\[
+\BCChoose{3}{1}=\BCFactorSub{3}{1}
+=\frac{3\cdot2!}{1\cdot2!}=\BCComb{3}.
+\]
+Choosing one disruption position fixes the two undisrupted positions.
+The complementary pairs are $\{2,3\}$, $\{1,3\}$ and $\{1,2\}$, so
+$\BCChoose{3}{1}=\BCChoose{3}{2}=\BCComb{3}$.
+
+For the four customers, use $4-3=1$ and cancel $3!$:
+\[
+\BCChoose{4}{3}=\BCFactorSub{4}{3}
+=\frac{4\cdot3!}{3!\cdot1}=\BCComb{4}.
+\]
+Each three-customer success subset leaves one failure position, chosen
+as 1, 2, 3 or 4. Thus $\BCChoose{4}{3}=\BCChoose{4}{1}=\BCComb{4}$.
+\BCShortSummary{Sessions: $\BCN{3}!/(\BCK{1}!2!)=\BCComb{3}$.
+  \qquad Customers: $\BCN{4}!/(\BCK{3}!1!)=\BCComb{4}$.\\
+  Selected positions determine unselected positions in each case.}
+\BCBack{bc:q4}
+
+\subsubsection*{Answer 5: remove repeated listings}\label{bc:a5}
+The ordered pairs are $(1,2),(2,1)$; $(1,3),(3,1)$; and $(2,3),(3,2)$.
+Each displayed pair of lists names one subset: $\{1,2\}$, $\{1,3\}$ or
+$\{2,3\}$. Each subset has $2!=2$ listings, so divide by 2:
+$\BCChoose{3}{2}=(3\cdot2)/2!=\BCComb{3}$. The original six counted
+lists, including two listings for each subset.
+\BCShortSummary{$3\cdot2=6$ ordered lists $\longrightarrow$
+  divide by $2!=2$ $\longrightarrow$ $\BCComb{3}$ subsets / patterns}
+\BCBack{bc:q5}
+
+\subsubsection*{Answer 6: six patterns, not probability six}\label{bc:a6}
+The coefficient $\BCChoose{4}{2}=\BCComb{6}$ counts possible patterns.
+For any one specified two-success pattern, independence and a common success
+probability give
+\[
+\left(\BCP{\frac25}\right)^{\BCK{2}}
+\left(\BCF{\frac35}\right)^2
+=\frac{4\cdot9}{25\cdot25}=\BCMass{\frac{36}{625}}=\BCMass{0.0576}.
+\]
+The six patterns are mutually exclusive. Adding their equal probabilities gives
+\[
+\BCQ{2}{2/5}=\BCComb{6}\cdot\BCMass{\frac{36}{625}}
+=\BCMass{\frac{216}{625}}=\BCMass{0.3456}.
+\]
+The subset and pattern count remains six without independence; the product
+probabilities above would need justification or replacement. Six is not a
+probability, since it exceeds 1.
+\BCShortSummary{$\BCComb{6}$ patterns $\times$ $\BCMass{36/625}$ per pattern
+  $=\BCMass{216/625}=\BCMass{0.3456}$.}
+\BCBack{bc:q6}
+
+\Needspace{7\baselineskip}
+\subsection{Synthesis}\label{bc:synthesis}
+A combination counts subsets, ignoring the order of their listed members.
+Divide the ordered count by $\BCK{k}!$; none and all each give one subset.
+Different S/F patterns remain different outcomes. Under the binomial assumptions,
+multiply the pattern count by one pattern's probability.
+\textbf{A count tells how many; a probability tells how likely.}\par
+\hyperref[bc:procedure]{Review the reusable procedure}\quad
+\hyperref[bc:questions]{Return to practice}\quad
+\hyperref[bc:legend]{Return to the legend}
+\end{document}

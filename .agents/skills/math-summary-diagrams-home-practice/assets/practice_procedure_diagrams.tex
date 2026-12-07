@@ -1,4 +1,4 @@
-% Practice procedure diagrams, version 2.0 (canonical skill asset).
+% Practice procedure diagrams, version 2.1 (canonical skill asset).
 % Portable single-file snapshot: copy beside source; input after preamble.
 % API/migration: references/procedure_diagrams.md. No highlight roles defined.
 \ifdefined\PPDiagramAssetLoaded\endinput\fi
@@ -64,7 +64,8 @@
     rounded corners=2pt,inner sep=\PP@padding,outer sep=.2pt},
   ppd/plain/.style={draw=none,fill=none,inner sep=\PP@padding,outer sep=.2pt},
   ppd/sequence/.style={draw=gray!75,line width=.35pt,
-    -{Stealth[length=4pt]},rounded corners=3pt,shorten <=1pt,shorten >=1pt},
+    -{Stealth[length=4pt]},sharp corners,line join=miter,line cap=butt,
+    shorten <=1pt,shorten >=1pt},
   % Optional distinctions: callers must explain any mathematical meaning.
   ppd/mapping/.style={dashed},ppd/correspondence/.style={dotted,-},
   ppd/from anchor/.store in=\PP@from,ppd/to anchor/.store in=\PP@to,
@@ -154,15 +155,41 @@
     \PackageError{practice-procedure}{Unknown edge source #2}{}\fi
   \ifcsname PP@node@#3\endcsname\else
     \PackageError{practice-procedure}{Unknown edge destination #3}{}\fi
+  % Resolve anchor options before building the route. Opposing cardinal ports
+  % use a shared midpoint channel; same-side/obstacle routes require PPRoute.
+  \tikzset{#1}%
+  \def\PP@path{#4}\def\PP@auto{auto}%
+  \ifx\PP@path\PP@auto
+    \edef\PP@ports{\PP@from/\PP@to}%
+    \def\PP@sn{south/north}\def\PP@ns{north/south}%
+    \def\PP@ew{east/west}\def\PP@we{west/east}%
+    \coordinate (\PP@prefix route-mid) at
+      ($(\PP@prefix#2.\PP@from)!.5!(\PP@prefix#3.\PP@to)$);
+    \ifx\PP@ports\PP@sn\let\PP@axis\relax
+    \else\ifx\PP@ports\PP@ns\let\PP@axis\relax
+    \else\ifx\PP@ports\PP@ew\def\PP@axis{h}%
+    \else\ifx\PP@ports\PP@we\def\PP@axis{h}%
+    \else\PackageError{practice-procedure}{PPConnect requires opposing cardinal anchors}{Use PPRoute with explicit orthogonal waypoints for same-side or other ports.}%
+      \let\PP@axis\relax
+    \fi\fi\fi\fi
+    \ifx\PP@axis\relax
+      \def\PP@path{-- (\PP@prefix#2.\PP@from |- \PP@prefix route-mid)
+        -- (\PP@prefix#3.\PP@to |- \PP@prefix route-mid) --}%
+    \else
+      \def\PP@path{-- (\PP@prefix#2.\PP@from -| \PP@prefix route-mid)
+        -- (\PP@prefix#3.\PP@to -| \PP@prefix route-mid) --}%
+    \fi
+  \fi
   \if\relax\detokenize{#5}\relax
-    \draw[ppd/sequence,#1] (\PP@prefix#2.\PP@from) #4 (\PP@prefix#3.\PP@to);
+    \draw[ppd/sequence,#1,sharp corners] (\PP@prefix#2.\PP@from) \PP@path (\PP@prefix#3.\PP@to);
   \else
-    \draw[ppd/sequence,#1] (\PP@prefix#2.\PP@from) #4
+    \draw[ppd/sequence,#1,sharp corners] (\PP@prefix#2.\PP@from) \PP@path
       node[ppd/edge label,midway,right]{#5} (\PP@prefix#3.\PP@to);
   \fi\endgroup}
 \NewDocumentCommand{\PPConnect}{O{} m m m}{%
-  \PP@edges\expandafter{\the\PP@edges\PP@edge{#1}{#2}{#3}{to}{#4}}}
+  \PP@edges\expandafter{\the\PP@edges\PP@edge{#1}{#2}{#3}{auto}{#4}}}
 % #4 is a TikZ route ending in a path operator, e.g. -- ++(-3mm,0) |-
+% Use only axis-aligned segments/projections; no curves or rounded bends.
 % Use PPNode to reference other nodes in the route; no implicit junctions.
 \NewDocumentCommand{\PPRoute}{O{} m m m m}{%
   \PP@edges\expandafter{\the\PP@edges\PP@edge{#1}{#2}{#3}{#4}{#5}}}

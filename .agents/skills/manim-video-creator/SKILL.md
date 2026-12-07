@@ -5,6 +5,8 @@ description: Create or modify Manim videos in this repository using its shared s
 
 # Manim video creator
 
+Every structural connector, tree branch and dependency arrow shaft must use only horizontal/vertical segments with crisp 90-degree bends. Read [orthogonal routing](../math-summary-diagrams-home-practice/references/orthogonal-routing.md) when creating or adapting these lines; it covers ports, corridors, crossings and conflicts with essential mathematical geometry. Preserve source and assessment boundaries. This governs visible structural routes throughout animation, separately from invisible motion trajectories. Report genuine mathematical vector/graph/rotation conflicts rather than distorting them; retain the execution boundary below.
+
 Create only the content the user requests, with accurate mathematics, restrained animation, and stable typography. Use concise Spanish titles unless another language is requested. Do not add unsolicited captions, explanatory labels, legends, rules, or decoration. Retain purposeful existing elements when editing.
 
 ## Workflow

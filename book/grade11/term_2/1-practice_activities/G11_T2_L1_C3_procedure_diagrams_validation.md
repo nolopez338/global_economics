@@ -1,87 +1,79 @@
-# C3 compact mathematical maps: verification record
+# C3 procedure diagrams: orthogonal-routing verification
 
-Updated 2026-11-30. This record supersedes the earlier 53-page diagram record.
+Updated 2026-12-07. This record replaces the earlier 2026-11-30 routing/validation record.
 
-## Deliverables and scope
+## Changed files and isolation
 
-- [Revised source](G11_T2_L1_C3_practice.tex).
-- [Matching inspected PDF](G11_T2_L1_C3_practice.pdf): 48 pages, instructional highlights enabled as before.
-- [Document-specific support snapshot](G11_T2_L1_C3_practice_maps.tex): unchanged version 2.0 of the diagram skill's canonical asset.
+- [Practice source](G11_T2_L1_C3_practice.tex): existing maps updated in place; explicit fork/join routes and orthogonal graph annotation leaders.
+- [Private diagram helper](G11_T2_L1_C3_practice_maps.tex): deliberately merged the canonical version 2.1 routing update after comparison with the version 2.0 snapshot. The only differences were its version comment, sharp connector styling and midpoint-channel routing/port checks. It now exactly matches the current canonical asset.
+- [Matching PDF](G11_T2_L1_C3_practice.pdf): regenerated with the existing highlights-enabled setting.
 - This verification record.
 
-The source now uses 29 coherent `PracticeMap` renderings in place of 57 version-1 panels. Individual white cards have content-driven heights, thin neutral outlines, nearby headings and restrained connectors. Case columns align uncertainty, margins and interval geometry. Graph maps place shared controls above the equation, then the coordinate table beside the actual graph. The equation supplies the curve; table rows supply the markers. No mathematical type was reduced and no complete diagram was scaled.
+Only C3 inputs the private helper. The neighboring shared `practice_procedure_diagrams.tex`, preambles, highlight palette/roles/registry, navigation definitions, and neighboring activities were not edited or rebuilt. Pre-existing working-tree changes were preserved. Baseline copies and neighboring-file hashes are under `tmp/c3-orthogonal-review-20261207/`. Nine neighboring files changed concurrently (C1/C2 sources, C4 source/PDF/support/record files, and C5 source/PDF); these were not written by this task and were left alone. The shared diagram helper was not among those changes.
 
-The visual reference inspected was Grade 10 C3 page 5, **Task 1 summary: shared states and induced distributions**, selected by `CThreeModelIntroOne[CThreeIntroOneSpacedDiagram]`.
+## Inventory and required placements
 
-At initial consumer inspection, both C3 and neighboring C4 used `practice_procedure_diagrams.tex`, a version-1 deployment. Its customizations and API were inspected before migration. That shared file was left unchanged; its before/after SHA-256 is `3C43F34AC658D36D49AF64931FB3E9ECE1F39ABB1F0AA09F3906F05D67E2D172`. C3 alone inputs the new filename. Shared preambles, highlights, registries and navigation definitions were read but not edited. Neighboring sources and PDFs were not written or rebuilt by this task; unrelated concurrent working-tree changes were left in place.
+The starting document already contained **29 PracticeMap renderings**: five detailed introductory maps, four symbolic maps, twelve graph-construction maps, four general worked interval summaries, and four advanced interval/decision/graphing summaries. No required map was missing; none was duplicated. Existing unused family declarations were retained to avoid unrelated structural changes.
 
-## Families, cases and dependencies
-
-| Family | Meaningful stages and dependencies | Cases and controls |
-| --- | --- | --- |
-| Interval | Inputs and controls → SE and cutoff → Margin → Endpoints and width → Checks and context | Parallel cases retain their own n, C, z*, SE, margin, L, U and W. The shared centre is carried unchanged to each endpoint calculation. |
-| Competing designs | Interval family, followed by Compare designs → Checks and context | A: n=100, 95%; B: n=400, 99%; common SD=100 and centre=120 thousand COP. The ratio combines the cutoff and SE effects; coverage is compared separately. |
-| Graphing | Calculations → Supporting coordinates → Numerical axes and plots → Checks and context | Sample-size and confidence investigations preserve axes, units, fixed quantities and the distinction between nominal listed confidence and rounded-cutoff normal coverage. |
-| Graph construction | What stays fixed → What varies and the equation; equation → table and curve, table → markers in the resulting graph | Twelve maps: grocery/freight × six specified graph relationships. All 102 ordered pairs and every existing plot are retained. |
-| Budget | Budget cap → SE and cutoff → Feasibility inequality → Highest listed choice → Endpoints and width → Checks and context | COP budget/cost give an integer cap; monetary uncertainty remains in thousand COP; choose only among supplied confidence levels. |
-
-Step identities remain defined in the preamble independently of values and placement. Compactness removes repeated panel headings and continuation boilerplate, not explanatory or mathematical content. Distinct procedures remain distinct maps. All maps fit whole on their intended pages, so none requires an inter-page continuation. The symbolic comparison and budget maps share page 15; each advanced interval/decision map and its graphing summary share a page before return navigation.
-
-## Exact integration anchors and coverage
-
-| Placement / existing stable anchor | Final PDF page(s), both highlight states |
+| Family | Stages, cases and genuine dependencies |
 | --- | --- |
-| After introductory Example 1 (`subsec:c3-transport-example`): `diag:c3-size-detail` | 3 |
-| After introductory Example 2 (`subsec:c3-quick-check`): `diag:c3-confidence-detail` | 4 |
-| Detailed graphing explanation: `diag:c3-graph-detail` | 6 |
-| Competing-design extension: `diag:c3-design-detail` | 7 |
-| Budget introduction: `diag:c3-budget-detail` | 8 |
-| After the written reusable procedure (`sec:notation-and-procedure`): symbolic interval at `diag:c3-symbolic`, symbolic graphing, symbolic comparison and symbolic budget | 13, 14, 15 |
-| Grocery Task 1 graph maps: `graph:c3-1-1` through `graph:c3-1-3` | 18–20 |
-| Grocery Task 1 actual-value interval summary: `diag:c3-1-a` | 21 |
-| Grocery Task 2 graph maps: `graph:c3-1-4` through `graph:c3-1-6` | 23–25 |
-| Grocery Task 2 actual-value interval summary: `diag:c3-1-b` | 28 |
-| Freight Task 1 graph maps: `graph:c3-2-1` through `graph:c3-2-3` | 31–33 |
-| Freight Task 1 actual-value interval summary: `diag:c3-2-a` | 34 |
-| Freight Task 2 graph maps: `graph:c3-2-4` through `graph:c3-2-6` | 36–38 |
-| Freight Task 2 actual-value interval summary: `diag:c3-2-b` | 41 |
-| Advanced competing designs, after worked reasoning and common graph: `diag:c3-3` | 44 |
-| Advanced budget, after worked reasoning and decision graph: `diag:c3-5` | 48 |
+| Interval | Common controls fork into two SE/cutoff cases; each feeds its own margin and endpoints/width; the two results join at a controlled comparison. The symbolic case is a single chain. The centre remains unchanged. |
+| Competing designs | Common SD/centre fork into A and B, each with its own n and confidence. SE/cutoff → margin → endpoints/width; both results join at the ratio comparison, then the contextual check. |
+| Graphing | Calculations → supporting coordinates → numerical plots → checks/context. Used in the introduction, symbolic procedure, and both advanced solutions. |
+| Graph construction | Shared fixed quantities → equation; the equation forks to coordinate table and model graph. Table → graph supplies markers, not a new dependence of the model on rounded table values. Twelve maps retain the two contexts and six relationships per context. |
+| Budget | Integer sample-size cap → minimum SE/cutoff → feasibility bound → highest supplied feasible confidence → interval geometry → check next supplied level/context. A separate graphing summary records the decision plot. |
 
-The existing `BEGIN/END C3 DIAGRAMS` source anchors remain. Introductory explanations still precede their detailed maps. The notation reference, written procedure and symbolic maps retain their links to the detailed introductions. Every worked summary remains after its worked reasoning and before its original `secInicio` navigation. The twelve graph labels and the summary links to those graph procedures are unchanged. No task questions, criterion wording or answer-visibility boundaries changed.
+| Exact existing insertion/navigation anchor | Coverage |
+| --- | --- |
+| `subsec:c3-transport-example` → `diag:c3-size-detail` | Detailed sample-size comparison, after its introductory worked reasoning. |
+| `subsec:c3-quick-check` → `diag:c3-confidence-detail` | Detailed confidence comparison, after its introductory worked reasoning. |
+| `diag:c3-graph-detail`, `diag:c3-design-detail`, `diag:c3-budget-detail` | Detailed explanations/maps of graphing, competing designs and budget decisions. |
+| `sec:notation-and-procedure` → `diag:c3-symbolic` | Four symbolic maps after the reusable written steps, with links back to the relevant detailed introductions. |
+| `graph:c3-1-1`–`graph:c3-1-6` | Six actual-value grocery graph-construction maps. |
+| `diag:c3-1-a`, `diag:c3-1-b` | Grocery summaries after the relevant worked reasoning, before the original return navigation. |
+| `graph:c3-2-1`–`graph:c3-2-6` | Six actual-value freight graph-construction maps. |
+| `diag:c3-2-a`, `diag:c3-2-b` | Freight summaries after the relevant worked reasoning, before the original return navigation. |
+| `diag:c3-3` | Advanced competing-design summary and graphing summary, after calculations/common graph and before return navigation. |
+| `diag:c3-5` | Advanced budget-decision summary and graphing summary, after calculations/decision graph and before return navigation. |
 
-## Mathematical and source validation
+Introductory exposition still explains quantities, units, symbols and arrow meanings before compact use. The four-section structure, four-column notation reference, official C3 criterion, tasks, solution boundaries, links and semantic mappings remain intact. No independent or assessed work was solved.
 
-- Compared all 156 original diagram-cell contents with the migrated contents, ignoring framing, bold case labels and line-break/spacing changes: all mathematics, case identities, explanations, substitutions, units and graph content match.
-- Preserved all 44 source labels and all 15 axis source blocks (one nonbreaking space was added to a graph label). No plotted formula, coordinate, tick, domain, scale, marker or line-style meaning changed. The three reusable normal-panel invocations also remain.
-- Independently recomputed all 102 marker pairs and checked all 102 printed coordinate-table pairs. Stored marker values agree within 1e-11; displayed coordinates agree within three-decimal rounding tolerance.
-- Independently rechecked introductory intervals, advanced design endpoints and widths, ratio `(2.576/1.960)*sqrt(100/400)=0.657142857…`, integer budget cap `6,000,000/15,000=400`, cutoff threshold `4.500/2=2.250`, and decision `4.340 ≤ 4.500 < 4.652`.
-- Semantic role macros and the shared palette/toggle remain unchanged. One redundant SE highlight in a removed symbolic inter-panel continuation is no longer repeated; the threshold and its full notation remain in the map.
-- The isolated highlights-disabled source differs from the delivered source only at the existing highlight switch/comment. No extra confidence choices or new solved tasks were introduced.
-- Scoped `git diff --check` passes. Unrelated files were not cleaned up or reset.
+## Routing changes and mathematical conflicts
 
-## Builds, navigation and rendered review
+- All structural shafts use cardinal ports and horizontal/vertical waypoints with sharp corners. Sequential edges use the helper's opposing-port midpoint channels; the table/graph edges use east/west ports and the reserved column gap.
+- Shared forks and genuine joins use a single trunk and small neutral junction dot. Join channels are below the lower of the two source-card boundaries. No structural crossing or false junction is required in the actual maps.
+- All twelve graph annotation leaders leave the selected east/west label side horizontally, then approach the data marker vertically, stopping clear of its glyph. Three label positions were adjusted to leave the selected side normally and maintain clearance. No coordinates or label text changed.
+- True mathematical lines and curves remain authentic: SE and margin inverse-square-root curves; the sloping MoE-versus-SE and cutoff-versus-MoE lines; normal-coverage curves; standard-normal density panels; competing-design curves; and the budget confidence curve. A blanket ban on every diagonal/curve would conflict with these mathematical representations. The user's structural-only routing contract is satisfied without staircasing them. The dashed budget target and solid annotation leaders remain visually distinct where a leader crosses the reference line; there is no junction dot.
+- Card corners and semantic highlight shapes retain their established styling; these are not structural connector bends.
 
-Built from the activity directory with pdfLaTeX through latexmk, using separate isolated output directories under `tmp/c3-compact-maps-20261130/`. References and contents settled. Both final editions have 48 pages. Both final logs contain no errors, warnings, undefined references, duplicate destinations, missing characters, overfull/underfull boxes or procedure-library width/height warnings.
+## Mathematical and source checks
+
+The task baseline comparison confirms all non-routing content is identical, after excluding only route definitions/calls and the three annotation positions. All 29 maps, 45 labels, task/criterion text, semantic macros, curve formulas, axes, domains, ticks, graph styles and marker coordinates are preserved.
+
+Independently recomputed all **114 marker pairs** across the 15 marker source blocks (including advanced plots); maximum absolute discrepancy is `4.09e-14`. Recomputed 15 interval cases, including margins, endpoints and full widths. Rechecked the design ratio `0.657142857...`, budget cap `400`, minimum SE `2`, cutoff bound `2.250`, and `4.340 ≤ 4.500 < 4.652`. Source/arithmetic audit JSON is retained in the task review directory.
+
+## Build and navigation validation
+
+Both final editions have **48 pages**. Fresh latexmk/pdfLaTeX builds ran until references and contents settled. After the label-clearance repair, each edition rebuilt in one further pass with no rerun requests. Build working directory: the activity folder; all auxiliaries stayed in isolated enabled/disabled directories under `tmp/c3-orthogonal-review-20261207/`.
 
 ```powershell
 latexmk -pdf -interaction=nonstopmode -halt-on-error -outdir=<isolated-output-directory> G11_T2_L1_C3_practice.tex
 ```
 
-In each edition, PDF navigation inspection resolves all 113 named destinations, all 151 internal link annotations and the PDF page binding of all 44 source labels. Each graph/diagram destination was matched to intended page content during visual inspection. Existing task, section, contents, introduction and return-navigation patterns remain intact.
+The final enabled and disabled logs contain no errors, undefined references, duplicate destinations, missing glyphs, overfull/underfull boxes or diagram-library warnings. In both final editions the existing PDF-navigation inspector resolves 113 named destinations, 151 internal links and all 45 aux label/page bindings. The actual repository highlight renderer is used; the disabled snapshot changes only the existing toggle.
 
-The existing complete-update renderer produced every page at 100 dpi in color, highlights-disabled output, and enabled-output grayscale. All 48 final enabled pages were inspected individually at normal reading size. Every one of the 26 pages containing updated maps was also inspected individually with highlights disabled and in grayscale:
+## Rendered connector validation
 
-`3, 4, 6, 7, 8, 13, 14, 15, 18, 19, 20, 21, 23, 24, 25, 28, 31, 32, 33, 34, 36, 37, 38, 41, 44, 48`.
+The existing PDF path inspector checks transformed shafts, including entry/exit segments. Each edition has **175 canonical-gray structural strokes / 413 segments**, and **12 black!70 annotation strokes / 24 segments**, with **zero diagonal or curved segments**. Filled arrowheads, card outlines and authentic mathematical graph strokes are excluded from that mechanical test and reviewed visually.
 
-The unchanged normal-comparison pages 26/39 and advanced graph pages 43/46 were additionally inspected in grayscale. Review covered normal-size text, highlights, case and representation alignment, complete connectors and arrowheads, table headings/rows, graph labels/ticks/units, marker positions, page margins, footers and navigation.
+The current canonical helper was additionally exercised through the skill's isolated fixtures: detailed, symbolic and compact maps, unequal card heights, forks/joins, exterior feedback/annotation, opposing horizontal ports and crossings versus junctions. Enabled and disabled fixtures each compile twice with stable aux files, pass log/portability checks and audit all 64 connector segments. Every fixture page was inspected in enabled, disabled and grayscale output. No fixture or deployed neighboring document was modified.
 
-The first visual pass found crowded graph-heading navigation and an advanced return-arrow spill page. Moving navigation to its own line and using a local 4 mm row gap in the advanced comparison repaired these issues without reducing type or using negative spacing. Final images show no remaining clipping, overlap, ambiguous crossings or page-fit failures. No map was split solely to accommodate a header band.
+All 48 enabled pages were inspected individually at 110 dpi. All affected diagram/annotation pages were also inspected individually with highlights disabled and in enabled-output grayscale: `3, 4, 5, 6, 7, 13, 14, 15, 18, 19, 20, 21, 23, 24, 25, 28, 31, 32, 33, 34, 36, 37, 38, 41, 43, 44, 46, 48`. The unchanged normal panels on pages 26 and 39 were additionally inspected in grayscale. Review follows each exit, waypoint and entry, and covers bends, arrowheads, junction dots, labels, equations/highlights, tables/graphs, margins and return navigation.
 
-The delivered PDF was copied only after final inspection. It is byte-identical to the inspected enabled build, SHA-256 `F380EA21E4F957E36EACC8387DBD367CC4BE5C60F64D184EAF86CA37D308A6CF`.
+The full-page review found a clipped A label at the left boundary of the electricity graph with highlights enabled. Moving its east port from 0.20 to 0.22 of the axis width restored the full label without a diagonal departure or changed data. An isolated actual-preamble graph render confirmed the repair before the final rebuild. Every final page was rerendered and compared at zero pixel tolerance against the inspected pre-repair build: only page 43 changes in each edition; the other 47 pages are pixel-identical. Page 43 was reinspected in disabled output, enabled output (also independently with Poppler at 140 dpi), and grayscale. The final routes have no clipping, label/card/highlight collisions, rounded bends or unresolved structural conflicts.
 
-## Validation asset maintenance and limits
+## Validation assets and limits
 
-Added the reusable [PDF navigation inspector](../../../../.agents/skills/update-latex-complete/scripts/inspect_pdf_links.py) and linked it from the complete-update skill's Validation asset index. Its CLI help documents pypdf dependency, inputs, reports, exit statuses and limitations. Tested an isolated passing PDF with a valid direct link/named target/nested aux heading, and a deliberately broken named link; the failing CLI returns status 1. Both actual document variants pass. Content-specific cell, arithmetic and coordinate expectations remain in the task's temporary audit, outside the reusable library.
+Reused the existing complete-update renderer/navigation inspector and diagram-skill fixture builder/PDF path inspector. No new reusable validator was created, so no validation-library maintenance was needed. Content-specific expectations remain in this task's temporary review directory. Automatic path checks do not establish obstacle avoidance, mathematical fidelity or readability; rendered inspection and source/arithmetic checks supply that evidence.
 
-There are no unresolved issues in the requested document checks. Validation covers this document and its highlight variants; neighboring documents were not rebuilt because this task did not alter their inputs. Automated navigation checks establish target resolution and page bindings; mathematical appropriateness and visual clearance were checked separately by source/arithmetic review and rendered-page inspection. The map library provides anchors and spacing, not automatic obstacle avoidance or pagination.
+The delivered highlights-enabled PDF is byte-identical to the inspected final build. SHA-256: 3B1E5688DC689999F21F8F1FFAB500F03008635A21B9D5B77816AD43AA59E7A6. All requested checks were completed; authentic mathematical slopes/curves are retained as described above, and no structural-routing conflict remains.

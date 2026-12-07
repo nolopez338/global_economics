@@ -1,0 +1,274 @@
+% C5-only content and integration; neutral v2.1 library snapshot stays local.
+\input{c5_support/practice_procedure_diagrams.tex}
+\PPDeclareFamily{c5-sample}{
+  \PPStage{given}{Define the sample and success}
+  \PPStage{calculate}{Estimate the population proportion}
+  \PPStage{check}{Check the sampling conditions}}
+\PPDeclareFamily{c5-forward}{
+  \PPStage{given}{Identify inputs and conditions}
+  \PPStage{calculate}{Construct the interval}
+  \PPStage{check}{Interpret and compare precision}
+  \PPStage{spread}{Estimate sampling spread}
+  \PPStage{critical}{Choose the normal multiplier}
+  \PPStage{margin}{Combine spread and multiplier}}
+\PPDeclareFamily{c5-size}{
+  \PPStage{given}{Identify interval and multiplier}
+  \PPStage{calculate}{Recover centre, margin and sample size}
+  \PPStage{check}{Verify counts and reconstruct}}
+\PPDeclareFamily{c5-confidence}{
+  \PPStage{given}{Identify interval and sample size}
+  \PPStage{calculate}{Recover centre, margin and multiplier}
+  \PPStage{check}{Recover confidence and verify}}
+
+% Each chain is one unbreakable, normal-type map. The title stays with it.
+% Complete south-to-north routes: all segments are checked in the PDF.
+\NewDocumentCommand{\CfiveChain}{O{compact} m m +m +m +m}{%
+  \par\noindent\begin{minipage}{\linewidth}
+  \textbf{#3}\par
+  \begin{PracticeMap}[mode=#1]{#2}
+    \PPRow{\PPStageCard{given}{input}{#4}}
+    \PPRow{\PPStageCard{calculate}{calculation}{#5}}
+    \PPRow{\PPStageCard{check}{output}{#6}}
+    \PPConnect{input}{calculation}{}
+    \PPConnect{calculation}{output}{}
+  \end{PracticeMap}
+  \end{minipage}\par\addvspace{3mm}}
+
+\newcommand{\CfiveIntroSample}{%
+  Arrows show which information is used in the next calculation or check.
+  The maps complement the \hyperref[proc:c5]{written practice procedure}.
+  \CfiveChain[detailed]{c5-sample}{\phantomsection\label{map:c5-sample-intro}Example 1 map: from a count to an estimate}
+    {Success means a first-year default.\\
+     $\HLObservationCount{x}=\HLObservationCount{30}$ loans,
+     $\CtwoSize{n}=\CtwoSize{200}$ loans,
+     $\HLPopulationGroup{N}=\HLPopulationGroup{4{,}000}$ loans.}
+    {Rule: $\HLSampleProportion{\hat p}=\HLObservationCount{x}/\CtwoSize{n}$.\\
+     Substitute: $\HLSampleProportion{\hat p}=30/200=\HLSampleProportion{0.15}=15\%$.\\
+     This sample estimate describes the unknown population fraction $\HLPopulationProportion{p}$.}
+    {Random selection is given. $200/4{,}000=0.05\le0.10$.\\
+     Successes: $30\ge10$; failures: $200-30=170\ge10$.\\
+     The proportion is unitless; counts are numbers of loans.}}
+
+\newcommand{\CfiveIntroForward}{%
+  \par\noindent\begin{minipage}{\linewidth}
+  \phantomsection\label{map:c5-forward-intro}
+  \textbf{Example 2 map: construct and interpret the interval}\par
+  Here $SE$ is estimated sampling spread, $z^*$ the normal multiplier,
+  $E$ the margin, and $W$ the full width. Arrows supply information to the next calculation;
+  the two branches combine at $E=z^*SE$. The exterior right-hand route
+  carries the unchanged centre $\hat p$ to the endpoint calculation.
+  \begin{PracticeMap}[mode=detailed,row gap=8mm,corridor=9mm]{c5-forward}
+    \PPRow{\PPStageCard{given}{input}{Late shipment = success;
+      $\HLObservationCount{x}=\HLObservationCount{80}$,
+      $\CtwoSize{n}=\CtwoSize{400}$,
+      $\HLConfidence{C}=\HLConfidence{0.95}$.\\
+      $\HLSampleProportion{\hat p}=80/400=\HLSampleProportion{0.20}$;
+      $n/N=4\%$, counts 80 and 320.}}
+    \PPRow{\PPStageCard{spread}{spread}{
+      $\HLStandardError{SE}=\sqrt{\hat p(1-\hat p)/n}$\\
+      $=\sqrt{0.20(0.80)/400}$\\$=\HLStandardError{0.0200}$}
+      \PPStageCard{critical}{critical}{
+      $\HLCriticalValue{z^*}=\Phi^{-1}((1+C)/2)$\\
+      $=\Phi^{-1}(0.975)\approx\HLCriticalValue{1.96}$\\
+      Use the supplied rounded multiplier.}}
+    \PPRow{\PPStageCard{margin}{margin}{
+      $\HLMarginOfError{E}=z^*SE=1.96(0.0200)=\HLMarginOfError{0.0392}$.}}
+    \PPRow{\PPStageCard{calculate}{interval}{
+      $[\HLIntervalBounds{L},\HLIntervalBounds{U}]=[0.20-0.0392,0.20+0.0392]$
+      $=[\HLIntervalBounds{0.1608},\HLIntervalBounds{0.2392}]$.\\
+      $\HLIntervalWidth{W}=2E=\HLIntervalWidth{0.0784}$: 7.84 percentage points.}}
+    \PPRow{\PPStageCard{check}{interpret}{
+      About 16.08\%--23.92\% of all shipments are late, at 95\% confidence.\\
+      $0\le L<U\le1$; the margin is 3.92 percentage points.\\
+      Confidence describes approximate repeated-sampling coverage.}}
+    \PPConnect{input}{spread}{}\PPConnect{input}{critical}{}
+    \PPConnect{spread}{margin}{}\PPConnect{critical}{margin}{}
+    \PPConnect{margin}{interval}{}\PPConnect{interval}{interpret}{}
+    \PPRoute[ppd/from anchor=east,ppd/to anchor=east]{input}{interval}
+      {-- (\dimexpr\linewidth-2mm\relax,0 |- \PPNode{input}.east) |-}{}
+  \end{PracticeMap}
+  \end{minipage}\par\addvspace{3mm}}
+
+\newcommand{\CfiveIntroInverses}{%
+  The same shipment calculation also explains the two inverse procedures.
+  For the supplied $z^*=1.96$, the displayed $0.20\pm0.0392$ endpoints are exact
+  for this calculation. Their midpoint recovers $\hat p$ and their half-width
+  recovers $E$. The following maps treat one known input at a time as missing;
+  they do not introduce a new interval method.
+  \CfiveChain[detailed]{c5-size}{\phantomsection\label{map:c5-size-intro}Example 2 inverse map: recover the sample size}
+    {$[\HLIntervalBounds{L},\HLIntervalBounds{U}]=[\HLIntervalBounds{0.1608},\HLIntervalBounds{0.2392}]$;
+     $\HLConfidence{C}=0.95$, $\HLCriticalValue{z^*}=\HLCriticalValue{1.96}$.}
+    {$\HLSampleProportion{\hat p}=(L+U)/2=0.40/2=\HLSampleProportion{0.20}$.\\
+     $\HLMarginOfError{E}=(U-L)/2=0.0784/2=\HLMarginOfError{0.0392}$.\\
+     From $E^2=(z^*)^2\hat p(1-\hat p)/n$,\\
+     $\CtwoSize{n}=(1.96/0.0392)^2(0.20)(0.80)=\CtwoSize{400}$.}
+    {$\HLObservationCount{x}=400(0.20)=\HLObservationCount{80}$; failures $=320$.
+     Both counts are integers and at least 10.\\
+     $400/10{,}000=4\%$; random selection is given.\\
+     $SE=0.02$, so $0.20\pm1.96(0.02)$ reconstructs the interval.}
+  With $n$ known instead, divide the recovered margin by the estimated spread.
+  The function $\Phi$ gives cumulative normal area; symmetry converts it to
+  central confidence by $C=2\Phi(z^*)-1$.
+  \CfiveChain[detailed]{c5-confidence}{\phantomsection\label{map:c5-confidence-intro}Example 2 inverse map: recover confidence}
+    {$[\HLIntervalBounds{L},\HLIntervalBounds{U}]=[\HLIntervalBounds{0.1608},\HLIntervalBounds{0.2392}]$;
+     $\CtwoSize{n}=\CtwoSize{400}$ shipments.}
+    {$\HLSampleProportion{\hat p}=(L+U)/2=\HLSampleProportion{0.20}$;
+     $\HLMarginOfError{E}=(U-L)/2=\HLMarginOfError{0.0392}$.\\
+     $\HLStandardError{SE}=\sqrt{0.20(0.80)/400}=\HLStandardError{0.02}$.\\
+     $\HLCriticalValue{z^*}=E/SE=0.0392/0.02=\HLCriticalValue{1.96}$.}
+    {$\HLCumulativeProbability{\Phi(1.96)}\approx\HLCumulativeProbability{0.97500210}$;\\
+     $\HLConfidence{C}=2\Phi(1.96)-1\approx\HLConfidence{0.95000421}\approx95\%$.\\
+     The small difference reflects the rounded multiplier.\\
+     Counts 80 and 320, 4\% sampling and reconstructed endpoints agree.}}
+
+\newcommand{\CfiveSymbolicMaps}{%
+  \Needspace{16\baselineskip}
+  \phantomsection\label{map:c5-symbolic}
+  \textbf{Symbolic maps for the written procedure.}
+  Arrows show calculation dependencies, not economic causation.
+  Each map uses the same named steps as its linked introduction.
+  \CfiveChain[symbolic]{c5-sample}{Sample estimation and checks (steps 1--2)}
+    {Define success and population $\HLPopulationProportion{p}$;
+     record $\HLObservationCount{x}$, $\CtwoSize{n}$ and $\HLPopulationGroup{N}$.}
+    {$\HLSampleProportion{\hat p}=\HLObservationCount{x}/\CtwoSize{n}$;
+     failures $=n-x$.}
+    {Random sample; $x,n-x\ge10$; without replacement, $n/N\le0.10$.\\
+     \hyperref[map:c5-sample-intro]{Return to the detailed sample map.}}
+  \CfiveChain[symbolic]{c5-forward}{Type 1: construct the interval (steps 3--5)}
+    {Checked sample, $\HLSampleProportion{\hat p}=x/n$ and $\HLConfidence{C}$.}
+    {$\HLStandardError{SE}=\sqrt{\hat p(1-\hat p)/n}$;
+     $\HLCriticalValue{z^*}=\Phi^{-1}((1+C)/2)$.\\
+     $\HLMarginOfError{E}=z^*SE$;
+     $[\HLIntervalBounds{L},\HLIntervalBounds{U}]=[\hat p-E,\hat p+E]$.}
+    {$\HLIntervalWidth{W}=2z^*\sqrt{\hat p(1-\hat p)/n}$;
+     check $0\le L<U\le1$ and interpret coverage.\\
+     Fixed $\hat p,C$: $W\propto1/\sqrt n$; fixed $\hat p,n$: $W\propto z^*$.\\
+     Fixed $n,C$: width is largest at $\hat p=0.50$.\\
+     \hyperref[map:c5-forward-intro]{Return to the detailed construction map.}}
+  \CfiveChain[symbolic]{c5-size}{Type 2: recover sample size (steps 3--5)}
+    {Symmetric unadjusted endpoints $\HLIntervalBounds{L},\HLIntervalBounds{U}$;
+     known $\HLConfidence{C}$ and $\HLCriticalValue{z^*}$.}
+    {$\HLSampleProportion{\hat p}=(L+U)/2$;
+     $\HLMarginOfError{E}=(U-L)/2$.\\
+     $\CtwoSize{n}=(z^*/E)^2\hat p(1-\hat p)$;
+     $\HLObservationCount{x}=n\hat p$.}
+    {Check integer counts, conditions and $\hat p\pm z^*SE=[L,U]$.\\
+     Rounded endpoints give approximate recovery; never automatically round $n$ up.\\
+     \hyperref[map:c5-size-intro]{Return to the detailed inverse-size map.}}
+  \CfiveChain[symbolic]{c5-confidence}{Type 3: recover confidence (steps 3--5)}
+    {Symmetric unadjusted endpoints $\HLIntervalBounds{L},\HLIntervalBounds{U}$;
+     known $\CtwoSize{n}$.}
+    {$\HLSampleProportion{\hat p}=(L+U)/2$;
+     $\HLMarginOfError{E}=(U-L)/2$.\\
+     $\HLStandardError{SE}=\sqrt{\hat p(1-\hat p)/n}$;
+     $\HLCriticalValue{z^*}=E/SE$.}
+    {$\HLConfidence{C}=2\HLCumulativeProbability{\Phi(z^*)}-1$;
+     check $x=n\hat p$, conditions and reconstructed endpoints.\\
+     \hyperref[map:c5-confidence-intro]{Return to the detailed inverse-confidence map.}}}
+
+\newcommand{\CfiveWorkedOneA}{%
+  \CfiveChain{c5-sample}{C5-1 summary: sample estimate and validity}
+    {First-year default; $\HLObservationCount{x}=50$,
+     $\CtwoSize{n}=400$, $\HLPopulationGroup{N}=8{,}000$ loans.}
+    {$\HLSampleProportion{\hat p}=50/400=\HLSampleProportion{0.125}=12.5\%$.}
+    {Random sample; $400/8{,}000=5\%\le10\%$.\\
+     Successes 50 and failures $400-50=350$ both exceed 10.}}
+
+\newcommand{\CfiveWorkedOneB}{%
+  \CfiveChain{c5-forward}{C5-2 summary: construction and benchmark}
+    {$\hat p=0.125$, $n=400$, $C=0.98$, $z^*=2.326$; conditions checked.}
+    {$\HLStandardError{SE}=\sqrt{0.125(0.875)/400}\approx\HLStandardError{0.01653595}$.\\
+     $\HLMarginOfError{E}=2.326(0.01653594569\ldots)\approx\HLMarginOfError{0.03846261}$.\\
+     $[L,U]=0.125\pm E\approx[\HLIntervalBounds{0.08654},\HLIntervalBounds{0.16346}]$.}
+    {98\% confidence: about 8.65\%--16.35\% of the loan cohort defaulted.\\
+     Margin $\approx3.85$ percentage points; $U<0.20$ supports $p<20\%$.}
+  \CfiveChain{c5-forward}{C5-2 follow-up summary: change one input at a time}
+    {Baseline $\hat p=0.125$, $n=400$, $z^*=2.326$;
+     $W=2E\approx0.07692522$.}
+    {Fixed $\hat p,C$: $n=1{,}600$ gives
+     $W_{\rm new}/W_{\rm old}=\sqrt{400/1600}=1/2$.\\
+     $E_{\rm new}\approx0.01923130$; $N=32{,}000$ gives 5\% sampling.\\
+     Separately, fixed $\hat p,n=400$: $C=95\%$, $z^*=1.96$ gives\\
+     $E_{\rm new}=1.96(0.01653594569\ldots)\approx0.03241045$.}
+    {Quadrupling $n$ halves width at the same confidence.\\
+     Lowering confidence narrows the interval and reduces long-run coverage.}}
+
+\newcommand{\CfiveWorkedTwoA}{%
+  \CfiveChain{c5-size}{C5-1 summary: exact inverse-size recovery}
+    {$L=3/10-49\sqrt{14}/5000$, $U=3/10+49\sqrt{14}/5000$;\\
+     $C=0.95$, $z^*=1.96$, $N=12{,}000$ shipments.}
+    {$\HLSampleProportion{\hat p}=(L+U)/2=\HLSampleProportion{0.30}$;
+     $\HLMarginOfError{E}=(U-L)/2=49\sqrt{14}/5000$.\\
+     $\CtwoSize{n}=(1.96/E)^2(0.30)(0.70)=\CtwoSize{600}$;
+     $\HLObservationCount{x}=600(0.30)=\HLObservationCount{180}$.}
+    {Failures $=420$; integer counts exceed 10; random sample, 5\% sampling.\\
+     $SE=\sqrt{14}/200\approx0.01870829$; $0.30\pm1.96SE$ recovers $[L,U]$.\\
+     95\% confidence: about 26.33\%--33.67\% late; margin $\approx3.67$ points.}}
+\newcommand{\CfiveWorkedTwoB}{%
+  \CfiveChain{c5-size}{C5-2 summary: recovery from rounded endpoints}
+    {Only the rounded report $[L,U]=[0.26333,0.33667]$; $z^*=1.96$.}
+    {$\hat p\approx(0.26333+0.33667)/2=0.30$;
+     $E\approx(0.33667-0.26333)/2=0.03667$.\\
+     $n\approx(1.96/0.03667)^2(0.30)(0.70)\approx599.9425$;\\
+     $x\approx599.9425(0.30)\approx179.9827$.}
+    {Approximate reconstruction does not generally determine unique integers.\\
+     The exact data establish $n=600$, $x=180$ here.\\
+     Check candidate counts and endpoint rounding; do not automatically round up.}}
+
+\newcommand{\CfiveWorkedThreeA}{%
+  \CfiveChain{c5-confidence}{C5-1 summary: inverse-confidence recovery}
+    {$L=1/5-329\sqrt5/25000$, $U=1/5+329\sqrt5/25000$;\\
+     $n=500$, $N=10{,}000$ retailers.}
+    {$\HLSampleProportion{\hat p}=(L+U)/2=\HLSampleProportion{0.20}$;
+     $\HLMarginOfError{E}=(U-L)/2=329\sqrt5/25000$.\\
+     $\HLStandardError{SE}=\sqrt{0.20(0.80)/500}=\sqrt5/125\approx0.01788854$.\\
+     $\HLCriticalValue{z^*}=E/SE=\HLCriticalValue{1.645}$.}
+    {$\HLConfidence{C}=2\Phi(1.645)-1\approx\HLConfidence{0.90003019}\approx90\%$.\\
+     $x=100$, failures 400; integer counts exceed 10; random sample, 5\% sampling.\\
+     $0.20\pm1.645SE$ recovers $[L,U]\approx[0.17057,0.22943]$.\\
+     About 17.06\%--22.94\% accept the service, at about 90\% confidence.}}
+\newcommand{\CfiveWorkedThreeB}{%
+  \CfiveChain{c5-forward}{C5-2 summary: width and the sample proportion}
+    {Fixed $n=500$, $z^*=1.645$;
+     compare $\hat p=0.20$ with $\hat p=0.50$.}
+    {$W=2(1.645)\sqrt{\hat p(1-\hat p)/500}$.\\
+     $W_{0.20}\approx0.05885331$; $W_{0.50}\approx0.07356664$.\\
+     $W_{0.50}/W_{0.20}=\sqrt{0.25/0.16}=1.25$.}
+    {Width grows from about 5.89 to 7.36 percentage points.\\
+     $\hat p(1-\hat p)=1/4-(\hat p-1/2)^2$: maximum at $0.50$,\\
+     equal widths at $0.20$ and $0.80$; at $0.50$, counts are 250 and 250.}}
+
+\newcommand{\CfiveAdvancedA}{%
+  \CfiveChain{c5-size}{Advanced C5-1 summary: Report A, recover sample size}
+    {A: $[L_A,U_A]=[0.201,0.299]$; $C_A=0.95$, $z_A^*=1.96$;
+     $N_A=30{,}000$ loans.}
+    {$\hat p_A=(0.201+0.299)/2=0.25$;
+     $E_A=(0.299-0.201)/2=0.049$.\\
+     $n_A=(1.96/0.049)^2(0.25)(0.75)=300$;
+     $x_A=300(0.25)=75$.}
+    {Failures 225; integer counts exceed 10; random sample, 1\% sampling.\\
+     $SE_A=\sqrt{0.25(0.75)/300}=0.025$;
+     $0.25\pm1.96(0.025)=[0.201,0.299]$.}
+  \CfiveChain{c5-confidence}{Advanced C5-1 summary: Report B, recover confidence}
+    {B: $[L_B,U_B]=[0.220925,0.279075]$; $n_B=1{,}200$;
+     $N_B=30{,}000$ loans.}
+    {$\hat p_B=(L_B+U_B)/2=0.25$;
+     $E_B=(U_B-L_B)/2=0.029075$.\\
+     $x_B=1200(0.25)=300$;
+     $SE_B=\sqrt{0.25(0.75)/1200}=0.0125$.\\
+     $z_B^*=0.029075/0.0125=2.326$;
+     $C_B=2\Phi(2.326)-1\approx0.97998145$.}
+    {Failures 900; integer counts exceed 10; random sample, 4\% sampling.\\
+     $0.25\pm2.326(0.0125)=[0.220925,0.279075]$; confidence $\approx98\%$.}}
+\newcommand{\CfiveAdvancedB}{%
+  \CfiveChain{c5-forward}{Advanced C5-2 summary: compare precision and conclusions}
+    {Both estimates $\hat p_A=\hat p_B=0.25$;
+     $n_A=300$, $n_B=1200$; $z_A^*=1.96$, $z_B^*=2.326$.}
+    {$\HLIntervalWidth{W_A}=2(0.049)=\HLIntervalWidth{0.098}$;
+     $\HLIntervalWidth{W_B}=2(0.029075)=\HLIntervalWidth{0.05815}$.\\
+     $W_B/W_A=(2.326/1.96)\sqrt{300/1200}\approx0.59337$.\\
+     Sample-size factor $=1/2$; confidence factor $\approx1.18673$.}
+    {Widths: 9.8 and 5.815 percentage points; B is about 40.66\% narrower.\\
+     B's larger sample outweighs its higher-confidence multiplier.\\
+     Both lower endpoints exceed 20\%: neither supports $p<20\%$.\\
+     Equal sample estimates do not establish equal population rates or test a difference.}}
