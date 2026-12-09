@@ -10,6 +10,10 @@
   const mobileScheduleQuery = window.matchMedia("(max-width: 600px)");
   const toggle = document.querySelector(".collapsible-toggle");
   const panel = document.getElementById("class-pages-panel");
+  const schedulePage = document.querySelector("body.schedule-page");
+  const navigation = schedulePage?.querySelector(".class-pages");
+  const utilities = schedulePage?.querySelector(".schedule-utilities");
+  const tableFrame = schedulePage?.querySelector(".rotation-schedule .table-wrap");
   let displayedLocalDate = null;
   let activeCycleDay = null;
   let mobileScheduleExpanded = false;
@@ -17,11 +21,33 @@
   const isTeacherSchedule = window.location.pathname.endsWith("/schedule-teacher.html");
   const seminarContextKey = "grade10SeminarNavigationContext";
 
+  function updateScheduleHeight() {
+    if (!schedulePage || !navigation || !utilities || !tableFrame) {
+      return;
+    }
+    const pixels = (style, property) => parseFloat(style[property]) || 0;
+    const outerHeight = (element) => {
+      const style = getComputedStyle(element);
+      return element.getBoundingClientRect().height
+        + pixels(style, "marginTop") + pixels(style, "marginBottom");
+    };
+    const pageStyle = getComputedStyle(schedulePage);
+    const frameStyle = getComputedStyle(tableFrame);
+    // Shrink the former full-viewport allocation border to border. Subtract
+    // frame borders after scaling so the complete table frame is 85% tall.
+    const frameBorders = pixels(frameStyle, "borderTopWidth") + pixels(frameStyle, "borderBottomWidth");
+    const surroundings = pixels(pageStyle, "paddingTop") + pixels(pageStyle, "paddingBottom")
+      + outerHeight(navigation) + outerHeight(utilities);
+    const height = Math.max(0, (document.documentElement.clientHeight - surroundings) * 0.85 - frameBorders);
+    schedulePage.style.setProperty("--schedule-table-height", `${height}px`);
+  }
+
   if (toggle && panel) {
     toggle.addEventListener("click", () => {
       const isExpanded = toggle.getAttribute("aria-expanded") === "true";
       toggle.setAttribute("aria-expanded", String(!isExpanded));
       panel.hidden = isExpanded;
+      updateScheduleHeight();
       window.requestAnimationFrame(() => updateCurrentTimeLine());
     });
   }
@@ -260,12 +286,22 @@
   });
   mobileScheduleQuery.addEventListener("change", updateMobileScheduleColumns);
   updateActiveScheduleDay();
+  updateScheduleHeight();
   updateCurrentTimeLine();
   window.setInterval(refreshAfterDateChange, 60000);
   window.setInterval(updateCurrentTimeLine, 30000);
   document.addEventListener("visibilitychange", refreshAfterDateChange);
   window.addEventListener("focus", refreshAfterDateChange);
-  window.addEventListener("resize", () => updateCurrentTimeLine());
+  window.addEventListener("resize", () => {
+    updateScheduleHeight();
+    updateCurrentTimeLine();
+  });
+  // Controls can wrap or change height after fonts load without a resize event.
+  if (navigation && utilities && typeof ResizeObserver !== "undefined") {
+    const controlsResizeObserver = new ResizeObserver(updateScheduleHeight);
+    controlsResizeObserver.observe(navigation);
+    controlsResizeObserver.observe(utilities);
+  }
   // Grid sizing, disclosure changes and font loading can resize the table
   // independently of a window resize. Keep the overlay in table coordinates.
   if (scheduleTable && typeof ResizeObserver !== "undefined") {
