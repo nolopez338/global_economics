@@ -206,6 +206,39 @@
 \makeatother
 
 % 3.3 Measured cells, aligned examples, and table renderers
+% Integral clearance is additional to all existing line/cell spacing.
+% Compensate for the unchanged Folio scale: 2 mm on the rendered PDF.
+\newlength{\IntegralLinePadding}
+\pgfmathsetlength{\IntegralLinePadding}{2mm/0.726936027}
+% Mark ONCE on each integral-bearing paragraph line, including inline math.
+% Pre/post adjustments preserve native glyph metrics, wrapping and leading;
+% both adjustments remain inside the existing measured-cell minipages.
+\newcommand{\integrallineclearance}{%
+  \vadjust pre{\vskip\IntegralLinePadding}%
+  \vadjust{\vskip\IntegralLinePadding}%
+}
+% Single-column math-array rows reserve clearance around their measured native
+% bounds (including the existing array strut). Keep array[t]'s first baseline;
+% leading noalign glue would change that anchor. Wrap the complete row once.
+\newsavebox{\IntegralRowContent}
+\newlength{\IntegralRowHeight}
+\newlength{\IntegralRowDepth}
+\makeatletter
+\newcommand{\integralarrayrow}[1]{\begingroup
+  \sbox{\IntegralRowContent}{$\mathsurround=0pt #1$}%
+  \setlength{\IntegralRowHeight}{\ht\IntegralRowContent}%
+  \setlength{\IntegralRowDepth}{\dp\IntegralRowContent}%
+  \ifdim\ht\@arstrutbox>\IntegralRowHeight
+    \setlength{\IntegralRowHeight}{\ht\@arstrutbox}\fi
+  \ifdim\dp\@arstrutbox>\IntegralRowDepth
+    \setlength{\IntegralRowDepth}{\dp\@arstrutbox}\fi
+  \raisebox{0pt}[\dimexpr\IntegralRowHeight+\IntegralLinePadding\relax]%
+    [\dimexpr\IntegralRowDepth+\IntegralLinePadding\relax]%
+    {\usebox{\IntegralRowContent}}%
+  \endgroup\\%
+}
+\makeatother
+
 \newlength{\SymbolWidth}
 \newlength{\MeaningWidth}
 % Measure the complete cell (including wrapped text and tall mathematics),
@@ -517,7 +550,7 @@
   }
 
 \notationrow
-  {\begin{gathered}ab=a(b)\\{}=a\mathbin{\notationhighlight{\cdot}} b=a\mathbin{\notationhighlight{\times}} b\end{gathered}}
+  {\begin{gathered}a\notationjuxtaposition b=a\notationjuxtaposition(b)\\{}=a\mathbin{\notationhighlight{\cdot}} b=a\mathbin{\notationhighlight{\times}} b\end{gathered}}
   {Multiplication: \\ \meaningexplanation{juxtaposition, parentheses, dot, or cross}}
   {\examplemath{3\notationjuxtaposition x&=3\mathbin{\notationhighlight{\cdot}} x=3\mathbin{\notationhighlight{\times}} x\\2\notationjuxtaposition(4)&=2\mathbin{\notationhighlight{\cdot}}4=2\mathbin{\notationhighlight{\times}}4}}
 \notationrow
@@ -693,7 +726,7 @@
   {\examplemath{2+3i&\in\notationhighlight{\mathbb C}}}
 \notationrow
   {z=\notationhighlight{r}e^{i\notationhighlight{\theta}}}
-  {\conceptmeaning{Polar form:}{\meaningexplanation{$z=a+bi$:\\ $\notationhighlight{r}=|z|=\sqrt{a^2+b^2}$;\\ $\notationhighlight{\theta}$: argument in radians ($z\ne0$).\\ Equivalently,\\ $z=\notationhighlight{r}(\cos\notationhighlight{\theta}+i\sin\notationhighlight{\theta})$.}}}
+  {\conceptmeaning{Polar form:}{\meaningexplanation{$z=a+bi=x+iy$:\\ $\notationhighlight{r}=|z|=\sqrt{a^2+b^2}$;\\ $\notationhighlight{\theta}=\arctan(y/x)$ (radians);\\ add $\pi$ if $x<0$.\\ $\theta=\pm\pi/2$ if $x=0$, $y\gtrless0$.\\ or $z=\notationhighlight{r}(\cos\notationhighlight{\theta}+i\sin\notationhighlight{\theta})$.}}}
   {\examplemath[l]{1+i=\notationhighlight{\sqrt{2}}e^{i\notationhighlight{\pi/4}};\\\notationhighlight{r}=\notationhighlight{\sqrt2},\quad\notationhighlight{\theta}=\notationhighlight{\pi/4}}}
 \pairedentries%
   {% Logical entry: symbol, meaning, example
@@ -1407,31 +1440,33 @@ In $S_{n}^{(\notationhighlight{a})}$, $S_{m}^{(\notationhighlight{b})}$, and $S_
 \begingroup
 % B-2 spacing budget: limits reference rows, differentiated table header/body
 % padding, tall integral cells, picture captions, reference rows, and footer.
-\patchcmd{\posterheader}{\vspace{2mm}}{\vspace{2.2mm}}{}{}
-\patchcmd{\posterheader}{\vspace{3mm}}{\vspace{3.3mm}}{}{}
+\patchcmd{\posterheader}{\vspace{2mm}}{\vspace{1mm}}{}{}
+\patchcmd{\posterheader}{\vspace{3mm}}{\vspace{1.5mm}}{}{}
 \selectposterpalette{B}
 \posterheader{B-2\quad LIMITS AND CALCULUS}
 \begingroup
+% Recover the integral clearance in non-integral rows and section gaps only.
+% Integral cells/captions/reference headers retain all their original spacing.
 % Page-local rhythm: measured cell padding is independent of heading gaps.
 \renewcommand{\sectionheading}[1]{%
   {\HeadingFont\color{PosterAccent}#1\par}%
-  \vspace{0.8mm}{\color{PosterInk}\hrule height 0.5pt}\vspace{1.3mm}%
+  \vspace{0.5mm}{\color{PosterInk}\hrule height 0.5pt}\vspace{0.8mm}%
 }
-% Retain the context box's horizontal inset and exact text width; add only
-% vertical clearance inside it, between its heading and text, and below it.
+% Retain the context box's horizontal inset and exact text width; compact only
+% its vertical gaps to fund the integral clearance farther down this page.
 \renewcommand{\examplecontexts}[1]{%
   \begingroup
   \setlength{\fboxsep}{0.5mm}%
   \setlength{\fboxrule}{0.35pt}%
   \noindent\fcolorbox{PosterAccent}{PosterAccent!10}{%
     \begin{minipage}{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}
-      \vspace{0.8mm}%
+      \vspace{0.2mm}%
       \ExampleFont\color{PosterInk}%
-      {\centering\textbf{\ContextHeading}\par}\vspace{0.8mm}%
-      #1\par\vspace{0.8mm}%
+      {\centering\textbf{\ContextHeading}\par}\vspace{0.2mm}%
+      #1\par\vspace{0.2mm}%
     \end{minipage}}\par
   \endgroup
-  \vspace{1.3mm}%
+  \vspace{0.5mm}%
 }
 % The densest poster needs slightly smaller body/example type; symbols and
 % headings retain the common sizes and no table is scaled.
@@ -1451,7 +1486,7 @@ In $S_{n}^{(\notationhighlight{a})}$, $S_{m}^{(\notationhighlight{b})}$, and $S_
 % --- Limits and approaching values: left table, then right table ---
 \sectionheading{Limits and approaching values}
 \begingroup
-\calculusrowpadding{0.7mm}
+\calculusrowpadding{0.4mm}
 \renewcommand{\SymbolColumnFraction}{.22}
 \renewcommand{\MeaningColumnFraction}{.36}
 \noindent\begin{minipage}[t]{.49\linewidth}\vspace{0pt}
@@ -1491,10 +1526,10 @@ In $S_{n}^{(\notationhighlight{a})}$, $S_{m}^{(\notationhighlight{b})}$, and $S_
 }
 \end{minipage}\par
 \endgroup
-\vspace{2.5mm}
+\vspace{0.5mm}
 % --- Change and derivatives ---
 \sectionheading{Change and derivatives}
-\calculusrowpadding{0.8mm}
+\calculusrowpadding{0.4mm}
 \renewcommand{\ContextHeading}{A derivative is a limit}
 \examplecontexts{Instantaneous change:
 $\displaystyle f^{\notationhighlight{\prime}}(a)=\lim_{h\to0}\frac{f(a+h)-f(a)}h$, $h\ne0$; the two-sided limit must be finite.
@@ -1516,7 +1551,7 @@ For $f(x)=x^2$: $f'(a)=\lim_{h\to0}(2a+h)=2a$}
 }
 \end{minipage}\hfill
 \begin{minipage}[t]{.49\linewidth}\vspace{0pt}
-\calculusrowpadding{1mm}
+\calculusrowpadding{0.4mm}
 \notationtable{
 \notationrow
   {\frac{\notationhighlight{d}}{\notationhighlight{d}x},\quad f^{\notationhighlight{\prime}}(a)}
@@ -1527,24 +1562,24 @@ For $f(x)=x^2$: $f'(a)=\lim_{h\to0}(2a+h)=2a$}
   {\conceptmeaning{Second derivative}{\meaningexplanation{Derivative of the first derivative.}}}
   {$y=f(x)=x^2$:\par $\begin{gathered}f^{\notationhighlight{\prime\prime}}(x)=\dfrac{d^{\notationhighlight{2}}y}{dx^{\notationhighlight{2}}}=2\end{gathered}$}
 }
-\end{minipage}\par\vspace{2.5mm}
+\end{minipage}\par\vspace{0.5mm}
 % --- Integrals and evaluation ---
 \sectionheading{Integrals and evaluation}
 \calculusrowpadding{0.9mm}
 \noindent\begin{minipage}[t]{.49\linewidth}\vspace{0pt}
 \notationtable{
 \notationrow
-  {\notationintegral{\int} f(x)\,dx}
+  {\integrallineclearance\notationintegral{\int} f(x)\,dx}
   {\conceptmeaning{Indefinite integral}{\meaningexplanation{Antiderivatives $F(x)+C$; $F'=f$, $C\in\mathbb R$.}}}
-  {$\displaystyle\notationintegral{\int} 2x\,dx=x^2+C$\par A family of functions, one for each $C$.}
+  {$\displaystyle\integrallineclearance\notationintegral{\int} 2x\,dx=x^2+C$\par A family of functions, one for each $C$.}
 \notationrow
-  {\notationintegral{\int_a^b} f(x)\,dx}
+  {\integrallineclearance\notationintegral{\int_a^b} f(x)\,dx}
   {\conceptmeaning{Definite integral}{\meaningexplanation{Signed accumulation from $a$ to $b$; integrand $f(x)$.}}}
-  {$\displaystyle\notationintegral{\int_1^2} 2x\,dx=3$\par A numerical value; signed accumulation is not always geometric area.}
+  {$\displaystyle\integrallineclearance\notationintegral{\int_1^2} 2x\,dx=3$\par A numerical value; signed accumulation is not always geometric area.}
 \notationrow
   {F(x)\notationhighlight{\big|}_a^b}
-  {\conceptmeaning{Evaluation at the bounds}{\meaningexplanation{$F(b)-F(a)$. Equals $\int_a^b f(x)\,dx$ if $f$ is continuous on $[a,b]$ and $F'=f$.}}}
-  {\examplemath[l]{\displaystyle\int_1^2 2x\,dx=x^2\notationhighlight{\big|}_1^2\\{}=2^2-1^2=3}}
+  {\conceptmeaning{Evaluation at the bounds}{\meaningexplanation{$F(b)-F(a)$. Equals $\integrallineclearance\int_a^b f(x)\,dx$ if $f$ is continuous on $[a,b]$ and $F'=f$.}}}
+  {\examplemath[l]{\integralarrayrow{\displaystyle\int_1^2 2x\,dx=x^2\notationhighlight{\big|}_1^2}{}=2^2-1^2=3}}
 }
 \end{minipage}\hfill
 \begin{minipage}[t]{.49\linewidth}\vspace{0pt}
@@ -1558,7 +1593,7 @@ Larger $n$ gives smaller widths.\par}
 \vspace{2mm}
 {\SymbolFont $\notationhighlight{d}x$\par}
 \meaningexplanation{Indicates integration with respect to $x$; it is not a finite subinterval width.}\par
-{\ExampleFont $\displaystyle\int_1^2 2x\,\notationhighlight{d}x$\par
+{\ExampleFont $\displaystyle\integrallineclearance\int_1^2 2x\,\notationhighlight{d}x$\par
 Bounds $1$, $2$; integrand $2x$; integration variable $x$.\par}
 \end{minipage}\hfill
 \begin{minipage}[t]{.57\linewidth}\vspace{0pt}\raggedright
@@ -1574,64 +1609,71 @@ Bounds $1$, $2$; integrand $2x$; integration variable $x$.\par}
 {}=3+1/n.}\par}
 \vspace{0.8mm}
 \meaningexplanation{For continuous $f$ on $[a,b]$, $a<b$:}\par
-{\ExampleFont\examplemath[l]{\displaystyle\int_a^b f(x)\,dx=\lim_{n\to\infty}R_n;\\
+{\ExampleFont\examplemath[l]{\integralarrayrow{\displaystyle\int_a^b f(x)\,dx=\lim_{n\to\infty}R_n;}
 \lim_{n\to\infty}R_n=3.}\par}
 \end{minipage}
 \end{minipage}\par
 
-\par\vspace{2.5mm}
+\par\vspace{0.5mm}
 % --- Three complementary calculus pictures: definitions above, pictures below ---
 \sectionheading{Calculus in pictures}
 \begingroup
 % Explanatory paragraph clearance is set inside each graph panel.
 \noindent\begin{minipage}[t]{.325\linewidth}\vspace{0pt}\setlength{\parskip}{0.8mm}
 {\TableHeadFont Derivative: secant to tangent\par}
-\ExampleFont $f(x)=x^2$, $a=1$; pictured $h=1.2$.\par
-% Derivative graph: Q=(1+h,f(1+h)); secant y=(2+h)x-(1+h).
-% Here P=(1,1), Q=(2.2,4.84), Delta y=3.84, and the secant is y=3.2x-2.2.
-% The x-axis reaches 4; the parabola continues above the y=8 viewing window.
+\ExampleFont $f(x)=x^2$, $a=2$; pictured $h=2$.\par
+% Derivative graph: Q=(2+h,f(2+h)); secant y=(4+h)x-2(2+h).
+% Here P=(2,4), Q=(4,16), Delta y=12, and the secant is y=6x-8.
+% The full parabola on 0 <= x <= 5 fits the y=25 viewing window.
 \begin{tikzpicture}[font=\fontsize{10.8}{12}\selectfont,
   every node/.style={inner sep=1pt},line cap=round]
   \path[use as bounding box] (0,0) rectangle (91mm,36mm);
-  \def\secantStep{1.2}
-  \begin{scope}[shift={(8mm,12mm)},x=18mm,y=2.5mm]
-    \coordinate (derivativeP) at (1,1);
-    \coordinate (derivativeQ) at ({1+\secantStep},{(1+\secantStep)^2});
-    \draw[->,line width=0.70pt] (0,0)--(4,0) node[right] {$x$};
-    \draw[->,line width=0.70pt] (0,0)--(0,8) node[above] {$y$};
-    \draw[PosterAccent!75!black,->,line width=1.70pt,domain=0:2.78,samples=70]
+  \def\secantBase{2}
+  \def\secantStep{2}
+  \pgfmathsetmacro{\secantRise}{(\secantBase+\secantStep)^2-\secantBase^2}
+  \pgfmathsetmacro{\secantAxisX}{\secantBase*(\secantBase+\secantStep)/(2*\secantBase+\secantStep)}
+  \pgfmathsetmacro{\tangentAxisX}{\secantBase/2}
+  \begin{scope}[shift={(8mm,8mm)},x=14.4mm,y=.96mm]
+    \coordinate (derivativeP) at (\secantBase,{\secantBase^2});
+    \coordinate (derivativeQ) at ({\secantBase+\secantStep},{(\secantBase+\secantStep)^2});
+    \draw[->,line width=0.70pt] (0,0)--(5,0) node[right] {$x$};
+    \draw[->,line width=0.70pt] (0,0)--(0,25) node[above] {$y$};
+    \draw[PosterAccent!75!black,->,line width=1.70pt,domain=0:5,samples=85]
       plot (\x,{\x*\x});
-    \draw[PosterAAccent,dashed,line width=1.4pt,domain=.25:4]
-      plot (\x,{2*\x-1});
-    \draw[PosterInk!60,line width=1.2pt,domain=.5:3.1875]
-      plot (\x,{(2+\secantStep)*\x-(1+\secantStep)});
+    \draw[PosterAAccent,dashed,line width=1.4pt,domain=\tangentAxisX:5]
+      plot (\x,{2*\secantBase*\x-\secantBase^2});
+    \draw[PosterInk!60,line width=1.2pt,domain=\secantAxisX:5]
+      plot (\x,{(2*\secantBase+\secantStep)*\x-\secantBase*(\secantBase+\secantStep)});
     \draw[PosterInk!60,<->,line width=0.70pt]
-      (1,1)--({1+\secantStep},1);
-    \node[text=PosterInk!60] at ({1+\secantStep/2},-1.55) {$\Delta x = h = 1.2$};
+      (derivativeP)--({\secantBase+\secantStep},{\secantBase^2});
+    \node[text=PosterInk!60] at ({\secantBase+\secantStep/2},-3) {$\Delta x = h = \secantStep$};
     \draw[PosterInk!60,<->,line width=0.70pt]
-      ({1+\secantStep},1)--(derivativeQ);
+      ({\secantBase+\secantStep},{\secantBase^2})--(derivativeQ);
     \fill (derivativeP) circle[radius=1.2pt] (derivativeQ) circle[radius=1.2pt];
-    \node (derivativePLabel) at (.6,4.3) {$P=(1,1)$};
+    \node (derivativePLabel) at (1.3,13) {$P=(2,4)$};
     \draw[PosterInk!60,line width=0.6pt,shorten <=1mm,shorten >=1mm]
       (derivativePLabel.south)--(derivativeP);
-    \node (derivativeQLabel) at (1.85,7.2) {$Q$};
+    \node (derivativeQLabel) at (2.94,23.125) {$Q$};
     \draw[PosterInk!60,line width=0.6pt,shorten <=1mm,shorten >=1mm]
       (derivativeQLabel.south)--(derivativeQ);
 
-    \node[anchor=west,text=PosterInk!60] at (2.35,2.75) {$\Delta y=3.84$};
+    \node[anchor=west,text=PosterInk!60]
+      at ({\secantBase+\secantStep+.2},{\secantBase^2+\secantRise/2-.5})
+      {$\Delta y=\pgfmathprintnumber{\secantRise}$};
     % Below-axis movement shows the pictured positive h shrinking toward zero.
-    \draw[->,PosterAccent,line width=1.6pt] (2.05,-3.8)--(1.15,-3.8);
-    \node[anchor=west,text=PosterAccent] at (2.2,-3.8) {$h\to0$};
-    \node[below] at (4,0) {$4$};
+    \draw[->,PosterAccent,line width=1.6pt]
+      ({\secantBase+\secantStep-.15},-6)--({\secantBase+.15},-6);
+    \node[anchor=west,text=PosterAccent] at ({\secantBase+\secantStep+.05},-6) {$h\to0$};
+    \node[below] at (5,0) {$5$};
     \node[below left] at (0,0) {$0$};
   \end{scope}
 \end{tikzpicture}\par
-$Q=(1+h,(1+h)^2)$; $\Delta y=f(1+h)-f(1)$\par
-Solid secant slope $\frac{\Delta y}h=2+h\to2$ as $h\to0$, $h\ne0$, from either side. $Q\to P$; dashed tangent: $y=2x-1$, $f'(1)=2$.
+$Q=(2+h,(2+h)^2)$; $\Delta y=f(2+h)-f(2)$\par
+Solid secant slope $\frac{\Delta y}h=4+h\to4$ as $h\to0$, $h\ne0$, from either side. $Q\to P$; dashed tangent: $y=4x-4$, $f'(2)=4$.
 \end{minipage}\hfill
 \begin{minipage}[t]{.31\linewidth}\vspace{0pt}\setlength{\parskip}{0.8mm}
 {\TableHeadFont Indefinite integral: a family\par}
-\ExampleFont $\displaystyle\int2x\,dx=x^2+C$\par
+\ExampleFont $\displaystyle\integrallineclearance\int2x\,dx=x^2+C$\par
 % Antiderivative graph: three translations, identified by their constants.
 \begin{tikzpicture}[font=\fontsize{10.8}{12}\selectfont,
   every node/.style={inner sep=1pt},line cap=round,
@@ -1652,7 +1694,7 @@ All curves have derivative $2x$: $\frac{d}{dx}(x^2+C)=2x$. The indefinite integr
 \end{minipage}\hfill
 \begin{minipage}[t]{.325\linewidth}\vspace{0pt}\setlength{\parskip}{0.8mm}
 {\TableHeadFont Definite integral: accumulation\par}
-\ExampleFont $\displaystyle\int_1^2 2x\,dx=3$\par
+\ExampleFont $\displaystyle\integrallineclearance\int_1^2 2x\,dx=3$\par
 % Definite-integral graph: exact trapezoid under y=2x, 1<=x<=2.
 \begin{tikzpicture}[font=\fontsize{10.8}{12}\selectfont,
   every node/.style={inner sep=1pt},line cap=round]
@@ -1676,7 +1718,7 @@ All curves have derivative $2x$: $\frac{d}{dx}(x^2+C)=2x$. The indefinite integr
   \end{scope}
 \end{tikzpicture}\par
 On $[1,2]$, $2x\ge0$: the integral equals shaded area $\frac12(2+4)(2-1)=3$. In general, area below the axis counts negatively in \textbf{signed accumulation}.
-\end{minipage}\par\vspace{2.5mm}
+\end{minipage}\par\vspace{0.5mm}
 \endgroup
 % --- Relevant examples ---
 \sectionheading{Relevant examples}
@@ -1687,15 +1729,17 @@ On $[1,2]$, $2x\ge0$: the integral equals shaded area $\frac12(2+4)(2-1)=3$. In 
 \renewcommand{\paddedcell}[1]{\centeredcell{#1}}
 \renewcommand{\arraystretch}{1}
 \arrayrulecolor{PosterRule}
+% Compact only the non-integral reference body; headers keep 1 mm.
+\newcommand{\calculusbodycell}[1]{{\setlength{\RowPadding}{0.5mm}\paddedcell{#1}}}
 \newcommand{\calculusrow}[3]{%
-  \paddedcell{\SymbolFont $\displaystyle #1$}&%
-  \paddedcell{\SymbolFont $\displaystyle #2$}&%
-  \paddedcell{\SymbolFont $\displaystyle #3$}\\\hline}
+  \calculusbodycell{\SymbolFont $\displaystyle #1$}&%
+  \calculusbodycell{\SymbolFont $\displaystyle #2$}&%
+  \calculusbodycell{\SymbolFont $\displaystyle #3$}\\\hline}
 \noindent\begin{minipage}[t]{.52\linewidth}\vspace{0pt}
 \begin{tabularx}{\linewidth}{@{}p{.30\linewidth}p{.26\linewidth}X@{}}
 \paddedcell{\TableHeadFont Function $f(x)$}&
 \paddedcell{\TableHeadFont Derivative $f'(x)$}&
-\paddedcell{\TableHeadFont Indefinite integral\par $\int f(x)\,dx$}\\\hline
+\paddedcell{\TableHeadFont Indefinite integral\par $\integrallineclearance\int f(x)\,dx$}\\\hline
 \calculusrow
   {e^x}
   {e^x}
@@ -1714,7 +1758,7 @@ On $[1,2]$, $2x\ge0$: the integral equals shaded area $\frac12(2+4)(2-1)=3$. In 
 \begin{tabularx}{\linewidth}{@{}p{.28\linewidth}p{.29\linewidth}X@{}}
 \paddedcell{\TableHeadFont Function $f(x)$\par $x$ in radians}&
 \paddedcell{\TableHeadFont Derivative $f'(x)$}&
-\paddedcell{\TableHeadFont Indefinite integral\par $\int f(x)\,dx$}\\\hline
+\paddedcell{\TableHeadFont Indefinite integral\par $\integrallineclearance\int f(x)\,dx$}\\\hline
 \calculusrow
   {\sin x}
   {\cos x}
