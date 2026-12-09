@@ -1,71 +1,89 @@
-# LaTeX and Build Guide
+# Exam template and build guide
 
-## Shared inputs and logo
+## Sources and dependencies
 
-Copy the [scaffold](../assets/template_exam.tex) into the exam source directory. It loads the [shared exam preamble](../../../../book/preamble/preamble_exams.tex) once. The preamble supplies the document class, packages, and [exam layout commands](../../../../book/preamble/preamble_exam_layout.tex).
+Copy both [exam scaffold](../assets/template_exam.tex) and [response component](../assets/template_exam_responses.tex) beside the new exam. Rename the response file to match the assessment family if useful and update its `\input` call. The component contains actual response-page content; it is not a standalone document. All helpers are defined once in the exam scaffold so integrated spaces can use them too.
 
-The scaffold searches the shared preamble from its asset directory and from standard locations under the book directory. From another directory, add the absolute path to the shared preamble directory to `TEXINPUTS` for the build session. This resolves the initial preamble, its nested inputs, and graph imports. Use forward slashes in paths passed to TeX, a trailing slash on the directory, and an empty search component for TeX's default paths. PowerShell uses a semicolon as the separator.
+The [authoritative reference](../../../../book/grade10/term_2/4-learning_evidences/G10_T2_L1_C1C2_exam_1_1.tex) supplies the full-width front matter, unbalanced columns, detailed score matrix, compact hierarchy, neutral response frames, top-aligned pairs, tables and writing areas. Preserve the reference. Do not transfer its probability tasks, numerical data, units, teacher/year, six-question count, two-sheet count or assessment policies. The scaffold intentionally uses generic output placeholders and unequal task counts, including nested subparts; neither its three questions nor its single demonstration response sheet is compulsory. Graphs are conditional. PMF/CDF tables are not required.
 
-~~~powershell
+The scaffold loads [preamble_exams.tex](../../../../book/preamble/preamble_exams.tex) once, which loads [preamble_G10_T1_C2C3.tex](../../../../book/preamble/preamble_G10_T1_C2C3.tex), then [preamble_G10_T1_C1C2C3.tex](../../../../book/preamble/preamble_G10_T1_C1C2C3.tex), then [preamble.tex](../../../../book/preamble/preamble.tex), and adds [preamble_exam_layout.tex](../../../../book/preamble/preamble_exam_layout.tex). Despite historical filenames, this inheritance supports different grades/topics. It supplies 11 pt article typography, TikZ/PGFPlots, tcolorbox, tabularx, multirow, multicol, enumitem, needspace, scoring helpers and the continuous question counter. `varwidth` is loaded locally for wrapping headings. Do not reload a class, document environment or shared preamble in the response component.
+
+The shared exam layer sets side margins to .3 in, top .4 in and bottom .55 in; the scaffold locally specifies Letter portrait and single line spacing, matching the reference's compact presentation. Adjust paper, orientation and margins once near the top for an explicit request; responses inherit the same settings. The general preamble does not explicitly select paper size, so do not rely on the installation default. No shared-preamble change is needed.
+
+Input search paths cover the asset directory and common book locations. For other locations, set the shared preamble directory in `TEXINPUTS` for the build session. Use forward slashes, a trailing slash and an empty component for TeX defaults; PowerShell separates components with semicolons. Restore the previous value after building.
+
+```powershell
+$previousTexInputs = $env:TEXINPUTS
 $env:TEXINPUTS = 'C:/path/to/repo/book/preamble/;'
-~~~
+# Run builds here; restore in finally when scripting.
+$env:TEXINPUTS = $previousTexInputs
+```
 
-The scaffold sets `\graphicspath` after the preamble to locate the [institutional logo](../../../../book/preamble/logo.png). For an external exam directory, TeX can also find the logo via `TEXINPUTS`. To specify a graphics directory explicitly, add it as a braced entry in `\graphicspath`, with a trailing slash. Add any exam-specific graphics directories there as well.
+The local `\graphicspath` and `TEXINPUTS` resolve the [logo](../../../../book/preamble/logo.png). Add exam-specific image folders as braced entries with trailing slashes. Build from the exam source directory so the adjacent response component resolves reliably; an output directory redirects build files, not source lookup.
 
-## Full-width front matter
+## Front matter and version
 
-Establish the visible version ID before authoring using the [exam skill's assignment rules](../SKILL.md#version-metadata-and-header): respect explicit IDs, otherwise infer from the established family and filename when unambiguous, and default a new standalone exam without established numbering to `V1`. Use uppercase `V` and positive integer components separated by periods; preserve filename conventions and avoid duplicate family IDs. IDs are not decimals (`V1.10` follows `V1.9`).
+Keep the three-cell institutional header, `\LearningObjective{objective}{criteria}` and `\StudentInfo` outside the columns, spanning the printable width. The local header retains the reference's 2.8 cm side cells and computes the center width after padding/rules. Supply actual grade, designation, title, applicable teacher, term and year; omit inapplicable center-cell lines. Separate criterion descriptions with `\par`; tune the objective share with `\setYColumnWidth`.
 
-For both a new scaffold-based exam and an adapted existing exam, require the ID as the third centered bold line in the right-hand institutional-header cell, immediately below term and school year. For example: `\CellCenter{\textbf{TERM 2}\par\textbf{2026--2027}\par\textbf{V1.2}}`. Replace an inherited label rather than duplicating it; do not use `VERSION 1.2`, underscores, lowercase `v`, or duplicate prefixes.
+Assign versions using the [skill's existing rules](../SKILL.md#version-metadata-and-header), including filename inference and family collision checks. The right cell has exactly three centered bold lines: term, school year, uppercase `V` identifier. The reference's `Ed. 1.1` is legacy and must become the appropriate `V` identifier in a newly authored/adapted exam. Do not alter the reference itself.
 
-Inspect inherited header definitions before reuse. The current shared `\ExamHeader{grade}{evidence number}{title}{term}` has fixed teacher/year text and no version argument. Prefer a local adaptation of its three-cell layout, even when the other metadata matches; a bare call cannot meet the version requirement. Do not put the version into the term argument. Change a shared definition only when necessary and after checking its consumers. Preserve the existing exam's header widths, typography, and layout conventions. For a new exam, the following block uses the scaffold's widths and shared helpers. Omit inapplicable center-cell metadata lines, retaining the three required right-cell lines.
+```latex
+\CellCenter{\textbf{[Term]}\par\textbf{[School year]}\par\textbf{V1.2}}
+```
 
-~~~latex
-\noindent
-\begin{tabularx}{\textwidth}{|C{2.8cm}|C{\dimexpr\textwidth-5.6cm-6\tabcolsep-4\arrayrulewidth\relax}|C{2.8cm}|}
-  \hline
-  \centering\vspace{3mm}\includegraphics[width=2.5cm]{logo.png}
-  &
-  \CellCenter{%
-    \vspace{-5mm}
-    \textbf{GLOBAL ECONOMICS}\par
-    \textbf{Grade [grade] -- [assessment designation]}\par
-    \textbf{[Exam title]}\par
-    \textbf{[Teacher line]}%
-  }
-  &
-  \CellCenter{\textbf{[Term]}\par\textbf{[School year]}\par\textbf{[Version ID]}}
-  \\
-  \hline
-\end{tabularx}\par
-~~~
+The shared `\ExamHeader` fixes teacher/year and has no version argument. Use the scaffold's local three-cell adaptation; do not insert version into its term argument. Preserve inherited widths and typography when adapting another exam, changing shared definitions only if necessary after inspecting consumers.
 
-Follow with `\LearningObjective{objective}{criteria}`, separating criterion entries with `\par`. Adjust the objective column's share with `\setYColumnWidth{fraction}` if needed. Place `\StudentInfo` below the objective when students identify their printed copy. Keep all three elements outside `multicols`.
+## Question-body sequence and flow
 
-## Two-column body
+Use `multicols*` with two columns and `\raggedcolumns`: the final page flows down the left column then the right without balancing. `\raggedcolumns` alone in unstarred `multicols` does not disable balancing. Add `\columnbreak` only at a useful verified boundary, never as a universal question-count rule.
 
-- Start with `\SubsectionBox*{Criteria assessment}`. Use the unstarred `\SubsectionBox` for questions and pass titles without numbers. The scaffold locally replaces the shared heading renderer while retaining its counter and starred interface; numbering continues across columns and pages. Its node already accounts for padding: do not subtract it again at calls.
-- Use `\score{[criterion ID]-\sml{[points]}}` in the question heading. Within the same `\score` argument, list multiple criterion marks separated by `\quad`. Use the inline `\sscore` for separately scored tasks. If several tasks assess the same criterion, sum those task marks for the heading.
-- Keep the matrix at a readable size within `\linewidth`. Add a row per question, a column per criterion, and a total row. Use a dash where a question assigns no points to a criterion. For a wide matrix, repeat the scaffold's table in blocks with descriptive labels such as “Available points (1 of 2).” Repeat the question-number column and rows in each block, with a total for each criterion shown there. Keep each label and table together. If a block is too tall for a column, split its rows into labeled question ranges, repeat the column headings, and show the criterion totals at the end of that block's final range.
-- Size inline figures and tables to `\linewidth` and keep them with the relevant prompt. Use `\includegraphics[width=\linewidth]{...}` for an image or `tabularx` with `\linewidth` and wrapping cells for a text-heavy table. Check plot labels after sizing.
-- Keep short questions and their workspace together in a `minipage` of width `\linewidth`. Let long questions flow across columns or pages, with breaks between tasks. Keep the heading with the opening prompt and group individual figures or answer areas with their tasks. For requested or on-exam response guides, read [response_guides.md](response_guides.md) and use the scaffold's empty response helpers.
+1. **Criteria assessment:** identify actual criteria and required evidence. Include only supplied policies. Clarify whether any passing threshold uses this exam or cumulative points. No default threshold, penalty, partial-credit policy or submission wording comes from the reference. Answer-location wording follows the selected mode.
+2. **Available points:** unified detailed matrix described below.
+3. **General tasks**, conditionally: common directions only when they remove repetition. Specify the question range/labels and criterion to which each direction applies. In every question retain explicit task IDs, marks and any precise shared-task reference. Do not hide scenario-specific requirements here; each question still supplies all its data, units and assumptions. Omit this section if it does not help.
+4. **Contextual questions:** unstarred `\SubsectionBox{title\score{...}}`, immediately followed by `\QuestionLabel{unique-label}`. Never manually number headings. Starred section headings do not advance numbering. The local label helper captures the counter because the shared heading uses `\stepcounter`, not `\refstepcounter`.
 
-## Neutral structural helpers
+Use `\score{criterion-\sml{points}}` for heading totals and `\sscore{criterion-\sml{points}}` beside every independently scored task. A mixed-criterion heading lists all criterion totals inside one `\score`, separated by `\quad`. Identify scored parts with letters, numbers, descriptive IDs or nested labels as appropriate; no a/b/c requirement. If (a) has separately scored (i)/(ii), show both marks and preserve those identifiers in the matrix and responses without double-counting the parent.
 
-The scaffold adapts only the classroom-activity heading and response-box styles, locally to the exam; it does not change shared preambles. `\SubsectionBox` is the centered large bold black question/section level, with compact `black!10` fill, black .2 pt border, 2 mm corners and 3 pt padding. `\ExamTaskHeading{label and title}` supplies a left-aligned bold task level with `black!5` fill, no border, the same corners and padding. `\ExamSubtaskHeading{label and short title}` is plain bold underlined black text. Use only levels needed by the assessment, preserve task letters and separately scored subparts, and keep long underlined labels short enough to fit. Wrapped shaded headings respect local `\linewidth`; reserve extra opening-block height with `\Needspace` where necessary.
+Keep a short question in a `minipage` only when the complete block fits the remaining column or a fresh column. For longer questions remove that wrapper, keep the heading with its opening context, and permit breaks between tasks. Keep a short data table/figure with its prompt. `\Needspace` protects openings, but a long paragraph or tall table needs its actual height considered. Size graphics and tables to local `\linewidth`; never subtract heading padding a second time.
 
-Keep concepts, notation, values and mathematics plain, without semantic colors, mathematical highlights or highlight legends. Inspect inherited macros and nested inputs before reuse; unwrap highlight-producing commands without removing substantive content. These permissions concern structural headings and empty response areas only, not classroom-activity counts, worked examples, teaching steps or its table families. Response tables have their own vertical-divider-only style in the response-guide reference; given-data and score tables retain their appropriate rules.
+## Detailed score matrix and reconciliation
 
-## Graphs
+Start with one matrix, not separate criterion-total tables. The first column uses `\ref*{question-label}`. A grouped header spans each criterion's actual task/subtask columns with `\multicolumn`; a second header names those IDs. Each row gives that question's allocation in the corresponding criterion/task cell and `---` for non-applicable cells. The final row spans each criterion group to show its total. Update the column specification, group spans and `\cline` ranges together when adding/removing tasks or criteria. A criterion with one task needs only one column.
 
-Use the [shared graph index](../../../../book/preamble/graphs/README-graphs.md) to find a suitable command for supplied figures. Read the macro definition to verify its argument order, widths, required libraries, and helper commands. After loading the exam preamble, import only the graph files the exam uses, including dependencies confirmed in those definitions. Use `\input{graphs/<file>.tex}` with the shared preamble directory on the input search path, or give the input an explicit path. Check the resulting graph against the task data and the current column width. For student graph responses, use blank axes and a light grid with a suitable uniform numerical scale as specified in the response-guide reference; do not reuse a helper that reveals derived support values or plotted results.
+Column IDs are local to their criterion and question: the same (a) may mean different outputs in different questions. Use the union of identifiers needed for each criterion, including a(i), a(ii), d or named tasks when present. Do not collapse independently scored subparts into one cell merely to fit. If a task assesses two criteria, enter only each criterion's share in its group and show both shares beside the task.
+
+Maintain a private ledger `(question label, task ID, criterion, marks, required output, response location)`. Verify:
+
+- Every scored allocation appears in exactly one matrix cell; no allocation is counted again at its parent task.
+- Within each question, allocations for a criterion sum to its heading total.
+- Within each criterion, all allocations sum to the matrix total; their sum is the exam total.
+- Each ledger output has suitable response space in the chosen mode. Unscored reminders stay out of the matrix.
+
+### Readable width and height fallback
+
+Use normal/small readable text, concise task IDs and sensible cell padding first. Do not use `\resizebox`, `\scalebox` or tiny type to force a fit.
+
+- If too wide for a column, close the columns and place the matrix full width at that position, then reopen `multicols*` for General tasks/questions. If needed, put Criteria assessment and matrix together in a full-width opening body segment to avoid a nearly empty column segment. Front matter remains unchanged.
+- If still wide, split into labeled criterion/task-column panels such as “Available points (panel 1 of 2: C4, tasks a--d)”. Each panel repeats the question-number column and relevant rows, grouped criterion/task headers and dash cells. Show criterion totals once its final task panel is reached; distinguish any panel subtotal from the full total. Panels jointly represent the same detailed matrix, not independent criterion-summary tables.
+- If too tall, split by question ranges with repeated grouped/task headers and question references. Show criterion totals at the final range or clearly identify carried subtotals. A full-width `longtable` outside `multicols*` may use `\endfirsthead`/`\endhead` for repeated headers and `\endfoot`/`\endlastfoot` for continuation/final totals. Do not put `longtable` in a minipage. Recheck the reading order and all ledger sums after splitting.
+
+## Neutral styling, responses and graphs
+
+`\SubsectionBox` is the centered question/section level with compact `black!10` fill, black .2 pt border and 2 mm corners. `\ExamTaskHeading` is left-aligned bold on `black!5`, without a border; `\ExamSubtaskHeading` is short bold underlined black text. Use only necessary levels. Headings wrap within local width; underlined subheadings must remain short.
+
+Keep mathematics plain, with no semantic color coding or highlight legends. Inspect inherited helpers before use; do not bring teaching examples or procedural scaffolding into student exams. Use the [response-sheet guide](response_guides.md) for modes, sizing, frames, blank tables, graph areas and coverage. Its top/header/bottom horizontal rules replace the former vertical-only response-table rule. Given-data and score tables can retain their appropriate rules.
+
+For supplied graphs, consult the [shared graph index](../../../../book/preamble/graphs/README-graphs.md) and read only the definitions/dependencies actually used before importing them. Student graph areas use blank axes and light grids; verify range and ticks privately without special markers at calculated answers. Structural connectors/tree branches/dependency arrows follow the [orthogonal-routing reference](../../math-summary-diagrams-home-practice/references/orthogonal-routing.md); essential mathematical geometry keeps its meaning.
 
 ## Build and inspect
 
-Run pdfLaTeX from the exam source directory. For a scaffold-only check, run it from `assets/` with `template_exam.tex`. Set the shared input path first when building outside the scaffold's search locations. To collect build files separately, pass an existing absolute directory via `-output-directory`. That option redirects generated files while the working directory still determines relative source paths.
+Populate a temporary copy of both assets with coherent metadata, verified questions and reconciled numeric marks before testing the workflow. Leave meaningful editable placeholders in the assets themselves. A useful topic-portability check uses a non-probability assessment with a table, algebra/explanation and a blank graph; it must not need PMF/CDF structures.
 
-~~~powershell
-pdflatex -interaction=nonstopmode -halt-on-error -file-line-error -output-directory="C:/path/to/build" exam.tex
-~~~
+```powershell
+pdflatex -interaction=nonstopmode -halt-on-error -file-line-error -output-directory="C:/path/to/temp-build" exam.tex
+# Repeat the same command at least once to resolve references.
+```
 
-Build twice to resolve question references. Check the log for missing inputs and overfull boxes. Open the PDF or render its pages to verify the actual layout, heading hierarchy, neutral box appearance, and absence of semantic highlights. Check that the assigned version ID appears exactly once in the right-hand institutional-header cell as the third centered bold line below term and school year, with no clipping, overlap, or unintended wrapping. Remove all metadata placeholders from a finished exam. When response guides are included, also perform the coverage and layout checks in the response-guide reference.
+Check logs for missing inputs, undefined references, multiply defined labels and overfull boxes. Render every page with Poppler and inspect header/logo/version, matrix numbers/allocations, question flow, page breaks, handwriting space, response coverage, table rules/blank cells, paired alignment and graph labels. Confirm identical paper/orientation/margins, no clipping/overlap, unintended blank pages or answer leakage. Verify scores against the private ledger and remove placeholders from the finished exam. Add/reflow sheets rather than silently dropping assessed outputs; report conflicts with requested page counts.
+
+Keep temporary specimens, PDFs, renders and build artifacts outside maintained skill resources. The reusable sources are the maintained assets; do not leave a stale generated template PDF alongside them. When maintaining this skill, run the skill-creator `quick_validate.py` and check local Markdown links and LaTeX input/asset paths; this validator alone does not verify layout or mathematics.

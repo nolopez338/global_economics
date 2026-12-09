@@ -209,30 +209,122 @@
       flex-wrap: wrap;
     }
 
-/* Reserve a footer strip so scrolling links never pass behind the controls. */
+/* These two schedule pages use normal-flow controls and document scrolling.
+   Never clip a schedule that needs more room at increased zoom. */
 .schedule-page {
-  height: 100vh;
-  height: 100dvh;
-  display: flex;
-  flex-direction: column;
-  padding-bottom: calc(4.75rem + env(safe-area-inset-bottom, 0px));
+  padding: 8px max(12px, env(safe-area-inset-right, 0px))
+    max(8px, env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px));
 }
 
 .schedule-page > main {
-  flex: 1;
-  min-height: 0;
   width: 100%;
-  margin: 0 auto;
-  padding-top: 28px;
-  padding-bottom: 28px;
-  overflow-y: auto;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+}
+
+.schedule-page .class-pages {
+  margin: 0 0 8px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.schedule-page .top-controls {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px 16px;
+  margin: 0;
+}
+
+.schedule-page .top-controls h2 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.schedule-page .top-controls .link-button {
+  margin: 0;
+}
+
+.schedule-page .collapsible-toggle {
+  min-height: 44px;
+  padding: 4px;
+}
+
+/* The shared button enhancer preserves data-button-content. Use one native,
+   aria-hidden wedge instead of its generic expand/collapse decoration. */
+.schedule-page .top-controls .collapsible-toggle::before {
+  content: none;
+}
+
+.schedule-page .collapsible-toggle [data-button-content] {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.schedule-page .disclosure-wedge {
+  width: 0;
+  height: 0;
+  flex: none;
+  border-top: 5px solid transparent;
+  border-bottom: 5px solid transparent;
+  border-left: 7px solid currentColor;
+}
+
+.schedule-page .collapsible-toggle[aria-expanded="true"] .disclosure-wedge {
+  border-top: 7px solid currentColor;
+  border-bottom: 0;
+  border-left: 5px solid transparent;
+  border-right: 5px solid transparent;
+}
+
+.schedule-page .class-grid {
+  grid-template-columns: repeat(auto-fit, minmax(64px, 1fr));
+  gap: 6px;
+  margin-top: 6px;
+  padding: 4px;
+  border: 1px solid var(--grid);
+  border-radius: var(--radius);
+}
+
+.schedule-page .class-card {
+  padding: 3px;
+  border-radius: 8px;
+}
+
+.schedule-page .class-icon {
+  width: 100%;
+  height: 30px;
+  border-radius: 6px;
+}
+
+.schedule-page .schedule-utilities,
+.schedule-page .theme-toggle-section {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+}
+
+.schedule-page .schedule-utilities {
+  justify-content: space-between;
+  margin-top: 8px;
+}
+
+.schedule-page .tools-entry {
+  padding: 0;
+}
+
+.schedule-page .tools-entry .link-button {
+  margin: 0;
 }
 
 .schedule-fixed-controls {
-  position: fixed;
-  right: max(16px, env(safe-area-inset-right, 0px));
-  bottom: max(16px, env(safe-area-inset-bottom, 0px));
-  z-index: 20;
   display: flex;
   align-items: center;
   gap: 0.5rem;
@@ -245,7 +337,7 @@
 
 @media print {
   .schedule-fixed-controls { display: none; }
-  .schedule-page { display: block; height: auto; padding-bottom: 0; }
+  .schedule-page { display: block; padding: 0; }
   .schedule-page > main { overflow: visible; }
 }
 
@@ -453,6 +545,11 @@ body.dark-theme .rotation-room {
 }
 
 @media (max-width: 600px) {
+  /* Leave a clear area above each time range for its live clock badge. */
+  .schedule-page tbody th { padding-block: 18px; }
+  .schedule-page .class-card { min-height: 44px; }
+  .schedule-page .class-icon { height: 36px; }
+
   .schedule-mobile-controls {
     display: flex;
     justify-content: flex-end;
@@ -496,3 +593,56 @@ body.dark-theme .rotation-room {
 }
 
 .tools-entry{display:flex;justify-content:center;padding:20px 12px 32px}.tools-entry a:focus-visible{outline:3px solid #9970df;outline-offset:4px}
+
+/* Allocate the remaining viewport height after navigation, the optional panel,
+   and utilities. Min-content tracks allow document scrolling if text no longer
+   fits; short windows and mobile keep the natural table layout above. */
+@media screen and (min-width: 1100px) and (min-height: 680px) {
+  .schedule-page > main {
+    display: grid;
+    height: calc(100vh - 16px);
+    height: calc(100dvh - 16px);
+    grid-template-rows: auto minmax(min-content, 1fr) auto;
+  }
+
+  .schedule-page .top-controls {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    justify-items: center;
+  }
+
+  .schedule-page .top-controls > :first-child { justify-self: start; }
+  .schedule-page .top-controls > :last-child { justify-self: end; }
+
+  .schedule-page .rotation-schedule,
+  .schedule-page .rotation-schedule .table-wrap {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .schedule-page .rotation-schedule .table-wrap,
+  .schedule-page .schedule-table-wrap {
+    flex: 1;
+    overflow: visible;
+  }
+
+  .schedule-page .rotation-schedule table {
+    height: 100%;
+    min-width: 0;
+  }
+
+  .schedule-page .rotation-schedule col { width: auto; }
+  /* Leave room beside the time range for the live clock badge. */
+  .schedule-page .rotation-schedule .schedule-time-column { width: 170px; }
+
+  .schedule-page thead th { padding: 6px 8px; }
+  .schedule-page tbody :is(th, td) { padding: 4px 8px; }
+  .schedule-page .block {
+    padding: 3px 10px;
+    line-height: 1.2;
+  }
+  body.schedule-page .rotation-schedule a.study-hour-link {
+    min-height: 0;
+    line-height: 1.2;
+  }
+}

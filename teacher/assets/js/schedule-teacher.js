@@ -22,6 +22,7 @@
       const isExpanded = toggle.getAttribute("aria-expanded") === "true";
       toggle.setAttribute("aria-expanded", String(!isExpanded));
       panel.hidden = isExpanded;
+      window.requestAnimationFrame(() => updateCurrentTimeLine());
     });
   }
 
@@ -215,6 +216,16 @@
         hour: "2-digit",
         minute: "2-digit"
       });
+      currentTimeLabel.style.removeProperty("top");
+      const labelRect = currentTimeLabel.getBoundingClientRect();
+      const timeRect = activeInterval.timeCell.querySelector("time").getBoundingClientRect();
+      if (labelRect.left < timeRect.right && labelRect.right > timeRect.left
+        && labelRect.top < timeRect.bottom && labelRect.bottom > timeRect.top) {
+        // On narrow screens the badge shares the time column. Move just the
+        // label above the range; the line still marks the exact current time.
+        currentTimeLabel.style.top = `${timeRect.top - 2 - labelRect.height / 2
+          - wrapRect.top - topOffset}px`;
+      }
     }
   }
 
@@ -255,6 +266,12 @@
   document.addEventListener("visibilitychange", refreshAfterDateChange);
   window.addEventListener("focus", refreshAfterDateChange);
   window.addEventListener("resize", () => updateCurrentTimeLine());
+  // Grid sizing, disclosure changes and font loading can resize the table
+  // independently of a window resize. Keep the overlay in table coordinates.
+  if (scheduleTable && typeof ResizeObserver !== "undefined") {
+    const scheduleResizeObserver = new ResizeObserver(() => updateCurrentTimeLine());
+    scheduleResizeObserver.observe(scheduleTable);
+  }
 
   window.updateTeacherScheduleDay = updateActiveScheduleDay;
   window.updateTeacherScheduleTime = updateCurrentTimeLine;

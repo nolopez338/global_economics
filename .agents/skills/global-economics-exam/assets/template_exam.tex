@@ -1,22 +1,26 @@
-% Reusable exam scaffold: replace bracketed text and symbolic marks before use.
-% Build twice for question references; see the build guide for TEXINPUTS.
+% Copy BOTH assets beside the exam. Replace bracketed text and symbolic marks;
+% these illustrate structure, not a fixed question/task count or assessment.
 \makeatletter
 \def\input@path{{preamble/}{../preamble/}{../../preamble/}{../../../preamble/}{../../../../book/preamble/}}
 \makeatother
 \input{preamble_exams}
 \graphicspath{{./}{preamble/}{../preamble/}{../../preamble/}{../../../preamble/}{../../../../book/preamble/}}
 \usepackage{varwidth}
-
-% Assessment-specific settings. Symbolic marks are NOT suggested allocations.
-\setYColumnWidth{0.23}
+% Apply requested paper/orientation/margins HERE for both questions/responses.
+% Explicit paper avoids relying on the TeX installation's default.
+\geometry{letterpaper,left=.3in,right=.3in,top=.4in,bottom=.55in}
+\linespread{1.0}
+\setlength{\emergencystretch}{1.5em}
+\hypersetup{hidelinks}
+\setYColumnWidth{0.42}
 \newcommand{\CriterionA}{[ID A]}
 \newcommand{\CriterionB}{[ID B]}
-% Ledger: Q1 A=a+b; Q2 B=c+d; Q3 A=e. Totals: A=a+b+e, B=c+d.
-% Replace all task marks, heading sums and criterion totals consistently.
+% Fixed separation survives the compact varwidth heading's natural width.
+\renewcommand{\score}[1]{\unskip\enspace\textbf{[#1]}}
+% Ledger: Q1 A=a+b; Q2 B=c+d+e; Q3 A=f. Totals: A=a+b+f; B=c+d+e.
+% Replace all symbols consistently. Adapt criterion groups and task columns.
 
-% Neutral structural hierarchy only, adapted from classroom-activity styles.
-% Local replacement: preserve the question counter and starred interface.
-% No semantic colors, mathematical highlights, legends or teaching scaffolds.
+% Local neutral hierarchy; preserve shared numbering and starred interface.
 \RenewDocumentCommand{\SubsectionBox}{s m}{%
   \par\Needspace{4\baselineskip}\addvspace{4pt}%
   \IfBooleanF{#1}{\stepcounter{subsectionboxproblem}}%
@@ -31,55 +35,88 @@
   \nopagebreak[4]\smallskip
 }
 \newcommand{\ExamTaskHeading}[1]{%
-  \par\Needspace{4\baselineskip}\addvspace{4pt}%
+  \par\Needspace{3\baselineskip}\addvspace{3pt}%
   \noindent\tikz[baseline=(title.base)]{%
     \node[fill=black!5,draw=none,text=black,rounded corners=2mm,
-      inner sep=3pt,outer sep=0pt] (title) {%
+      inner xsep=3pt,inner ysep=1pt,outer sep=0pt] (title) {%
       \begin{varwidth}{\dimexpr\linewidth-6pt\relax}%
         \raggedright\bfseries\strut #1\strut
       \end{varwidth}};}\par\nopagebreak[4]\smallskip
 }
 \newcommand{\ExamSubtaskHeading}[1]{%
-  \par\Needspace{3\baselineskip}\addvspace{4pt}%
-  \noindent{\color{black}\textbf{\underline{#1}}}\par\nopagebreak[4]\smallskip
+  \par\Needspace{3\baselineskip}\addvspace{3pt}%
+  \noindent\textbf{\underline{#1}}\par\nopagebreak[4]\smallskip
 }
-% Optional minimal response structures: use only when requested or answering
-% on the exam. See response_guides.md; prompts stay outside empty boxes.
-\newcommand{\ExamResponseBox}[2][12mm]{%
-  \tikz[baseline=(answer.base)]{%
-    \node[fill=black!1,draw=black!25,line width=.3pt,
-      rounded corners=2mm,inner sep=0pt,outer sep=.3pt,
-      minimum width=#2,minimum height=#1] (answer) {\phantom{0}};}}
-% #1: column spec with vertical dividers only; #2: concise output headers;
-% #3: blank body rows with positive struts for the needed handwriting height.
-% No horizontal rules, filled entries or derived row labels.
-\newcommand{\ExamResponseTable}[3]{%
-  \par\begingroup\setlength{\tabcolsep}{4pt}%
-  \renewcommand{\arraystretch}{1.15}%
-  \noindent\begin{tabularx}{\linewidth}{#1}#2\\#3\end{tabularx}\par
-  \endgroup
-}
-% Local headings use stepcounter, not refstepcounter: capture the automatic
-% number explicitly for score-table references, without manual question IDs.
+% Shared heading uses stepcounter, not refstepcounter.
 \makeatletter
 \newcommand{\QuestionLabel}[1]{%
-  \begingroup\edef\@currentlabel{\arabic{subsectionboxproblem}}%
-  \label{#1}\endgroup
+  \phantomsection\begingroup
+  \edef\@currentlabel{\arabic{subsectionboxproblem}}\label{#1}\endgroup
 }
 \makeatother
-\newsavebox{\ScoreTableA}
-\newsavebox{\ScoreTableB}
-\newlength{\ScoreTableGap}
-\setlength{\ScoreTableGap}{1em}
-\newif\ifSeparateActivity
-\SeparateActivitytrue % Optional: set false to omit the reminder.
+
+% Response helpers defined ONCE here, available in every answer mode.
+\newcommand{\ExamResponseBox}[2][12mm]{%
+  \par\noindent\tikz{%
+    \node[fill=black!1,draw=black!25,line width=.3pt,
+      rounded corners=2mm,inner sep=0pt,outer sep=.3pt,
+      minimum width=#2,minimum height=#1] {\phantom{0}};}\par
+}
+% #1 vertical-divider columns; #2 output headers; #3 blank body rows.
+% Three horizontal rules: top, below header, bottom. No writing-row ruling.
+\newcommand{\ExamResponseTable}[3]{%
+  \par\begingroup\arrayrulecolor{black!25}%
+  \setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1}%
+  \noindent\begin{tabularx}{\linewidth}{#1}
+  \hline #2\\\hline #3\hline
+  \end{tabularx}\par\endgroup
+}
+% Expandable inside tabularx. #3 contains only empty cell separators (& for
+% two columns), never content, derived labels or rules.
+\ExplSyntaxOn
+\NewExpandableDocumentCommand{\ExamBlankRows}{mmm}
+  {\prg_replicate:nn{#1}{\rule[-1.5mm]{0pt}{#2}#3\\}}
+\ExplSyntaxOff
+\NewDocumentCommand{\ExamResponseQuestion}{m +m}{%
+  \begin{tcolorbox}[width=\linewidth,colback=black!2,colframe=black!10,
+    boxrule=.3pt,arc=2mm,boxsep=0pt,left=3pt,right=3pt,top=2pt,bottom=3pt,
+    before skip=3pt,after skip=3pt]
+    \textbf{Q\ref*{#1}}\par\nobreak #2
+  \end{tcolorbox}
+}
+\NewDocumentCommand{\ExamResponsePair}{+m +m}{%
+  \par\noindent\begin{minipage}[t]{.485\linewidth}\vspace{0pt}#1\end{minipage}\hfill
+  \begin{minipage}[t]{.485\linewidth}\vspace{0pt}#2\end{minipage}\par
+}
+\newcounter{examresponsesheet}
+\newcommand{\ExamResponseSheet}{%
+  \clearpage\refstepcounter{examresponsesheet}%
+  \SubsectionBox*{Response sheet \arabic{examresponsesheet} of \ref*{responses:lastsheet}}%
+}
+% Generic blank graph: adapt ranges/ticks/labels to actual assessed quantities.
+% No data, formulas, derived special ticks, answer nodes or plotted solutions.
+\newcommand{\ExamBlankGraph}{%
+  \par\noindent\begin{tikzpicture}
+  \begin{axis}[width=\dimexpr\linewidth-3mm\relax,height=62mm,axis lines=left,
+    grid=major,grid style={black!10,line width=.2pt},
+    xmin=0,xmax=10,ymin=0,ymax=10,xtick distance=2,ytick distance=2,
+    xlabel={[horizontal quantity / units]},ylabel={[vertical quantity / units]},
+    label style={font=\small},tick label style={font=\small}]
+  \end{axis}\end{tikzpicture}\par
+}
+% Modes: dedicated (default), separate paper, integrated spaces. Separate: set
+% dedicated false. Integrated: ALSO set integrated true and adapt every space.
+\newif\ifExamDedicatedResponses
+\ExamDedicatedResponsestrue
+\newif\ifExamIntegratedResponses
+\ExamIntegratedResponsesfalse
+\ifExamDedicatedResponses\ifExamIntegratedResponses
+  \PackageError{exam}{Choose only one response mode}{See response_guides.md.}
+\fi\fi
 
 \begin{document}
-% Full-width editable metadata; assign the visible ID using the skill's rules.
-% Keep term, school year, and version as three centered bold lines at right.
-% The shared ExamHeader has no version argument: use this local adaptation.
-% Preserve existing header widths/typography when adapting another exam.
-% Keep all front matter outside multicols.
+% Local header avoids shared ExamHeader's fixed teacher/year. Version is third
+% centered bold line at right, assigned using the skill's uppercase V rules.
 \noindent
 \begin{tabularx}{\textwidth}{|C{2.8cm}|C{\dimexpr\textwidth-5.6cm-6\tabcolsep-4\arrayrulewidth\relax}|C{2.8cm}|}
 \hline
@@ -89,122 +126,109 @@
   \textbf{[Exam title]}\par\textbf{[Teacher]}}
 & \CellCenter{\textbf{[Term]}\par\textbf{[School year]}\par\textbf{[Version ID]}}\\\hline
 \end{tabularx}\par\smallskip
-\LearningObjective{[Learning objective: observable knowledge and skills.]}{%
-\textbf{\CriterionA}: [Description of the first assessed criterion.]\par
-\textbf{\CriterionB}: [Description of the second assessed criterion.]
-% Add criteria as needed; distinguish separately assessed criteria.
+\LearningObjective{[Observable knowledge and skills.]}{%
+\textbf{\CriterionA}: [First assessed criterion description.]\par
+\textbf{\CriterionB}: [Second assessed criterion description.]
 }\par\smallskip
 \StudentInfo\par
 
-\begin{multicols}{2}
+% Starred multicols fills down columns without balancing the final page.
+\begin{multicols*}{2}
 \raggedcolumns
 \setlength{\parskip}{3pt}
 \SubsectionBox*{Criteria assessment}
-[Assessed criteria and available points per criterion; use the totals below.]
-[Passing thresholds, if applicable; specify this exam's points or cumulative
-points.] [Required procedures and justifications.] [Partial-credit rule.]
-[Penalties, triggers and scope, if applicable.] [Answer location: this sheet
-or identified separate paper; submission requirements.]
-% Assessment-specific policies: remove inapplicable clauses.
+This exam assesses \CriterionA\ and \CriterionB.
+[State required evidence. Add only supplied grading/submission policies;
+no default thresholds, penalties or partial-credit rule.]
+\ifExamDedicatedResponses
+Complete your answers on the dedicated response sheets at the end.
+\else\ifExamIntegratedResponses
+Complete your answers in the spaces beside each task.
+\else
+Complete your answers on [identified separate answer paper].
+\fi\fi
 
 \noindent\begin{minipage}{\linewidth}
 \centering\small
 \setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.05}
 \textbf{Available points}\par\smallskip
-% One bordered table per criterion; include only its scored questions.
-\sbox{\ScoreTableA}{\begin{tabular}{|c|c|}
-\hline\textbf{\textnumero} & \textbf{\CriterionA}\\\hline
-\ref*{q:context} & $a+b$\\\hline
-\ref*{q:short} & $e$\\\hline
-\textbf{Total} & $a+b+e$\\\hline
-\end{tabular}}%
-\sbox{\ScoreTableB}{\begin{tabular}{|c|c|}
-\hline\textbf{\textnumero} & \textbf{\CriterionB}\\\hline
-\ref*{q:ordered} & $c+d$\\\hline
-\textbf{Total} & $c+d$\\\hline
-\end{tabular}}%
-% Measure the pair; automatically stack if it does not fit the column.
-\ifdim\dimexpr\wd\ScoreTableA+\ScoreTableGap+\wd\ScoreTableB\relax>\linewidth
-\usebox{\ScoreTableA}\par\smallskip\usebox{\ScoreTableB}%
-\else
-\usebox{\ScoreTableA}\hspace{\ScoreTableGap}\usebox{\ScoreTableB}%
-\fi
+% Unified task-level matrix: IDs scoped by criterion AND question. Unequal
+% group sizes and subparts are intentional. Adapt columns to the actual tasks.
+\begin{tabular}{|c||c|c||c|c|c|}
+\hline
+\multirow{2}{*}{\textbf{\textnumero}}
+& \multicolumn{2}{c||}{\textbf{\CriterionA}}
+& \multicolumn{3}{c|}{\textbf{\CriterionB}}\\
+\cline{2-6}
+& \textbf{a} & \textbf{b} & \textbf{a(i)} & \textbf{a(ii)} & \textbf{b}\\\hline
+\ref*{q:context} & $a$ & $b$ & --- & --- & ---\\\hline
+\ref*{q:extended} & --- & --- & $c$ & $d$ & $e$\\\hline
+\ref*{q:short} & $f$ & --- & --- & --- & ---\\\hline
+\textbf{Total} & \multicolumn{2}{c||}{$a+b+f$}
+& \multicolumn{3}{c|}{$c+d+e$}\\\hline
+\end{tabular}
 \end{minipage}\par
-% Repeat in pairs for more criteria. Each individual table must fit linewidth.
-% Split tall tables by labeled question ranges; repeat column headers.
-% Exclude the separate activity from every score table.
+% Width/height fallback: see build guide. Preserve individual allocations and
+% repeat headers/question references; do not collapse to criterion-only tables.
 
-% LONG QUESTION: no enclosing minipage; permit flow across columns/pages.
+% CONDITIONAL: remove if no common directions help.
+\SubsectionBox*{General tasks}
+[Common directions with explicit question/criterion scope. Keep givens,
+assumptions and individually scored task IDs in each question.]
+
+% Short question: keep together only when the complete block fits a column.
+\noindent\begin{minipage}{\linewidth}
 \SubsectionBox{[Contextual question]\score{\CriterionA-\sml{$a+b$}}}
 \QuestionLabel{q:context}
-[Introduce the decision maker, context, alternatives, uncertain outcomes,
-units, assumptions and parameter domains. Define all symbols used below.]
-
-% Keep each short caption/table block together.
-\noindent\begin{minipage}{\linewidth}
-\small\textbf{[Payoffs in stated units]}\par\smallskip
-\setlength{\tabcolsep}{3pt}
-\begin{tabularx}{\linewidth}{@{}Xcc@{}}
-\toprule Alternative & [State I] & [State II]\\\midrule
-{[Probability, if given]} & $p$ & $1-p$\\
-{[Alternative I]} & $x_{11}$ & $x_{12}$\\
-{[Alternative II]} & $x_{21}$ & $x_{22}$\\\bottomrule
-\end{tabularx}
-\end{minipage}\par
-% Delete probabilities when unavailable; replace symbols with verified data.
-\noindent\begin{minipage}{\linewidth}
-\small\textbf{[Decision statistics]}\par
-[Define each statistic and whether larger or smaller is preferred.]
-\setlength{\tabcolsep}{3pt}
-\begin{tabularx}{\linewidth}{@{}Xccc@{}}
-\toprule Alternative & $T_1$ & $T_2$ & $T_3$\\\midrule
-{[Alternative I]} & $t_{11}$ & $t_{12}$ & $t_{13}$\\
-{[Alternative II]} & $t_{21}$ & $t_{22}$ & $t_{23}$\\\bottomrule
-\end{tabularx}
-\end{minipage}\par
-% Adapt statistics to the topic; check consistency with payoff data.
-[Inline task: calculate or compare using the supplied information.]
-\sscore{\CriterionA-\sml{$a$}}
-[Inline task: interpret, justify or investigate a change; state domains,
-eligibility and tie rules where needed.] \sscore{\CriterionA-\sml{$b$}}
-
-% ORDERED TASKS: let longer questions break between tasks.
-\SubsectionBox{[Ordered procedure]\score{\CriterionB-\sml{$c+d$}}}
-\QuestionLabel{q:ordered}
-[Supply self-contained context and data, or explicitly identify shared data
-above. Specify the operation order and any selection or tie rules.]
+[Supply context, data, units and explicit assumptions for all required work.]
 \begin{enumerate}[label=(\alph*)]
-\item {[Apply the first stage; show the procedure and intermediate result.]}
-  \sscore{\CriterionB-\sml{$c$}}
-\item {[Apply the remaining stages in order; explain the final result.]}
-  \sscore{\CriterionB-\sml{$d$}}
+\item {[Required table output; define its columns and scope.]}
+  \sscore{\CriterionA-\sml{$a$}}
+\item {[Explanation or interpretation required from those data.]}
+  \sscore{\CriterionA-\sml{$b$}}
 \end{enumerate}
-% For mixed criteria list each criterion sum in the heading; enter the question
-% in each relevant score table with only that criterion's share.
-
-% SHORT QUESTION: keep heading, prompt and optional workspace together.
-\noindent\begin{minipage}{\linewidth}
-\SubsectionBox{[Short question]\score{\CriterionA-\sml{$e$}}}
-\QuestionLabel{q:short}
-[Give the complete prompt and any data needed for a brief response.]
-\sscore{\CriterionA-\sml{$e$}}
-% Only when requested or answering on the exam, add adequate empty space:
-% \noindent\ExamResponseBox[30mm]{\dimexpr\linewidth-1pt\relax}
-% Put any short question/task label outside; keep assessed subparts identifiable.
-\end{minipage}\par
-\ifSeparateActivity
-\noindent\begin{minipage}{\linewidth}
-\SubsectionBox*{Separate activity reminder (unscored)}
-[Activity title and separately assessed criterion.] [Required deliverable,
-submission location and reference to the activity's own instructions.]
-This reminder carries no points in this exam.
-\end{minipage}\par
+% Integrated mode: adapt illustrative boxes to every required output.
+\ifExamIntegratedResponses
+\ExamTaskHeading{(a)}\ExamResponseBox[40mm]{\dimexpr\linewidth-1pt\relax}
+\ExamTaskHeading{(b)}\ExamResponseBox[35mm]{\dimexpr\linewidth-1pt\relax}
 \fi
-\end{multicols}
-% Optional dedicated response pages: insert only when requested or needed.
-% Use \clearpage, retain question-page paper size/orientation/margins, and label
-% by question number and task letter. No repeated General tasks or hints.
-% Tables: vertical dividers only, blank rows tall enough for handwriting.
-% Graphs: blank axes, light grid, uniform numerical scale; no plotted results.
-% Respect a requested page count; report conflicts with legible workspace.
+\end{minipage}\par
+
+% Long question: no enclosing minipage; allow breaks between tasks. Keep each
+% short prompt/figure together, not an entire multi-column question.
+\SubsectionBox{[Extended question]\score{\CriterionB-\sml{$c+d+e$}}}
+\QuestionLabel{q:extended}
+[Complete context and data, symbol definitions, domains and assumptions.]
+\ExamTaskHeading{(a) [Required outputs]}
+\ExamSubtaskHeading{(i)}
+[First independently scored output.] \sscore{\CriterionB-\sml{$c$}}
+\ifExamIntegratedResponses
+\ExamResponseBox[40mm]{\dimexpr\linewidth-1pt\relax}
+\fi
+\ExamSubtaskHeading{(ii)}
+[Second independently scored output.] \sscore{\CriterionB-\sml{$d$}}
+\ifExamIntegratedResponses
+\ExamResponseBox[40mm]{\dimexpr\linewidth-1pt\relax}
+\fi
+\ExamTaskHeading{(b) [Graph, when assessed]}
+[Specify graph, axes, units and scope. Replace with another output and
+response structure when no graph is assessed.]
+\sscore{\CriterionB-\sml{$e$}}
+\ifExamIntegratedResponses\ExamBlankGraph\fi
+
+\noindent\begin{minipage}{\linewidth}
+\SubsectionBox{[Short question]\score{\CriterionA-\sml{$f$}}}
+\QuestionLabel{q:short}
+[Self-contained context and data.]
+\textbf{(a)} [Single required calculation and explanation.]
+\sscore{\CriterionA-\sml{$f$}}
+\ifExamIntegratedResponses
+\ExamResponseBox[45mm]{\dimexpr\linewidth-1pt\relax}
+\fi
+\end{minipage}\par
+\end{multicols*}
+
+\ifExamDedicatedResponses
+\input{template_exam_responses.tex}
+\fi
 \end{document}
