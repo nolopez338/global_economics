@@ -8,7 +8,7 @@
   <title>Horario Bartolina · 7–11 de diciembre de 2026</title>
   <style>
     /* Adapted from teacher/schedule.html's schedule, card and theme styles.
-       This document has no runtime dependencies. All times are fixed. */
+       This document has no runtime dependencies. Event times are fixed. */
     :root {
       color-scheme: light;
       --bg: #fff; --ink: #0f172a; --muted: #475569; --grid: #e2e8f0;
@@ -18,6 +18,7 @@
       --purple: #e6d5f7; --purple-border: #b58cdd; --purple-ink: #3b2056;
       --activity: #1f4d1f; --activity-ink: #fff; --activity-border: #1f4d1f;
       --radius: 10px; --slot: 84px; --heading: 48px;
+      --today-fill: rgb(147 197 253 / 28%); --today-accent: #1d4ed8;
     }
     :root[data-theme="dark"] {
       color-scheme: dark;
@@ -27,6 +28,7 @@
       --warm: #70452e; --warm-border: #b98560; --warm-ink: #fff3e8;
       --purple: #5b4a84; --purple-border: #a28bca; --purple-ink: #f3ecff;
       --activity: #2f6b47; --activity-ink: #eafaf0; --activity-border: #72a986;
+      --today-fill: rgb(147 197 253 / 20%); --today-accent: #93c5fd;
     }
     * { box-sizing: border-box; }
     body {
@@ -53,7 +55,9 @@
     :focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }
     .scroll-hint { display: none; font-size: 12px; color: var(--muted); margin: 0 0 8px; }
     .table-wrap { overflow-x: auto; border: 1px solid var(--grid); border-radius: var(--radius); box-shadow: 0 8px 22px rgb(15 23 42 / 6%); }
-    .week { display: grid; grid-template-columns: 124px repeat(4, minmax(0, 1fr)) 270px; min-width: 1120px; background: var(--card); }
+    /* Reserve room for overlay scrollbars below the final minute and label. */
+    .table-wrap.is-scrollable { padding-bottom: 16px; }
+    .week { position: relative; isolation: isolate; display: grid; grid-template-columns: 124px repeat(4, minmax(0, 1fr)) 270px; min-width: 1120px; background: var(--card); }
     .time-column, .day { min-width: 0; border-right: 1px solid var(--grid); }
     .day:last-child { border-right: 0; }
     .day-heading, .time-heading {
@@ -64,6 +68,19 @@
     }
     .time-heading { background: var(--card); }
     .time-column { position: sticky; left: 0; z-index: 2; background: var(--card); }
+    .day.is-today { background-color: var(--today-fill); }
+    .day.is-today .day-heading { background: transparent; box-shadow: inset 0 3px 0 var(--today-accent); }
+    /* The line scrolls with the grid; its label stays in the sticky time column. */
+    .current-time-line {
+      position: absolute; z-index: 1; height: 2px; background: #fdba74;
+      box-shadow: 0 0 0 1px rgb(253 186 116 / 45%); pointer-events: none;
+    }
+    .current-time-label {
+      position: absolute; z-index: 1; right: .4rem; transform: translateY(-50%);
+      padding: 1px .4rem; border-radius: 999px; background: #fdba74; color: #111827;
+      font-size: 12px; line-height: 1.2; font-variant-numeric: tabular-nums;
+      white-space: nowrap; pointer-events: none;
+    }
     .intervals { list-style: none; margin: 0; padding: 0; }
     .intervals li {
       display: flex; align-items: center; justify-content: center; height: var(--slot);
@@ -153,6 +170,7 @@
       .class-icon { display: none; }
       .class-card::after { content: attr(href); display: block; margin-top: 1mm; overflow-wrap: anywhere; font-size: 7.5pt; font-weight: 400; }
       .table-wrap { overflow: visible; box-shadow: none; break-inside: avoid; }
+      .table-wrap.is-scrollable { padding-bottom: 0; }
       .week { min-width: 0; width: 100%; grid-template-columns: 27mm repeat(4, minmax(0, 1fr)) 63mm; }
       .time-column { position: static; box-shadow: none; }
       .time-heading, .day-heading { padding: 1mm; font-size: 9pt; }
@@ -162,6 +180,9 @@
       .event.compact { flex-direction: row; gap: 3px; }
       .milestone { left: 1px; right: 1px; font-size: 8pt; line-height: 1.05; border-top-width: 1px; }
       .marker-label { margin-top: 0; padding: 0 2px; }
+      .current-time-line, .current-time-label { display: none; }
+      .day.is-today { background: transparent; }
+      .day.is-today .day-heading { background: var(--soft); box-shadow: none; }
     }
   </style>
 </head>
@@ -198,6 +219,7 @@
     <p class="scroll-hint" id="scroll-hint">Desliza horizontalmente para ver los cinco días. Con teclado, enfoca el horario y usa las flechas.</p>
     <div class="table-wrap" role="region" aria-label="Horario semanal del 7 al 11 de diciembre, de 07:00 a 16:00" aria-describedby="scroll-hint" tabindex="0">
       <div class="week">
+        <div class="current-time-line" aria-hidden="true" hidden></div>
         <div class="time-column">
           <div class="time-heading" id="time-heading">Hora</div>
           <ol class="intervals" aria-labelledby="time-heading">
@@ -211,6 +233,7 @@
             <li>14:00–14:30</li><li>14:30–15:00</li>
             <li>15:00–15:30</li><li>15:30–16:00</li>
           </ol>
+          <time class="current-time-label" hidden></time>
         </div>
         <section class="day" aria-labelledby="monday" data-date="2026-12-07">
           <h2 class="day-heading" id="monday">Lunes <time datetime="2026-12-07">7</time></h2>
@@ -268,6 +291,74 @@
     }
     themeToggle.addEventListener('change', applyTheme);
     applyTheme();
+
+    (() => {
+      const scroller = document.querySelector('.table-wrap');
+      const week = document.querySelector('.week');
+      const days = week.querySelectorAll('.day[data-date]');
+      const timeline = week.querySelector('.day-events');
+      const timeColumn = week.querySelector('.time-column');
+      const line = week.querySelector('.current-time-line');
+      const label = week.querySelector('.current-time-label');
+      const startMinutes = 7 * 60;
+      const endMinutes = 16 * 60;
+      let displayedDate;
+
+      function refresh() {
+        const now = new Date();
+        scroller.classList.toggle('is-scrollable', scroller.scrollWidth > scroller.clientWidth);
+        // Build a local calendar key; toISOString() would compare UTC dates.
+        const localDate = [now.getFullYear(), String(now.getMonth() + 1).padStart(2, '0'),
+          String(now.getDate()).padStart(2, '0')].join('-');
+        if (localDate !== displayedDate) {
+          days.forEach(day => {
+            const isToday = day.dataset.date === localDate;
+            day.classList.toggle('is-today', isToday);
+            const heading = day.querySelector('.day-heading');
+            if (isToday) heading.setAttribute('aria-current', 'date');
+            else heading.removeAttribute('aria-current');
+          });
+          displayedDate = localDate;
+        }
+
+        const minutes = now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60;
+        const inHours = minutes >= startMinutes && minutes < endMinutes;
+        line.hidden = label.hidden = !inHours;
+        if (!inHours) return;
+
+        // Measure the continuous timeline, including its actual heading offset.
+        // Unscrolled grid coordinates keep the line aligned while scrolling.
+        const weekRect = week.getBoundingClientRect();
+        const timelineRect = timeline.getBoundingClientRect();
+        const timeRect = timeColumn.getBoundingClientRect();
+        const top = timelineRect.top - weekRect.top
+          + timelineRect.height * (minutes - startMinutes) / (endMinutes - startMinutes);
+        line.style.top = `${top}px`;
+        line.style.left = `${timeRect.width}px`;
+        line.style.width = `${weekRect.width - timeRect.width}px`;
+        const timeText = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+        label.textContent = timeText;
+        label.dateTime = `${localDate}T${timeText}`;
+        label.setAttribute('aria-label', `Hora actual: ${timeText}`);
+        // Keep the full label inside the grid near 16:00, without scrollbars.
+        const labelHalfHeight = label.getBoundingClientRect().height / 2;
+        label.style.top = `${Math.min(weekRect.top + top - timeRect.top,
+          timeRect.height - labelHalfHeight)}px`;
+      }
+
+      refresh();
+      window.setInterval(refresh, 30000);
+      window.addEventListener('focus', refresh);
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) refresh();
+      });
+      window.addEventListener('resize', refresh);
+      // Also cover size changes from font loading or layout changes without resize.
+      if ('ResizeObserver' in window) {
+        const observer = new ResizeObserver(refresh);
+        [week, timeline, timeColumn].forEach(element => observer.observe(element));
+      }
+    })();
   </script>
 </body>
 </html>
