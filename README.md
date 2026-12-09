@@ -1,7 +1,8 @@
 # Global Economics Study Resources
 
 This repository contains a static browser-based study hub, teacher schedule
-pages and authoring utilities, and year-specific LaTeX teaching materials.
+pages and authoring utilities, and LaTeX teaching materials grouped by grade,
+term, and topic.
 There is no repository-wide build step.
 
 ## Entry points
@@ -12,9 +13,12 @@ There is no repository-wide build step.
   [`teacher/README.md`](teacher/README.md) before editing schedule data.
 - `assets/interactive/index.html` opens the browser-only interactive assessment
   authoring tools.
-- `book2025-2026/` and `book/` contain independent LaTeX source
-  collections. Their status and known contents are documented in their local
-  README files.
+- [`book/README.md`](book/README.md) describes the LaTeX collection and its
+  authoring skills. Its documented lifecycle status remains unconfirmed.
+- `general_fundamentals/index.html` collects shared mathematical references and
+  lessons; `seminars/index.html` opens the seminar hub.
+- [`teacher/tools/index.html`](teacher/tools/index.html) opens Teacher Tools;
+  see its [local guide](teacher/tools/README.md) for application requirements.
 - [`other/README.md`](other/README.md) identifies standalone and experimental
   pages that are not linked from the student hub.
 
@@ -30,31 +34,33 @@ are not documented in this repository.
 ## Deterministic validation
 
 ```bash
-python3 tools/validate_local_references.py --self-test
 node other/cambridge/validate_grade3_heatmap_data.js
 ```
 
-The first command validates static local `href`, `src`, CSS `url()`, and CSS
-`@import` targets without accessing the network. The second validates the
-colocated Cambridge heatmap data and dashboard safeguards. Schedule source/data
-equivalence does not yet have a passing automated check; see the blocked
-workflow described in `teacher/README.md`.
+The command validates the colocated Cambridge heatmap data and dashboard
+safeguards. Schedule source/data checks, generation commands, and Node.js
+requirements are documented in [`teacher/authoring/README.md`](teacher/authoring/README.md).
+Application-specific requirements and checks are documented in
+[`teacher/tools/README.md`](teacher/tools/README.md).
 
 ## Content and dependency boundaries
 
 - `assets/`, `grade10/`, `grade11/`, and the HTML below `teacher/` are published
   or publishable static files. No bundler is required.
-- `teacher/authoring/` and the LaTeX year trees are source areas. Files under
+- `teacher/authoring/` and `book/` are source areas. Files under
   `teacher/assets/js/` that carry an `AUTO-GENERATED FILE` header are generated
   runtime inputs and should not be edited manually.
-- PDFs and LaTeX auxiliary output are generated and ignored by `.gitignore`.
-- The academic-year trees keep their preambles, images, and activity datasets
-  year-local. Do not introduce cross-year imports.
+- `.gitignore` excludes common LaTeX auxiliary output and selected browser QA
+  artifacts. It does not ignore all PDFs; the checkout also contains reference
+  documents, submissions, and compiled teaching materials.
+- Keep the LaTeX collection's preambles, images, and activity datasets local to
+  the collection. Do not introduce cross-year imports.
 - Workbooks under `teacher/tools/2026-02-19-results/` are externally supplied
   inputs. Their retention and privacy status is not documented; do not move,
   delete, or expose their contents without authorization.
-- `other/Test Basic/` and `other/Test Codex/` are manual browser experiments,
-  not automated tests. Their publication status is unconfirmed.
+- `other/Test Basic/` and `other/Test Codex/` are currently empty. Their local
+  README describes their historical use for manual browser experiments and
+  leaves publication status unconfirmed.
 
 Browser pages load selected third-party libraries from CDNs, including MathJax,
 D3, jsPDF, QRCode.js, and SheetJS. Those features require network access unless
@@ -69,7 +75,13 @@ modifier for internal pages, external pages, YouTube, Excel, PDF, or Word.
 See [the component guide](assets/css/link-buttons.md) for static and generated
 examples, theme behavior, migration coverage, and validation commands.
 
-For the verified architectural inventory, see
-[`REPOSITORY_STRUCTURE.md`](REPOSITORY_STRUCTURE.md). For the evidence and
-phased rationale behind these maintenance changes, see
-[`REPOSITORY_RESTRUCTURING_PROPOSAL.md`](REPOSITORY_RESTRUCTURING_PROPOSAL.md).
+## Repository Structure
+
+[Repository map](REPOSITORY_MAP.md)
+
+The map contains the complete eligible directory tree, including hidden
+configuration and empty directories, with its exclusions documented separately.
+The map inventories paths; per-file source-review progress is recorded in
+`.readme-state.json`.
+
+Last updated: 2026-12-08 19:32:14 UTC
