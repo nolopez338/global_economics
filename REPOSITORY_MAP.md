@@ -1,7 +1,7 @@
 # Repository Map
 
-Complete eligible filesystem inventory of this checkout: **258 directories**
-and **1320 files**, relative to the repository root. Directory names end in
+Complete eligible filesystem inventory of this checkout: **256 directories**
+and **1317 files**, relative to the repository root. Directory names end in
 `/`; eligible hidden paths and directories with no eligible children are included.
 Inline descriptions are limited to purposes supported by reviewed entry points,
 local documentation, or the file itself.
@@ -74,13 +74,6 @@ may remain pending even when all eligible paths are represented.
 │       │   ├── references/
 │       │   │   └── template_home_practice.md
 │       │   └── SKILL.md
-│       ├── global-economics-readme/
-│       │   ├── references/
-│       │   │   └── workflow.md
-│       │   ├── scripts/
-│       │   │   ├── readme.py
-│       │   │   └── test_readme.py
-│       │   └── SKILL.md
 │       ├── global-economics-slides/
 │       │   ├── assets/
 │       │   │   └── beamer_starter.tex
@@ -151,6 +144,8 @@ may remain pending even when all eligible paths are represented.
 │       │   │   └── openai.yaml
 │       │   └── SKILL.md
 │       ├── update-folder-readme/
+│       │   ├── references/
+│       │   │   └── workflow.md
 │       │   ├── scripts/
 │       │   │   ├── test_update_readme.py
 │       │   │   └── update_readme.py
